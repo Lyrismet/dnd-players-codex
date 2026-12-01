@@ -12,6 +12,7 @@ internal object JournalAction {
     const val COMBAT = "COMBAT"
     const val SHEET = "SHEET"
     const val DOWNTIME = "DOWNTIME"
+    const val CONDITION = "CONDITION"
 }
 
 /** collects what an import changes, so the last import into a campaign can be taken back */
@@ -60,6 +61,8 @@ internal class ImportJournal(
     fun combat(id: Long) = add(JournalAction.COMBAT, "COMBAT", id)
 
     fun downtime(id: Long) = add(JournalAction.DOWNTIME, "DOWNTIME", id)
+
+    fun condition(id: Long) = add(JournalAction.CONDITION, "CONDITION", id)
 
     fun alias(
         kind: String,

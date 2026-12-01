@@ -650,7 +650,7 @@ internal class CampaignImporter(
                         if (partyJournaled.add(outcome.id)) {
                             journal.changed(ExchangeKind.PARTY.name, outcome.id, before(ExchangeKind.PARTY, outcome.id))
                         }
-                        takeExtras(outcome.id, record)
+                        takeExtras(outcome.id, record, maxTaken = false)
                         if (takeLabel && record.isPlayerCharacter) markAsMine(outcome.id, record.playerName)
                     }
                 }
@@ -796,6 +796,7 @@ internal class CampaignImporter(
         private fun takeExtras(
             id: Long,
             record: FileRecord.Party,
+            maxTaken: Boolean = true,
         ) {
             if (!takeExtras) return
             val queries = database.partyMemberQueries
@@ -810,7 +811,8 @@ internal class CampaignImporter(
                 id,
             )
             // the numbers of a level up follow the character
-            queries.setHpMaxApprox(record.hpMaxApprox, id)
+            // the flag describes the file's maximum, so it follows the maximum only
+            if (maxTaken) queries.setHpMaxApprox(record.hpMaxApprox, id)
             queries.setCharacterExtras(
                 record.hpBonusPerLevel.coerceAtLeast(0).toLong(),
                 record.lastLevelGain?.toLong(),

@@ -2,6 +2,8 @@ package com.lyrismet.incadent.feature.campaign.data.file
 
 import com.lyrismet.incadent.feature.combat.domain.model.CombatPhase
 
+private const val MAX_ROUNDS = 100_000
+
 /** the rules of the fight records, a fighter points only at records and fights seen above it */
 internal class FightRules(
     private val species: Set<Long>,
@@ -47,7 +49,10 @@ internal class FightRules(
                     record.note.length <= MAX_LONG_CHARS &&
                     record.vulnerabilities.length <= MAX_LONG_CHARS &&
                     record.facts.length <= MAX_LONG_CHARS
-            is FileRecord.Mark -> record.text.length <= MAX_SHORT_CHARS
+            is FileRecord.Mark ->
+                record.text.length <= MAX_SHORT_CHARS &&
+                    (record.roundsLeft == null || record.roundsLeft in 0..MAX_ROUNDS) &&
+                    record.startedRound in 1..MAX_ROUNDS
             is FileRecord.Blow -> (record.detail?.length ?: 0) <= MAX_SHORT_CHARS
             is FileRecord.Combat, is FileRecord.Observation -> true
         }

@@ -34,6 +34,7 @@ internal class ImportRollback(
             JournalAction.ENTRY -> database.sessionEntryQueries.deleteById(row.row_id)
             JournalAction.COMBAT -> database.combatQueries.deleteById(row.row_id, campaignId)
             JournalAction.DOWNTIME -> database.downtimeQueries.deleteById(row.row_id)
+            JournalAction.CONDITION -> database.customConditionQueries.deleteById(row.row_id)
             JournalAction.ALIAS ->
                 database.originAliasQueries.delete(campaignId, ExchangeKind.valueOf(row.kind), row.ref)
             JournalAction.LABEL -> restoreLabel(campaignId, row.row_id)

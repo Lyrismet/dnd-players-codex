@@ -26,7 +26,7 @@ class StringResourcesTest {
     fun `no string wraps its text across lines`() {
         val broken =
             listOf("values", "values-en").flatMap { folder ->
-                Regex("""<(string|item)\b[^>]*>(.*?)</\1>""", RegexOption.DOT_MATCHES_ALL)
+                Regex("""<(string|item)(?=[\s>])[^>]*>(.*?)</\1>""", RegexOption.DOT_MATCHES_ALL)
                     .findAll(File("src/commonMain/composeResources/$folder/strings.xml").readText())
                     .map { it.groupValues[2] }
                     .filter { it.contains('\n') || it != it.trim() }

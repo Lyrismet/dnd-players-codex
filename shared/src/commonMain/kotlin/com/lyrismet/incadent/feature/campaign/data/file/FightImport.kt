@@ -51,7 +51,9 @@ internal class FightImport(
 
     /** a made up state the campaign does not offer yet */
     fun addCondition(record: FileRecord.Condition) {
-        if (conditions.add(record.name.lowercase())) database.customConditionQueries.insert(campaignId, record.name)
+        if (!conditions.add(record.name.lowercase())) return
+        database.customConditionQueries.insert(campaignId, record.name)
+        journal.condition(database.customConditionQueries.lastInsertRowId().executeAsOne())
     }
 
     private fun addCombat(record: FileRecord.Combat) {
