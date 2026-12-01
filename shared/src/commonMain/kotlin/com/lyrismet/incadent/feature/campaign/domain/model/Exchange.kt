@@ -249,6 +249,7 @@ enum class RecordField {
     CREATURE_TYPE,
     QUANTITY,
     PRICE,
+    FACTS,
 }
 
 data class PlannedRecord(

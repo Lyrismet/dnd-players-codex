@@ -160,6 +160,51 @@ class CampaignExchangeTest {
     )
 
     @Test
+    fun `the facts of a species and of an npc go through an export and an import`() {
+        seed()
+        val speciesId =
+            database.speciesQueries
+                .selectAll(source)
+                .executeAsList()
+                .single()
+                .id
+        database.speciesQueries.setFacts("fears fire\nhowls", speciesId)
+        database.npcQueries.updateWithFacts(
+            "Bob",
+            NpcStatus.FRIEND,
+            "d",
+            "elf",
+            "",
+            "",
+            NpcLifeState.ALIVE,
+            "bobby",
+            speciesId,
+            "",
+            "knows the king",
+            npcId,
+        )
+
+        val target = importNew(export(allOf())).campaignId
+
+        assertEquals(
+            "fears fire\nhowls",
+            database.speciesQueries
+                .selectAll(target)
+                .executeAsList()
+                .single()
+                .facts,
+        )
+        assertEquals(
+            "knows the king",
+            database.npcQueries
+                .selectAll(target)
+                .executeAsList()
+                .single()
+                .facts,
+        )
+    }
+
+    @Test
     fun `an export imported as a new campaign brings every record and link`() {
         seed()
         val result = importNew(export(allOf()))

@@ -1,30 +1,24 @@
 package com.lyrismet.incadent.feature.combat.presentation.round
 
 import androidx.compose.runtime.MutableState
-import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.feature.combat.domain.model.Combat
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatRepository
 import com.lyrismet.incadent.feature.combat.domain.round.inTurnOrder
 import com.lyrismet.incadent.feature.combat.domain.round.movedInQueue
 import com.lyrismet.incadent.feature.combat.domain.round.pinnedInQueue
 import com.lyrismet.incadent.feature.combat.domain.round.queueOrders
-import incadent.shared.generated.resources.Res
-import incadent.shared.generated.resources.combat_queue_edit_changed
-import incadent.shared.generated.resources.combat_queue_edit_undo
-import org.jetbrains.compose.resources.getString
 
-/** the queue as it was when the edit began, what the undo of the whole edit writes back */
+/** the queue as it was when the edit began, marks that the edit is on */
 internal data class QueueSnapshot(
     val orders: Map<Long, Int?>,
     val turn: Int,
 )
 
-/** the edit of the queue in a fight: the drags, the pins, the pass of the turn and the undo of all of them */
+/** the edit of the queue in a fight: the drags, the pins, the pins and the pass of the turn */
 internal class QueueHandler(
     private val editor: RoundEditor,
     private val repository: CombatRepository,
     private val editing: MutableState<QueueSnapshot?>,
-    private val undo: UndoController,
     private val selected: MutableState<Long?>,
 ) {
     fun onEvent(event: CombatRoundEvent.QueueEvent) {
@@ -73,17 +67,7 @@ internal class QueueHandler(
         repository.setQueue(combat.id, combat.round, orders, turn)
     }
 
-    private fun finish() =
-        editor.edit { combat ->
-            val before = editing.value
-            editing.value = null
-            if (before != null && before.orders != combat.combatants.queueOrders()) {
-                undo.show(
-                    getString(Res.string.combat_queue_edit_changed),
-                    getString(Res.string.combat_queue_edit_undo),
-                ) {
-                    editor.edit { now -> write(now, before.orders, before.turn) }
-                }
-            }
-        }
+    private fun finish() {
+        editing.value = null
+    }
 }

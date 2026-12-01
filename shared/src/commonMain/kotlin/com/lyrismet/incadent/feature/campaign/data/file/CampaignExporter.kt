@@ -180,6 +180,7 @@ class CampaignExporter(
                     it.hit_points?.toInt(),
                     it.origin_id,
                     it.custom_type_name,
+                    it.facts,
                 ),
             )
         }
@@ -222,6 +223,7 @@ class CampaignExporter(
         originId = npc.origin_id,
         characterClass = npc.character_class,
         subclass = npc.subclass,
+        facts = npc.facts,
     )
 
     private fun writeCast(

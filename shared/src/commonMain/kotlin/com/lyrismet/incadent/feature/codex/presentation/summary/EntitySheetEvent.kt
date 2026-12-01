@@ -49,6 +49,11 @@ sealed interface EntitySheetEvent {
         val state: DamageState?,
     ) : EntitySheetEvent
 
+    data class SpeciesFactsChanged(
+        val speciesId: Long,
+        val facts: List<String>,
+    ) : EntitySheetEvent
+
     data class NpcFactsChanged(
         val npcId: Long,
         val facts: List<String>,
@@ -117,6 +122,7 @@ fun EntitySheetEvent.writesCampaignData(): Boolean =
         is EntitySheetEvent.QuestStatusSelected,
         is EntitySheetEvent.SpeciesVulnerabilityChanged,
         is EntitySheetEvent.NpcVulnerabilityChanged,
+        is EntitySheetEvent.SpeciesFactsChanged,
         is EntitySheetEvent.NpcFactsChanged,
         is EntitySheetEvent.NpcVulnerabilitiesEdited,
         is EntitySheetEvent.PartyVulnerabilityChanged,
@@ -158,6 +164,7 @@ fun EntitySheetInteractions.onEvent(
             )
         is EntitySheetEvent.NpcVulnerabilityChanged ->
             onNpcVulnerabilityChanged(scope, event.npcId, event.type, event.state)
+        is EntitySheetEvent.SpeciesFactsChanged -> onSpeciesFactsChanged(scope, event.speciesId, event.facts)
         is EntitySheetEvent.NpcFactsChanged -> onNpcFactsChanged(scope, event.npcId, event.facts)
         is EntitySheetEvent.NpcVulnerabilitiesEdited ->
             onNpcVulnerabilitiesEdited(scope, event.npcId, event.before)
@@ -223,6 +230,12 @@ fun entitySheetActions(
         onSpeciesVulnerabilityChanged =
             if (speciesVulnerabilityEdit) {
                 { id, type, state -> send(EntitySheetEvent.SpeciesVulnerabilityChanged(id, type, state)) }
+            } else {
+                null
+            },
+        onSpeciesFactsChanged =
+            if (speciesVulnerabilityEdit) {
+                { id, facts -> send(EntitySheetEvent.SpeciesFactsChanged(id, facts)) }
             } else {
                 null
             },

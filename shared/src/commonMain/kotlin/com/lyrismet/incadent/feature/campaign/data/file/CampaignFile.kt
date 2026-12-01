@@ -35,7 +35,8 @@ const val FILE_FORMAT = "incadent"
 // 7 added the fight that is under way
 // 8 added the downtimes, the made up conditions, the marks of a fighter and its vulnerabilities and facts
 // and the level up hit point numbers of a character
-const val FILE_VERSION = 8
+// 9 added the facts of a species and of an npc
+const val FILE_VERSION = 9
 
 /** the first line of a file, what the preview shows is read from here before anything else */
 @Serializable
@@ -72,6 +73,8 @@ sealed interface FileRecord {
         val originId: String? = null,
         // the player's own type by name, a file made before them has none
         val customType: String? = null,
+        // what is known of the kind, one fact to a line
+        val facts: String = "",
     ) : FileRecord
 
     @Serializable
@@ -100,6 +103,7 @@ sealed interface FileRecord {
         val originId: String? = null,
         val characterClass: String = "",
         val subclass: String = "",
+        val facts: String = "",
     ) : FileRecord
 
     @Serializable

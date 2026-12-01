@@ -661,4 +661,22 @@ class SchemaMigrationTest {
         driver.close()
         file.delete()
     }
+
+    @Test
+    fun `migrating the twenty eighth schema adds empty species facts and keeps the species`() {
+        val file = File.createTempFile("schema-v28", ".db")
+        File("src/commonMain/sqldelight/databases/28.db").copyTo(file, overwrite = true)
+        val driver = JdbcSqliteDriver("jdbc:sqlite:${file.absolutePath}")
+        listOf(
+            "INSERT INTO campaign(id, name, created_at, last_opened_at) VALUES ('c', 'One', 1, 1)",
+            "INSERT INTO species(name, creature_type, campaign_id) VALUES ('Врас', 'UNSPECIFIED', 'c')",
+        ).forEach { driver.execute(null, it, 0) }
+
+        AppDatabase.Schema.migrate(driver, 28, AppDatabase.Schema.version)
+
+        assertEquals("Врас", driver.single("SELECT name FROM species"))
+        assertEquals("", driver.single("SELECT facts FROM species"))
+        driver.close()
+        file.delete()
+    }
 }

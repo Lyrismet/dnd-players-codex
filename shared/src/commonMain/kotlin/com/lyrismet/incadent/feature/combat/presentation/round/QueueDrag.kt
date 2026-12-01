@@ -1,7 +1,12 @@
 package com.lyrismet.incadent.feature.combat.presentation.round
 
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 
 /** the order of the queue while a row is dragged, held after the drop until the saved order arrives */
@@ -65,4 +70,50 @@ internal class QueueDrag {
     }
 
     val settling: Boolean get() = draggedId == null && order.isNotEmpty()
+}
+
+internal const val HEADER_ITEMS = 1
+
+/** the scrolling of the queue: the pinned header, the mover and a row put at the top under the header */
+internal class QueueScroll(
+    private val listState: LazyListState,
+) {
+    var headerHeight by mutableIntStateOf(0)
+    var scrolledAt by mutableStateOf<Pair<Int, Int>?>(null)
+
+    suspend fun toRow(index: Int) = listState.animateScrollToItem(HEADER_ITEMS + index, -headerHeight)
+
+    /** the place a drag began at, to put the list back there when a drop throws it to the top */
+    fun note() {
+        scrolledAt = listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
+    }
+
+    suspend fun restore() {
+        val before = scrolledAt ?: return
+        if (listState.firstVisibleItemIndex == 0 &&
+            before.first > 0
+        ) {
+            listState.scrollToItem(before.first, before.second)
+        }
+        scrolledAt = null
+    }
+}
+
+/** the mover stands at the top at every change of the turn and at every tap on its name in the turn card */
+@Composable
+internal fun keepQueueScroll(
+    state: CombatRoundState,
+    listState: LazyListState,
+    drag: QueueDrag,
+    focusTick: Int,
+): QueueScroll {
+    val scroll = remember(listState) { QueueScroll(listState) }
+    val current = state.rows.indexOfFirst { it.current }
+    LaunchedEffect(state.rows.getOrNull(current)?.id, state.round, state.queueEditing, focusTick) {
+        if (current >= 0 && !state.queueEditing && !drag.settling) scroll.toRow(current)
+    }
+    LaunchedEffect(drag.draggedId, drag.settling) {
+        if (drag.draggedId == null && !drag.settling) scroll.restore()
+    }
+    return scroll
 }

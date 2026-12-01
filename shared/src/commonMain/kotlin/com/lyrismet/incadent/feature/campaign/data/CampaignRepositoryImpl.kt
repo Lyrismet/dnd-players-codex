@@ -196,7 +196,7 @@ class CampaignRepositoryImpl(
             copiedNpcs++
         }
         // the whole bestiary comes along, not only the species a copied npc points at
-        speciesQueries.selectAll(source) { id, _, _, _, _, _, _, _, _, _ -> id }.executeAsList().forEach {
+        speciesQueries.selectAll(source) { id, _, _, _, _, _, _, _, _, _, _ -> id }.executeAsList().forEach {
             copySpecies(it, targetId, speciesMap)
         }
         if (transfer.copyTags) queries.copyTags(targetId, source)
@@ -223,7 +223,10 @@ class CampaignRepositoryImpl(
                 database.creatureTypeIdIn(targetId, full.custom_type_name),
                 full.photo_source,
             )
-            speciesQueries.lastInsertRowId().executeAsOne().also { copied[oldId] = it }
+            speciesQueries.lastInsertRowId().executeAsOne().also {
+                speciesQueries.setFacts(full.facts, it)
+                copied[oldId] = it
+            }
         }
 
     private fun depth(

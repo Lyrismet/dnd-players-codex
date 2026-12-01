@@ -23,9 +23,16 @@ internal class CodexEntryPersister(
             EntityKind.NPC -> npcRepository.upsert(form.toNpc())
             EntityKind.QUEST -> questRepository.upsert(form.toQuest())
             EntityKind.LOCATION -> saveLocation(form)
-            EntityKind.SPECIES -> speciesRepository.upsert(form.toSpecies())
+            EntityKind.SPECIES -> saveSpecies(form)
             EntityKind.ITEM -> error("an item is saved by its own sheet")
         }
+
+    // the form has no facts of its own, so the ones the species already has stay
+    private suspend fun saveSpecies(form: CodexEntryFormFields): Long {
+        val species = form.toSpecies()
+        val kept = speciesRepository.getById(species.id)?.facts.orEmpty()
+        return speciesRepository.upsert(species.copy(facts = kept))
+    }
 
     // the places the form lists as inside move under the saved place, the ones it dropped go to the top level
     private suspend fun saveLocation(form: CodexEntryFormFields): Long {

@@ -33,6 +33,7 @@ internal fun diffSpecies(
         text(RecordField.NAME, mine.name, file.name),
         text(RecordField.VULNERABILITIES, mine.vulnerabilities, file.vulnerabilities),
         text(RecordField.NOTES, mine.notes, file.notes),
+        text(RecordField.FACTS, mine.facts, file.facts),
         file.hitPoints?.let { text(RecordField.HIT_POINTS, mine.hit_points?.toString().orEmpty(), it.toString()) },
         kind(
             RecordField.CREATURE_TYPE,
@@ -62,6 +63,7 @@ internal fun diffNpc(
         text(RecordField.SUBCLASS, mine.subclass, file.subclass),
         text(RecordField.NICKNAMES, mine.nicknames, file.nicknames),
         text(RecordField.VULNERABILITIES, mine.vulnerabilities, file.vulnerabilities),
+        text(RecordField.FACTS, mine.facts, file.facts),
         kind(RecordField.STATUS, mine.status.name, file.status.name),
         kind(RecordField.LIFE_STATE, mine.life_state.name, file.lifeState.name),
     )

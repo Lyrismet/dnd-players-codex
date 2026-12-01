@@ -1,5 +1,6 @@
 package com.lyrismet.incadent.feature.combat.presentation.round
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,12 +15,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -39,6 +44,7 @@ import com.lyrismet.incadent.feature.combat.presentation.prep.AddButton
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.combat_round_add_ally
 import incadent.shared.generated.resources.combat_round_add_enemy
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -49,16 +55,19 @@ private const val SAVE_PIPS = 3
 private const val HELD_TILT = -1f
 
 /** the items in front of the rows in the list, the library counts places by them */
-private const val HEADER_ITEMS = 1
 private const val CURRENT_TINT = 0.1f
 private const val CURRENT_EDGE = 0.5f
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun RoundList(
     state: CombatRoundState,
+    focusTick: Int,
     modifier: Modifier = Modifier,
 ) {
     val send = state.eventSink
+    val sendNow by rememberUpdatedState(send)
+    val editingNow by rememberUpdatedState(state.queueEditing)
     val listState = rememberLazyListState()
     val drag = rememberQueueDrag(state.rows.map { it.id })
     drag.rows = state.rows
@@ -70,25 +79,42 @@ internal fun RoundList(
             )
         }
     val clock = if (state.rows.any { it.current }) rememberSparkClock() else null
+    val scope = rememberCoroutineScope()
+    val scroll = keepQueueScroll(state, listState, drag, focusTick)
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(start = 12.dp, top = 2.dp, end = 12.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        item(key = "queue-header") { QueueHeader(state) }
-        items(drag.shown(state.rows), key = { it.id }) { row ->
+        stickyHeader(key = "queue-header") {
+            QueueHeader(state) { cover -> scroll.headerHeight = cover }
+        }
+        itemsIndexed(drag.shown(state.rows), key = { _, row -> row.id }) { index, row ->
             ReorderableItem(reorderState, key = row.id, enabled = state.queueEditing) { held ->
+                val rowSend =
+                    remember(index) {
+                        { event: CombatRoundEvent ->
+                            sendNow(event)
+                            // the panel below may cover the row, so the tapped one goes to the top
+                            if (event is CombatRoundEvent.RowTapped && !editingNow) {
+                                scope.launch { scroll.toRow(index) }
+                            }
+                        }
+                    }
                 RoundRowCard(
                     row = row,
                     editing = state.queueEditing,
                     held = held,
                     clock = clock,
-                    send = send,
+                    send = rowSend,
                     handle =
                         Modifier.draggableHandle(
-                            onDragStarted = { drag.start(row.id) },
-                            onDragStopped = { drag.end { id, index -> send(CombatRoundEvent.QueueMoved(id, index)) } },
+                            onDragStarted = {
+                                scroll.note()
+                                drag.start(row.id)
+                            },
+                            onDragStopped = { drag.end { id, to -> send(CombatRoundEvent.QueueMoved(id, to)) } },
                         ),
                     modifier = Modifier.graphicsLayer { rotationZ = if (held) HELD_TILT else 0f },
                 )

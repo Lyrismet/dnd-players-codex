@@ -74,7 +74,7 @@ internal fun roundPanel(
             },
         died = member.dead,
         conditions = conditionGroups(member),
-        features = if (party) null else featuresBlock(member, kin.npc, kin.vulnerabilities),
+        features = if (party) null else featuresBlock(member, kin.npc, kin.species, kin.vulnerabilities),
         tags = panelTags(member, combat.round),
         customs = panelCustoms(member, customs),
         more = panelMore(member, party, kin),

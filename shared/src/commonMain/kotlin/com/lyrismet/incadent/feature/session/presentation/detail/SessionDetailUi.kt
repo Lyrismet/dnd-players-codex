@@ -271,7 +271,6 @@ private fun NoteRow(
         isHighlighted = state.highlightedEntryId == entry.id,
         onClick = { send(SessionDetailEvent.EntryClicked(entry.id)) },
         onEditClick = { send(SessionDetailEvent.EditEntryClicked(entry.id)) },
-        onSavePhraseClick = { send(SessionDetailEvent.SaveEntryAsPhraseClicked(entry.id)) },
         onDeleteClick = { send(SessionDetailEvent.DeleteEntryClicked(entry.id)) },
         onMentionClick = { ref -> send(SessionDetailEvent.EntitySheet(EntitySheetEvent.EntityClicked(ref))) },
         mentionActions = entryMentionActions(entry.id, send),

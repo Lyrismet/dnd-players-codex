@@ -256,6 +256,7 @@ class CombatRoundPresenter(
         val learner =
             VulnerabilityLearner(
                 codexRepositories.npcRepository,
+                codexRepositories.speciesRepository,
                 combatRepository,
                 undoController,
             )
@@ -294,7 +295,7 @@ class CombatRoundPresenter(
                 )
             }
         val namingSnapshot = NamingSnapshot(data.species)
-        val queueHandler = QueueHandler(editor, combatRepository, drafts.queue, undoController, drafts.selected)
+        val queueHandler = QueueHandler(editor, combatRepository, drafts.queue, drafts.selected)
         val markHandler = MarkHandler(editor, drafts.selected, drafts.mark, combatRepository)
         val shieldEditing = ShieldEditing(editor, learner, drafts.shieldEdit)
         val featuresHandler =
@@ -303,7 +304,7 @@ class CombatRoundPresenter(
                 drafts.selected,
                 drafts.features,
                 codexRepositories.npcRepository,
-                OwnFeatures(codexRepositories.npcRepository, combatRepository),
+                OwnFeatures(codexRepositories.npcRepository, codexRepositories.speciesRepository, combatRepository),
                 undoController,
             )
         val calcHandler = CalcHandler(editor, drafts.calc, learner)
@@ -509,7 +510,7 @@ private fun RoundView.render(
                 )
             },
         markSheet = markSheetFor(drafts.mark.value, current),
-        featuresSheet = featuresSheetFor(drafts.features.value, current, data.npcs, resistances),
+        featuresSheet = featuresSheetFor(drafts.features.value, current, data.npcs, speciesOf, resistances),
         linkSheet =
             chosen
                 ?.takeIf { drafts.identity.value?.let { d -> d.memberId == it.id && d.linkOpen } == true }

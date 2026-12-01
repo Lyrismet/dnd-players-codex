@@ -208,14 +208,14 @@ private fun fits(
 
 private fun FileRecord.Species.fits() =
     fits(MAX_SHORT_CHARS, name) &&
-        fits(MAX_LONG_CHARS, notes, vulnerabilities) &&
+        fits(MAX_LONG_CHARS, notes, vulnerabilities, facts) &&
         (hitPoints == null || hitPoints in SPECIES_HIT_POINTS_RANGE)
 
 private fun FileRecord.Place.fits() = fits(MAX_SHORT_CHARS, name) && fits(MAX_LONG_CHARS, description)
 
 private fun FileRecord.Npc.fits() =
     fits(MAX_SHORT_CHARS, name, race, characterClass, subclass) &&
-        fits(MAX_LONG_CHARS, description, vulnerabilities) &&
+        fits(MAX_LONG_CHARS, description, vulnerabilities, facts) &&
         fits(MAX_NICKNAMES_CHARS, nicknames) &&
         placeIds.size <= MAX_LINKS
 

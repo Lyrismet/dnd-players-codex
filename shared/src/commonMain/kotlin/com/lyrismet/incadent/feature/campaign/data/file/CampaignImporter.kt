@@ -379,6 +379,7 @@ internal class CampaignImporter(
                             it.notes,
                             it.hit_points?.toInt(),
                             customType = it.custom_type_name,
+                            facts = it.facts,
                         )
                     }
                 ExchangeKind.PLACE ->
@@ -398,6 +399,7 @@ internal class CampaignImporter(
                             it.location_ids.toIdList(),
                             characterClass = it.character_class,
                             subclass = it.subclass,
+                            facts = it.facts,
                         )
                     }
                 ExchangeKind.QUEST ->
@@ -483,15 +485,10 @@ internal class CampaignImporter(
                         database.creatureTypeIdIn(campaignId, record.customType),
                         null,
                     )
+                    val newId = queries.lastInsertRowId().executeAsOne()
+                    queries.setFacts(record.facts, newId)
                     speciesMap[record.id] =
-                        inserted(
-                            ExchangeKind.SPECIES,
-                            record.notes,
-                            PhotoOwner.SPECIES,
-                            record.id,
-                            queries.lastInsertRowId().executeAsOne(),
-                            origin,
-                        )
+                        inserted(ExchangeKind.SPECIES, record.notes, PhotoOwner.SPECIES, record.id, newId, origin)
                 }
             }
         }
@@ -572,7 +569,7 @@ internal class CampaignImporter(
                         campaignId,
                         origin,
                         null,
-                        "",
+                        record.facts,
                     )
                     val id = queries.lastInsertRowId().executeAsOne()
                     record.placeIds.mapNotNull(placeMap::get).forEach { database.npcLocationQueries.insert(id, it) }
@@ -886,6 +883,7 @@ internal class CampaignImporter(
                 pick.number(RecordField.HIT_POINTS, current.hit_points?.toInt(), record.hitPoints)?.toLong(),
                 id,
             )
+            database.speciesQueries.setFacts(pick.facts(RecordField.FACTS, current.facts, record.facts), id)
         }
 
         private fun overwritePlace(
@@ -926,7 +924,7 @@ internal class CampaignImporter(
             pick: FieldPick,
         ) {
             val current = existingNpcsById.getValue(id)
-            database.npcQueries.update(
+            database.npcQueries.updateWithFacts(
                 pick.text(RecordField.NAME, current.name, record.name),
                 pick.value(RecordField.STATUS, current.status, record.status),
                 pick.text(RecordField.DESCRIPTION, current.description, record.description).also {
@@ -939,6 +937,7 @@ internal class CampaignImporter(
                 pick.text(RecordField.NICKNAMES, current.nicknames, record.nicknames),
                 link(record.speciesId, speciesMap, current.species_id),
                 pick.text(RecordField.VULNERABILITIES, current.vulnerabilities, record.vulnerabilities),
+                pick.facts(RecordField.FACTS, current.facts, record.facts),
                 id,
             )
             val places = record.placeIds.mapNotNull(placeMap::get)

@@ -24,6 +24,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -88,6 +91,7 @@ fun CombatRoundUi(
     modifier: Modifier = Modifier,
 ) {
     val send = state.eventSink
+    var focusTick by remember { mutableIntStateOf(0) }
     val contentWindowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
     Scaffold(modifier = modifier, contentWindowInsets = contentWindowInsets) { contentPadding ->
         BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(contentPadding)) {
@@ -96,9 +100,9 @@ fun CombatRoundUi(
                 return@BoxWithConstraints
             }
             Column(modifier = Modifier.fillMaxSize()) {
-                RoundHeader(state)
+                RoundHeader(state) { focusTick++ }
                 if (state.allClear) AllClearBanner { send(CombatRoundEvent.EndRequested(EndKind.FINISH)) }
-                RoundList(state, Modifier.weight(1f))
+                RoundList(state, focusTick, Modifier.weight(1f))
                 state.panel?.takeUnless { state.queueEditing }?.let {
                     RoundPanelUi(
                         it,
@@ -164,7 +168,10 @@ private fun RoundTimer(
 }
 
 @Composable
-private fun RoundHeader(state: CombatRoundState) {
+private fun RoundHeader(
+    state: CombatRoundState,
+    onCurrentClick: () -> Unit,
+) {
     val send = state.eventSink
     Column(modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 10.dp)) {
         Row(
@@ -197,7 +204,7 @@ private fun RoundHeader(state: CombatRoundState) {
         if (state.queueEditing) {
             QueueEditCard(state, Modifier.padding(start = 12.dp, top = 10.dp, end = 12.dp))
         } else {
-            TurnCard(state, Modifier.padding(start = 12.dp, top = 10.dp, end = 12.dp))
+            TurnCard(state, onCurrentClick, Modifier.padding(start = 12.dp, top = 10.dp, end = 12.dp))
         }
     }
 }
@@ -266,6 +273,7 @@ private fun MenuCard(onStop: () -> Unit) {
 @Composable
 private fun TurnCard(
     state: CombatRoundState,
+    onNameClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -278,7 +286,7 @@ private fun TurnCard(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PlaceTile(state.currentBadge, current = true, pending = state.currentPending, onClick = null)
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f).clickable(onClick = onNameClick)) {
             Text(
                 text = stringResource(Res.string.combat_round_current, state.currentName),
                 color = AppPalette.GoldBright,

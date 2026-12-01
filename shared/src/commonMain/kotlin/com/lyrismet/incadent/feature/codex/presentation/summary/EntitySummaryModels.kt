@@ -206,6 +206,7 @@ sealed interface EntitySummaryItem {
         // the saved fights it was in and what they hint about its hit points
         val fights: Int = 0,
         val hitRange: HitRange? = null,
+        val facts: List<String> = emptyList(),
     ) : EntitySummaryItem
 
     /** a thing somebody carries - the stack, who has it and the notes that mention it */
