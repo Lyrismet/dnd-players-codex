@@ -120,4 +120,12 @@ class RecordValidatorTest {
             FileRecord.Npc(1, "Bob", NpcStatus.NEUTRAL),
         )
     }
+
+    @Test
+    fun `a blank condition or absurd numbers are rejected`() {
+        rejects(FileRecord.Condition(" "))
+        rejects(FileRecord.Party(1, "Ann", lastLevelGain = 2_000_000_000))
+        rejects(FileRecord.Party(1, "Ann", hpBonusPerLevel = -3))
+        accepts(FileRecord.Party(1, "Ann", hpBonusPerLevel = 2, lastLevelGain = 7), FileRecord.Condition("Cursed"))
+    }
 }

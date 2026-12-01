@@ -1061,7 +1061,7 @@
     <string name="campaign_delete_export_hint">Сначала можно сделать экспорт в файл: он сохранит записи и заметки этой кампании.</string>
     <string name="campaign_delete_export_button">Экспорт в файл</string>
     <string name="settings_section_data">ДАННЫЕ</string>
-    <string name="settings_data_export_title">Резервная копия кампании</string>
+    <string name="settings_data_export_title">Экспорт кампании</string>
     <string name="settings_data_export_hint">Файл с кампанией: сохраните про запас или отправьте другу</string>
     <string name="settings_data_import_title">Импорт из файла</string>
     <string name="settings_data_import_hint">Или откройте файл из Telegram</string>

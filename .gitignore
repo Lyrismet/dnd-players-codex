@@ -27,3 +27,6 @@ node_modules/
 
 # firebase config, restored from a secret in CI
 google-services.json
+
+# monetization notes, private
+docs/private/
