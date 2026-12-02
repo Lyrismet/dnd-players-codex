@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.codex.presentation.summary
 
 import androidx.compose.runtime.Composable
 import com.lyrismet.incadent.core.format.orDash
+import com.lyrismet.incadent.feature.codex.domain.model.DamageState
 import com.lyrismet.incadent.feature.codex.presentation.quickedit.QuickEditField
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.entity_sheet_species_creature_type_label
@@ -47,6 +48,16 @@ internal fun SpeciesSummaryBody(
         onChange =
             actions.onSpeciesVulnerabilityChanged?.let { changed ->
                 { type, state -> changed(species.ref.id, type, state) }
+            },
+    )
+    SpeciesFactsSection(
+        name = species.name,
+        facts = species.facts,
+        vulnerabilities = species.vulnerabilities,
+        onFactsChanged = actions.onSpeciesFactsChanged?.let { changed -> { facts -> changed(species.ref.id, facts) } },
+        onShieldChanged =
+            actions.onSpeciesVulnerabilityChanged?.let { changed ->
+                { type, state -> changed(species.ref.id, type, state.takeIf { it != DamageState.NORMAL }) }
             },
     )
     EntityRelatedNotesSection(species.name, species.relatedNotes, actions.onRelatedNoteClicked)

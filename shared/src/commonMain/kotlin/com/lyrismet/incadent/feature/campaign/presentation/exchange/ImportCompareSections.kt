@@ -70,6 +70,7 @@ import incadent.shared.generated.resources.exchange_detail_text_suffix
 import incadent.shared.generated.resources.exchange_field_class
 import incadent.shared.generated.resources.exchange_field_creature_type
 import incadent.shared.generated.resources.exchange_field_description
+import incadent.shared.generated.resources.exchange_field_facts
 import incadent.shared.generated.resources.exchange_field_hit_points
 import incadent.shared.generated.resources.exchange_field_level
 import incadent.shared.generated.resources.exchange_field_life_state
@@ -563,6 +564,7 @@ internal fun RecordField.label(): StringResource =
         RecordField.NICKNAMES -> Res.string.exchange_field_nicknames
         RecordField.VULNERABILITIES -> Res.string.exchange_field_vulnerabilities
         RecordField.NOTES -> Res.string.exchange_field_notes
+        RecordField.FACTS -> Res.string.exchange_field_facts
         RecordField.HIT_POINTS -> Res.string.exchange_field_hit_points
         RecordField.CHARACTER_CLASS -> Res.string.exchange_field_class
         RecordField.SUBCLASS -> Res.string.exchange_field_subclass

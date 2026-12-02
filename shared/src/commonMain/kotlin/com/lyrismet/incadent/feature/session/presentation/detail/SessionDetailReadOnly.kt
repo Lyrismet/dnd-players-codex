@@ -48,7 +48,6 @@ internal fun SessionDetailEvent.writesCampaignData(): Boolean =
         SessionDetailEvent.TagAddAllSuggestionsClicked,
         SessionDetailEvent.TagDraftSubmitted,
         is SessionDetailEvent.PhraseSheet,
-        is SessionDetailEvent.SaveEntryAsPhraseClicked,
         SessionDetailEvent.MentionCreateConfirmed,
         SessionDetailEvent.DeletedMentionCreateClicked,
         is SessionDetailEvent.DeletedMentionLinked,

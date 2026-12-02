@@ -158,6 +158,18 @@ class EntitySheetInteractions(
         }
     }
 
+    fun onSpeciesFactsChanged(
+        scope: CoroutineScope,
+        speciesId: Long,
+        facts: List<String>,
+    ) {
+        scope.launch {
+            entityWriteLock.withLock {
+                speciesRepository.getById(speciesId)?.let { speciesRepository.upsert(it.copy(facts = facts)) }
+            }
+        }
+    }
+
     fun onNpcFactsChanged(
         scope: CoroutineScope,
         npcId: Long,

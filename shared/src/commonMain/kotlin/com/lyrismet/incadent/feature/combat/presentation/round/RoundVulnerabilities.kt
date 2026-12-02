@@ -60,7 +60,7 @@ internal class ShieldEditing(
         change: ShieldChange,
     ) {
         editor.withMember(memberId ?: return) { _, member ->
-            learner.writeOwn(member, change.applyTo(learner.ownShields(member)))
+            learner.change(member, change)
         }
     }
 

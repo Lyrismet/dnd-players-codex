@@ -23,6 +23,7 @@ import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
 import com.lyrismet.incadent.feature.codex.domain.repository.NpcMergeRepository
 import com.lyrismet.incadent.feature.codex.presentation.summary.damageTypeLabels
 import com.lyrismet.incadent.feature.combat.domain.forecast.SpeciesHitObservation
+import com.lyrismet.incadent.feature.combat.domain.forecast.manualHitObservations
 import com.lyrismet.incadent.feature.combat.domain.model.Combat
 import com.lyrismet.incadent.feature.combat.domain.model.CombatEventKind
 import com.lyrismet.incadent.feature.combat.domain.model.CombatSide
@@ -124,7 +125,7 @@ private class RoundDrafts(
     val naming: MutableState<NameDraft?>,
     val promotion: MutableState<PromotionDraft?>,
     val identity: MutableState<IdentityDraft?>,
-    val queue: MutableState<QueueSnapshot?>,
+    val queue: MutableState<Boolean>,
     val mark: MutableState<MarkDraft?>,
     val features: MutableState<FeaturesDraft?>,
     val shieldEdit: MutableState<ShieldEditDraft?>,
@@ -143,7 +144,7 @@ private fun rememberDrafts() =
         naming = remember { mutableStateOf(null) },
         promotion = remember { mutableStateOf(null) },
         identity = remember { mutableStateOf(null) },
-        queue = remember { mutableStateOf(null) },
+        queue = remember { mutableStateOf(false) },
         mark = remember { mutableStateOf(null) },
         features = remember { mutableStateOf(null) },
         shieldEdit = remember { mutableStateOf(null) },
@@ -256,6 +257,7 @@ class CombatRoundPresenter(
         val learner =
             VulnerabilityLearner(
                 codexRepositories.npcRepository,
+                codexRepositories.speciesRepository,
                 combatRepository,
                 undoController,
             )
@@ -294,7 +296,7 @@ class CombatRoundPresenter(
                 )
             }
         val namingSnapshot = NamingSnapshot(data.species)
-        val queueHandler = QueueHandler(editor, combatRepository, drafts.queue, undoController, drafts.selected)
+        val queueHandler = QueueHandler(editor, combatRepository, drafts.queue, drafts.selected)
         val markHandler = MarkHandler(editor, drafts.selected, drafts.mark, combatRepository)
         val shieldEditing = ShieldEditing(editor, learner, drafts.shieldEdit)
         val featuresHandler =
@@ -303,7 +305,7 @@ class CombatRoundPresenter(
                 drafts.selected,
                 drafts.features,
                 codexRepositories.npcRepository,
-                OwnFeatures(codexRepositories.npcRepository, combatRepository),
+                OwnFeatures(codexRepositories.npcRepository, codexRepositories.speciesRepository, combatRepository),
                 undoController,
             )
         val calcHandler = CalcHandler(editor, drafts.calc, learner)
@@ -461,7 +463,10 @@ private fun RoundView.render(
     sink: (CombatRoundEvent) -> Unit,
 ): CombatRoundState {
     val sources = RoleSources(data.party, data.npcs, speciesOf)
-    val seenByMember = speciesOf.mapValues { (_, species) -> data.seen[species.id].orEmpty() }
+    val seenByMember =
+        speciesOf.mapValues { (_, species) ->
+            data.seen[species.id].orEmpty() + manualHitObservations(species.hitPoints)
+        }
     val chosen = ordered.firstOrNull { it.id == drafts.selected.value }
     val hostile = ordered.hostileCount()
     val learners = speciesOf.filterKeys { id -> ordered.any { it.id == id && it.side != CombatSide.PARTY } }.keys
@@ -478,7 +483,7 @@ private fun RoundView.render(
         allClear = hostile == 0,
         rows = roundRows(current, ordered, mover?.id, drafts.selected.value, sources, seenByMember),
         queueUnnamed = current.combatants.queueStatus() == QueueStatus.Unnamed,
-        queueEditing = drafts.queue.value != null,
+        queueEditing = drafts.queue.value,
         panel = chosen?.let { panelOf(it, drafts, seenByMember, magic.stateFor(it.id)) },
         tab = drafts.tab.value,
         menuOpen = drafts.menuOpen.value,
@@ -509,7 +514,7 @@ private fun RoundView.render(
                 )
             },
         markSheet = markSheetFor(drafts.mark.value, current),
-        featuresSheet = featuresSheetFor(drafts.features.value, current, data.npcs, resistances),
+        featuresSheet = featuresSheetFor(drafts.features.value, current, data.npcs, speciesOf, resistances),
         linkSheet =
             chosen
                 ?.takeIf { drafts.identity.value?.let { d -> d.memberId == it.id && d.linkOpen } == true }

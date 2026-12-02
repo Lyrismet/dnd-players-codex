@@ -73,7 +73,6 @@ import com.lyrismet.incadent.feature.session.presentation.text.SessionTextSource
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import incadent.shared.generated.resources.Res
-import incadent.shared.generated.resources.session_detail_phrase_saved_toast
 import incadent.shared.generated.resources.session_detail_undo_deleted_entry_title
 import incadent.shared.generated.resources.session_overline_format
 import incadent.shared.generated.resources.session_text_actors_items
@@ -116,7 +115,6 @@ class SessionDetailPresenter(
             navigator,
             sessionNoteRepository,
             combatRepository,
-            phraseSnippetRepository,
             imageCompressor,
             mentionActions,
         )
@@ -257,7 +255,6 @@ class SessionDetailPresenter(
         val assignedTags = tagModel.assigned
         val tagSuggestions = tagModel.suggestions
 
-        val phraseSavedToast = stringResource(Res.string.session_detail_phrase_saved_toast)
         val mentionData = mentionEventData(mention.candidates, mention.entities, allEntries)
         val phrasePool = remember(pinnedPhrases, frequentPhrases) { phrasePool(pinnedPhrases, frequentPhrases) }
         val phraseStrip = remember(phrasePool) { phrasePool.take(PHRASE_STRIP_SIZE).map { it.toItem() } }
@@ -309,7 +306,6 @@ class SessionDetailPresenter(
                         currentNote,
                         entries,
                         undoDeletedEntryTitle,
-                        phraseSavedToast,
                         scope,
                         readOnly,
                         combatToDelete,

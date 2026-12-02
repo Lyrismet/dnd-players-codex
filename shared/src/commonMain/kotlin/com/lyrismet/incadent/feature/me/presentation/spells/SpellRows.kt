@@ -68,7 +68,7 @@ private fun SpellRow(
                 Text(
                     spell.name,
                     modifier = Modifier.weight(1f, fill = false),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
                     color = AppPalette.TextPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

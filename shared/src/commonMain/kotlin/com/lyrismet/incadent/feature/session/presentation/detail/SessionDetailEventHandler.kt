@@ -12,8 +12,6 @@ import com.lyrismet.incadent.feature.codex.presentation.summary.onEvent
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatRepository
 import com.lyrismet.incadent.feature.mention.domain.dedupeKey
 import com.lyrismet.incadent.feature.phrases.domain.phraseFragment
-import com.lyrismet.incadent.feature.phrases.domain.repository.PhraseSnippetRepository
-import com.lyrismet.incadent.feature.phrases.domain.snippetFromEntry
 import com.lyrismet.incadent.feature.phrases.presentation.PhraseSheetController
 import com.lyrismet.incadent.feature.session.domain.model.SessionEntry
 import com.lyrismet.incadent.feature.session.domain.model.SessionNote
@@ -24,7 +22,10 @@ import com.slack.circuit.runtime.Navigator
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.codex_entry_quick_add_toast_format
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.getString
@@ -54,7 +55,6 @@ internal data class EventContext(
     val currentNote: SessionNote?,
     val entries: List<SessionEntry>,
     val undoDeletedEntryTitle: String,
-    val phraseSavedToast: String,
     val scope: CoroutineScope,
     val readOnly: Boolean,
     val combatToDelete: MutableState<Long?>,
@@ -67,10 +67,11 @@ internal class SessionDetailEventHandler(
     private val navigator: Navigator,
     private val sessionNoteRepository: SessionNoteRepository,
     private val combatRepository: CombatRepository,
-    private val phraseSnippetRepository: PhraseSnippetRepository,
     private val imageCompressor: ImageCompressor,
     private val mentionActions: SessionMentionActions,
 ) {
+    private var titleBefore: String? = null
+
     // a card event that changes which card is open also forgets the chip it came from
     private fun onEntitySheet(
         event: EntitySheetEvent,
@@ -104,11 +105,13 @@ internal class SessionDetailEventHandler(
         val currentNote = context.currentNote
         val entries = context.entries
         val undoDeletedEntryTitle = context.undoDeletedEntryTitle
-        val phraseSavedToast = context.phraseSavedToast
         val scope = context.scope
         if (context.readOnly && event.writesCampaignData()) return
         when (event) {
-            SessionDetailEvent.BackClicked -> navigator.pop()
+            SessionDetailEvent.BackClicked -> {
+                endTitleEdit(currentNote, scope, fields)
+                navigator.pop()
+            }
             is SessionDetailEvent.TitleChanged -> onTitleChanged(event.title, currentNote, scope, fields.titleField)
             is SessionDetailEvent.DraftChanged ->
                 fields.composer.onDraftChanged(
@@ -128,16 +131,17 @@ internal class SessionDetailEventHandler(
             is SessionDetailEvent.EntryClicked -> {
                 fields.composer.toggleSelected(event.id)
                 // the note's action row and the title editor never show together
-                if (fields.composer.selectedEntryId.value != null) fields.titleEditing.value = false
+                if (fields.composer.selectedEntryId.value != null) endTitleEdit(currentNote, scope, fields)
             }
             SessionDetailEvent.TitleEditStarted -> {
                 fields.titleEditing.value = true
+                titleBefore = currentNote?.title
                 fields.composer.selectedEntryId.value = null
             }
-            SessionDetailEvent.TitleEditFinished -> fields.titleEditing.value = false
+            SessionDetailEvent.TitleEditFinished -> endTitleEdit(currentNote, scope, fields)
             SessionDetailEvent.OutsideTapped -> {
                 fields.composer.selectedEntryId.value = null
-                fields.titleEditing.value = false
+                endTitleEdit(currentNote, scope, fields)
             }
             is SessionDetailEvent.EditEntryClicked -> fields.composer.edit(event.id, entries)
             SessionDetailEvent.CancelEditEntryClicked -> fields.composer.cancelEdit()
@@ -169,8 +173,6 @@ internal class SessionDetailEventHandler(
                 )
             SessionDetailEvent.PhraseSheetOpened -> fields.phrases.open()
             is SessionDetailEvent.PhraseSheet -> fields.phrases.onEvent(event.event, scope)
-            is SessionDetailEvent.SaveEntryAsPhraseClicked ->
-                onSaveEntryAsPhrase(event.id, entries, phraseSavedToast, scope, fields)
             is SessionDetailEvent.DeletedMentionClicked -> fields.deleted.show(event.deleted)
             SessionDetailEvent.DeletedMentionSheetDismissed -> fields.deleted.dismiss()
             is SessionDetailEvent.DeletedMentionPickingChanged -> fields.deleted.setPicking(event.isPicking)
@@ -204,17 +206,23 @@ internal class SessionDetailEventHandler(
         }
     }
 
-    private fun onSaveEntryAsPhrase(
-        id: Long,
-        entries: List<SessionEntry>,
-        savedToast: String,
+    /** a title left without a letter or a digit goes back to the name it had when the editing began */
+    private fun endTitleEdit(
+        currentNote: SessionNote?,
         scope: CoroutineScope,
         fields: SessionDetailFields,
     ) {
-        val entry = entries.find { it.id == id } ?: return
-        fields.composer.selectedEntryId.value = null
-        scope.launch { phraseSnippetRepository.add(snippetFromEntry(entry.body)) }
-        fields.toast.value = savedToast
+        fields.titleEditing.value = false
+        val before = titleBefore?.takeIf { it.isNotBlank() } ?: return
+        titleBefore = null
+        if (fields.titleField.value?.any { it.isLetterOrDigit() } != false) return
+        fields.titleField.value = before
+        // the screen may pop right after, so the write starts at once and outlives the scope
+        currentNote?.let { note ->
+            scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                withContext(NonCancellable) { sessionNoteRepository.upsert(note.copy(title = before)) }
+            }
+        }
     }
 
     private fun onTitleChanged(

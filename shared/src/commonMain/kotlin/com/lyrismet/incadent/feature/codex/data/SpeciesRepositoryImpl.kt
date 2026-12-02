@@ -8,7 +8,9 @@ import com.lyrismet.incadent.core.coroutines.DatabaseDispatcher
 import com.lyrismet.incadent.core.identity.orNewOriginId
 import com.lyrismet.incadent.db.AppDatabase
 import com.lyrismet.incadent.domain.model.Photo
+import com.lyrismet.incadent.feature.codex.domain.grouping.decodeFacts
 import com.lyrismet.incadent.feature.codex.domain.grouping.decodeVulnerabilities
+import com.lyrismet.incadent.feature.codex.domain.grouping.encodeFacts
 import com.lyrismet.incadent.feature.codex.domain.grouping.encodeVulnerabilities
 import com.lyrismet.incadent.feature.codex.domain.model.CreatureType
 import com.lyrismet.incadent.feature.codex.domain.model.CustomCreatureType
@@ -61,6 +63,7 @@ class SpeciesRepositoryImpl(
                         entity.photo,
                         stored.photo,
                     ) { full, thumb, source -> queries.setPhoto(full, thumb, source, entity.id) }
+                    queries.setFacts(entity.facts.encodeFacts(), entity.id)
                     entity.id
                 } else {
                     insert(entity)
@@ -84,6 +87,7 @@ class SpeciesRepositoryImpl(
                 liveTypeId(species),
                 species.photo?.source,
             )
+            queries.setFacts(species.facts.encodeFacts(), species.id)
             return species.id
         }
         queries.insert(
@@ -99,7 +103,7 @@ class SpeciesRepositoryImpl(
             liveTypeId(species),
             species.photo?.source,
         )
-        return queries.lastInsertRowId().executeAsOne()
+        return queries.lastInsertRowId().executeAsOne().also { queries.setFacts(species.facts.encodeFacts(), it) }
     }
 
     override suspend fun delete(id: Long) {
@@ -164,6 +168,7 @@ class SpeciesRepositoryImpl(
         originId: String,
         customTypeId: Long?,
         customTypeName: String?,
+        facts: String,
     ) = Species(
         id,
         name,
@@ -176,6 +181,7 @@ class SpeciesRepositoryImpl(
         hitPoints?.toInt(),
         originId,
         if (customTypeId != null && customTypeName != null) CustomCreatureType(customTypeId, customTypeName) else null,
+        decodeFacts(facts),
     )
 
     // the by-id row also carries the full jpeg
@@ -193,6 +199,7 @@ class SpeciesRepositoryImpl(
         customTypeId: Long?,
         customTypeName: String?,
         photoSource: ByteArray?,
+        facts: String,
     ) = toDomain(
         id,
         name,
@@ -204,5 +211,6 @@ class SpeciesRepositoryImpl(
         originId,
         customTypeId,
         customTypeName,
+        facts,
     ).copy(photo = photoThumb?.let { Photo(it, photo, photoSource) })
 }

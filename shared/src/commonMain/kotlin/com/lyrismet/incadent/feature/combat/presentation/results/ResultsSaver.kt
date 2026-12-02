@@ -6,13 +6,13 @@ import com.lyrismet.incadent.feature.codex.domain.model.NpcLifeState
 import com.lyrismet.incadent.feature.codex.domain.model.NpcStatus
 import com.lyrismet.incadent.feature.codex.domain.repository.CharacterSheetRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
-import com.lyrismet.incadent.feature.combat.domain.forecast.SpeciesHitObservation
 import com.lyrismet.incadent.feature.combat.domain.model.Combat
 import com.lyrismet.incadent.feature.combat.domain.model.CombatOutcome
 import com.lyrismet.incadent.feature.combat.domain.model.CombatSide
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatRepository
 import com.lyrismet.incadent.feature.combat.domain.repository.HitObservationRepository
 import com.lyrismet.incadent.feature.combat.domain.results.CodexItem
+import com.lyrismet.incadent.feature.combat.domain.results.toObservations
 import com.lyrismet.incadent.feature.session.domain.model.SessionNote
 import com.lyrismet.incadent.feature.session.domain.repository.SessionNoteRepository
 import kotlinx.coroutines.flow.first
@@ -96,8 +96,8 @@ internal class ResultsSaver(
         when (item) {
             is CodexItem.HitObserved -> {
                 val draft = item.draft
-                val id = hitObservations.add(draft.speciesId, combatId, SpeciesHitObservation(draft.damage, draft.fell))
-                rollbacks += { hitObservations.remove(id) }
+                val ids = draft.toObservations().map { hitObservations.add(draft.speciesId, combatId, it) }
+                rollbacks += { ids.forEach { hitObservations.remove(it) } }
             }
             is CodexItem.MarkPartyFallen -> {
                 val before = codex.partyRepository.getById(item.partyMemberId) ?: return

@@ -18,6 +18,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -53,6 +60,8 @@ private val HANDLE_SIZE = 44.dp
 private val HANDLE_GAP = 4.dp
 private val HANDLE_BAR_WIDTH = 18.dp
 private val HANDLE_BAR_HEIGHT = 2.dp
+private val FADE_HEIGHT = 14.dp
+private val FADE_GAP = 2.dp
 
 /** numerals and labels in a fixed box sit on its middle instead of leaving room for the descent of the font */
 internal val CenteredLine =
@@ -74,9 +83,31 @@ internal fun rememberQueueDrag(rowIds: List<Long>): QueueDrag {
 
 /** the title of the queue and the way in and out of its edit */
 @Composable
-internal fun QueueHeader(state: CombatRoundState) {
+internal fun QueueHeader(
+    state: CombatRoundState,
+    onCover: (Int) -> Unit,
+) {
+    val density = LocalDensity.current
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 4.dp),
+        modifier =
+            Modifier
+                // what the header covers, with the fade and a little air, so a row scrolled under it stays clear
+                .onSizeChanged { size -> onCover(size.height + with(density) { (FADE_HEIGHT + FADE_GAP).roundToPx() }) }
+                .fillMaxWidth()
+                .drawWithCache {
+                    val fade = FADE_HEIGHT.toPx()
+                    // the rows fade out under the pinned header instead of being cut
+                    val brush =
+                        Brush.verticalGradient(
+                            listOf(AppPalette.Background, Color.Transparent),
+                            startY = size.height,
+                            endY = size.height + fade,
+                        )
+                    onDrawBehind {
+                        drawRect(AppPalette.Background)
+                        drawRect(brush, topLeft = Offset(0f, size.height), size = Size(size.width, fade))
+                    }
+                }.padding(start = 4.dp, bottom = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {

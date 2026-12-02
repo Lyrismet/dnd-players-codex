@@ -166,4 +166,41 @@ class HitForecastTest {
             )
         assertEquals(HitForecast.Estimate(max = 44, remaining = 22), forecastHits(HitForecastInput(22, marks = marks)))
     }
+
+    @Test
+    fun `a survivor and a fall bound the maximum from both sides`() {
+        val seen = listOf(SpeciesHitObservation(8, died = false), SpeciesHitObservation(14, died = true))
+        val forecast = forecastHits(HitForecastInput(0, speciesObservations = seen)) as HitForecast.Estimate
+        assertEquals(9..14, forecast.remainingRange)
+        assertEquals(12, forecast.max)
+    }
+
+    @Test
+    fun `the range shrinks as the one that asks takes damage`() {
+        val seen = listOf(SpeciesHitObservation(8, died = false), SpeciesHitObservation(14, died = true))
+        val forecast = forecastHits(HitForecastInput(11, speciesObservations = seen)) as HitForecast.Estimate
+        assertEquals(1..3, forecast.remainingRange)
+    }
+
+    @Test
+    fun `hit points typed for the species give a plain number`() {
+        val seen = manualHitObservations(12)
+        val forecast = forecastHits(HitForecastInput(5, speciesObservations = seen)) as HitForecast.Estimate
+        assertEquals(12, forecast.max)
+        assertEquals(null, forecast.remainingRange)
+    }
+
+    @Test
+    fun `the middle of the herd words is taken when the one has none`() {
+        val input = HitForecastInput(3, herdMaxes = listOf(10, 20, 30))
+        val forecast = forecastHits(input) as HitForecast.Estimate
+        assertEquals(20, forecast.max)
+        assertEquals(7..27, forecast.remainingRange)
+    }
+
+    @Test
+    fun `its own word beats the herd`() {
+        val input = HitForecastInput(10, marks = listOf(StateMark(CombatState.BLOODIED, 10)), herdMaxes = listOf(50))
+        assertEquals(HitForecast.Estimate(max = 20, remaining = 10), forecastHits(input))
+    }
 }

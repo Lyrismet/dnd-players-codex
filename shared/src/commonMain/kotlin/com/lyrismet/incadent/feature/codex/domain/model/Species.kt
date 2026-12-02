@@ -16,6 +16,8 @@ data class Species(
     val hitPoints: Int? = null,
     val originId: String = "",
     val customType: CustomCreatureType? = null,
+    // what is known of the kind, shared by every creature of it
+    val facts: List<String> = emptyList(),
 ) {
     /** the type as one value - the built-in one, the player's own or none */
     val type: SpeciesType

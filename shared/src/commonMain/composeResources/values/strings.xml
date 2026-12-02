@@ -408,8 +408,6 @@
     <string name="combat_queue_title_unnamed">ОЧЕРЕДЬ ХОДОВ · НЕ НАЗВАНА</string>
     <string name="combat_queue_edit">Изменить</string>
     <string name="combat_queue_edit_done">Готово</string>
-    <string name="combat_queue_edit_changed">Очередь изменена</string>
-    <string name="combat_queue_edit_undo">Отменить правку</string>
     <string name="combat_queue_edit_handle">Перетащить</string>
     <string name="combat_queue_edit_title">Правка очереди</string>
     <string name="combat_queue_edit_tip">Тяните за ≡ или нажмите на ?N — он получит следующий номер после названных.</string>
@@ -435,8 +433,10 @@
     <string name="combat_round_took">получил %1$d</string>
     <string name="combat_round_no_damage">урон не записан</string>
     <string name="combat_round_left">осталось ≈%1$d</string>
+    <string name="combat_round_left_range">осталось ≈%1$d–%2$d</string>
     <string name="combat_round_more_than">держится: больше %1$d</string>
     <string name="combat_round_short_left">≈%1$d</string>
+    <string name="combat_round_short_range">≈%1$d–%2$d</string>
     <string name="combat_round_short_more">&gt;%1$d</string>
     <string name="combat_round_reinforcement">подкрепление</string>
     <string name="combat_round_me">я</string>
@@ -558,6 +558,7 @@
     <string name="combat_calc_apply_enter">Введите число</string>
     <string name="combat_calc_apply_heal">Вылечить %1$d</string>
     <string name="hp_scale_estimate_approx">≈ %1$d</string>
+    <string name="hp_scale_estimate_range">≈ %1$d–%2$d</string>
     <string name="hp_scale_estimate_at_least">≥ %1$d</string>
     <string name="hp_scale_estimate_exact">= %1$d</string>
     <string name="hp_scale_estimate_exact_max">= %1$d из ≈ %2$d</string>
@@ -741,8 +742,6 @@
         <item quantity="many">%1$d сессий</item>
         <item quantity="other">%1$d сессии</item>
     </plurals>
-    <string name="session_detail_entry_save_phrase">В быстрые фразы</string>
-    <string name="session_detail_phrase_saved_toast">Добавлено в быстрые фразы</string>
     <string name="settings_phrases_title">Быстрые фразы</string>
     <string name="settings_phrases_summary_format">Своих: %1$d · частых найдено: %2$d</string>
     <string name="codex_entry_required_note">* — обязательное поле</string>
@@ -909,6 +908,7 @@
     <string name="entity_sheet_species_creature_type_label">Тип существа</string>
     <string name="entity_sheet_species_hp_label">Хиты</string>
     <string name="entity_sheet_species_vulnerabilities_title">Сопротивления и уязвимости</string>
+    <string name="entity_sheet_species_facts_empty">Пока ничего не известно. Удерживайте, чтобы добавить</string>
     <string name="entity_sheet_species_vulnerabilities_empty">Сопротивлений и уязвимостей пока не замечено. Удерживайте, чтобы отметить</string>
     <string name="entity_sheet_species_vulnerabilities_done">Готово</string>
     <string name="entity_sheet_species_vulnerabilities_hint">Нажмите на тип, чтобы выбрать состояние</string>
@@ -1319,6 +1319,7 @@
     <string name="exchange_field_status">Статус</string>
     <string name="exchange_field_race">Раса</string>
     <string name="exchange_field_nicknames">Прозвища</string>
+    <string name="exchange_field_facts">Сведения</string>
     <string name="exchange_field_vulnerabilities">Уязвимости</string>
     <string name="exchange_field_notes">Заметки</string>
     <string name="exchange_field_hit_points">Хиты</string>

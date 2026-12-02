@@ -12,7 +12,8 @@ CREATE TABLE species (
     campaign_id TEXT NOT NULL REFERENCES campaign(id) ON DELETE CASCADE,
     origin_id TEXT NOT NULL DEFAULT '',
     custom_type_id INTEGER REFERENCES creature_type(id) ON DELETE SET NULL,
-    photo_source BLOB
+    photo_source BLOB,
+    facts TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX species_campaign_id ON species(campaign_id);
@@ -21,12 +22,12 @@ CREATE INDEX species_custom_type_id ON species(custom_type_id);
 
 -- list queries leave the full jpeg out, a row carries only its thumbnail
 selectAll:
-SELECT s.id, s.name, s.creature_type, s.vulnerabilities, s.notes, s.hit_points, s.photo_thumb, s.origin_id, s.custom_type_id, t.name AS custom_type_name
+SELECT s.id, s.name, s.creature_type, s.vulnerabilities, s.notes, s.hit_points, s.photo_thumb, s.origin_id, s.custom_type_id, t.name AS custom_type_name, s.facts
 FROM species s LEFT JOIN creature_type t ON t.id = s.custom_type_id
 WHERE s.campaign_id = ? ORDER BY s.name;
 
 selectById:
-SELECT s.id, s.name, s.creature_type, s.vulnerabilities, s.notes, s.hit_points, s.photo_thumb, s.photo, s.origin_id, s.custom_type_id, t.name AS custom_type_name, s.photo_source
+SELECT s.id, s.name, s.creature_type, s.vulnerabilities, s.notes, s.hit_points, s.photo_thumb, s.photo, s.origin_id, s.custom_type_id, t.name AS custom_type_name, s.photo_source, s.facts
 FROM species s LEFT JOIN creature_type t ON t.id = s.custom_type_id
 WHERE s.id = ?;
 
@@ -50,6 +51,10 @@ updateImported:
 UPDATE species
 SET name = ?, creature_type = ?, custom_type_id = ?, vulnerabilities = ?, notes = ?, hit_points = COALESCE(?, hit_points)
 WHERE id = ?;
+
+-- the facts a fight or the player knows of the kind, written apart so the other writes leave them be
+setFacts:
+UPDATE species SET facts = ? WHERE id = ?;
 
 setPhoto:
 UPDATE species SET photo = ?, photo_thumb = ?, photo_source = ? WHERE id = ?;

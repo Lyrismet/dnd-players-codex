@@ -288,10 +288,6 @@ sealed interface SessionDetailEvent : CircuitUiEvent {
         val event: PhraseSheetEvent,
     ) : SessionDetailEvent
 
-    data class SaveEntryAsPhraseClicked(
-        val id: Long,
-    ) : SessionDetailEvent
-
     /** a species chip was tapped, its card then shows and changes the count of that very chip */
     data class SpeciesChipClicked(
         val entryId: Long,

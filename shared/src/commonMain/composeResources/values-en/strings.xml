@@ -392,8 +392,6 @@
     <string name="combat_queue_title_unnamed">TURN ORDER · NOT NAMED</string>
     <string name="combat_queue_edit">Edit</string>
     <string name="combat_queue_edit_done">Done</string>
-    <string name="combat_queue_edit_changed">Order changed</string>
-    <string name="combat_queue_edit_undo">Undo the edit</string>
     <string name="combat_queue_edit_handle">Drag</string>
     <string name="combat_queue_edit_title">Editing the order</string>
     <string name="combat_queue_edit_tip">Drag by ≡ or tap a ?N — it gets the next number after the named ones.</string>
@@ -419,8 +417,10 @@
     <string name="combat_round_took">took %1$d</string>
     <string name="combat_round_no_damage">no damage noted</string>
     <string name="combat_round_left">≈%1$d left</string>
+    <string name="combat_round_left_range">≈%1$d–%2$d left</string>
     <string name="combat_round_more_than">holding: more than %1$d</string>
     <string name="combat_round_short_left">≈%1$d</string>
+    <string name="combat_round_short_range">≈%1$d–%2$d</string>
     <string name="combat_round_short_more">&gt;%1$d</string>
     <string name="combat_round_reinforcement">reinforcement</string>
     <string name="combat_round_me">me</string>
@@ -542,6 +542,7 @@
     <string name="combat_calc_apply_enter">Enter a number</string>
     <string name="combat_calc_apply_heal">Heal %1$d</string>
     <string name="hp_scale_estimate_approx">≈ %1$d</string>
+    <string name="hp_scale_estimate_range">≈ %1$d–%2$d</string>
     <string name="hp_scale_estimate_at_least">≥ %1$d</string>
     <string name="hp_scale_estimate_exact">= %1$d</string>
     <string name="hp_scale_estimate_exact_max">= %1$d of ≈ %2$d</string>
@@ -721,8 +722,6 @@
         <item quantity="one">%1$d session</item>
         <item quantity="other">%1$d sessions</item>
     </plurals>
-    <string name="session_detail_entry_save_phrase">Save as quick phrase</string>
-    <string name="session_detail_phrase_saved_toast">Added to quick phrases</string>
     <string name="settings_phrases_title">Quick phrases</string>
     <string name="settings_phrases_summary_format">Mine: %1$d · frequent found: %2$d</string>
     <string name="codex_entry_required_note">* — required field</string>
@@ -881,6 +880,7 @@
     <string name="entity_sheet_species_creature_type_label">Creature type</string>
     <string name="entity_sheet_species_hp_label">Hit points</string>
     <string name="entity_sheet_species_vulnerabilities_title">Resistances and vulnerabilities</string>
+    <string name="entity_sheet_species_facts_empty">Nothing known yet. Hold to add</string>
     <string name="entity_sheet_species_vulnerabilities_empty">No resistances or vulnerabilities noticed yet. Hold to mark them</string>
     <string name="entity_sheet_species_vulnerabilities_done">Done</string>
     <string name="entity_sheet_species_vulnerabilities_hint">Tap a type to pick its state</string>
@@ -1279,6 +1279,7 @@
     <string name="exchange_field_status">Status</string>
     <string name="exchange_field_race">Race</string>
     <string name="exchange_field_nicknames">Nicknames</string>
+    <string name="exchange_field_facts">Known facts</string>
     <string name="exchange_field_vulnerabilities">Vulnerabilities</string>
     <string name="exchange_field_notes">Notes</string>
     <string name="exchange_field_hit_points">Hit points</string>

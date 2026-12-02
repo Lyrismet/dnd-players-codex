@@ -67,7 +67,6 @@ import incadent.shared.generated.resources.action_edit
 import incadent.shared.generated.resources.auto_mention_dismiss
 import incadent.shared.generated.resources.auto_mention_link
 import incadent.shared.generated.resources.auto_mention_matches
-import incadent.shared.generated.resources.session_detail_entry_save_phrase
 import incadent.shared.generated.resources.session_entry_edited_label
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
@@ -93,7 +92,6 @@ internal fun SessionEntryRow(
     isHighlighted: Boolean,
     onClick: () -> Unit,
     onEditClick: () -> Unit,
-    onSavePhraseClick: () -> Unit,
     onDeleteClick: () -> Unit,
     onMentionClick: (EntityRef) -> Unit,
     mentionActions: EntryMentionActions,
@@ -151,7 +149,6 @@ internal fun SessionEntryRow(
                 EntryActions(
                     visible = isSelected,
                     onEditClick = onEditClick,
-                    onSavePhraseClick = onSavePhraseClick,
                     onDeleteClick = { isRemoving = true },
                 )
             }
@@ -163,7 +160,6 @@ internal fun SessionEntryRow(
 private fun EntryActions(
     visible: Boolean,
     onEditClick: () -> Unit,
-    onSavePhraseClick: () -> Unit,
     onDeleteClick: () -> Unit,
 ) {
     val transition = remember { MutableTransitionState(false) }
@@ -176,7 +172,7 @@ private fun EntryActions(
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut(),
         ) {
-            EntryActionButtons(onEditClick, onSavePhraseClick, onDeleteClick)
+            EntryActionButtons(onEditClick, onDeleteClick)
         }
     }
 }
@@ -184,7 +180,6 @@ private fun EntryActions(
 @Composable
 private fun EntryActionButtons(
     onEditClick: () -> Unit,
-    onSavePhraseClick: () -> Unit,
     onDeleteClick: () -> Unit,
 ) {
     FlowRow(
@@ -199,14 +194,6 @@ private fun EntryActionButtons(
             leading = { color ->
                 Icon(AppIcons.Edit, contentDescription = null, tint = color, modifier = Modifier.size(14.dp))
             },
-        )
-        AppButton(
-            text = stringResource(Res.string.session_detail_entry_save_phrase),
-            onClick = onSavePhraseClick,
-            tone = ButtonTone.Neutral,
-            size = ButtonSize.Medium,
-            contentColor = AppPalette.TextMuted,
-            leading = { color -> Text("★", fontSize = AppFontSize.Small, color = color) },
         )
         AppButton(
             text = stringResource(Res.string.action_delete),

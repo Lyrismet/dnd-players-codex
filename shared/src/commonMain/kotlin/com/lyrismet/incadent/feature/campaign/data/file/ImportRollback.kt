@@ -183,15 +183,16 @@ internal class ImportRollback(
     ) {
         when (record) {
             is FileRecord.Species ->
-                database.speciesQueries.updateImported(
-                    record.name,
-                    record.creatureType,
-                    database.creatureTypeIdIn(campaignId, record.customType),
-                    record.vulnerabilities,
-                    record.notes,
-                    record.hitPoints?.toLong(),
-                    record.id,
-                )
+                database.speciesQueries
+                    .updateImported(
+                        record.name,
+                        record.creatureType,
+                        database.creatureTypeIdIn(campaignId, record.customType),
+                        record.vulnerabilities,
+                        record.notes,
+                        record.hitPoints?.toLong(),
+                        record.id,
+                    ).also { database.speciesQueries.setFacts(record.facts, record.id) }
             is FileRecord.Place ->
                 database.locationQueries.update(
                     record.name,
@@ -200,7 +201,7 @@ internal class ImportRollback(
                     record.id,
                 )
             is FileRecord.Npc -> {
-                database.npcQueries.update(
+                database.npcQueries.updateWithFacts(
                     record.name,
                     record.status,
                     record.description,
@@ -211,6 +212,7 @@ internal class ImportRollback(
                     record.nicknames,
                     record.speciesId,
                     record.vulnerabilities,
+                    record.facts,
                     record.id,
                 )
                 database.npcLocationQueries.deleteByNpc(record.id)

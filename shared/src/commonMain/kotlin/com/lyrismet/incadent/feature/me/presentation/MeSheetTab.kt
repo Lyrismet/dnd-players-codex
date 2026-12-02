@@ -21,13 +21,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppPalette
@@ -137,11 +140,13 @@ private fun MeSheetTab(
     val sheet = character.sheet
     val items = remember(sheet) { sheetItems(sheet) }
     val scope = rememberCoroutineScope()
+    var chipsHeight by remember { mutableIntStateOf(0) }
     val firstStrip = items.indexOfFirst { it is SheetItem.Strip }
     // the chip of the strip at the top of the screen is lit
-    val active by remember(items) {
+    val shift = if (character.vitals.isDown) 1 else 0
+    val active by remember(items, shift) {
         derivedStateOf {
-            val top = listState.firstVisibleItemIndex.coerceAtLeast(firstStrip)
+            val top = (listState.firstVisibleItemIndex - shift).coerceAtLeast(firstStrip)
             (items.getOrNull(top) as? SheetItem.Strip)?.strip?.ability ?: Ability.STRENGTH
         }
     }
@@ -162,9 +167,16 @@ private fun MeSheetTab(
             when (part) {
                 SheetItem.Chips ->
                     stickyHeader(key = "chips") {
-                        MeAbilityChips(character, onEvent, active) { ability ->
-                            val target = items.indexOfFirst { it is SheetItem.Strip && it.strip.ability == ability }
-                            if (target >= 0) scope.launch { listState.animateScrollToItem(target + 1) }
+                        Box(Modifier.onSizeChanged { size -> chipsHeight = size.height }) {
+                            MeAbilityChips(character, onEvent, active) { ability ->
+                                val target = items.indexOfFirst { it is SheetItem.Strip && it.strip.ability == ability }
+                                // the sticky chips cover the top of the list, so the strip stops right under them
+                                if (target >=
+                                    0
+                                ) {
+                                    scope.launch { listState.animateScrollToItem(target + shift, -chipsHeight) }
+                                }
+                            }
                         }
                     }
                 else -> item(key = itemKey(part, index)) { SheetPart(part, character, onEvent) }

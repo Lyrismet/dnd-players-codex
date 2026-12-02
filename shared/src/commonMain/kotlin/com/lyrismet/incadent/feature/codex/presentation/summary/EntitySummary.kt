@@ -173,6 +173,7 @@ private fun buildSpeciesSummary(
                 hasPortraitSlot = true,
             ),
         vulnerabilities = species.vulnerabilities,
+        facts = species.facts,
         relatedNotes = relatedNotes,
         seenInSessions = relatedNotes.size,
         hitPoints = species.hitPoints,
