@@ -23,6 +23,7 @@ import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
 import com.lyrismet.incadent.feature.codex.domain.repository.NpcMergeRepository
 import com.lyrismet.incadent.feature.codex.presentation.summary.damageTypeLabels
 import com.lyrismet.incadent.feature.combat.domain.forecast.SpeciesHitObservation
+import com.lyrismet.incadent.feature.combat.domain.forecast.manualHitObservations
 import com.lyrismet.incadent.feature.combat.domain.model.Combat
 import com.lyrismet.incadent.feature.combat.domain.model.CombatEventKind
 import com.lyrismet.incadent.feature.combat.domain.model.CombatSide
@@ -124,7 +125,7 @@ private class RoundDrafts(
     val naming: MutableState<NameDraft?>,
     val promotion: MutableState<PromotionDraft?>,
     val identity: MutableState<IdentityDraft?>,
-    val queue: MutableState<QueueSnapshot?>,
+    val queue: MutableState<Boolean>,
     val mark: MutableState<MarkDraft?>,
     val features: MutableState<FeaturesDraft?>,
     val shieldEdit: MutableState<ShieldEditDraft?>,
@@ -143,7 +144,7 @@ private fun rememberDrafts() =
         naming = remember { mutableStateOf(null) },
         promotion = remember { mutableStateOf(null) },
         identity = remember { mutableStateOf(null) },
-        queue = remember { mutableStateOf(null) },
+        queue = remember { mutableStateOf(false) },
         mark = remember { mutableStateOf(null) },
         features = remember { mutableStateOf(null) },
         shieldEdit = remember { mutableStateOf(null) },
@@ -462,7 +463,10 @@ private fun RoundView.render(
     sink: (CombatRoundEvent) -> Unit,
 ): CombatRoundState {
     val sources = RoleSources(data.party, data.npcs, speciesOf)
-    val seenByMember = speciesOf.mapValues { (_, species) -> data.seen[species.id].orEmpty() }
+    val seenByMember =
+        speciesOf.mapValues { (_, species) ->
+            data.seen[species.id].orEmpty() + manualHitObservations(species.hitPoints)
+        }
     val chosen = ordered.firstOrNull { it.id == drafts.selected.value }
     val hostile = ordered.hostileCount()
     val learners = speciesOf.filterKeys { id -> ordered.any { it.id == id && it.side != CombatSide.PARTY } }.keys
@@ -479,7 +483,7 @@ private fun RoundView.render(
         allClear = hostile == 0,
         rows = roundRows(current, ordered, mover?.id, drafts.selected.value, sources, seenByMember),
         queueUnnamed = current.combatants.queueStatus() == QueueStatus.Unnamed,
-        queueEditing = drafts.queue.value != null,
+        queueEditing = drafts.queue.value,
         panel = chosen?.let { panelOf(it, drafts, seenByMember, magic.stateFor(it.id)) },
         tab = drafts.tab.value,
         menuOpen = drafts.menuOpen.value,

@@ -1,6 +1,5 @@
 package com.lyrismet.incadent.feature.combat.domain.round
 
-import com.lyrismet.incadent.feature.combat.domain.forecast.ledgerOf
 import com.lyrismet.incadent.feature.combat.domain.model.Combat
 import com.lyrismet.incadent.feature.combat.domain.model.CombatCondition
 import com.lyrismet.incadent.feature.combat.domain.model.CombatEvent
@@ -79,17 +78,14 @@ class RoundActions(
         combat: Combat,
         member: Combatant,
     ) {
-        val max = guessedMax(combat, member)
         repository.updateCombatant(
             member.copy(
                 state = CombatState.DOWN,
                 deathSuccesses = 0,
                 deathFailures = 0,
-                hpCurrent = if (member.isTracked() || max != null) 0 else null,
-                hpMax = member.hpMax ?: max,
+                hpCurrent = if (member.isTracked()) 0 else null,
             ),
         )
-        if (max != null) shareMax(combat, member, max)
         combat.tell(CombatEventKind.DOWN, member.id)
         val actor = combat.combatants.inTurnOrder().getOrNull(combat.turn)
         if (actor?.id == member.id &&
@@ -97,35 +93,6 @@ class RoundActions(
         ) {
             next(combat.withState(member, CombatState.DOWN), emptySet())
         }
-    }
-
-    /** the damage a guessed enemy took before it fell is its maximum, none while nothing was dealt */
-    private fun guessedMax(
-        combat: Combat,
-        member: Combatant,
-    ): Int? =
-        combat
-            .ledgerOf(member.id)
-            .net
-            .takeIf { !member.isTracked() && member.side != CombatSide.PARTY && member.speciesId != null && it > 0 }
-
-    /** the others of its species are the same kind, so their hit points are known from now on */
-    private suspend fun shareMax(
-        combat: Combat,
-        fallen: Combatant,
-        max: Int,
-    ) {
-        combat.combatants
-            .filter {
-                it.id != fallen.id &&
-                    it.speciesId == fallen.speciesId &&
-                    !it.isTracked() &&
-                    !it.isDown() &&
-                    it.side != CombatSide.PARTY
-            }.forEach { other ->
-                val left = (max - combat.ledgerOf(other.id).net).coerceIn(1, max)
-                repository.updateCombatant(other.copy(hpMax = max, hpCurrent = left))
-            }
     }
 
     suspend fun standUp(

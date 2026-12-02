@@ -22,7 +22,10 @@ import com.slack.circuit.runtime.Navigator
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.codex_entry_quick_add_toast_format
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.getString
@@ -214,7 +217,12 @@ internal class SessionDetailEventHandler(
         titleBefore = null
         if (fields.titleField.value?.any { it.isLetterOrDigit() } != false) return
         fields.titleField.value = before
-        currentNote?.let { note -> scope.launch { sessionNoteRepository.upsert(note.copy(title = before)) } }
+        // the screen may pop right after, so the write starts at once and outlives the scope
+        currentNote?.let { note ->
+            scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                withContext(NonCancellable) { sessionNoteRepository.upsert(note.copy(title = before)) }
+            }
+        }
     }
 
     private fun onTitleChanged(

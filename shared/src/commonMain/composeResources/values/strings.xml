@@ -433,8 +433,10 @@
     <string name="combat_round_took">получил %1$d</string>
     <string name="combat_round_no_damage">урон не записан</string>
     <string name="combat_round_left">осталось ≈%1$d</string>
+    <string name="combat_round_left_range">осталось ≈%1$d–%2$d</string>
     <string name="combat_round_more_than">держится: больше %1$d</string>
     <string name="combat_round_short_left">≈%1$d</string>
+    <string name="combat_round_short_range">≈%1$d–%2$d</string>
     <string name="combat_round_short_more">&gt;%1$d</string>
     <string name="combat_round_reinforcement">подкрепление</string>
     <string name="combat_round_me">я</string>
@@ -556,6 +558,7 @@
     <string name="combat_calc_apply_enter">Введите число</string>
     <string name="combat_calc_apply_heal">Вылечить %1$d</string>
     <string name="hp_scale_estimate_approx">≈ %1$d</string>
+    <string name="hp_scale_estimate_range">≈ %1$d–%2$d</string>
     <string name="hp_scale_estimate_at_least">≥ %1$d</string>
     <string name="hp_scale_estimate_exact">= %1$d</string>
     <string name="hp_scale_estimate_exact_max">= %1$d из ≈ %2$d</string>

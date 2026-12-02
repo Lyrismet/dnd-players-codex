@@ -6,11 +6,13 @@ import com.lyrismet.incadent.feature.combat.domain.forecast.HitLedger
 import com.lyrismet.incadent.feature.combat.domain.forecast.SpeciesHitObservation
 import com.lyrismet.incadent.feature.combat.domain.forecast.forecastHits
 import com.lyrismet.incadent.feature.combat.domain.forecast.ledgerOf
+import com.lyrismet.incadent.feature.combat.domain.forecast.markMax
 import com.lyrismet.incadent.feature.combat.domain.model.Combat
 import com.lyrismet.incadent.feature.combat.domain.model.CombatEventKind
 import com.lyrismet.incadent.feature.combat.domain.model.CombatSide
 import com.lyrismet.incadent.feature.combat.domain.model.CombatState
 import com.lyrismet.incadent.feature.combat.domain.model.Combatant
+import com.lyrismet.incadent.feature.combat.domain.results.hitObservationsOf
 
 fun Combat.damageTaken(member: Combatant): Int = ledgerOf(member.id).damage
 
@@ -46,15 +48,26 @@ private fun Combat.exactExpectation(member: Combatant): ExactExpectation? {
 fun Combat.forecast(
     member: Combatant,
     seen: List<SpeciesHitObservation> = emptyList(),
-): HitForecast = forecastOf(member, ledgerOf(member.id), seen)
+): HitForecast {
+    val kind = member.speciesId
+    val fought = kind?.let { hitObservationsOf(this, it, member.id) }.orEmpty()
+    return forecastOf(member, ledgerOf(member.id), seen + fought, herdMaxes(member))
+}
+
+/** what the words and typed hit points of the others of its kind in this fight say about its maximum */
+private fun Combat.herdMaxes(member: Combatant): List<Int> =
+    combatants
+        .filter { it.id != member.id && it.speciesId == member.speciesId && it.side == CombatSide.ENEMY }
+        .mapNotNull { other -> other.hpMax ?: markMax(ledgerOf(other.id).marks) }
 
 private fun forecastOf(
     member: Combatant,
     ledger: HitLedger,
     seen: List<SpeciesHitObservation> = emptyList(),
+    herd: List<Int> = emptyList(),
 ): HitForecast =
     if (member.side == CombatSide.PARTY || member.isTracked() || member.isDown()) {
         HitForecast.Unknown
     } else {
-        forecastHits(HitForecastInput(ledger.damage, ledger.marks, seen, ledger.healed, ledger.exact))
+        forecastHits(HitForecastInput(ledger.damage, ledger.marks, seen, ledger.healed, ledger.exact, herd))
     }

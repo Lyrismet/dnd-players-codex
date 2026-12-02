@@ -109,8 +109,10 @@ internal fun keepQueueScroll(
 ): QueueScroll {
     val scroll = remember(listState) { QueueScroll(listState) }
     val current = state.rows.indexOfFirst { it.current }
-    LaunchedEffect(state.rows.getOrNull(current)?.id, state.round, state.queueEditing, focusTick) {
-        if (current >= 0 && !state.queueEditing && !drag.settling) scroll.toRow(current)
+    LaunchedEffect(state.rows.getOrNull(current)?.id, state.round, state.queueEditing, focusTick, scroll.headerHeight) {
+        // the header reports its height after the first layout, scrolling before that puts the row under it
+        val ready = scroll.headerHeight > 0 && !state.queueEditing && !drag.settling
+        if (current >= 0 && ready) scroll.toRow(current)
     }
     LaunchedEffect(drag.draggedId, drag.settling) {
         if (drag.draggedId == null && !drag.settling) scroll.restore()

@@ -6,24 +6,17 @@ import com.lyrismet.incadent.feature.combat.domain.repository.CombatRepository
 import com.lyrismet.incadent.feature.combat.domain.round.inTurnOrder
 import com.lyrismet.incadent.feature.combat.domain.round.movedInQueue
 import com.lyrismet.incadent.feature.combat.domain.round.pinnedInQueue
-import com.lyrismet.incadent.feature.combat.domain.round.queueOrders
-
-/** the queue as it was when the edit began, marks that the edit is on */
-internal data class QueueSnapshot(
-    val orders: Map<Long, Int?>,
-    val turn: Int,
-)
 
 /** the edit of the queue in a fight: the drags, the pins, the pins and the pass of the turn */
 internal class QueueHandler(
     private val editor: RoundEditor,
     private val repository: CombatRepository,
-    private val editing: MutableState<QueueSnapshot?>,
+    private val editing: MutableState<Boolean>,
     private val selected: MutableState<Long?>,
 ) {
     fun onEvent(event: CombatRoundEvent.QueueEvent) {
         when (event) {
-            CombatRoundEvent.QueueEditStarted -> editor.edit { begin(it) }
+            CombatRoundEvent.QueueEditStarted -> begin()
             CombatRoundEvent.QueueEditFinished -> finish()
             is CombatRoundEvent.QueueMoved ->
                 editor.edit { combat ->
@@ -38,8 +31,8 @@ internal class QueueHandler(
         }
     }
 
-    private fun begin(combat: Combat) {
-        editing.value = QueueSnapshot(combat.combatants.queueOrders(), combat.turn)
+    private fun begin() {
+        editing.value = true
     }
 
     private suspend fun tapped(
@@ -48,7 +41,7 @@ internal class QueueHandler(
     ) {
         val member = combat.combatants.firstOrNull { it.id == id } ?: return
         when {
-            editing.value == null -> if (member.turnOrder == null) begin(combat)
+            !editing.value -> if (member.turnOrder == null) begin()
             member.turnOrder == null -> write(combat, combat.combatants.pinnedInQueue(id), combat.turn)
             else -> {
                 // the turn passes to the participant, the round and the time stay
@@ -68,6 +61,6 @@ internal class QueueHandler(
     }
 
     private fun finish() {
-        editing.value = null
+        editing.value = false
     }
 }

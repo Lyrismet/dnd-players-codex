@@ -143,9 +143,10 @@ private fun MeSheetTab(
     var chipsHeight by remember { mutableIntStateOf(0) }
     val firstStrip = items.indexOfFirst { it is SheetItem.Strip }
     // the chip of the strip at the top of the screen is lit
-    val active by remember(items) {
+    val shift = if (character.vitals.isDown) 1 else 0
+    val active by remember(items, shift) {
         derivedStateOf {
-            val top = listState.firstVisibleItemIndex.coerceAtLeast(firstStrip)
+            val top = (listState.firstVisibleItemIndex - shift).coerceAtLeast(firstStrip)
             (items.getOrNull(top) as? SheetItem.Strip)?.strip?.ability ?: Ability.STRENGTH
         }
     }
@@ -169,7 +170,6 @@ private fun MeSheetTab(
                         Box(Modifier.onSizeChanged { size -> chipsHeight = size.height }) {
                             MeAbilityChips(character, onEvent, active) { ability ->
                                 val target = items.indexOfFirst { it is SheetItem.Strip && it.strip.ability == ability }
-                                val shift = if (character.vitals.isDown) 1 else 0
                                 // the sticky chips cover the top of the list, so the strip stops right under them
                                 if (target >=
                                     0

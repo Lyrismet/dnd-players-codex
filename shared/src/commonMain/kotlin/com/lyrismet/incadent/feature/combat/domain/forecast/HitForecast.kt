@@ -30,7 +30,13 @@ data class HitForecastInput(
     val speciesObservations: List<SpeciesHitObservation> = emptyList(),
     val healed: Int = 0,
     val exact: ExactMark? = null,
+    /** the maximums the others of its kind in this fight point to, from their words and typed hit points */
+    val herdMaxes: List<Int> = emptyList(),
 )
+
+/** hit points typed by hand for a species are a maximum known to the point */
+fun manualHitObservations(hitPoints: Int?): List<SpeciesHitObservation> =
+    hitPoints?.let { listOf(SpeciesHitObservation(it, true), SpeciesHitObservation(it - 1, false)) }.orEmpty()
 
 /** where an estimate comes from, the scale the player moved or what earlier fights taught about the species */
 enum class ForecastSource { SCALE, SPECIES }
@@ -47,6 +53,8 @@ sealed interface HitForecast {
         val max: Int,
         val remaining: Int,
         val source: ForecastSource = ForecastSource.SCALE,
+        /** the left that fits the facts so far, none when the facts pin the number down */
+        val remainingRange: IntRange? = null,
     ) : HitForecast
 
     /** typed by the player and moved on by the damage and healing told since, [max] is what the typing added up to */
@@ -74,8 +82,9 @@ private fun estimateFromFacts(input: HitForecastInput): HitForecast {
     val taken = netDamage(input.damageTaken, input.healed)
     val survivedAfter = input.speciesObservations.filter { !it.died }.maxOfOrNull { it.damage } ?: 0
     val floor = maxOf(taken, survivedAfter)
-    val marked = markEstimate(input.marks)
-    val estimate = marked ?: speciesEstimate(input.speciesObservations)
+    val marked = markMax(input.marks)
+    val kind = if (marked == null) kindEstimate(input, floor) else null
+    val estimate = marked ?: kind?.max
     val source = if (marked != null) ForecastSource.SCALE else ForecastSource.SPECIES
     return when {
         estimate != null && estimate > floor ->
@@ -83,9 +92,37 @@ private fun estimateFromFacts(input: HitForecastInput): HitForecast {
                 estimate,
                 (estimate - taken).coerceAtLeast(0),
                 source,
+                kind?.range?.let { (it.first - taken).coerceAtLeast(1)..(it.last - taken).coerceAtLeast(1) },
             )
         floor > 0 -> HitForecast.AtLeast(floor)
         else -> HitForecast.Unknown
+    }
+}
+
+private class KindEstimate(
+    val max: Int,
+    val range: IntRange?,
+)
+
+/** the maximum from the others of the kind, the facts bound it from both sides, then the herd, then the old deaths */
+private fun kindEstimate(
+    input: HitForecastInput,
+    floor: Int,
+): KindEstimate? {
+    val fell = input.speciesObservations.filter { it.died }.map { it.damage }
+    val high = fell.minOrNull()
+    val survived = input.speciesObservations.any { !it.died }
+    val herd = input.herdMaxes.filter { it > floor }.sorted()
+    return when {
+        survived && high != null && floor + 1 <= high ->
+            KindEstimate((floor + 1 + high + 1) / 2, (floor + 1..high).takeIf { it.first < it.last })
+        herd.isNotEmpty() ->
+            KindEstimate(
+                herd[herd.size / 2],
+                (herd.first()..herd.last()).takeIf { it.first < it.last },
+            )
+        fell.isNotEmpty() -> KindEstimate(fell.average().roundToInt(), null)
+        else -> null
     }
 }
 
@@ -108,7 +145,7 @@ private fun exactRemaining(input: HitForecastInput): Int? {
     }
 }
 
-private fun markEstimate(marks: List<StateMark>): Int? {
+internal fun markMax(marks: List<StateMark>): Int? {
     val mark =
         marks.lastOrNull {
             (it.permille != null || it.state in MARK_MAX_PER_DAMAGE) &&
@@ -130,11 +167,3 @@ private fun maxPerDamage(mark: StateMark): Double? =
         mark.permille >= FULL_PERMILLE -> null
         else -> 1.0 / (1.0 - mark.permille / FULL_PERMILLE)
     }
-
-private fun speciesEstimate(observations: List<SpeciesHitObservation>): Int? =
-    observations
-        .filter { it.died }
-        .map { it.damage }
-        .takeIf { it.isNotEmpty() }
-        ?.average()
-        ?.roundToInt()
