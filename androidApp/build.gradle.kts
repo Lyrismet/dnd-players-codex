@@ -21,6 +21,9 @@ kotlin {
     }
 }
 
+// -PincadentSync builds the app of the sync branch, installed next to the store app with its own database
+val syncBuild = providers.gradleProperty("incadentSync").isPresent
+
 fun versionCodeOf(versionName: String): Int {
     val (major, minor, patch, revision) = versionName.split(".").map { it.toIntOrNull() ?: 0 } + listOf(0, 0, 0, 0)
     return major * 1_000_000 + minor * 10_000 + patch * 100 + revision
@@ -62,6 +65,11 @@ android {
         versionName = "0.9.2.0"
         // 0.8 -> 80000, 1.2.3 -> 1020300, 0.9.0.1 -> 90001, so every new versionName installs over the one before it
         versionCode = versionCodeOf(versionName.orEmpty())
+        if (syncBuild) {
+            applicationIdSuffix = ".sync"
+            versionNameSuffix = "-sync"
+        }
+        manifestPlaceholders["appLabel"] = if (syncBuild) "Incadent Sync" else "@string/app_name"
     }
     // the release key comes from the environment, a build without it is simply unsigned
     val signingStoreFile = System.getenv("SIGNING_STORE_FILE")
