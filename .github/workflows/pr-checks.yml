@@ -2,13 +2,22 @@ name: PR Checks
 
 on:
   pull_request:
-    branches: [master]
+    branches: [master, sync]
 
 concurrency:
   group: pr-checks-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  base-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sync steps go to the sync branch
+        if: github.base_ref == 'master' && startsWith(github.head_ref, 'sync-')
+        run: |
+          echo "A sync-* step branch must target sync, not master: gh pr edit --base sync" >&2
+          exit 1
+
   lint:
     runs-on: ubuntu-latest
     steps:

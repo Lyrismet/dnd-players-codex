@@ -133,6 +133,7 @@ No more than 1 line, concise, and only where the code actually needs explaining 
 ## Git commits
 - Never create git commits (`git commit`). Prepare and stage changes, but leave committing to the user.
 - Exception: committing is allowed when resolving merge conflicts (e.g. merging master into a feature branch).
+- Exception: a `/step` whose base branch is `sync` commits on its own `sync-*` step branch, pushes it and opens a PR into `sync` (see `.claude/commands/step.md`). Never merge a PR and never push to `sync` directly, only the owner merges.
 
 ## Mandatory Post-Edit Verification Workflow
 After making any code changes or writing new files, you must automatically and sequentially execute these validation commands in the terminal:
