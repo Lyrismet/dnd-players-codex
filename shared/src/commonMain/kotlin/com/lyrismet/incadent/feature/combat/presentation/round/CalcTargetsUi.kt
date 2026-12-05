@@ -1,7 +1,6 @@
 package com.lyrismet.incadent.feature.combat.presentation.round
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -174,17 +173,14 @@ private fun TargetChips(
                             shape = AppShapes.Control,
                             background = tint.copy(alpha = 0.12f),
                             border = if (target.selected) tint else tint.copy(alpha = 0.45f),
+                            onClick = { emit(CalcEvent.TargetToggled(target.id)) },
                         ).defaultMinSize(minHeight = 44.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
                     modifier =
                         Modifier
-                            .clickable {
-                                emit(
-                                    CalcEvent.TargetToggled(target.id),
-                                )
-                            }.padding(start = 12.dp, end = 10.dp),
+                            .padding(start = 12.dp, end = 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -225,13 +221,14 @@ private fun TargetRow(
                         shape = AppShapes.Control,
                         background = tint.copy(alpha = 0.12f),
                         border = if (target.selected) tint else tint.copy(alpha = 0.45f),
+                        onClick = { emit(CalcEvent.TargetToggled(target.id)) },
                     ).defaultMinSize(minHeight = 48.dp)
                     .padding(start = 12.dp, top = 4.dp, end = 4.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
-                modifier = Modifier.weight(1f).clickable { emit(CalcEvent.TargetToggled(target.id)) },
+                modifier = Modifier.weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
