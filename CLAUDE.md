@@ -133,6 +133,8 @@ No more than 1 line, concise, and only where the code actually needs explaining 
 ## Git commits
 - Never create git commits (`git commit`). Prepare and stage changes, but leave committing to the user.
 - Exception: committing is allowed when resolving merge conflicts (e.g. merging master into a feature branch).
+- Exception: `/auto-step` commits on its own step branch, pushes it and opens a PR into the step's base branch (`master` or `sync`), see `.claude/commands/auto-step.md`. Never merge a PR and never push to `master` or `sync` directly, only the owner merges.
+- No session links or attribution footers in commit messages and PR descriptions.
 
 ## Mandatory Post-Edit Verification Workflow
 After making any code changes or writing new files, you must automatically and sequentially execute these validation commands in the terminal:
