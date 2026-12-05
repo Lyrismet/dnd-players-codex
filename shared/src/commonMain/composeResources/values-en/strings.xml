@@ -534,8 +534,13 @@
     <string name="combat_calc_type_for_term">DAMAGE TYPE FOR “%1$s”</string>
     <string name="combat_calc_type_for_next">DAMAGE TYPE FOR THE NEXT NUMBER</string>
     <string name="combat_calc_type_none">not set</string>
-    <string name="combat_calc_manual">· by hand %1$s</string>
-    <string name="combat_calc_quick">It is %1$s: %2$s</string>
+    <string name="calc_defense_strike">HIT ON TARGET</string>
+    <string name="calc_defense_menu">DEFENSE · %1$s</string>
+    <string name="calc_defense_normal">normal</string>
+    <string name="calc_defense_resistance">resistance</string>
+    <string name="calc_defense_immunity">immunity</string>
+    <string name="calc_defense_vulnerability">vulnerability</string>
+    <string name="calc_defense_half">½</string>
     <string name="combat_calc_more">Another hit</string>
     <string name="combat_calc_apply_pick">Pick a target</string>
     <string name="combat_calc_apply_damage">Deal</string>

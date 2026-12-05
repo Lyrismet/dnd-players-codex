@@ -1,7 +1,6 @@
 package com.lyrismet.incadent.feature.combat.presentation.round
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -174,23 +173,19 @@ private fun TargetChips(
                             shape = AppShapes.Control,
                             background = tint.copy(alpha = 0.12f),
                             border = if (target.selected) tint else tint.copy(alpha = 0.45f),
+                            onClick = { emit(CalcEvent.TargetToggled(target.id)) },
                         ).defaultMinSize(minHeight = 44.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
                     modifier =
                         Modifier
-                            .clickable {
-                                emit(
-                                    CalcEvent.TargetToggled(target.id),
-                                )
-                            }.padding(start = 12.dp, end = 10.dp),
+                            .padding(start = 12.dp, end = 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(target.name, color = tint, fontSize = AppFontSize.BodyPlus, fontWeight = FontWeight.SemiBold)
                     target.shield?.let { CalcShieldMark(it, 16.dp) }
-                    ScaleBadge(target)
                     calc.reaction?.takeIf { it.memberId == target.id }?.let { rx ->
                         ReactionChip(rx) { emit(CalcEvent.ReactionToggled(rx.memberId)) }
                     }
@@ -211,26 +206,6 @@ private fun TargetChips(
 }
 
 @Composable
-private fun ScaleBadge(target: CalcTarget) {
-    if (target.scale != com.lyrismet.incadent.feature.combat.domain.damage.HitScale.ONE) {
-        val label = target.scales.first { it.selected }.label
-        Text(
-            text = label,
-            color = AppPalette.TextPrimary,
-            fontSize = AppFontSize.Small,
-            fontWeight = FontWeight.ExtraBold,
-            modifier =
-                Modifier
-                    .appCard(
-                        AppShapes.Badge,
-                        AppPalette.SurfaceElevated,
-                        null,
-                    ).padding(horizontal = 5.dp, vertical = 2.dp),
-        )
-    }
-}
-
-@Composable
 private fun TargetRow(
     target: CalcTarget,
     reaction: CalcReaction?,
@@ -246,29 +221,27 @@ private fun TargetRow(
                         shape = AppShapes.Control,
                         background = tint.copy(alpha = 0.12f),
                         border = if (target.selected) tint else tint.copy(alpha = 0.45f),
+                        onClick = { emit(CalcEvent.TargetToggled(target.id)) },
                     ).defaultMinSize(minHeight = 48.dp)
                     .padding(start = 12.dp, top = 4.dp, end = 4.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(modifier = Modifier.weight(1f).clickable { emit(CalcEvent.TargetToggled(target.id)) }) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        target.name,
-                        color = tint,
-                        fontSize = AppFontSize.BodyPlus,
-                        lineHeight = AppLineHeight.Row,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                    )
-                    target.shield?.let { CalcShieldMark(it, 16.dp) }
-                    ScaleBadge(target)
-                    reaction?.let { ReactionChip(it) { emit(CalcEvent.ReactionToggled(it.memberId)) } }
-                }
-                PartsLine(target.parts)
+            Row(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    target.name,
+                    color = tint,
+                    fontSize = AppFontSize.BodyPlus,
+                    lineHeight = AppLineHeight.Row,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                )
+                target.shield?.let { CalcShieldMark(it, 16.dp) }
+                reaction?.let { ReactionChip(it) { emit(CalcEvent.ReactionToggled(it.memberId)) } }
             }
             target.result?.let {
                 Text(
@@ -280,26 +253,6 @@ private fun TargetRow(
             }
             AppRemoveButton(onClick = { emit(CalcEvent.TargetRemoved(target.id)) })
         }
-        if (target.selected) SelectedTarget(target, emit, showParts = false)
-    }
-}
-
-@Composable
-@OptIn(ExperimentalLayoutApi::class)
-internal fun PartsLine(parts: List<CalcPart>) {
-    if (parts.isEmpty()) return
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        parts.forEach { part ->
-            Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(part.prefix, color = AppPalette.TextMuted, fontSize = AppFontSize.Small)
-                part.type?.let { CalcShieldMark(CalcShield(it, HitEffect.FULL), 12.dp) }
-                Text(
-                    part.text,
-                    color = AppPalette.TextMuted,
-                    fontSize = AppFontSize.Small,
-                    lineHeight = AppLineHeight.Row,
-                )
-            }
-        }
+        if (target.selected) SelectedTarget(target, emit)
     }
 }

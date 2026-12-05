@@ -1,10 +1,8 @@
 package com.lyrismet.incadent.feature.combat.presentation.round
 
 import androidx.compose.runtime.Composable
-import com.lyrismet.incadent.feature.codex.domain.model.DamageState
 import com.lyrismet.incadent.feature.codex.domain.model.DamageType
-import com.lyrismet.incadent.feature.codex.presentation.summary.damageTypeLabels
-import com.lyrismet.incadent.feature.combat.domain.damage.HitScale
+import com.lyrismet.incadent.feature.combat.domain.damage.DamageTerm
 import com.lyrismet.incadent.feature.combat.domain.damage.PlannedHit
 import com.lyrismet.incadent.feature.combat.domain.damage.parseTerms
 import com.lyrismet.incadent.feature.combat.domain.damage.planHit
@@ -12,23 +10,7 @@ import com.lyrismet.incadent.feature.combat.domain.model.Combatant
 import com.lyrismet.incadent.feature.combat.domain.model.HitEffect
 import com.lyrismet.incadent.feature.combat.domain.round.isDown
 import com.lyrismet.incadent.feature.combat.domain.round.isTracked
-import incadent.shared.generated.resources.Res
-import incadent.shared.generated.resources.combat_calc_manual
-import incadent.shared.generated.resources.combat_calc_quick
-import incadent.shared.generated.resources.combat_damage_state_immunity
-import incadent.shared.generated.resources.combat_damage_state_resistance
-import incadent.shared.generated.resources.combat_damage_state_vulnerability
 import org.jetbrains.compose.resources.stringResource
-
-private val ScaleOrder = listOf(HitScale.ONE, HitScale.HALF, HitScale.ZERO, HitScale.DOUBLE)
-
-private fun HitScale.label(): String =
-    when (this) {
-        HitScale.ONE -> "×1"
-        HitScale.HALF -> "½"
-        HitScale.ZERO -> "0"
-        HitScale.DOUBLE -> "×2"
-    }
 
 @Composable
 internal fun calcState(
@@ -43,7 +25,7 @@ internal fun calcState(
     val sum = terms.sumOf { it.amount }
     val rowMode = damage && (targets.size == 1 || draft.collapsed)
     val selected = selectedTargetId(draft, targets)
-    val items = targets.map { calcTarget(it, draft, ctx, terms, sum, selected == it.id, damage) }
+    val items = targets.map { calcTarget(it, draft, ctx, terms, selected == it.id) }
     return CalcState(
         mode = draft.mode,
         modes = calcModesFor(targets),
@@ -56,7 +38,7 @@ internal fun calcState(
         targets = items,
         offTargets = offTargetsOf(draft, ctx, actor),
         rowMode = rowMode,
-        // the scale and resistance panel is for damage only
+        // the line of the hit on the chosen target is for damage only
         selectedTarget = if (damage && !rowMode) items.firstOrNull { it.selected } else null,
         typeHeader = typeHeader(draft),
         typeLabel = typeLabel(draft),
@@ -110,104 +92,30 @@ private fun canApply(
             targets.isNotEmpty() && sum > 0 && (draft.mode != CalcMode.TEMP || targets.all { it.isTracked() })
     }
 
-@Composable
 private fun calcTarget(
     member: Combatant,
     draft: CalcDraft,
     ctx: CalcContext,
-    terms: List<com.lyrismet.incadent.feature.combat.domain.damage.DamageTerm>,
-    sum: Int,
+    terms: List<DamageTerm>,
     selected: Boolean,
-    damage: Boolean,
 ): CalcTarget {
-    val scale = draft.scales[member.id] ?: HitScale.ONE
-    val hit = planHit(terms, scale, ctx.resistances[member.id].orEmpty())
-    val parts = if (damage) partsOf(hit, scale) else emptyList()
-    val shown = damage && (sum > 0 || scale == HitScale.ZERO)
+    val damage = draft.mode == CalcMode.DAMAGE
+    val hit = planHit(terms, draft.scaleOf(member.id), ctx.resistances[member.id].orEmpty())
     return CalcTarget(
         id = member.id,
         name = member.name,
         side = member.rowSide(),
-        scale = scale,
+        half = member.id in draft.halves,
         shield = hit.terms.firstOrNull { it.effect != HitEffect.FULL }?.let { CalcShield(it.term.type, it.effect) },
-        result = if (shown) hit.total.toString() else null,
-        parts = parts,
+        result = if (damage && terms.isNotEmpty()) hit.total.toString() else null,
+        parts = if (damage) partsOf(hit) else emptyList(),
         selected = selected,
-        scales = ScaleOrder.map { ScaleOption(it, it.label(), it == scale) },
-        quick = if (selected) quickOf(member, scale, hit, ctx) else null,
     )
 }
 
-@Composable
-private fun partsOf(
-    hit: PlannedHit,
-    scale: HitScale,
-): List<CalcPart> {
-    val parts =
-        hit.terms.mapIndexed { index, planned ->
-            val raw = planned.term.amount
-            val text =
-                when (planned.effect) {
-                    HitEffect.HALF -> "$raw ½ → ${planned.effective}"
-                    HitEffect.NONE -> "$raw → 0"
-                    HitEffect.DOUBLE -> "$raw ×2 → ${planned.effective}"
-                    HitEffect.FULL -> raw.toString()
-                }
-            CalcPart(if (index > 0) "+ " else "", planned.term.type, text)
-        }
-    return if (scale ==
-        HitScale.ONE
-    ) {
-        parts
-    } else {
-        parts +
-            CalcPart("", null, stringResource(Res.string.combat_calc_manual, scale.label()))
+private fun partsOf(hit: PlannedHit): List<CalcPart> =
+    hit.terms.map { planned ->
+        val raw = planned.term.amount
+        val text = if (planned.effective == raw) raw.toString() else "$raw → ${planned.effective}"
+        CalcPart(planned.term.type, planned.effect, text)
     }
-}
-
-@Composable
-private fun quickOf(
-    member: Combatant,
-    scale: HitScale,
-    hit: PlannedHit,
-    ctx: CalcContext,
-): QuickResistance? {
-    if (scale == HitScale.ONE || member.id !in ctx.learners) return null
-    val type =
-        hit.terms
-            .map { it.term.type }
-            .distinct()
-            .singleOrNull()
-    val state = stateOf(scale)
-    val known = type?.let { ctx.resistances[member.id]?.get(it) }
-    return if (type == null || state == null || known != null) {
-        null
-    } else {
-        val label =
-            stringResource(
-                Res.string.combat_calc_quick,
-                stateWord(state),
-                damageTypeLabels().getValue(type).lowercase(),
-            )
-        QuickResistance(label, type, state)
-    }
-}
-
-internal fun stateOf(scale: HitScale): DamageState? =
-    when (scale) {
-        HitScale.HALF -> DamageState.RESISTANCE
-        HitScale.ZERO -> DamageState.IMMUNITY
-        HitScale.DOUBLE -> DamageState.VULNERABILITY
-        HitScale.ONE -> null
-    }
-
-@Composable
-internal fun stateWord(state: DamageState): String =
-    stringResource(
-        when (state) {
-            DamageState.RESISTANCE -> Res.string.combat_damage_state_resistance
-            DamageState.IMMUNITY -> Res.string.combat_damage_state_immunity
-            DamageState.VULNERABILITY -> Res.string.combat_damage_state_vulnerability
-            else -> Res.string.combat_damage_state_resistance
-        },
-    )

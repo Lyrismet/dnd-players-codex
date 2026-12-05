@@ -1,7 +1,6 @@
 package com.lyrismet.incadent.feature.combat.presentation.round
 
 import com.lyrismet.incadent.feature.codex.domain.model.DamageType
-import com.lyrismet.incadent.feature.combat.domain.damage.HitScale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -74,16 +73,16 @@ class CalcEditingTest {
     }
 
     @Test
-    fun `a scale chosen then taken back to full leaves no trace`() {
-        val half = draft().press(CalcEvent.ScaleSelected(1, HitScale.HALF))
-        assertEquals(mapOf(1L to HitScale.HALF), half.scales)
-        assertEquals(emptyMap(), half.press(CalcEvent.ScaleSelected(1, HitScale.ONE)).scales)
+    fun `the half is pressed on and off for one target`() {
+        val half = draft().press(CalcEvent.HalfToggled(1))
+        assertEquals(setOf(1L), half.halves)
+        assertEquals(emptySet(), half.press(CalcEvent.HalfToggled(1)).halves)
     }
 
     @Test
-    fun `removing a target takes its scale with it`() {
-        val after = draft().press(CalcEvent.ScaleSelected(1, HitScale.ZERO), CalcEvent.TargetRemoved(1))
+    fun `removing a target takes its half with it`() {
+        val after = draft().press(CalcEvent.HalfToggled(1), CalcEvent.TargetRemoved(1))
         assertEquals(emptyList(), after.targets)
-        assertEquals(emptyMap(), after.scales)
+        assertEquals(emptySet(), after.halves)
     }
 }
