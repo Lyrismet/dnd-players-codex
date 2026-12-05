@@ -32,6 +32,7 @@ fun createAppDatabase(driver: SqlDriver): AppDatabase {
                 started_atAdapter = localDateTimeAdapter,
                 outcomeAdapter = combatOutcomeAdapter,
                 finished_atAdapter = localDateTimeAdapter,
+                modeAdapter = combatModeAdapter,
             ),
         combatantAdapter =
             Combatant.Adapter(

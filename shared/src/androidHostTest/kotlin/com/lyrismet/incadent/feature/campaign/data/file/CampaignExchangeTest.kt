@@ -20,6 +20,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.QuestStatus
 import com.lyrismet.incadent.feature.combat.domain.damage.HitScale
 import com.lyrismet.incadent.feature.combat.domain.model.CombatCondition
 import com.lyrismet.incadent.feature.combat.domain.model.CombatEventKind
+import com.lyrismet.incadent.feature.combat.domain.model.CombatMode
 import com.lyrismet.incadent.feature.combat.domain.model.CombatOutcome
 import com.lyrismet.incadent.feature.combat.domain.model.CombatPhase
 import com.lyrismet.incadent.feature.combat.domain.model.CombatSide
@@ -750,6 +751,9 @@ class CampaignExchangeTest {
             date,
             source,
             "combat-origin",
+            CombatMode.DETAILED,
+            null,
+            null,
         )
         val combat = database.combatQueries.lastInsertRowId().executeAsOne()
 

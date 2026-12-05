@@ -33,6 +33,7 @@ import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
 import com.lyrismet.incadent.core.designsystem.AppText
 import com.lyrismet.incadent.core.designsystem.component.AppCells
+import com.lyrismet.incadent.core.designsystem.component.AppDisclosure
 import com.lyrismet.incadent.core.designsystem.component.AppEditButton
 import com.lyrismet.incadent.core.designsystem.component.AppHelpHint
 import com.lyrismet.incadent.core.designsystem.component.AppTriangle
@@ -80,12 +81,13 @@ fun SpellsBlock(
     send: (SpellsEvent) -> Unit,
     modifier: Modifier = Modifier,
     onEditSlots: (() -> Unit)? = null,
+    fold: SpellListFold? = null,
 ) {
     // one clock for every cell of the block, and none when no free cell would move
     val moving = state.columns.any { it.resource.current > 0 && CellEffect.forLevel(it.level) != CellEffect.None }
     val clock = if (moving) rememberSparkClock() else null
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SpellNumbers(state, send)
+        if (fold == null) SpellNumbers(state, send)
         val levels = remember(state.columns) { spellLevels(state.columns) }
         if (levels.isNotEmpty()) {
             SectionCaption(
@@ -100,7 +102,20 @@ fun SpellsBlock(
                 levels.chunked(SLOT_TILES_IN_ROW).forEach { SlotRow(it, state, clock, send) }
             }
         }
-        SpellListSection(state, levels, send)
+        if (fold == null) {
+            SpellListSection(state, levels, send)
+        } else {
+            AppDisclosure(
+                title = stringResource(Res.string.me_spells_list_title),
+                summary = state.spells.size.toString(),
+                expanded = fold.open,
+                onToggle = fold.onToggle,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SpellListSection(state, levels, send, withCaption = false)
+                }
+            }
+        }
     }
     SpellSheets(state, send)
 }
@@ -387,22 +402,25 @@ private fun SpellListSection(
     state: SpellsBlockState,
     tileLevels: List<Int>,
     send: (SpellsEvent) -> Unit,
+    withCaption: Boolean = true,
 ) {
     val levels = remember(state.spells) { spellListLevels(state.spells) }
     val addLevel = state.openLevel ?: tileLevels.firstOrNull { it > CANTRIP_LEVEL } ?: CANTRIP_LEVEL
-    SectionCaption(
-        stringResource(Res.string.me_spells_list_title),
-        trailing =
-            if (state.readOnly) {
-                null
-            } else {
-                {
-                    AppEditButton(stringResource(Res.string.me_spells_add), {
-                        send(SpellsEvent.Add(addLevel))
-                    }, compact = true, withPen = false)
-                }
-            },
-    )
+    if (withCaption) {
+        SectionCaption(
+            stringResource(Res.string.me_spells_list_title),
+            trailing =
+                if (state.readOnly) {
+                    null
+                } else {
+                    {
+                        AppEditButton(stringResource(Res.string.me_spells_add), {
+                            send(SpellsEvent.Add(addLevel))
+                        }, compact = true, withPen = false)
+                    }
+                },
+        )
+    }
     levels.forEach { level ->
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(

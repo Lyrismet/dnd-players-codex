@@ -3,6 +3,7 @@ package com.lyrismet.incadent.feature.combat.presentation.list
 import com.lyrismet.incadent.core.toast.ToastMessage
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetEvent
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetState
+import com.lyrismet.incadent.feature.combat.domain.model.CombatMode
 import com.lyrismet.incadent.feature.combat.domain.model.CombatOutcome
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
@@ -23,6 +24,8 @@ data class CombatListState(
     val groups: List<CombatGroupItem> = emptyList(),
     val footer: CombatFooter = CombatFooter.Hidden,
     val resetConfirmVisible: Boolean = false,
+    // "Какой бой?" is open, the simple fight needs the player's own character
+    val modeSheet: CombatModeSheet? = null,
     val toast: ToastMessage? = null,
     val eventSink: (CombatListEvent) -> Unit = {},
 ) : CircuitUiState
@@ -33,11 +36,17 @@ data class CombatGroupItem(
     val rows: List<CombatRowItem>,
 )
 
+/** [title] is the foes of a detailed fight and the character of a simple one, which has no outcome */
 data class CombatRowItem(
     val id: Long,
-    val foes: String,
+    val title: String,
     val meta: String,
-    val outcome: CombatOutcome,
+    val outcome: CombatOutcome?,
+    val mode: CombatMode,
+)
+
+data class CombatModeSheet(
+    val simpleEnabled: Boolean,
 )
 
 /** what the bar over the tab bar offers */
@@ -61,6 +70,12 @@ sealed interface CombatListEvent : CircuitUiEvent {
     data object StartClicked : CombatListEvent
 
     data object ContinueClicked : CombatListEvent
+
+    data class ModeChosen(
+        val mode: CombatMode,
+    ) : CombatListEvent
+
+    data object ModeSheetDismissed : CombatListEvent
 
     data object ResetClicked : CombatListEvent
 

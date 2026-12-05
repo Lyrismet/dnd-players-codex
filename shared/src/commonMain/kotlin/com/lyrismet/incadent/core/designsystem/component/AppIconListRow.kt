@@ -48,6 +48,28 @@ fun AppIconListRow(
     subtitle: String? = null,
     value: String? = null,
 ) {
+    AppIconListRow(title, onClick, modifier, subtitle, value) {
+        IconBadge(
+            size = 32.dp,
+            shape = AppShapes.Tile,
+            background = AppPalette.SurfacePopover,
+            border = AppPalette.Border,
+        ) {
+            Image(imageVector = icon, contentDescription = null)
+        }
+    }
+}
+
+/** the same row with its own [leading] badge, without [onClick] it is shown but takes no taps and has no chevron */
+@Composable
+fun AppIconListRow(
+    title: String,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    value: String? = null,
+    leading: @Composable () -> Unit,
+) {
     AppListRow(
         title = title,
         modifier = modifier,
@@ -57,15 +79,6 @@ fun AppIconListRow(
         minHeight = 56.dp,
         titleLineHeight = 20.sp,
         subtitleLineHeight = 16.sp,
-        leading = {
-            IconBadge(
-                size = 32.dp,
-                shape = AppShapes.Tile,
-                background = AppPalette.SurfacePopover,
-                border = AppPalette.Border,
-            ) {
-                Image(imageVector = icon, contentDescription = null)
-            }
-        },
+        leading = leading,
     )
 }

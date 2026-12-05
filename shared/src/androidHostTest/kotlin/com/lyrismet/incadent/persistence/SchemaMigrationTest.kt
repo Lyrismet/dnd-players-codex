@@ -679,4 +679,26 @@ class SchemaMigrationTest {
         driver.close()
         file.delete()
     }
+
+    @Test
+    fun `migrating the twenty ninth schema makes every old fight a detailed one`() {
+        val file = File.createTempFile("schema-v29", ".db")
+        File("src/commonMain/sqldelight/databases/29.db").copyTo(file, overwrite = true)
+        val driver = JdbcSqliteDriver("jdbc:sqlite:${file.absolutePath}")
+        listOf(
+            "INSERT INTO campaign(id, name, created_at, last_opened_at) VALUES ('c', 'One', 1, 1)",
+            "INSERT INTO combat(phase, started_at, round, outcome, campaign_id) " +
+                "VALUES ('FINISHED', '2026-01-01T00:00', 4, 'VICTORY', 'c')",
+        ).forEach { driver.execute(null, it, 0) }
+
+        AppDatabase.Schema.migrate(driver, 29, AppDatabase.Schema.version)
+
+        assertEquals("4", driver.single("SELECT round FROM combat"))
+        assertEquals("VICTORY", driver.single("SELECT outcome FROM combat"))
+        assertEquals("DETAILED", driver.single("SELECT mode FROM combat"))
+        assertEquals(null, driver.single("SELECT hp_start FROM combat"))
+        assertEquals(null, driver.single("SELECT slots_start FROM combat"))
+        driver.close()
+        file.delete()
+    }
 }

@@ -9,6 +9,7 @@ import com.lyrismet.incadent.feature.campaign.domain.model.ImportTarget
 import com.lyrismet.incadent.feature.campaign.domain.model.LiveFightStatus
 import com.lyrismet.incadent.feature.campaign.domain.model.RecordSelection
 import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
+import com.lyrismet.incadent.feature.combat.domain.model.CombatMode
 import com.lyrismet.incadent.feature.combat.domain.model.CombatPhase
 import com.lyrismet.incadent.feature.combat.domain.model.CombatSide
 import com.lyrismet.incadent.feature.combat.domain.model.CombatStance
@@ -221,6 +222,47 @@ class LiveFightExchangeTest {
         )
 
         assertNull(CampaignExporter(database).catalog(THEIRS).liveFight)
+    }
+
+    @Test
+    fun `a simple fight travels with its kind and what it began with`() {
+        database.combatQueries.insertSimple(null, startedAt, THEIRS, "simple-fight", 23L, 4L)
+
+        val target = import(export(ExportMode.FRIEND), ImportTarget.NewCampaign("Fallback")).campaignId
+
+        val combat = combatsOf(target).single()
+        assertEquals(CombatMode.SIMPLE, combat.mode)
+        assertEquals(23L, combat.hp_start)
+        assertEquals(4L, combat.slots_start)
+    }
+
+    @Test
+    fun `a finished simple fight comes back without an outcome`() {
+        database.sessionNoteQueries.insert("Night", startedAt, startedAt, 0L, THEIRS, "night")
+        val session = database.sessionNoteQueries.lastInsertRowId().executeAsOne()
+        database.combatQueries.insertSimple(session, startedAt, THEIRS, "simple-fight", 23L, null)
+        database.combatQueries.updateOutcome(null, startedAt, database.combatQueries.lastInsertRowId().executeAsOne())
+        val file =
+            MemoryFile().also {
+                CampaignExporter(database).write(THEIRS, RecordSelection(sessions = setOf(session)), it)
+            }
+
+        val target = import(file, ImportTarget.NewCampaign("Fallback")).campaignId
+
+        val combat = combatsOf(target).single()
+        assertEquals(CombatPhase.FINISHED, combat.phase)
+        assertEquals(CombatMode.SIMPLE, combat.mode)
+        assertNull(combat.outcome)
+    }
+
+    @Test
+    fun `a detailed fight stays detailed after the trip`() {
+        seedLiveFight()
+
+        val target = import(export(ExportMode.FRIEND), ImportTarget.NewCampaign("Fallback")).campaignId
+
+        assertEquals(CombatMode.DETAILED, combatsOf(target).single().mode)
+        assertNull(combatsOf(target).single().hp_start)
     }
 
     private companion object {

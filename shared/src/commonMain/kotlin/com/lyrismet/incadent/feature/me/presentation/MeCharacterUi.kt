@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.component.AppPhotoCropDraftWindow
 import com.lyrismet.incadent.core.designsystem.component.AppSegmentedTabs
 import com.lyrismet.incadent.core.designsystem.component.SegmentedTab
+import com.lyrismet.incadent.feature.me.presentation.vitals.MeHitPointsCard
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.me_tab_items
 import incadent.shared.generated.resources.me_tab_resources
@@ -60,7 +61,11 @@ internal fun MeCharacterUi(
             Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 6.dp)) {
                 Box(Modifier.foldable(fraction)) { MeNameRow(character, onEvent) }
                 Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MeHitPointsCard(character, onEvent, Modifier.weight(1f))
+                    MeHitPointsCard(
+                        character.vitals,
+                        { onEvent(MeEvent.Hp(HitPointsEvent.Opened)) },
+                        Modifier.weight(1f),
+                    )
                     if (!character.readOnly) {
                         MeRestButton({ onEvent(MeEvent.Rest(RestEvent.Opened)) }, Modifier.fillMaxHeight())
                     }

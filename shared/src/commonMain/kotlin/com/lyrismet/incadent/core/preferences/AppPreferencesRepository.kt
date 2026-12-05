@@ -35,6 +35,11 @@ interface AppPreferencesRepository {
 
     fun setFollowPartyLevel(follow: Boolean)
 
+    /** true while the spell list of the simple fight is open, it is folded by default */
+    fun observeFightSpellsOpen(): Flow<Boolean>
+
+    fun setFightSpellsOpen(open: Boolean)
+
     /** true while the party banner that asks for the player's character is hidden in this campaign */
     fun observeMeBannerHidden(campaignId: String): Flow<Boolean>
 
