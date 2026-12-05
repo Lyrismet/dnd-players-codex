@@ -25,6 +25,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.component.AppPhotoCropDraftWindow
 import com.lyrismet.incadent.core.designsystem.component.AppSegmentedTabs
@@ -39,6 +40,9 @@ import kotlin.math.roundToInt
 
 private val FOLD_DISTANCE = 150.dp
 private val BLOCK_GAP = 12.dp
+
+// the one gap between the rows that stay when the header is folded, the hit points, the tabs and the ability chips
+internal val HEADER_ROW_GAP = 8.dp
 
 /** the header over the tab, its name and tiles fold up with the scroll gesture before the list moves */
 @Composable
@@ -62,8 +66,10 @@ internal fun MeCharacterUi(
                     }
                 }
                 // the gap folds away with the tiles, so a folded header does not keep an empty strip
-                Box(Modifier.foldable(fraction).padding(top = 12.dp)) { MeTiles(character, onEvent) }
-                MeTabs(character, onEvent)
+                Box(Modifier.foldable(fraction, BLOCK_GAP - HEADER_ROW_GAP).padding(top = BLOCK_GAP)) {
+                    MeTiles(character, onEvent)
+                }
+                MeTabs(character, onEvent, Modifier.padding(top = HEADER_ROW_GAP))
             }
             MeTabContent(character, listState, onEvent, Modifier.weight(1f))
         }
@@ -109,13 +115,16 @@ private class FoldConnection(
 }
 
 /** shrinks to nothing as [fraction] goes to 1, the gap under the block shrinks with it */
-private fun Modifier.foldable(fraction: Float): Modifier =
+private fun Modifier.foldable(
+    fraction: Float,
+    gapBelow: Dp = BLOCK_GAP,
+): Modifier =
     this.then(
         Modifier
             .clipToBounds()
             .alpha(1f - fraction)
             .layout { measurable, constraints ->
-                val gap = BLOCK_GAP.roundToPx()
+                val gap = gapBelow.roundToPx()
                 val placeable = measurable.measure(constraints)
                 val height = ((placeable.height + gap) * (1f - fraction)).roundToInt()
                 layout(placeable.width, height) { placeable.placeRelative(0, 0) }
@@ -126,12 +135,13 @@ private fun Modifier.foldable(fraction: Float): Modifier =
 private fun MeTabs(
     character: MeCharacter,
     onEvent: (MeEvent) -> Unit,
+    modifier: Modifier,
 ) {
     AppSegmentedTabs(
         tabs = character.tabs.map { SegmentedTab(it, tabLabel(it)) },
         selected = character.tab,
         onSelected = { onEvent(MeEvent.TabSelected(it)) },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         itemHeight = 40.dp,
     )
 }

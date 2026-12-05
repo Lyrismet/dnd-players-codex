@@ -550,8 +550,13 @@
     <string name="combat_calc_type_for_term">ТИП УРОНА ДЛЯ «%1$s»</string>
     <string name="combat_calc_type_for_next">ТИП УРОНА ДЛЯ СЛЕДУЮЩЕГО ЧИСЛА</string>
     <string name="combat_calc_type_none">не указан</string>
-    <string name="combat_calc_manual">· вручную %1$s</string>
-    <string name="combat_calc_quick">Это %1$s: %2$s</string>
+    <string name="calc_defense_strike">УДАР ПО ЦЕЛИ</string>
+    <string name="calc_defense_menu">ЗАЩИТА · %1$s</string>
+    <string name="calc_defense_normal">обычно</string>
+    <string name="calc_defense_resistance">сопротивление</string>
+    <string name="calc_defense_immunity">иммунитет</string>
+    <string name="calc_defense_vulnerability">уязвимость</string>
+    <string name="calc_defense_half">½</string>
     <string name="combat_calc_more">Ещё удар</string>
     <string name="combat_calc_apply_pick">Выберите цель</string>
     <string name="combat_calc_apply_damage">Нанести</string>

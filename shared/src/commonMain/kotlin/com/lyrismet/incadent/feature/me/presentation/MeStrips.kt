@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -39,11 +40,15 @@ import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.me_strip_save
 import org.jetbrains.compose.resources.stringResource
 
+private val STRIP_PADDING = 8.dp
+
 /** an ability tile with the lines that use it: the saving throw first, then the skills of the ability */
 @Composable
 internal fun StripCard(
     strip: AbilityStrip,
     onEvent: (MeEvent) -> Unit,
+    // how far the ability tile slides down given its height and the card padding, so it stays in view
+    pin: (tileHeight: Int, padding: Int) -> Int,
 ) {
     val big = LocalDensity.current.fontScale > LARGE_FONT_SCALE
     val tapAbility = { onEvent(MeEvent.Sheet(SheetEvent.AbilityTapped(strip.ability))) }
@@ -54,10 +59,24 @@ internal fun StripCard(
         }
     } else {
         Row(
-            modifier = Modifier.fillMaxWidth().appCard().padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .appCard()
+                    .padding(start = 8.dp, end = 12.dp, top = STRIP_PADDING, bottom = STRIP_PADDING),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            AbilityTile(strip, tapAbility)
+            AbilityTile(
+                strip,
+                tapAbility,
+                Modifier.layout { measurable, constraints ->
+                    val placeable = measurable.measure(constraints)
+                    layout(placeable.width, placeable.height) {
+                        // read while placing, so a scroll moves the tile without measuring the card again
+                        placeable.place(0, pin(placeable.height, STRIP_PADDING.roundToPx()))
+                    }
+                },
+            )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) { StripRows(strip, onEvent) }
         }
     }
@@ -67,10 +86,11 @@ internal fun StripCard(
 private fun AbilityTile(
     strip: AbilityStrip,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier =
-            Modifier
+            modifier
                 .width(84.dp)
                 .heightIn(min = 72.dp)
                 .appCard(

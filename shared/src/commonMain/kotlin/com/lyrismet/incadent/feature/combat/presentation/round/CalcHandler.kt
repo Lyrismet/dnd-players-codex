@@ -1,10 +1,9 @@
 package com.lyrismet.incadent.feature.combat.presentation.round
 
 import androidx.compose.runtime.MutableState
+import com.lyrismet.incadent.feature.codex.domain.grouping.stateOf
 import com.lyrismet.incadent.feature.codex.domain.model.DamageState
 import com.lyrismet.incadent.feature.codex.domain.model.DamageType
-import com.lyrismet.incadent.feature.codex.domain.model.Species
-import com.lyrismet.incadent.feature.combat.domain.damage.HitScale
 import com.lyrismet.incadent.feature.combat.domain.damage.parseTerms
 import com.lyrismet.incadent.feature.combat.domain.damage.planHit
 import com.lyrismet.incadent.feature.combat.domain.model.Combat
@@ -25,7 +24,6 @@ internal class CalcSnapshot(
     val ordered: List<Combatant>,
     val moverId: Long?,
     val resistances: Map<Long, Map<DamageType, DamageState>>,
-    val speciesOf: Map<Long, Species>,
     // the words for a damage type and for what a hit proved about it, ready to put in a message
     val typeNames: Map<DamageType, String>,
     val stateTitles: Map<DamageState, String>,
@@ -83,7 +81,7 @@ internal class CalcHandler(
                 ) {
                     calc.value = draft.copy(collapsed = !draft.collapsed)
                 }
-            CalcEvent.QuickRecorded -> recordQuick(draft, snapshot)
+            is CalcEvent.DefenseChosen -> chooseDefense(event, snapshot)
             is CalcEvent.ReactionToggled ->
                 editor.withMember(
                     event.memberId,
@@ -118,7 +116,7 @@ internal class CalcHandler(
                                 it,
                                 planHit(
                                     terms,
-                                    draft.scales[it.id] ?: HitScale.ONE,
+                                    draft.scaleOf(it.id),
                                     snapshot.resistances[it.id].orEmpty(),
                                 ),
                             )
@@ -183,7 +181,7 @@ internal class CalcHandler(
         return draft.copy(
             expr = draft.expr.clear(),
             termTypes = emptyList(),
-            scales = emptyMap(),
+            halves = emptySet(),
             selectedTarget = null,
             hit = draft.hit + 1,
             done = draft.done + DoneHit(label, dealt),
@@ -191,64 +189,29 @@ internal class CalcHandler(
         )
     }
 
-    /** what "it is a resistance" would write: the species, the type, the answer and who it was learned from */
-    private class QuickPlan(
-        val targetId: Long,
-        val scale: HitScale,
-        val species: Species,
-        val type: DamageType,
-        val state: DamageState,
-    )
-
-    private fun planQuick(
-        draft: CalcDraft,
-        snapshot: CalcSnapshot,
-    ): QuickPlan? {
-        val target = quickTarget(draft) ?: return null
-        val species = snapshot.speciesOf[target.first]
-        val type = parseTerms(draft.expr.raw, draft.termTypes).mapNotNull { it.type }.distinct().singleOrNull()
-        val state = stateOf(target.second)
-        return if (species != null &&
-            type != null &&
-            state != null
-        ) {
-            QuickPlan(target.first, target.second, species, type, state)
-        } else {
-            null
-        }
-    }
-
-    /** the target whose answer was given by hand: the chosen one, or the only one */
-    private fun quickTarget(draft: CalcDraft): Pair<Long, HitScale>? {
-        val id = draft.selectedTarget ?: draft.targets.singleOrNull()
-        val scale = id?.let { draft.scales[it] }
-        return if (id != null && scale != null) id to scale else null
-    }
-
-    private fun recordQuick(
-        draft: CalcDraft,
+    /** the defense chosen on a part changes only that type, on the species when the target is one of a kind */
+    private fun chooseDefense(
+        event: CalcEvent.DefenseChosen,
         snapshot: CalcSnapshot,
     ) {
-        val plan = planQuick(draft, snapshot) ?: return
-        val member = snapshot.ordered.firstOrNull { it.id == plan.targetId } ?: return
-        val name = member.name
+        val member = snapshot.ordered.firstOrNull { it.id == event.id } ?: return
+        val known = snapshot.resistances[member.id].orEmpty().stateOf(event.type)
+        if (known == event.state) return
         editor.edit {
             val note =
                 UndoNote(
                     getString(
                         Res.string.combat_calc_recorded_title,
-                        snapshot.stateTitles.getValue(plan.state),
-                        snapshot.typeNames.getValue(plan.type),
+                        snapshot.stateTitles.getValue(event.state),
+                        snapshot.typeNames.getValue(event.type),
                     ),
-                    getString(Res.string.combat_calc_recorded_sub, name),
+                    getString(Res.string.combat_calc_recorded_sub, member.name),
                 )
-            learner.record(member, plan.type, plan.state, note)
+            // an own entry of the type would hide what the species is told, so it goes and comes back on undo
+            val own = learner.ownShields(member)
+            val hiding = member.speciesId != null && event.type in own
+            if (hiding) learner.writeOwn(member, own - event.type)
+            learner.record(member, event.type, event.state, note) { if (hiding) learner.writeOwn(member, own) }
         }
-        val sameKind =
-            draft.targets.filter {
-                snapshot.speciesOf[it]?.id == plan.species.id &&
-                    draft.scales[it] == plan.scale
-            }
-        calc.value = draft.copy(scales = draft.scales - sameKind.toSet())
     }
 }
