@@ -95,4 +95,26 @@ class DamageTest {
         assertEquals(HpChange(hp = 9, temp = 8, effective = 0), takeTemp(hp = 9, temp = 8, amount = 5))
         assertEquals(HpChange(hp = 9, temp = 12, effective = 4), takeTemp(hp = 9, temp = 8, amount = 12))
     }
+
+    private val fireAndCold = listOf(DamageTerm(6, DamageType.FIRE), DamageTerm(6, DamageType.COLD))
+
+    @Test
+    fun `two types take their own defenses`() {
+        val states = mapOf(DamageType.FIRE to DamageState.RESISTANCE, DamageType.COLD to DamageState.VULNERABILITY)
+        val hit = planHit(fireAndCold, HitScale.ONE, states)
+        assertEquals(listOf(3, 12), hit.terms.map { it.effective })
+    }
+
+    @Test
+    fun `a resistance to one type leaves the other whole`() {
+        val hit = planHit(fireAndCold, HitScale.ONE, mapOf(DamageType.FIRE to DamageState.RESISTANCE))
+        assertEquals(9, hit.total)
+    }
+
+    @Test
+    fun `the half of a save comes after the defense`() {
+        val hit = planHit(fireAndCold, HitScale.HALF, mapOf(DamageType.FIRE to DamageState.RESISTANCE))
+        assertEquals(listOf(1, 3), hit.terms.map { it.effective })
+        assertEquals(4, hit.total)
+    }
 }

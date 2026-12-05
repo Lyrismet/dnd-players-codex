@@ -1,7 +1,5 @@
 package com.lyrismet.incadent.feature.combat.presentation.round
 
-import com.lyrismet.incadent.feature.combat.domain.damage.HitScale
-
 /** the edits of the typed sum, the types of its terms and its targets: pure, the sheet only calls them */
 internal object CalcEditing {
     fun edit(
@@ -17,27 +15,14 @@ internal object CalcEditing {
             is CalcEvent.TargetToggled ->
                 draft.copy(selectedTarget = if (draft.selectedTarget == event.id) null else event.id)
             is CalcEvent.TargetRemoved ->
-                draft.copy(
-                    targets = draft.targets - event.id,
-                    scales =
-                        draft.scales - event.id,
-                )
+                draft.copy(targets = draft.targets - event.id, halves = draft.halves - event.id)
             is CalcEvent.TargetAdded ->
                 draft.copy(
                     targets = draft.targets + event.id,
                     mode = if (draft.mode == CalcMode.SET) CalcMode.DAMAGE else draft.mode,
                 )
-            is CalcEvent.ScaleSelected ->
-                draft.copy(
-                    scales =
-                        if (event.scale ==
-                            HitScale.ONE
-                        ) {
-                            draft.scales - event.id
-                        } else {
-                            draft.scales + (event.id to event.scale)
-                        },
-                )
+            is CalcEvent.HalfToggled ->
+                draft.copy(halves = if (event.id in draft.halves) draft.halves - event.id else draft.halves + event.id)
             else -> draft
         }
 

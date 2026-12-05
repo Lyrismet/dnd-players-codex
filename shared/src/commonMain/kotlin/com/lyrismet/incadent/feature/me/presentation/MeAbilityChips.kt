@@ -60,7 +60,7 @@ internal fun MeAbilityChips(
                 .fillMaxWidth()
                 .height(IntrinsicSize.Min)
                 .background(AppPalette.Background)
-                .padding(top = 2.dp, bottom = 6.dp),
+                .padding(vertical = HEADER_ROW_GAP),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (searching) {

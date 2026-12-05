@@ -326,7 +326,6 @@ class CombatRoundPresenter(
                 ordered,
                 mover?.id,
                 resistances,
-                speciesOf,
                 words.typeNames,
                 words.stateTitles,
                 current?.exactExpectations(ordered).orEmpty(),
@@ -471,7 +470,7 @@ private fun RoundView.render(
     val hostile = ordered.hostileCount()
     val learners = speciesOf.filterKeys { id -> ordered.any { it.id == id && it.side != CombatSide.PARTY } }.keys
     val expected = current.exactExpectations(ordered)
-    val calcContext = CalcContext(ordered, mover, ownIds, resistances, learners, expected)
+    val calcContext = CalcContext(ordered, mover, ownIds, resistances, expected)
     return CombatRoundState(
         isLoading = false,
         round = current.round,
