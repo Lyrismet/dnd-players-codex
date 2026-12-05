@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -41,7 +40,6 @@ import com.lyrismet.incadent.core.designsystem.component.AppSectionTitleHint
 import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
 import com.lyrismet.incadent.core.designsystem.component.FormFieldLabel
 import com.lyrismet.incadent.core.designsystem.component.appCard
-import com.lyrismet.incadent.feature.codex.domain.model.Ability
 import com.lyrismet.incadent.feature.codex.presentation.summary.NpcVulnerabilitySection
 import com.lyrismet.incadent.feature.codex.presentation.summary.asText
 import com.lyrismet.incadent.feature.codex.presentation.summary.damageStateLabels
@@ -141,15 +139,13 @@ private fun MeSheetTab(
     val items = remember(sheet) { sheetItems(sheet) }
     val scope = rememberCoroutineScope()
     var chipsHeight by remember { mutableIntStateOf(0) }
-    val firstStrip = items.indexOfFirst { it is SheetItem.Strip }
-    // the chip of the strip at the top of the screen is lit
     val shift = if (character.vitals.isDown) 1 else 0
-    val active by remember(items, shift) {
-        derivedStateOf {
-            val top = (listState.firstVisibleItemIndex - shift).coerceAtLeast(firstStrip)
-            (items.getOrNull(top) as? SheetItem.Strip)?.strip?.ability ?: Ability.STRENGTH
+    val tracking =
+        remember(listState, items, shift) {
+            val abilities = items.filterIsInstance<SheetItem.Strip>().map { it.strip.ability }
+            StripTracking(listState, abilities, items.indexOfLast { it is SheetItem.Strip } + shift)
         }
-    }
+    val active by tracking.active
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxWidth(),
@@ -166,7 +162,7 @@ private fun MeSheetTab(
         items.forEachIndexed { index, part ->
             when (part) {
                 SheetItem.Chips ->
-                    stickyHeader(key = "chips") {
+                    stickyHeader(key = CHIPS_KEY) {
                         Box(Modifier.onSizeChanged { size -> chipsHeight = size.height }) {
                             MeAbilityChips(character, onEvent, active) { ability ->
                                 val target = items.indexOfFirst { it is SheetItem.Strip && it.strip.ability == ability }
@@ -179,17 +175,16 @@ private fun MeSheetTab(
                             }
                         }
                     }
-                else -> item(key = itemKey(part, index)) { SheetPart(part, character, onEvent) }
+                is SheetItem.Strip -> {
+                    val key = stripKey(part.strip.ability)
+                    item(key = key) { StripCard(part.strip, onEvent) { tile, pad -> tracking.pin(key, tile, pad) } }
+                }
+                else -> item(key = "part-$index") { SheetPart(part, character, onEvent) }
             }
         }
     }
     sheet.featDraft?.let { draft -> FeatSheet(draft) { onEvent(MeEvent.Feats(it)) } }
 }
-
-private fun itemKey(
-    part: SheetItem,
-    index: Int,
-): String = if (part is SheetItem.Strip) "strip-${part.strip.ability}" else "part-$index"
 
 @Composable
 private fun SheetPart(
@@ -201,7 +196,7 @@ private fun SheetPart(
     when (part) {
         SheetItem.Fill -> FillBanner { onEvent(MeEvent.Sheet(SheetEvent.FillRequested)) }
         SheetItem.Section -> SectionHeader(sheet.inspiration) { onEvent(MeEvent.Sheet(SheetEvent.InspirationToggled)) }
-        SheetItem.Chips -> Unit
+        SheetItem.Chips, is SheetItem.Strip -> Unit
         SheetItem.Search -> SearchBlock(sheet, onEvent)
         SheetItem.Empty ->
             Text(
@@ -209,7 +204,6 @@ private fun SheetPart(
                 style = AppText.footnote,
                 color = AppPalette.TextSecondary,
             )
-        is SheetItem.Strip -> StripCard(part.strip, onEvent)
         SheetItem.Languages ->
             TextBlock(Res.string.me_languages_title, Res.string.me_languages_placeholder, sheet.languages) {
                 onEvent(MeEvent.Sheet(SheetEvent.TextChanged(MeText.LANGUAGES, it)))

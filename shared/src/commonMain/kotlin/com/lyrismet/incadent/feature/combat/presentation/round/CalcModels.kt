@@ -27,7 +27,8 @@ internal data class CalcDraft(
     // the type typed for each term of the sum, by position
     val termTypes: List<DamageType?> = emptyList(),
     val currentType: DamageType? = null,
-    val scales: Map<Long, HitScale> = emptyMap(),
+    // the targets that saved, each takes half the whole hit after its defense
+    val halves: Set<Long> = emptySet(),
     val selectedTarget: Long? = null,
     val hit: Int = 1,
     val done: List<DoneHit> = emptyList(),
@@ -35,6 +36,8 @@ internal data class CalcDraft(
     // in the "set" mode, a number above what the told healing gives is taken as healing nobody told
     val asHeal: Boolean = true,
 )
+
+internal fun CalcDraft.scaleOf(id: Long): HitScale = if (id in halves) HitScale.HALF else HitScale.ONE
 
 data class CalcState(
     val mode: CalcMode,
@@ -98,9 +101,10 @@ data class CalcShield(
     val effect: HitEffect,
 )
 
+/** one term of the hit as it lands on the chosen target, "6 → 3" once its defense or a half changed it */
 data class CalcPart(
-    val prefix: String,
     val type: DamageType?,
+    val effect: HitEffect,
     val text: String,
 )
 
@@ -108,26 +112,11 @@ data class CalcTarget(
     val id: Long,
     val name: String,
     val side: RowSide,
-    val scale: HitScale,
+    val half: Boolean,
     val shield: CalcShield?,
     val result: String?,
     val parts: List<CalcPart>,
     val selected: Boolean,
-    val scales: List<ScaleOption>,
-    val quick: QuickResistance?,
-)
-
-data class ScaleOption(
-    val scale: HitScale,
-    val label: String,
-    val selected: Boolean,
-)
-
-/** "it is a resistance: fire" for a species that does not yet know its answer to the type */
-data class QuickResistance(
-    val label: String,
-    val type: DamageType,
-    val state: DamageState,
 )
 
 data class OffTarget(
@@ -189,12 +178,16 @@ sealed interface CalcEvent : CircuitUiEvent {
         val id: Long,
     ) : CalcEvent
 
-    data class ScaleSelected(
+    data class HalfToggled(
         val id: Long,
-        val scale: HitScale,
     ) : CalcEvent
 
-    data object QuickRecorded : CalcEvent
+    /** the defense of the target against one damage type, chosen on a part of the hit */
+    data class DefenseChosen(
+        val id: Long,
+        val type: DamageType,
+        val state: DamageState,
+    ) : CalcEvent
 
     data class ReactionToggled(
         val memberId: Long,
@@ -294,8 +287,6 @@ internal class CalcContext(
     val mover: Combatant?,
     val ownIds: Set<Long>,
     val resistances: Map<Long, Map<DamageType, DamageState>>,
-    // the participants made of a species, the calculator can write a resistance there
-    val learners: Set<Long>,
     // what the hit points typed by hand give after the healing told since, for those that have both
     val expected: Map<Long, ExactExpectation> = emptyMap(),
 )
