@@ -68,7 +68,7 @@ private val DefenseWords: List<Pair<DamageState, StringResource>> =
         DamageState.VULNERABILITY to Res.string.calc_defense_vulnerability,
     )
 
-/** "УДАР ПО ЦЕЛИ · <цель>": the parts of the hit on the chosen target, its total and the half for a save */
+/** the parts of the hit on the chosen target, its total and the half for a save */
 @Composable
 internal fun SelectedTarget(
     target: CalcTarget,

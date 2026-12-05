@@ -207,7 +207,11 @@ internal class CalcHandler(
                     ),
                     getString(Res.string.combat_calc_recorded_sub, member.name),
                 )
-            learner.record(member, event.type, event.state, note)
+            // an own entry of the type would hide what the species is told, so it goes and comes back on undo
+            val own = learner.ownShields(member)
+            val hiding = member.speciesId != null && event.type in own
+            if (hiding) learner.writeOwn(member, own - event.type)
+            learner.record(member, event.type, event.state, note) { if (hiding) learner.writeOwn(member, own) }
         }
     }
 }
