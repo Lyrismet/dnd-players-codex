@@ -1,0 +1,37 @@
+name: Merge master into sync
+
+# every change in master goes on into sync, a conflict stops the run and is resolved by hand through a PR into sync
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: sync-merge-master
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: sync
+          fetch-depth: 0
+          # the deploy key is the only actor allowed to bypass the sync ruleset
+          ssh-key: ${{ secrets.SYNC_MERGE_DEPLOY_KEY }}
+      - name: Merge
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin master
+          if git merge-base --is-ancestor origin/master HEAD; then
+            echo "sync already contains master"
+            exit 0
+          fi
+          if ! git merge --no-ff --no-edit -m "Merge master into sync" origin/master; then
+            git merge --abort
+            echo "::error::master conflicts with sync, merge it by hand through a PR into sync"
+            exit 1
+          fi
+          git push origin sync
