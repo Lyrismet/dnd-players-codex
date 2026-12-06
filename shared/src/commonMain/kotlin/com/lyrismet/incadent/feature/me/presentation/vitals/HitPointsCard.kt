@@ -36,7 +36,7 @@ import incadent.shared.generated.resources.me_hp_temp_format
 import incadent.shared.generated.resources.me_hp_zero
 import org.jetbrains.compose.resources.stringResource
 
-/** the hit points: current over max, temporary ones and a bar, a press opens the keypad */
+/** the hit points as current over max with temporary ones and a bar, a press opens the keypad */
 @Composable
 fun MeHitPointsCard(
     vitals: CharacterVitals,

@@ -157,7 +157,7 @@ private fun StatusCard(state: SimpleCombatState) {
     }
 }
 
-/** the bar pinned over the tabs: the hit points, the reaction and the round */
+/** the bar pinned over the tabs with the hit points, the reaction and the round */
 @Composable
 private fun ActionPanel(state: SimpleCombatState) {
     val send = state.eventSink
