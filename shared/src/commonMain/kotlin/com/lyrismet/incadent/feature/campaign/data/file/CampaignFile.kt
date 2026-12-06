@@ -15,6 +15,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.Skill
 import com.lyrismet.incadent.feature.combat.domain.damage.HitScale
 import com.lyrismet.incadent.feature.combat.domain.model.CombatCondition
 import com.lyrismet.incadent.feature.combat.domain.model.CombatEventKind
+import com.lyrismet.incadent.feature.combat.domain.model.CombatMode
 import com.lyrismet.incadent.feature.combat.domain.model.CombatOutcome
 import com.lyrismet.incadent.feature.combat.domain.model.CombatPhase
 import com.lyrismet.incadent.feature.combat.domain.model.CombatSide
@@ -36,7 +37,8 @@ const val FILE_FORMAT = "incadent"
 // 8 added the downtimes, the made up conditions, the marks of a fighter and its vulnerabilities and facts
 // and the level up hit point numbers of a character
 // 9 added the facts of a species and of an npc
-const val FILE_VERSION = 9
+// 10 added the simple fight, its mode and the hit points and slots it began with
+const val FILE_VERSION = 10
 
 /** the first line of a file, what the preview shows is read from here before anything else */
 @Serializable
@@ -337,6 +339,10 @@ sealed interface FileRecord {
         val rounds: Int = 1,
         val turn: Int = 0,
         val originId: String? = null,
+        // an older file has only detailed fights, a simple one is finished without an outcome
+        val mode: CombatMode = CombatMode.DETAILED,
+        val hpStart: Int? = null,
+        val slotsStart: Int? = null,
     ) : FightRecord
 
     /** a participant of one fight, [id] is its number in that fight, the links are the file's ids or none */

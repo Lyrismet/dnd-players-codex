@@ -33,9 +33,13 @@ import com.lyrismet.incadent.core.designsystem.AppLineHeight
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
 import com.lyrismet.incadent.core.designsystem.AppText
+import com.lyrismet.incadent.core.designsystem.component.AppBottomSheet
 import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.AppDivider
+import com.lyrismet.incadent.core.designsystem.component.AppIconListRow
 import com.lyrismet.incadent.core.designsystem.component.AppLoader
+import com.lyrismet.incadent.core.designsystem.component.AppSheetColumn
+import com.lyrismet.incadent.core.designsystem.component.AppSheetHeader
 import com.lyrismet.incadent.core.designsystem.component.AppToast
 import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
@@ -49,6 +53,8 @@ import com.lyrismet.incadent.core.designsystem.component.floatingBarAnchor
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetEvent
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheets
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSwitcherPill
+import com.lyrismet.incadent.feature.combat.domain.model.CombatMode
+import com.lyrismet.incadent.feature.combat.presentation.summary.CombatModeBadge
 import com.lyrismet.incadent.feature.combat.presentation.summary.OutcomeBadge
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.campaign_switcher_description
@@ -63,6 +69,13 @@ import incadent.shared.generated.resources.combat_list_reset_text
 import incadent.shared.generated.resources.combat_list_reset_title
 import incadent.shared.generated.resources.combat_list_start
 import incadent.shared.generated.resources.combat_list_title
+import incadent.shared.generated.resources.combat_mode_detailed
+import incadent.shared.generated.resources.combat_mode_detailed_sub
+import incadent.shared.generated.resources.combat_mode_overline
+import incadent.shared.generated.resources.combat_mode_simple
+import incadent.shared.generated.resources.combat_mode_simple_locked
+import incadent.shared.generated.resources.combat_mode_simple_sub
+import incadent.shared.generated.resources.combat_mode_title
 import org.jetbrains.compose.resources.stringResource
 
 private val GroupLetterSpacing = 0.12.em
@@ -96,6 +109,7 @@ fun CombatListUi(
         }
     }
     CampaignSheets(state.campaignSheet) { event -> state.eventSink(CombatListEvent.CampaignSheet(event)) }
+    state.modeSheet?.let { ModeSheet(it, state.eventSink) }
     if (state.resetConfirmVisible) {
         ConfirmationDialog(
             title = stringResource(Res.string.combat_list_reset_title),
@@ -150,7 +164,9 @@ private fun CombatJournal(
             items(
                 group.rows,
                 key = { it.id },
-            ) { row -> CombatRow(row) { onEvent(CombatListEvent.CombatTapped(row.id)) } }
+            ) { row ->
+                CombatRow(row, if (row.outcome == null) null else ({ onEvent(CombatListEvent.CombatTapped(row.id)) }))
+            }
         }
     }
 }
@@ -158,7 +174,7 @@ private fun CombatJournal(
 @Composable
 private fun CombatRow(
     row: CombatRowItem,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
 ) {
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
         AppDivider(color = AppPalette.RowDivider)
@@ -167,14 +183,15 @@ private fun CombatRow(
                 Modifier
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = 60.dp)
-                    .clickable(onClick = onClick)
+                    .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
                     .padding(vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            CombatModeBadge(row.mode)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = row.foes,
+                    text = row.title,
                     style =
                         MaterialTheme.typography.bodyLarge.copy(
                             fontSize = AppFontSize.MediumPlus,
@@ -195,7 +212,7 @@ private fun CombatRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            OutcomeBadge(row.outcome)
+            row.outcome?.let { OutcomeBadge(it) }
         }
     }
 }
@@ -281,6 +298,40 @@ private fun FooterButton(
         variant = ButtonVariant.Solid,
         size = ButtonSize.Primary,
     )
+}
+
+/** "Какой бой?" - the simple fight goes straight in, the detailed one to the preparation */
+@Composable
+private fun ModeSheet(
+    sheet: CombatModeSheet,
+    onEvent: (CombatListEvent) -> Unit,
+) {
+    val close = { onEvent(CombatListEvent.ModeSheetDismissed) }
+    AppBottomSheet(onDismissRequest = close) {
+        AppSheetColumn(
+            header = {
+                AppSheetHeader(
+                    title = stringResource(Res.string.combat_mode_title),
+                    onClose = close,
+                    overline = stringResource(Res.string.combat_mode_overline),
+                )
+            },
+        ) {
+            val simple =
+                if (sheet.simpleEnabled) Res.string.combat_mode_simple_sub else Res.string.combat_mode_simple_locked
+            val chooseSimple = { onEvent(CombatListEvent.ModeChosen(CombatMode.SIMPLE)) }
+            AppIconListRow(
+                title = stringResource(Res.string.combat_mode_simple),
+                onClick = chooseSimple.takeIf { sheet.simpleEnabled },
+                subtitle = stringResource(simple),
+            ) { CombatModeBadge(CombatMode.SIMPLE) }
+            AppIconListRow(
+                title = stringResource(Res.string.combat_mode_detailed),
+                onClick = { onEvent(CombatListEvent.ModeChosen(CombatMode.DETAILED)) },
+                subtitle = stringResource(Res.string.combat_mode_detailed_sub),
+            ) { CombatModeBadge(CombatMode.DETAILED) }
+        }
+    }
 }
 
 @Composable

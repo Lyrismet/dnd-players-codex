@@ -29,6 +29,9 @@ internal fun CombatRow.toDomain(
         events = events,
         finishedAt = finished_at,
         originId = origin_id,
+        mode = mode,
+        hpStart = hp_start?.toInt(),
+        slotsStart = slots_start?.toInt(),
     )
 
 /** [codexName] is the name of the record the participant is linked to, it wins over the copy kept here */

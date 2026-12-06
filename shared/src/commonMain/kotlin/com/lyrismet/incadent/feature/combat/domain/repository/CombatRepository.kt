@@ -24,6 +24,14 @@ interface CombatRepository {
         startedAt: LocalDateTime,
     ): Long
 
+    /** a simple fight starts at once with [member] alone, its hit points and [slotsStart] are kept for the end */
+    suspend fun createSimple(
+        sessionNoteId: Long?,
+        startedAt: LocalDateTime,
+        member: Combatant,
+        slotsStart: Int?,
+    ): Long
+
     /** the id on [combatant] is ignored, the stored one is returned */
     suspend fun addCombatant(
         combatId: Long,
@@ -160,10 +168,17 @@ interface CombatRepository {
         sessionNoteId: Long?,
     )
 
+    /** a simple fight ends without an [outcome] */
     suspend fun finish(
         combatId: Long,
-        outcome: CombatOutcome,
+        outcome: CombatOutcome?,
         finishedAt: LocalDateTime,
+    )
+
+    /** takes a finish back, the fight goes on under [sessionNoteId] */
+    suspend fun reopen(
+        combatId: Long,
+        sessionNoteId: Long?,
     )
 
     /** corrects the result of a finished fight, the finish time stays */

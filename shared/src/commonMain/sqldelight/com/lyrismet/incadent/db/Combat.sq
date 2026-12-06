@@ -1,3 +1,4 @@
+import com.lyrismet.incadent.feature.combat.domain.model.CombatMode;
 import com.lyrismet.incadent.feature.combat.domain.model.CombatOutcome;
 import com.lyrismet.incadent.feature.combat.domain.model.CombatPhase;
 import kotlinx.datetime.LocalDateTime;
@@ -12,7 +13,10 @@ CREATE TABLE combat (
     outcome TEXT AS CombatOutcome,
     finished_at TEXT AS LocalDateTime,
     campaign_id TEXT NOT NULL REFERENCES campaign(id) ON DELETE CASCADE,
-    origin_id TEXT NOT NULL DEFAULT ''
+    origin_id TEXT NOT NULL DEFAULT '',
+    mode TEXT AS CombatMode NOT NULL DEFAULT 'DETAILED',
+    hp_start INTEGER,
+    slots_start INTEGER
 );
 
 CREATE INDEX combat_campaign_id ON combat(campaign_id);
@@ -31,15 +35,20 @@ insert:
 INSERT INTO combat(session_note_id, phase, started_at, round, campaign_id, origin_id) VALUES (?, 'PREPARING', ?, 1, ?, ?);
 
 
+-- a simple fight skips the preparation and starts at once
+insertSimple:
+INSERT INTO combat(session_note_id, phase, started_at, round, campaign_id, origin_id, mode, hp_start, slots_start)
+VALUES (?, 'ONGOING', ?, 1, ?, ?, 'SIMPLE', ?, ?);
+
 -- an imported fight comes in already finished
 insertFinished:
-INSERT INTO combat(session_note_id, phase, started_at, round, turn, outcome, finished_at, campaign_id, origin_id)
-VALUES (?, 'FINISHED', ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO combat(session_note_id, phase, started_at, round, turn, outcome, finished_at, campaign_id, origin_id, mode, hp_start, slots_start)
+VALUES (?, 'FINISHED', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 -- a fight that is not over comes in as it stands
 insertLive:
-INSERT INTO combat(session_note_id, phase, started_at, round, turn, campaign_id, origin_id)
-VALUES (?, ?, ?, ?, ?, ?, ?);
+INSERT INTO combat(session_note_id, phase, started_at, round, turn, campaign_id, origin_id, mode, hp_start, slots_start)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 updateTurn:
 UPDATE combat SET round = ?, turn = ? WHERE id = ?;
@@ -52,6 +61,10 @@ UPDATE combat SET session_note_id = ? WHERE id = ?;
 
 updateOutcome:
 UPDATE combat SET outcome = ?, finished_at = ?, phase = 'FINISHED' WHERE id = ?;
+
+-- the undo of a finish, the fight goes on where it stopped
+reopen:
+UPDATE combat SET phase = 'ONGOING', outcome = NULL, finished_at = NULL, session_note_id = ? WHERE id = ?;
 
 changeOutcome:
 UPDATE combat SET outcome = ? WHERE id = ?;

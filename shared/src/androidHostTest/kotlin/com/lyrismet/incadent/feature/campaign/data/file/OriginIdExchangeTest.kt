@@ -11,6 +11,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.NpcLifeState
 import com.lyrismet.incadent.feature.codex.domain.model.NpcStatus
 import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
 import com.lyrismet.incadent.feature.codex.domain.model.QuestStatus
+import com.lyrismet.incadent.feature.combat.domain.model.CombatMode
 import com.lyrismet.incadent.feature.combat.domain.model.CombatOutcome
 import com.lyrismet.incadent.persistence.TestDatabase
 import kotlinx.datetime.LocalDateTime
@@ -92,6 +93,9 @@ class OriginIdExchangeTest {
             date,
             source,
             "combat-origin",
+            CombatMode.DETAILED,
+            null,
+            null,
         )
         database.campaignQueries.rename("World", source)
     }
