@@ -32,8 +32,7 @@ object AppPalette {
     val TextMuted = Color(0xFFA7B0C0)
 
     // акценты
-    // gold that means a state (hit points in the middle, wounded, the party side, an active quest, an effect), it
-    // stays gold whatever accent the player picks
+    // gold that means a state (hit points, wounded, party, active quest, effect), it ignores the accent
     val StateGold = Color(0xFFD4AF37)
     val StateGoldBright = Color(0xFFE2C044)
 

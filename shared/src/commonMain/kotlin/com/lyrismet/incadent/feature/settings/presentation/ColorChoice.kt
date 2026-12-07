@@ -1,16 +1,18 @@
 package com.lyrismet.incadent.feature.settings.presentation
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppPalette
@@ -31,11 +33,15 @@ internal fun <T> ColorChoiceRow(
     selected: T,
     onSelected: (T) -> Unit,
 ) {
-    Row(modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp)) {
+    Row(modifier = Modifier.fillMaxWidth().selectableGroup().padding(top = 6.dp, bottom = 2.dp)) {
         choices.forEach { choice ->
             val isSelected = choice.value == selected
             Column(
-                modifier = Modifier.weight(1f).clickable { onSelected(choice.value) },
+                modifier =
+                    Modifier
+                        .weight(
+                            1f,
+                        ).selectable(isSelected, role = Role.RadioButton) { onSelected(choice.value) },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
