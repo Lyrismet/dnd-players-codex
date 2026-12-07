@@ -85,6 +85,7 @@ fun HoldToEditField(
     val currentOnHeld by rememberUpdatedState(onHeld)
     val currentTooShort by rememberUpdatedState(LocalHoldTooShort.current)
     val slopPx = with(LocalDensity.current) { HoldSlop.toPx() }
+    val holdFill = AppPalette.Gold.copy(alpha = 0.16f)
     Box(
         modifier =
             modifier
@@ -100,7 +101,7 @@ fun HoldToEditField(
                     if (progress.value > 0f) {
                         // the leading edge is rounded like the field, so the fill never ends in a hard cut
                         drawRoundRect(
-                            color = AppPalette.Gold.copy(alpha = 0.16f),
+                            color = holdFill,
                             size = Size(size.width * progress.value, size.height),
                             cornerRadius = CornerRadius(frame.radius.toPx()),
                         )

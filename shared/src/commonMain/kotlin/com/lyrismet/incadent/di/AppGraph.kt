@@ -5,6 +5,7 @@ import com.lyrismet.incadent.core.appinfo.AppVersion
 import com.lyrismet.incadent.core.file.FileStorage
 import com.lyrismet.incadent.core.file.ImportSource
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
+import com.lyrismet.incadent.core.preferences.AppearanceRepository
 import com.lyrismet.incadent.core.preferences.LanguageRepository
 import com.lyrismet.incadent.core.swipehint.SwipeHintReplayController
 import com.lyrismet.incadent.core.undo.UndoController
@@ -23,6 +24,7 @@ interface AppGraph {
     val circuit: Circuit
     val languageRepository: LanguageRepository
     val appPreferencesRepository: AppPreferencesRepository
+    val appearanceRepository: AppearanceRepository
     val campaignRepository: CampaignRepository
     val combatRepository: CombatRepository
     val undoController: UndoController

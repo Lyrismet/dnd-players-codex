@@ -48,6 +48,19 @@ fun AppIconListRow(
     subtitle: String? = null,
     value: String? = null,
 ) {
+    AppIconListRow(title, onClick, modifier, subtitle, value) { Image(imageVector = icon, contentDescription = null) }
+}
+
+/** the same row with anything in the tile, e.g. a colour dot */
+@Composable
+fun AppIconListRow(
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    value: String? = null,
+    tile: @Composable () -> Unit,
+) {
     AppListRow(
         title = title,
         modifier = modifier,
@@ -64,7 +77,7 @@ fun AppIconListRow(
                 background = AppPalette.SurfacePopover,
                 border = AppPalette.Border,
             ) {
-                Image(imageVector = icon, contentDescription = null)
+                tile()
             }
         },
     )

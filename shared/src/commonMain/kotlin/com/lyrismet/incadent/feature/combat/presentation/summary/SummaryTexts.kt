@@ -82,7 +82,7 @@ fun ParticipantResult.color(): Color =
 /** the dot before a name tells the side */
 fun CombatSide.dotColor(): Color =
     when (this) {
-        CombatSide.PARTY -> AppPalette.GoldBright
+        CombatSide.PARTY -> AppPalette.StateGoldBright
         CombatSide.ALLY -> AppPalette.EmeraldBright
         CombatSide.ENEMY -> AppPalette.MaroonBright
     }

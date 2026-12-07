@@ -183,6 +183,7 @@ private fun RoundRowCard(
     }
 }
 
+@Composable
 private fun rowBackground(
     row: RoundRow,
     held: Boolean,
@@ -193,6 +194,7 @@ private fun rowBackground(
         else -> AppPalette.SurfaceVariant
     }
 
+@Composable
 private fun rowBorder(
     row: RoundRow,
     held: Boolean,

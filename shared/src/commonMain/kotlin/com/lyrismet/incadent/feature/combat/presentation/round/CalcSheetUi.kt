@@ -82,8 +82,8 @@ private fun accentOf(mode: CalcMode): ModeAccent =
         CalcMode.SET ->
             ModeAccent(
                 mode.tint(),
-                AppPalette.Gold.copy(alpha = BORDER_ALPHA),
-                AppPalette.Gold,
+                AppPalette.StateGold.copy(alpha = BORDER_ALPHA),
+                AppPalette.StateGold,
                 AppPalette.Background,
             )
     }

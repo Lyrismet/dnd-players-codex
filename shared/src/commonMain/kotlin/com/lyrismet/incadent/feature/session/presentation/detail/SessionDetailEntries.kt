@@ -214,13 +214,14 @@ private fun Modifier.focusFlash(isHighlighted: Boolean): Modifier {
         targetValue = if (isHighlighted) 1f else 0f,
         animationSpec = tween(FOCUS_FADE_DURATION_MS),
     )
+    val gold = AppPalette.Gold
     return drawBehind {
         val topLeft = Offset(-6.dp.toPx(), -6.dp.toPx())
         val plateSize = Size(size.width + 12.dp.toPx(), size.height + 12.dp.toPx())
         val radius = CornerRadius(12.dp.toPx())
-        drawRoundRect(AppPalette.Gold.copy(alpha = 0.13f * progress), topLeft, plateSize, radius)
+        drawRoundRect(gold.copy(alpha = 0.13f * progress), topLeft, plateSize, radius)
         drawRoundRect(
-            AppPalette.Gold.copy(alpha = 0.55f * progress),
+            gold.copy(alpha = 0.55f * progress),
             topLeft,
             plateSize,
             radius,
@@ -230,19 +231,22 @@ private fun Modifier.focusFlash(isHighlighted: Boolean): Modifier {
 }
 
 /** the note's rounded plate reaches 8dp left/right and 4dp above/below its text, like the design's negative margin */
+@Composable
 private fun Modifier.selectionHighlight(
     isSelected: Boolean,
     isEditing: Boolean,
-): Modifier =
-    drawBehind {
+): Modifier {
+    val editBorder = AppPalette.Gold.copy(alpha = 0.6f)
+    return drawBehind {
         if (!isSelected && !isEditing) return@drawBehind
         val topLeft = Offset(-8.dp.toPx(), -4.dp.toPx())
         val plateSize = Size(size.width + 16.dp.toPx(), size.height + 8.dp.toPx())
         val radius = CornerRadius(10.dp.toPx())
-        val borderColor = if (isEditing) AppPalette.Gold.copy(alpha = 0.6f) else AppPalette.BorderPopover
+        val borderColor = if (isEditing) editBorder else AppPalette.BorderPopover
         drawRoundRect(AppPalette.Surface, topLeft, plateSize, radius)
         drawRoundRect(borderColor, topLeft, plateSize, radius, style = Stroke(width = 1.dp.toPx()))
     }
+}
 
 private const val EDITED_LABEL_GAP_DP = 2
 
@@ -336,18 +340,21 @@ private fun AutoMentionTextButton(
 }
 
 // a word the codex knows, written without "@" - dotted gold so it reads as a suggestion and not as a tag
-private fun Modifier.dottedUnderline(): Modifier =
-    drawBehind {
+@Composable
+private fun Modifier.dottedUnderline(): Modifier {
+    val gold = AppPalette.GoldBright
+    return drawBehind {
         val strokePx = 1.5.dp.toPx()
         val y = size.height - strokePx / 2
         drawLine(
-            color = AppPalette.GoldBright,
+            color = gold,
             start = Offset(0f, y),
             end = Offset(size.width, y),
             strokeWidth = strokePx,
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(strokePx, strokePx * 2)),
         )
     }
+}
 
 // wraps word-by-word so a chip never gets stranded on its own line, with the design's 1.65 paragraph line height
 @Composable

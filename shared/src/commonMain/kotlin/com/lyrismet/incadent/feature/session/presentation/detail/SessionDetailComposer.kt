@@ -43,7 +43,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.IntOffset
@@ -71,8 +70,8 @@ import com.lyrismet.incadent.core.designsystem.component.icons.AppIcons
 import com.lyrismet.incadent.core.navigation.LocalTabSelected
 import com.lyrismet.incadent.feature.mention.presentation.MentionDropdownContent
 import com.lyrismet.incadent.feature.mention.presentation.MentionTriggerButton
-import com.lyrismet.incadent.feature.mention.presentation.MentionVisualTransformation
 import com.lyrismet.incadent.feature.mention.presentation.mentionDisplayLength
+import com.lyrismet.incadent.feature.mention.presentation.rememberMentionVisualTransformation
 import com.lyrismet.incadent.feature.mention.presentation.takeMentionDisplay
 import com.lyrismet.incadent.feature.mention.presentation.withPinnedCreate
 import com.lyrismet.incadent.feature.phrases.presentation.PHRASES_ENTRY_VISIBLE
@@ -201,7 +200,7 @@ private fun ComposerDraftField(
                 count = remember(state.draft) { mentionDisplayLength(state.draft) },
             ),
         keyboardOptions = SentenceKeyboardOptions,
-        visualTransformation = remember { MentionVisualTransformation(SpanStyle(color = AppPalette.GoldBright)) },
+        visualTransformation = rememberMentionVisualTransformation(),
         focusRequester = draftFocusRequester,
         modifier =
             modifier
