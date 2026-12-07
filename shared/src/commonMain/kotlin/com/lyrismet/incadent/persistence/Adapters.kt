@@ -18,6 +18,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.Skill
 import com.lyrismet.incadent.feature.combat.domain.damage.HitScale
 import com.lyrismet.incadent.feature.combat.domain.model.CombatCondition
 import com.lyrismet.incadent.feature.combat.domain.model.CombatEventKind
+import com.lyrismet.incadent.feature.combat.domain.model.CombatMode
 import com.lyrismet.incadent.feature.combat.domain.model.CombatOutcome
 import com.lyrismet.incadent.feature.combat.domain.model.CombatPhase
 import com.lyrismet.incadent.feature.combat.domain.model.CombatSide
@@ -42,6 +43,7 @@ val campaignStatusAdapter = enumColumnAdapter(CampaignStatus.LIVE)
 val exchangeKindAdapter = enumColumnAdapter(ExchangeKind.NPC)
 val combatOutcomeAdapter = enumColumnAdapter(CombatOutcome.INTERRUPTED)
 val combatPhaseAdapter = enumColumnAdapter(CombatPhase.FINISHED)
+val combatModeAdapter = enumColumnAdapter(CombatMode.DETAILED)
 val combatSideAdapter = enumColumnAdapter(CombatSide.ENEMY)
 val combatStanceAdapter = enumColumnAdapter(CombatStance.ENEMY)
 val combatStateAdapter = enumColumnAdapter(CombatState.WHOLE)

@@ -191,30 +191,34 @@ private fun UndoRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        IconBadge(
-            size = 32.dp,
-            shape = AppShapes.Tile,
-            background = AppPalette.Maroon.copy(alpha = 0.25f),
-        ) {
-            Icon(
-                when (action.kind) {
-                    UndoKind.Deleted -> AppIcons.Delete
-                    UndoKind.Made -> AppIcons.Edit
-                    UndoKind.Spent -> AppIcons.Check
-                },
-                contentDescription = null,
-                tint = if (action.kind == UndoKind.Deleted) AppPalette.MaroonBright else AppPalette.GoldBright,
-            )
+        if (action.kind != UndoKind.Plain) {
+            IconBadge(
+                size = 32.dp,
+                shape = AppShapes.Tile,
+                background = AppPalette.Maroon.copy(alpha = 0.25f),
+            ) {
+                Icon(
+                    when (action.kind) {
+                        UndoKind.Deleted -> AppIcons.Delete
+                        UndoKind.Made -> AppIcons.Edit
+                        UndoKind.Spent, UndoKind.Plain -> AppIcons.Check
+                    },
+                    contentDescription = null,
+                    tint = if (action.kind == UndoKind.Deleted) AppPalette.MaroonBright else AppPalette.GoldBright,
+                )
+            }
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(action.title, style = MaterialTheme.typography.titleSmall, color = AppPalette.TextHeading)
-            Text(
-                action.subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = AppPalette.TextMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (action.subtitle.isNotEmpty()) {
+                Text(
+                    action.subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = AppPalette.TextMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
         action.followUp?.let { followUp ->
             TextButton(onClick = onFollowUp, modifier = Modifier.height(44.dp)) {

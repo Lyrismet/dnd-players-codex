@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 private const val KEY_SESSION_NUMBERING = "session_numbering"
+private const val KEY_FIGHT_SPELLS_OPEN = "fight_spells_open"
 private const val KEY_MENTION_STYLE = "mention_style"
 private const val KEY_HOLD_HINT_STATE = "hold_hint_state"
 private const val KEY_SESSION_LIST_SWIPE_HINT_STATE = "session_list_swipe_hint_state"
@@ -87,6 +88,13 @@ class AppPreferencesRepositoryImpl(
 
     override fun setFollowPartyLevel(follow: Boolean) {
         settings.putBoolean(KEY_FOLLOW_PARTY_LEVEL, follow)
+    }
+
+    @OptIn(ExperimentalSettingsApi::class)
+    override fun observeFightSpellsOpen(): Flow<Boolean> = settings.getBooleanFlow(KEY_FIGHT_SPELLS_OPEN, false)
+
+    override fun setFightSpellsOpen(open: Boolean) {
+        settings.putBoolean(KEY_FIGHT_SPELLS_OPEN, open)
     }
 
     @OptIn(ExperimentalSettingsApi::class)

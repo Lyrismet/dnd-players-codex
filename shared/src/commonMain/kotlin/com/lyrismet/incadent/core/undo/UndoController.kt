@@ -25,7 +25,7 @@ private val UNDO_WINDOW = UNDO_WINDOW_MILLIS.milliseconds
 private const val LOG_COMPONENT = "UndoController"
 
 /** what the bar reports, it picks the icon of the toast */
-enum class UndoKind { Deleted, Made, Spent }
+enum class UndoKind { Deleted, Made, Spent, Plain }
 
 /** a second button on the bar next to "Undo", for what to do with the thing that was just made */
 data class UndoFollowUp(
@@ -60,6 +60,12 @@ class UndoController(
         subtitle: String,
         onUndo: suspend () -> Unit,
     ) = open(UndoAction(title, subtitle, onUndo))
+
+    /** the bar of one line with no icon, a fight written into a session */
+    fun showPlain(
+        title: String,
+        onUndo: suspend () -> Unit,
+    ) = open(UndoAction(title, "", onUndo, kind = UndoKind.Plain))
 
     /** the bar of a spent slot or use, a check instead of the bin */
     fun showSpent(

@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppText
 import com.lyrismet.incadent.core.designsystem.component.AppDivider
@@ -57,18 +58,22 @@ private fun SpellRow(
                     background = AppPalette.Background,
                     border = null,
                     onClick = { send(SpellsEvent.CardOpened(spell.id)) },
-                ).padding(start = 12.dp, end = 12.dp)
-                .heightIn(min = 52.dp),
+                ).padding(start = 14.dp, end = 12.dp)
+                .heightIn(min = 56.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         CastKindGlyph(spell.castKind)
-        Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
+        Column(Modifier.weight(1f).padding(vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     spell.name,
                     modifier = Modifier.weight(1f, fill = false),
-                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                    style =
+                        MaterialTheme.typography.bodyLarge.copy(
+                            fontSize = AppFontSize.Lead,
+                            fontWeight = FontWeight.SemiBold,
+                        ),
                     color = AppPalette.TextPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -78,7 +83,7 @@ private fun SpellRow(
             DetailLine(spell, characterLevel)
         }
         if (!spell.isCantrip) CircleMark(spell)
-        Text("›", style = MaterialTheme.typography.titleMedium, color = AppPalette.TextTertiary)
+        Text("›", fontSize = AppFontSize.LeadPlus, color = AppPalette.TextTertiary)
     }
 }
 
@@ -94,11 +99,23 @@ private fun CircleMark(spell: CharacterSpell) {
                 color = AppPalette.TextSecondary,
             )
         } else {
-            Text(spell.level.toRomanNumeral(), style = AppText.caption, color = AppPalette.TextTertiary)
-            Text("→", style = AppText.caption, color = AppPalette.TextTertiary)
+            Text(
+                spell.level.toRomanNumeral(),
+                style =
+                    MaterialTheme.typography.titleMedium.copy(
+                        fontSize = AppFontSize.Body,
+                        fontWeight = FontWeight.Bold,
+                    ),
+                color = AppPalette.TextTertiary,
+            )
+            Text("→", style = MaterialTheme.typography.bodySmall, color = AppPalette.TextTertiary)
             Text(
                 pinned.toRomanNumeral(),
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                style =
+                    MaterialTheme.typography.titleLarge.copy(
+                        fontSize = AppFontSize.HeadingPlus,
+                        fontWeight = FontWeight.Bold,
+                    ),
                 color = AppPalette.GoldBright,
             )
         }
@@ -117,27 +134,27 @@ private fun DetailLine(
         val free = stringResource(Res.string.me_spells_row_free, spell.freeLeft, spell.freeMax)
         Text(
             listOf(free, range).filter { it.isNotEmpty() }.joinToString(" · "),
-            style = AppText.caption,
-            color = AppPalette.TextSecondary,
+            style = MaterialTheme.typography.bodyMedium,
+            color = AppPalette.TextMuted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
     } else if (at.damage.any { it.dice.isNotBlank() || it.effect is SpellEffect.Condition }) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            DamageLine(at.damage, at.projectiles, AppText.caption)
+            DamageLine(at.damage, at.projectiles, MaterialTheme.typography.bodyMedium)
             StatesChip(at.damage.mapNotNull { it.effect as? SpellEffect.Condition })
             if (spell.growsWithLevel) {
                 Text(
                     "↑" + (spell.pinnedCircle?.toRomanNumeral().orEmpty()),
-                    style = AppText.caption,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = AppPalette.Arcane,
                 )
             }
             if (range.isNotEmpty()) {
                 Text(
                     "· $range",
-                    style = AppText.caption,
-                    color = AppPalette.TextSecondary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppPalette.TextMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -154,8 +171,8 @@ private fun DetailLine(
         if (line.isNotEmpty()) {
             Text(
                 line,
-                style = AppText.caption,
-                color = AppPalette.TextSecondary,
+                style = MaterialTheme.typography.bodyMedium,
+                color = AppPalette.TextMuted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -170,8 +187,8 @@ private fun StatesChip(states: List<SpellEffect.Condition>) {
     val names = states.map { effectLabel(it) }
     Text(
         names.joinToString(", "),
-        style = AppText.caption,
-        color = AppPalette.TextSecondary,
+        style = MaterialTheme.typography.bodyMedium,
+        color = AppPalette.TextMuted,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )

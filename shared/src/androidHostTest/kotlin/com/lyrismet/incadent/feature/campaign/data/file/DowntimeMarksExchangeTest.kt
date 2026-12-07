@@ -8,6 +8,7 @@ import com.lyrismet.incadent.feature.campaign.domain.model.ImportRequest
 import com.lyrismet.incadent.feature.campaign.domain.model.ImportTarget
 import com.lyrismet.incadent.feature.campaign.domain.model.RecordSelection
 import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
+import com.lyrismet.incadent.feature.combat.domain.model.CombatMode
 import com.lyrismet.incadent.feature.combat.domain.model.CombatSide
 import com.lyrismet.incadent.feature.combat.domain.model.CombatStance
 import com.lyrismet.incadent.feature.combat.domain.model.CombatState
@@ -52,6 +53,9 @@ class DowntimeMarksExchangeTest {
             day,
             THEIRS,
             "fight-1",
+            CombatMode.DETAILED,
+            null,
+            null,
         )
         val combat = database.combatQueries.lastInsertRowId().executeAsOne()
         database.combatantQueries.insert(

@@ -5,6 +5,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.DamageType
 import com.lyrismet.incadent.feature.combat.domain.model.Combat
 import com.lyrismet.incadent.feature.combat.domain.model.CombatEvent
 import com.lyrismet.incadent.feature.combat.domain.model.CombatMark
+import com.lyrismet.incadent.feature.combat.domain.model.CombatMode
 import com.lyrismet.incadent.feature.combat.domain.model.CombatOutcome
 import com.lyrismet.incadent.feature.combat.domain.model.CombatPhase
 import com.lyrismet.incadent.feature.combat.domain.model.Combatant
@@ -34,6 +35,32 @@ internal class FakeCombatRepository : CombatRepository {
         val id = nextId++
         combats.value +=
             Combat(id, sessionNoteId, CombatPhase.PREPARING, startedAt, 1, 0, null, emptyList(), emptyList())
+        return id
+    }
+
+    override suspend fun createSimple(
+        sessionNoteId: Long?,
+        startedAt: LocalDateTime,
+        member: Combatant,
+        slotsStart: Int?,
+    ): Long {
+        val id = nextId++
+        combats.value +=
+            Combat(
+                id,
+                sessionNoteId,
+                CombatPhase.ONGOING,
+                startedAt,
+                1,
+                0,
+                null,
+                emptyList(),
+                emptyList(),
+                mode = CombatMode.SIMPLE,
+                hpStart = member.hpCurrent,
+                slotsStart = slotsStart,
+            )
+        addCombatant(id, member)
         return id
     }
 
@@ -299,9 +326,16 @@ internal class FakeCombatRepository : CombatRepository {
 
     override suspend fun finish(
         combatId: Long,
-        outcome: CombatOutcome,
+        outcome: CombatOutcome?,
         finishedAt: LocalDateTime,
     ) = update(combatId) { it.copy(phase = CombatPhase.FINISHED, outcome = outcome, finishedAt = finishedAt) }
+
+    override suspend fun reopen(
+        combatId: Long,
+        sessionNoteId: Long?,
+    ) = update(combatId) {
+        it.copy(phase = CombatPhase.ONGOING, outcome = null, finishedAt = null, sessionNoteId = sessionNoteId)
+    }
 
     override suspend fun setOutcome(
         combatId: Long,

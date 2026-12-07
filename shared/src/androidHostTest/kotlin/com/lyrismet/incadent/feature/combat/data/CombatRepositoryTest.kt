@@ -8,6 +8,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.NpcStatus
 import com.lyrismet.incadent.feature.combat.domain.model.CombatCondition
 import com.lyrismet.incadent.feature.combat.domain.model.CombatEvent
 import com.lyrismet.incadent.feature.combat.domain.model.CombatEventKind
+import com.lyrismet.incadent.feature.combat.domain.model.CombatMode
 import com.lyrismet.incadent.feature.combat.domain.model.CombatOutcome
 import com.lyrismet.incadent.feature.combat.domain.model.CombatPhase
 import com.lyrismet.incadent.feature.combat.domain.model.CombatSide
@@ -47,6 +48,34 @@ class CombatRepositoryTest {
             deathSuccesses = 0,
             deathFailures = 0,
         )
+
+    @Test
+    fun `a simple fight starts at once with its one participant and what it began with`() =
+        runTest {
+            val id = repository.createSimple(null, STARTED_AT, goblin().copy(hpCurrent = 23, hpMax = 40), 4)
+            val combat = assertNotNull(repository.observe(id).first())
+            assertEquals(CombatPhase.ONGOING, combat.phase)
+            assertEquals(CombatMode.SIMPLE, combat.mode)
+            assertEquals(23, combat.hpStart)
+            assertEquals(4, combat.slotsStart)
+            assertEquals(listOf("Гоблин"), combat.combatants.map { it.name })
+        }
+
+    @Test
+    fun `a simple fight ends without an outcome and its undo brings it back`() =
+        runTest {
+            val id = repository.createSimple(null, STARTED_AT, goblin(), null)
+            repository.attachToSession(id, null)
+            repository.finish(id, null, STARTED_AT)
+            assertEquals(CombatPhase.FINISHED, assertNotNull(repository.observe(id).first()).phase)
+
+            repository.reopen(id, null)
+
+            val combat = assertNotNull(repository.observe(id).first())
+            assertEquals(CombatPhase.ONGOING, combat.phase)
+            assertNull(combat.outcome)
+            assertNull(combat.finishedAt)
+        }
 
     @Test
     fun `a new combat starts at round one without an outcome`() =

@@ -180,3 +180,9 @@ class SpellsUiState {
         importHint = null
     }
 }
+
+/** the simple fight shows the block without the numbers and the add button, its list folded under a disclosure */
+class SpellListFold(
+    val open: Boolean,
+    val onToggle: () -> Unit,
+)

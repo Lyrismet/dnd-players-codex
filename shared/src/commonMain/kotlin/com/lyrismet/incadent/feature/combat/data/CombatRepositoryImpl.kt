@@ -104,47 +104,74 @@ class CombatRepositoryImpl(
             }
         }
 
+    override suspend fun createSimple(
+        sessionNoteId: Long?,
+        startedAt: LocalDateTime,
+        member: Combatant,
+        slotsStart: Int?,
+    ): Long =
+        withContext(DatabaseDispatcher) {
+            combats.transactionWithResult {
+                combats.insertSimple(
+                    sessionNoteId,
+                    startedAt,
+                    current.requireId(),
+                    newOriginId(),
+                    member.hpCurrent?.toLong(),
+                    slotsStart?.toLong(),
+                )
+                val id = combats.lastInsertRowId().executeAsOne()
+                insertMember(id, member)
+                id
+            }
+        }
+
     override suspend fun addCombatant(
         combatId: Long,
         combatant: Combatant,
     ): Long =
         withContext(DatabaseDispatcher) {
-            combatants.transactionWithResult {
-                combatants.insert(
-                    combat_id = combatId,
-                    name = combatant.name,
-                    side = combatant.side,
-                    npc_id = combatant.npcId,
-                    species_id = combatant.speciesId,
-                    party_member_id = combatant.partyMemberId,
-                    entered_whole = if (combatant.enteredWhole) 1L else 0L,
-                    state = combatant.state,
-                    joined_round = combatant.joinedRound.toLong(),
-                    death_successes = combatant.deathSuccesses.toLong(),
-                    death_failures = combatant.deathFailures.toLong(),
-                    temp_hp = combatant.tempHp.toLong(),
-                    turn_order = combatant.turnOrder?.toLong(),
-                    stance = combatant.stance,
-                    captured = if (combatant.captured) 1L else 0L,
-                    dead = if (combatant.dead) 1L else 0L,
-                    conditions = combatant.conditions,
-                    note = combatant.note,
-                    reaction_available = if (combatant.reactionAvailable) 1L else 0L,
-                    hp_current = combatant.hpCurrent?.toLong(),
-                    hp_max = combatant.hpMax?.toLong(),
-                    role = combatant.role,
-                    is_label = if (combatant.isLabel) 1L else 0L,
-                )
-                val id = combatants.lastInsertRowId().executeAsOne()
-                // a restored participant comes back with what the fight kept on it
-                combatants.updateVulnerabilities(combatant.vulnerabilities.encodeVulnerabilities(), id)
-                combatants.updateFacts(combatant.facts.encodeFacts(), id)
-                combatant.marks.forEach {
-                    marks.insert(id, it.kind, it.text, it.roundsLeft?.toLong(), it.startedRound.toLong())
-                }
-                id
-            }
+            combatants.transactionWithResult { insertMember(combatId, combatant) }
         }
+
+    private fun insertMember(
+        combatId: Long,
+        combatant: Combatant,
+    ): Long {
+        combatants.insert(
+            combat_id = combatId,
+            name = combatant.name,
+            side = combatant.side,
+            npc_id = combatant.npcId,
+            species_id = combatant.speciesId,
+            party_member_id = combatant.partyMemberId,
+            entered_whole = if (combatant.enteredWhole) 1L else 0L,
+            state = combatant.state,
+            joined_round = combatant.joinedRound.toLong(),
+            death_successes = combatant.deathSuccesses.toLong(),
+            death_failures = combatant.deathFailures.toLong(),
+            temp_hp = combatant.tempHp.toLong(),
+            turn_order = combatant.turnOrder?.toLong(),
+            stance = combatant.stance,
+            captured = if (combatant.captured) 1L else 0L,
+            dead = if (combatant.dead) 1L else 0L,
+            conditions = combatant.conditions,
+            note = combatant.note,
+            reaction_available = if (combatant.reactionAvailable) 1L else 0L,
+            hp_current = combatant.hpCurrent?.toLong(),
+            hp_max = combatant.hpMax?.toLong(),
+            role = combatant.role,
+            is_label = if (combatant.isLabel) 1L else 0L,
+        )
+        val id = combatants.lastInsertRowId().executeAsOne()
+        // a restored participant comes back with what the fight kept on it
+        combatants.updateVulnerabilities(combatant.vulnerabilities.encodeVulnerabilities(), id)
+        combatants.updateFacts(combatant.facts.encodeFacts(), id)
+        combatant.marks.forEach {
+            marks.insert(id, it.kind, it.text, it.roundsLeft?.toLong(), it.startedRound.toLong())
+        }
+        return id
+    }
 
     override suspend fun addEvent(
         combatId: Long,
@@ -403,10 +430,17 @@ class CombatRepositoryImpl(
 
     override suspend fun finish(
         combatId: Long,
-        outcome: CombatOutcome,
+        outcome: CombatOutcome?,
         finishedAt: LocalDateTime,
     ) {
         withContext(DatabaseDispatcher) { combats.updateOutcome(outcome, finishedAt, combatId) }
+    }
+
+    override suspend fun reopen(
+        combatId: Long,
+        sessionNoteId: Long?,
+    ) {
+        withContext(DatabaseDispatcher) { combats.reopen(sessionNoteId, combatId) }
     }
 
     override suspend fun setOutcome(

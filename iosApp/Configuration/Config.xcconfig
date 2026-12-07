@@ -5,3 +5,5 @@ PRODUCT_BUNDLE_IDENTIFIER=com.lyrismet.incadent.Incadent$(TEAM_ID)
 
 CURRENT_PROJECT_VERSION=1
 MARKETING_VERSION=0.9.2
+// SQLDelight native driver needs the system sqlite, a static Shared framework does not carry the link itself
+OTHER_LDFLAGS = $(inherited) -lsqlite3

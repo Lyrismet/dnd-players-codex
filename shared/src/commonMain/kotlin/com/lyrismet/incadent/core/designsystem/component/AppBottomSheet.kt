@@ -19,8 +19,11 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,12 +39,16 @@ import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.navigation.LocalTabSelected
+import kotlinx.coroutines.launch
 
 private val SheetShape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
 private val SheetScrimColor = AppPalette.Scrim.copy(alpha = 0.66f)
 private val SheetEdgeColor = AppPalette.Gold.copy(alpha = 0.4f)
 private val SheetCornerRadius = 26.dp
 private val SheetTopGap = 8.dp
+
+/** inside an [AppBottomSheet] slides the sheet away and only then runs the action, for a choice that opens a screen */
+val LocalSheetHideThen = staticCompositionLocalOf<(() -> Unit) -> Unit> { { action -> action() } }
 
 /**
  * modal bottom sheet matching the design's entity/action sheets - 26dp top corners, dark surface, thin gold edge.
@@ -60,25 +67,30 @@ fun AppBottomSheet(
     if (!LocalTabSelected.current) return
     val blocked by rememberUpdatedState(onDismissBlocked)
     val maxContentHeight = sheetContentMaxHeight()
+    // no PartiallyExpanded anchor - otherwise it opens to a ~50% anchor first and needs a drag
+    // to reach full content height, even when the content would already fit
+    val sheetState =
+        rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+            confirmValueChange = { target ->
+                val block = blocked
+                if (target == SheetValue.Hidden && block != null) {
+                    block()
+                    false
+                } else {
+                    true
+                }
+            },
+        )
+    val scope = rememberCoroutineScope()
+    val hideThen: (
+        () -> Unit,
+    ) -> Unit = { action -> scope.launch { sheetState.hide() }.invokeOnCompletion { action() } }
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
-        // no PartiallyExpanded anchor - otherwise it opens to a ~50% anchor first and needs a drag
-        // to reach full content height, even when the content would already fit
-        sheetState =
-            rememberBottomSheetState(
-                initialValue = SheetValue.Hidden,
-                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-                confirmValueChange = { target ->
-                    val block = blocked
-                    if (target == SheetValue.Hidden && block != null) {
-                        block()
-                        false
-                    } else {
-                        true
-                    }
-                },
-            ),
+        sheetState = sheetState,
         shape = SheetShape,
         containerColor = AppPalette.Surface,
         scrimColor = SheetScrimColor,
@@ -90,7 +102,11 @@ fun AppBottomSheet(
             )
         },
         // the sheet is its own window, so the app-root dismiss-on-tap never sees taps inside it
-        content = { Box(Modifier.heightIn(max = maxContentHeight).dismissKeyboardOnTap()) { content() } },
+        content = {
+            CompositionLocalProvider(LocalSheetHideThen provides hideThen) {
+                Box(Modifier.heightIn(max = maxContentHeight).dismissKeyboardOnTap()) { content() }
+            }
+        },
     )
 }
 

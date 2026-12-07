@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.campaign.data.file
 
 import com.lyrismet.incadent.db.AppDatabase
 import com.lyrismet.incadent.feature.campaign.domain.model.RecordScope
+import com.lyrismet.incadent.feature.combat.domain.model.CombatMode
 import com.lyrismet.incadent.feature.combat.domain.model.CombatPhase
 
 /** writes the fights of a file, every link follows the maps of the records the import made or matched */
@@ -75,10 +76,13 @@ internal class FightImport(
             record.startedAt,
             record.rounds.toLong(),
             record.turn.toLong(),
-            record.outcome,
+            record.outcome.takeIf { record.mode == CombatMode.DETAILED },
             record.finishedAt,
             campaignId,
             origins.claim(record.originId),
+            record.mode,
+            record.hpStart?.toLong(),
+            record.slotsStart?.toLong(),
         )
         combatMap[record.id] = database.combatQueries.lastInsertRowId().executeAsOne()
         journal.combat(combatMap.getValue(record.id))
@@ -95,6 +99,9 @@ internal class FightImport(
             record.turn.toLong(),
             campaignId,
             origins.claim(record.originId),
+            record.mode,
+            record.hpStart?.toLong(),
+            record.slotsStart?.toLong(),
         )
         combatMap[record.id] = database.combatQueries.lastInsertRowId().executeAsOne()
         journal.combat(combatMap.getValue(record.id))
