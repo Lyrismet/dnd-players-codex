@@ -43,6 +43,12 @@ object AppPalette {
 
     // warm accent of the v9 design (a copy from another player, rest, a warning) and the entity greys
     val Warm = Color(0xFFE9A27A)
+
+    // a wounded character and the conditions on it in the simple fight
+    val Wound = Color(0xFFE8A15A)
+
+    // the crossed swords of a detailed fight
+    val Blade = Color(0xFFC9A0A0)
     val EntityNeutral = Color(0xFFB4BAC6)
     val EntityDead = Color(0xFF8E939C)
 

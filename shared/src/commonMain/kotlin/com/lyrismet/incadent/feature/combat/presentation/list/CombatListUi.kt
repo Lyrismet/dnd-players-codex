@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
@@ -23,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -35,11 +37,12 @@ import com.lyrismet.incadent.core.designsystem.AppShapes
 import com.lyrismet.incadent.core.designsystem.AppText
 import com.lyrismet.incadent.core.designsystem.component.AppBottomSheet
 import com.lyrismet.incadent.core.designsystem.component.AppButton
+import com.lyrismet.incadent.core.designsystem.component.AppChevron
 import com.lyrismet.incadent.core.designsystem.component.AppDivider
-import com.lyrismet.incadent.core.designsystem.component.AppIconListRow
 import com.lyrismet.incadent.core.designsystem.component.AppLoader
 import com.lyrismet.incadent.core.designsystem.component.AppSheetColumn
 import com.lyrismet.incadent.core.designsystem.component.AppSheetHeader
+import com.lyrismet.incadent.core.designsystem.component.AppTitleSubtitle
 import com.lyrismet.incadent.core.designsystem.component.AppToast
 import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
@@ -317,20 +320,63 @@ private fun ModeSheet(
                 )
             },
         ) {
-            val simple =
-                if (sheet.simpleEnabled) Res.string.combat_mode_simple_sub else Res.string.combat_mode_simple_locked
-            val chooseSimple = { onEvent(CombatListEvent.ModeChosen(CombatMode.SIMPLE)) }
-            AppIconListRow(
-                title = stringResource(Res.string.combat_mode_simple),
-                onClick = chooseSimple.takeIf { sheet.simpleEnabled },
-                subtitle = stringResource(simple),
-            ) { CombatModeBadge(CombatMode.SIMPLE) }
-            AppIconListRow(
-                title = stringResource(Res.string.combat_mode_detailed),
-                onClick = { onEvent(CombatListEvent.ModeChosen(CombatMode.DETAILED)) },
-                subtitle = stringResource(Res.string.combat_mode_detailed_sub),
-            ) { CombatModeBadge(CombatMode.DETAILED) }
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                ModeOption(
+                    mode = CombatMode.SIMPLE,
+                    title = stringResource(Res.string.combat_mode_simple),
+                    subtitle =
+                        stringResource(
+                            if (sheet.simpleEnabled) {
+                                Res.string.combat_mode_simple_sub
+                            } else {
+                                Res.string.combat_mode_simple_locked
+                            },
+                        ),
+                    accent = true,
+                    onClick = { onEvent(CombatListEvent.ModeChosen(CombatMode.SIMPLE)) }.takeIf { sheet.simpleEnabled },
+                )
+                ModeOption(
+                    mode = CombatMode.DETAILED,
+                    title = stringResource(Res.string.combat_mode_detailed),
+                    subtitle = stringResource(Res.string.combat_mode_detailed_sub),
+                    accent = false,
+                    onClick = { onEvent(CombatListEvent.ModeChosen(CombatMode.DETAILED)) },
+                )
+            }
         }
+    }
+}
+
+private const val LOCKED_ALPHA = 0.55f
+
+/** one kind of fight as a card, the simple one gold, a locked one faded and without the chevron */
+@Composable
+private fun ModeOption(
+    mode: CombatMode,
+    title: String,
+    subtitle: String,
+    accent: Boolean,
+    onClick: (() -> Unit)?,
+) {
+    val lit = accent && onClick != null
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 64.dp)
+                .appCard(
+                    shape = AppShapes.Card,
+                    background = if (lit) AppPalette.Gold.copy(alpha = 0.08f) else AppPalette.Background,
+                    border = if (lit) AppPalette.Gold.copy(alpha = 0.5f) else AppPalette.BorderSubtle,
+                    onClick = onClick,
+                ).padding(horizontal = 14.dp, vertical = 12.dp)
+                .alpha(if (onClick == null) LOCKED_ALPHA else 1f),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CombatModeBadge(mode)
+        AppTitleSubtitle(title, subtitle, Modifier.weight(1f), maxLines = 3)
+        if (onClick != null) AppChevron()
     }
 }
 

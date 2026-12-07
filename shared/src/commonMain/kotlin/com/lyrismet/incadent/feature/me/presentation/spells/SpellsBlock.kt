@@ -33,7 +33,6 @@ import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
 import com.lyrismet.incadent.core.designsystem.AppText
 import com.lyrismet.incadent.core.designsystem.component.AppCells
-import com.lyrismet.incadent.core.designsystem.component.AppDisclosure
 import com.lyrismet.incadent.core.designsystem.component.AppEditButton
 import com.lyrismet.incadent.core.designsystem.component.AppHelpHint
 import com.lyrismet.incadent.core.designsystem.component.AppTriangle
@@ -92,7 +91,12 @@ fun SpellsBlock(
         if (levels.isNotEmpty()) {
             SectionCaption(
                 stringResource(Res.string.me_spells_slots_title),
-                help = stringResource(Res.string.me_help_slots_title) to stringResource(Res.string.me_help_slots_body),
+                help =
+                    if (fold == null) {
+                        stringResource(Res.string.me_help_slots_title) to stringResource(Res.string.me_help_slots_body)
+                    } else {
+                        null
+                    },
                 trailing =
                     onEditSlots?.let { edit ->
                         { AppEditButton(stringResource(Res.string.action_edit), edit, compact = true) }
@@ -105,22 +109,41 @@ fun SpellsBlock(
         if (fold == null) {
             SpellListSection(state, levels, send)
         } else {
-            AppDisclosure(
-                title = stringResource(Res.string.me_spells_list_title),
-                summary = state.spells.size.toString(),
-                expanded = fold.open,
-                onToggle = fold.onToggle,
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SpellListSection(state, levels, send, withCaption = false)
-                }
-            }
+            SpellListFoldBar(state.spells.size, fold)
+            if (fold.open) SpellListSection(state, levels, send, withCaption = false)
         }
     }
     SpellSheets(state, send)
 }
 
 private const val SLOT_TILES_IN_ROW = 3
+
+/** the folded spell list of the simple fight, "ЗАКЛИНАНИЯ" with the count and a triangle in a 40dp bar */
+@Composable
+private fun SpellListFoldBar(
+    count: Int,
+    fold: SpellListFold,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(40.dp)
+                .appCard(shape = AppShapes.Field, onClick = fold.onToggle)
+                .padding(start = 14.dp, end = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(Res.string.me_spells_list_title).uppercase(),
+            style = AppText.fieldOverlineStrong,
+            color = AppPalette.TextMuted,
+        )
+        Text(count.toString(), style = AppText.footnote, color = AppPalette.TextTertiary)
+        Spacer(Modifier.weight(1f))
+        AppTriangle(pointsUp = fold.open, color = AppPalette.TextSecondary, modifier = Modifier.size(8.dp, 5.dp))
+    }
+}
 
 @Composable
 private fun SpellNumbers(

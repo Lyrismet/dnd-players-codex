@@ -226,7 +226,7 @@ class SimpleCombatPresenter(
                 .first()
                 .sessionNumberLabels(numbering)[sessionId]
                 .orEmpty()
-        undoController.show(getString(Res.string.combat_simple_saved, label), note) { undo() }
+        undoController.showPlain(getString(Res.string.combat_simple_saved, label)) { undo() }
         navigator.resetRoot(CombatListScreen)
     }
 }
