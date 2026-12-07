@@ -142,3 +142,4 @@ After making any code changes or writing new files, you must automatically and s
 2. Auto-format: `./gradlew ktlintFormat`
 3. Static analysis: `./gradlew detekt`
 - If any compile errors, ktlint violations, or detekt findings are reported, fix them immediately before marking the task as complete.
+4. Emulator check: after the checks above pass, install the app on the emulator and look at the changed screens. Screens already open on the emulator do not mean someone is using it (the owner or other agents checked something there earlier), so do not hold back for fear of interrupting. Never wipe or reset the app database there.
