@@ -1,5 +1,6 @@
 package com.lyrismet.incadent
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -27,6 +28,7 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.component.BottomTabBar
 import com.lyrismet.incadent.core.designsystem.component.ConfirmationDialog
 import com.lyrismet.incadent.core.designsystem.component.UndoToast
@@ -130,7 +132,8 @@ internal fun AppTabHost(
         onBackCompleted = { handleTabRootBack(tabs) { isExitConfirmVisible = true } },
     )
 
-    Column(modifier = Modifier.fillMaxSize().dismissKeyboardOnTap()) {
+    // the gap above the tab bar and its notch show this, iOS has no dark window behind compose
+    Column(modifier = Modifier.fillMaxSize().background(AppPalette.Background).dismissKeyboardOnTap()) {
         // tabs stay composed and zero-sized when hidden so their nav stack and ui state survive switching away
         Box(
             modifier =
