@@ -126,7 +126,7 @@ private fun panelWound(
 }
 
 @Composable
-private fun conditionGroups(member: Combatant): List<ConditionGroupItem> =
+internal fun conditionGroups(member: Combatant): List<ConditionGroupItem> =
     ConditionGroup.entries.map { group ->
         ConditionGroupItem(
             group = group,

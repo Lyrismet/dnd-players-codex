@@ -67,9 +67,21 @@ internal fun ConditionsTab(
     send: (CombatRoundEvent) -> Unit,
 ) {
     panel.features?.let { FeaturesBlockUi(it, send) }
+    ConditionsBody(panel.tags, panel.conditions, panel.customs, send)
+}
+
+/** the marks that are on and every condition to put on, the simple fight shows it in a sheet */
+@Composable
+@OptIn(ExperimentalLayoutApi::class)
+internal fun ConditionsBody(
+    tags: List<PanelMark>,
+    conditions: List<ConditionGroupItem>,
+    customs: List<CustomItem>,
+    send: (CombatRoundEvent) -> Unit,
+) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            stringResource(Res.string.combat_mark_head) + if (panel.tags.isEmpty()) "" else " · ${panel.tags.size}",
+            stringResource(Res.string.combat_mark_head) + if (tags.isEmpty()) "" else " · ${tags.size}",
             color = AppPalette.TextTertiary,
             style = AppText.fieldOverlineStrong,
             modifier = Modifier.weight(1f),
@@ -80,7 +92,7 @@ internal fun ConditionsTab(
             variant = ButtonVariant.Ghost,
         )
     }
-    if (panel.tags.isEmpty()) {
+    if (tags.isEmpty()) {
         Text(
             stringResource(Res.string.combat_mark_none),
             color = AppPalette.TextTertiary,
@@ -88,17 +100,10 @@ internal fun ConditionsTab(
         )
     } else {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            panel.tags.forEach { tag ->
-                MarkTag(tag) {
-                    send(
-                        tag.condition?.let { CombatRoundEvent.ConditionToggled(it) }
-                            ?: CombatRoundEvent.MarkRemoved(tag.id),
-                    )
-                }
-            }
+            MarkTags(tags, send)
         }
     }
-    panel.conditions.forEach { group ->
+    conditions.forEach { group ->
         ConditionGroupBlock(
             group,
             onToggle = { item -> send(CombatRoundEvent.ConditionToggled(item.condition)) },
@@ -114,7 +119,7 @@ internal fun ConditionsTab(
             }
         }
     }
-    CustomGroup(panel.customs, send)
+    CustomGroup(customs, send)
 }
 
 @Composable
@@ -173,6 +178,19 @@ private fun ConditionGroupBlock(
     }
 }
 
+/** the marks and conditions that are on, a tap on one takes it off */
+@Composable
+internal fun MarkTags(
+    tags: List<PanelMark>,
+    send: (CombatRoundEvent) -> Unit,
+) {
+    tags.forEach { tag ->
+        MarkTag(tag) {
+            send(tag.condition?.let { CombatRoundEvent.ConditionToggled(it) } ?: CombatRoundEvent.MarkRemoved(tag.id))
+        }
+    }
+}
+
 /** a mark that is on the participant, a tap takes it off */
 @Composable
 private fun MarkTag(
@@ -208,7 +226,7 @@ private fun markChip(tone: MarkTone): ChipKind =
     }
 
 @Composable
-private fun ConditionChip(
+internal fun ConditionChip(
     label: String,
     on: Boolean,
     group: ConditionGroup,
@@ -305,10 +323,11 @@ private fun NoteField(
 internal fun RoundHpPad(
     pad: HpPadState,
     send: (CombatRoundEvent) -> Unit,
+    overline: String = stringResource(Res.string.combat_hp_mode_hp),
 ) {
     AppBottomSheet(onDismissRequest = { send(CombatRoundEvent.HpPadClosed) }) {
         NumberPadSheet(
-            overline = stringResource(Res.string.combat_hp_mode_hp),
+            overline = overline,
             title = pad.name,
             expr = "",
             result = pad.result,

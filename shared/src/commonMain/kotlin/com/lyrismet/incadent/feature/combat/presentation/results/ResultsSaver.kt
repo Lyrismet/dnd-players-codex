@@ -13,7 +13,7 @@ import com.lyrismet.incadent.feature.combat.domain.repository.CombatRepository
 import com.lyrismet.incadent.feature.combat.domain.repository.HitObservationRepository
 import com.lyrismet.incadent.feature.combat.domain.results.CodexItem
 import com.lyrismet.incadent.feature.combat.domain.results.toObservations
-import com.lyrismet.incadent.feature.session.domain.model.SessionNote
+import com.lyrismet.incadent.feature.combat.presentation.sessionForFight
 import com.lyrismet.incadent.feature.session.domain.repository.SessionNoteRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDateTime
@@ -43,32 +43,10 @@ internal class ResultsSaver(
         val rollbacks = mutableListOf<suspend () -> Unit>()
         writePartyHp(combat, rollbacks)
         ticked.forEach { apply(it, combat.id, rollbacks) }
-        val sessionId = sessionFor(combat, newSessionTitle, now)
+        val sessionId = sessionNoteRepository.sessionForFight(combat.sessionNoteId, newSessionTitle, now)
         combatRepository.attachToSession(combat.id, sessionId)
         combatRepository.finish(combat.id, outcome, now)
         return SavedResults(sessionId) { rollbacks.asReversed().forEach { it() } }
-    }
-
-    private suspend fun sessionFor(
-        combat: Combat,
-        title: String,
-        now: LocalDateTime,
-    ): Long =
-        combat.sessionNoteId
-            ?: sessionNoteRepository
-                .observeAll()
-                .first()
-                .firstOrNull { it.isLive }
-                ?.id
-            ?: newSession(title, now)
-
-    private suspend fun newSession(
-        title: String,
-        now: LocalDateTime,
-    ): Long {
-        val id = sessionNoteRepository.upsert(SessionNote(0, title, now, null))
-        sessionNoteRepository.makeOnlyLive(id, now)
-        return id
     }
 
     private suspend fun writePartyHp(

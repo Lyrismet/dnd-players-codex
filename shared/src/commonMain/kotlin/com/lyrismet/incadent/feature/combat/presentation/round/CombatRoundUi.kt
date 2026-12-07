@@ -100,7 +100,7 @@ fun CombatRoundUi(
                 return@BoxWithConstraints
             }
             Column(modifier = Modifier.fillMaxSize()) {
-                RoundHeader(state) { focusTick++ }
+                DetailedHeader(state) { focusTick++ }
                 if (state.allClear) AllClearBanner { send(CombatRoundEvent.EndRequested(EndKind.FINISH)) }
                 RoundList(state, focusTick, Modifier.weight(1f))
                 state.panel?.takeUnless { state.queueEditing }?.let {
@@ -167,26 +167,29 @@ private fun RoundTimer(
     }
 }
 
+/** the timer and "Завершить бой" with an optional [menu], the round with an optional [trailing] button, then [below] */
 @Composable
-private fun RoundHeader(
-    state: CombatRoundState,
-    onCurrentClick: () -> Unit,
+internal fun RoundHeader(
+    round: Int,
+    onEnd: () -> Unit,
+    menu: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    below: @Composable () -> Unit = {},
 ) {
-    val send = state.eventSink
     Column(modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 10.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).defaultMinSize(minHeight = 32.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RoundTimer(state.round, modifier = Modifier.weight(1f))
+            RoundTimer(round, modifier = Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 AppButton(
                     text = stringResource(Res.string.combat_round_end),
-                    onClick = { send(CombatRoundEvent.EndRequested(EndKind.FINISH)) },
+                    onClick = onEnd,
                     height = 36.dp,
                 )
-                MenuButton(state.menuOpen, send)
+                menu?.invoke()
             }
         }
         Row(
@@ -195,12 +198,31 @@ private fun RoundHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(Res.string.combat_round_title, state.round),
+                text = stringResource(Res.string.combat_round_title, round),
                 style = MaterialTheme.typography.displayLarge,
                 color = AppPalette.TextHeading,
             )
-            state.roundDamage?.let { SummaryButton(it) { send(CombatRoundEvent.Summary(SummaryEvent.Opened)) } }
+            trailing?.invoke()
         }
+        below()
+    }
+}
+
+@Composable
+private fun DetailedHeader(
+    state: CombatRoundState,
+    onCurrentClick: () -> Unit,
+) {
+    val send = state.eventSink
+    RoundHeader(
+        round = state.round,
+        onEnd = { send(CombatRoundEvent.EndRequested(EndKind.FINISH)) },
+        menu = { MenuButton(state.menuOpen, send) },
+        trailing =
+            state.roundDamage?.let {
+                { SummaryButton(it) { send(CombatRoundEvent.Summary(SummaryEvent.Opened)) } }
+            },
+    ) {
         if (state.queueEditing) {
             QueueEditCard(state, Modifier.padding(start = 12.dp, top = 10.dp, end = 12.dp))
         } else {

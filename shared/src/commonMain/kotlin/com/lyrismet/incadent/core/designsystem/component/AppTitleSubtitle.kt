@@ -1,11 +1,15 @@
 package com.lyrismet.incadent.core.designsystem.component
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppText
 
@@ -21,8 +25,10 @@ fun AppTitleSubtitle(
     titleColor: Color = AppPalette.TextPrimary,
     subtitleColor: Color = AppPalette.TextSecondary,
     maxLines: Int = 1,
+    subtitleStyle: TextStyle = AppText.rowSubtitle,
+    gap: Dp = 0.dp,
 ) {
-    Column(modifier = modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
         Text(
             text = title,
             style = AppText.rowTitle,
@@ -33,7 +39,7 @@ fun AppTitleSubtitle(
         if (subtitle.isNotBlank()) {
             Text(
                 text = subtitle,
-                style = AppText.rowSubtitle,
+                style = subtitleStyle,
                 color = subtitleColor,
                 maxLines = maxLines,
                 overflow = TextOverflow.Ellipsis,

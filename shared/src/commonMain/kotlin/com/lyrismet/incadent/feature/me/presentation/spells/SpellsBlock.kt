@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
 import com.lyrismet.incadent.core.designsystem.AppText
@@ -80,17 +81,23 @@ fun SpellsBlock(
     send: (SpellsEvent) -> Unit,
     modifier: Modifier = Modifier,
     onEditSlots: (() -> Unit)? = null,
+    fold: SpellListFold? = null,
 ) {
     // one clock for every cell of the block, and none when no free cell would move
     val moving = state.columns.any { it.resource.current > 0 && CellEffect.forLevel(it.level) != CellEffect.None }
     val clock = if (moving) rememberSparkClock() else null
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SpellNumbers(state, send)
+        if (fold == null) SpellNumbers(state, send)
         val levels = remember(state.columns) { spellLevels(state.columns) }
         if (levels.isNotEmpty()) {
             SectionCaption(
                 stringResource(Res.string.me_spells_slots_title),
-                help = stringResource(Res.string.me_help_slots_title) to stringResource(Res.string.me_help_slots_body),
+                help =
+                    if (fold == null) {
+                        stringResource(Res.string.me_help_slots_title) to stringResource(Res.string.me_help_slots_body)
+                    } else {
+                        null
+                    },
                 trailing =
                     onEditSlots?.let { edit ->
                         { AppEditButton(stringResource(Res.string.action_edit), edit, compact = true) }
@@ -100,12 +107,44 @@ fun SpellsBlock(
                 levels.chunked(SLOT_TILES_IN_ROW).forEach { SlotRow(it, state, clock, send) }
             }
         }
-        SpellListSection(state, levels, send)
+        if (fold == null) {
+            SpellListSection(state, levels, send)
+        } else {
+            SpellListFoldBar(state.spells.size, fold)
+            if (fold.open) SpellListSection(state, levels, send, withCaption = false)
+        }
     }
     SpellSheets(state, send)
 }
 
 private const val SLOT_TILES_IN_ROW = 3
+
+/** the folded spell list of the simple fight, "ЗАКЛИНАНИЯ" with the count and a triangle in a 40dp bar */
+@Composable
+private fun SpellListFoldBar(
+    count: Int,
+    fold: SpellListFold,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(40.dp)
+                .appCard(shape = AppShapes.Field, onClick = fold.onToggle)
+                .padding(start = 14.dp, end = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(Res.string.me_spells_list_title).uppercase(),
+            style = AppText.fieldOverlineStrong.copy(fontSize = AppFontSize.TinyPlus),
+            color = AppPalette.TextMuted,
+        )
+        Text(count.toString(), style = AppText.footnote, color = AppPalette.TextTertiary)
+        Spacer(Modifier.weight(1f))
+        AppTriangle(pointsUp = fold.open, color = AppPalette.TextSecondary, modifier = Modifier.size(8.dp, 5.dp))
+    }
+}
 
 @Composable
 private fun SpellNumbers(
@@ -387,22 +426,25 @@ private fun SpellListSection(
     state: SpellsBlockState,
     tileLevels: List<Int>,
     send: (SpellsEvent) -> Unit,
+    withCaption: Boolean = true,
 ) {
     val levels = remember(state.spells) { spellListLevels(state.spells) }
     val addLevel = state.openLevel ?: tileLevels.firstOrNull { it > CANTRIP_LEVEL } ?: CANTRIP_LEVEL
-    SectionCaption(
-        stringResource(Res.string.me_spells_list_title),
-        trailing =
-            if (state.readOnly) {
-                null
-            } else {
-                {
-                    AppEditButton(stringResource(Res.string.me_spells_add), {
-                        send(SpellsEvent.Add(addLevel))
-                    }, compact = true, withPen = false)
-                }
-            },
-    )
+    if (withCaption) {
+        SectionCaption(
+            stringResource(Res.string.me_spells_list_title),
+            trailing =
+                if (state.readOnly) {
+                    null
+                } else {
+                    {
+                        AppEditButton(stringResource(Res.string.me_spells_add), {
+                            send(SpellsEvent.Add(addLevel))
+                        }, compact = true, withPen = false)
+                    }
+                },
+        )
+    }
     levels.forEach { level ->
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
@@ -411,7 +453,7 @@ private fun SpellListSection(
                 } else {
                     stringResource(Res.string.me_slots_level_title, level.toRomanNumeral())
                 }.uppercase(),
-                style = AppText.fieldOverline,
+                style = AppText.fieldOverlineStrong,
                 color = AppPalette.TextTertiary,
             )
             SpellList(spellsOfLevel(state.spells, level), state.characterLevel, send)

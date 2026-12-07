@@ -12,6 +12,9 @@ enum class CombatPhase { PREPARING, ONGOING, FINISHED }
 
 enum class CombatSide { PARTY, ALLY, ENEMY }
 
+/** a detailed fight has a queue, foes and results, a simple one is only the player's own character */
+enum class CombatMode { DETAILED, SIMPLE }
+
 enum class CombatEventKind { DAMAGE, HEAL, TEMP, SET, STATE, DOWN, UP, DEAD, CAPTURED, STANCE, CONDITION, JOINED }
 
 /** how an enemy stands to the party now, a change of it is written back to the npc it is made of */
@@ -82,6 +85,10 @@ data class Combat(
     // when the results were saved, none while the fight is not over
     val finishedAt: LocalDateTime? = null,
     val originId: String = "",
+    val mode: CombatMode = CombatMode.DETAILED,
+    // the own character's hit points and free slots when a simple fight began, none for a detailed one
+    val hpStart: Int? = null,
+    val slotsStart: Int? = null,
 )
 
 data class Combatant(

@@ -10,15 +10,19 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppPalette
@@ -33,6 +37,22 @@ fun <T : Any> rememberLingering(value: T?): T? {
     var last by remember { mutableStateOf(value) }
     LaunchedEffect(value) { if (value != null) last = value }
     return value ?: last
+}
+
+/** the height in px of the bottom bar a screen keeps under its content, the app-wide undo bar floats above it */
+class FloatingBarLift {
+    var height by mutableIntStateOf(0)
+}
+
+/** one per tab, provided by the tab host */
+val LocalFloatingBarLift = staticCompositionLocalOf { FloatingBarLift() }
+
+/** marks a screen's bottom bar with buttons, so the app-wide undo bar does not cover them */
+@Composable
+fun Modifier.liftsFloatingBar(): Modifier {
+    val lift = LocalFloatingBarLift.current
+    DisposableEffect(lift) { onDispose { lift.height = 0 } }
+    return onSizeChanged { lift.height = it.height }
 }
 
 /** pins a floating bar to the bottom center of a Box, [bottomInset] above its edge */

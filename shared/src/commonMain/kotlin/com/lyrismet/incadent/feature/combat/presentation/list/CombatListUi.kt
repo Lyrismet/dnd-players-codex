@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
@@ -23,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,22 +35,31 @@ import com.lyrismet.incadent.core.designsystem.AppLineHeight
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
 import com.lyrismet.incadent.core.designsystem.AppText
+import com.lyrismet.incadent.core.designsystem.component.AppBottomSheet
 import com.lyrismet.incadent.core.designsystem.component.AppButton
+import com.lyrismet.incadent.core.designsystem.component.AppChevron
 import com.lyrismet.incadent.core.designsystem.component.AppDivider
 import com.lyrismet.incadent.core.designsystem.component.AppLoader
+import com.lyrismet.incadent.core.designsystem.component.AppSheetColumn
+import com.lyrismet.incadent.core.designsystem.component.AppSheetHeader
+import com.lyrismet.incadent.core.designsystem.component.AppTitleSubtitle
 import com.lyrismet.incadent.core.designsystem.component.AppToast
 import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
 import com.lyrismet.incadent.core.designsystem.component.ConfirmationDialog
 import com.lyrismet.incadent.core.designsystem.component.EmptyState
+import com.lyrismet.incadent.core.designsystem.component.LocalSheetHideThen
 import com.lyrismet.incadent.core.designsystem.component.OverlineStyle
 import com.lyrismet.incadent.core.designsystem.component.ScreenHeader
 import com.lyrismet.incadent.core.designsystem.component.SectionOverline
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.component.floatingBarAnchor
+import com.lyrismet.incadent.core.designsystem.component.liftsFloatingBar
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetEvent
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheets
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSwitcherPill
+import com.lyrismet.incadent.feature.combat.domain.model.CombatMode
+import com.lyrismet.incadent.feature.combat.presentation.summary.CombatModeBadge
 import com.lyrismet.incadent.feature.combat.presentation.summary.OutcomeBadge
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.campaign_switcher_description
@@ -63,6 +74,13 @@ import incadent.shared.generated.resources.combat_list_reset_text
 import incadent.shared.generated.resources.combat_list_reset_title
 import incadent.shared.generated.resources.combat_list_start
 import incadent.shared.generated.resources.combat_list_title
+import incadent.shared.generated.resources.combat_mode_detailed
+import incadent.shared.generated.resources.combat_mode_detailed_sub
+import incadent.shared.generated.resources.combat_mode_overline
+import incadent.shared.generated.resources.combat_mode_simple
+import incadent.shared.generated.resources.combat_mode_simple_locked
+import incadent.shared.generated.resources.combat_mode_simple_sub
+import incadent.shared.generated.resources.combat_mode_title
 import org.jetbrains.compose.resources.stringResource
 
 private val GroupLetterSpacing = 0.12.em
@@ -96,6 +114,7 @@ fun CombatListUi(
         }
     }
     CampaignSheets(state.campaignSheet) { event -> state.eventSink(CombatListEvent.CampaignSheet(event)) }
+    state.modeSheet?.let { ModeSheet(it, state.eventSink) }
     if (state.resetConfirmVisible) {
         ConfirmationDialog(
             title = stringResource(Res.string.combat_list_reset_title),
@@ -150,7 +169,9 @@ private fun CombatJournal(
             items(
                 group.rows,
                 key = { it.id },
-            ) { row -> CombatRow(row) { onEvent(CombatListEvent.CombatTapped(row.id)) } }
+            ) { row ->
+                CombatRow(row, if (row.outcome == null) null else ({ onEvent(CombatListEvent.CombatTapped(row.id)) }))
+            }
         }
     }
 }
@@ -158,7 +179,7 @@ private fun CombatJournal(
 @Composable
 private fun CombatRow(
     row: CombatRowItem,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
 ) {
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
         AppDivider(color = AppPalette.RowDivider)
@@ -167,14 +188,15 @@ private fun CombatRow(
                 Modifier
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = 60.dp)
-                    .clickable(onClick = onClick)
+                    .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
                     .padding(vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            CombatModeBadge(row.mode)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = row.foes,
+                    text = row.title,
                     style =
                         MaterialTheme.typography.bodyLarge.copy(
                             fontSize = AppFontSize.MediumPlus,
@@ -195,7 +217,7 @@ private fun CombatRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            OutcomeBadge(row.outcome)
+            row.outcome?.let { OutcomeBadge(it) }
         }
     }
 }
@@ -206,7 +228,7 @@ private fun CombatFooterBar(
     onEvent: (CombatListEvent) -> Unit,
 ) {
     if (footer == CombatFooter.Hidden) return
-    Column(modifier = Modifier.fillMaxWidth().background(AppPalette.SurfaceFooter)) {
+    Column(modifier = Modifier.fillMaxWidth().liftsFloatingBar().background(AppPalette.SurfaceFooter)) {
         AppDivider(color = AppPalette.BorderSubtle)
         Column(
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 12.dp),
@@ -281,6 +303,98 @@ private fun FooterButton(
         variant = ButtonVariant.Solid,
         size = ButtonSize.Primary,
     )
+}
+
+/** "Какой бой?" - the simple fight goes straight in, the detailed one to the preparation */
+@Composable
+private fun ModeSheet(
+    sheet: CombatModeSheet,
+    onEvent: (CombatListEvent) -> Unit,
+) {
+    val close = { onEvent(CombatListEvent.ModeSheetDismissed) }
+    AppBottomSheet(onDismissRequest = close) {
+        val hideThen = LocalSheetHideThen.current
+        AppSheetColumn(
+            header = {
+                AppSheetHeader(
+                    title = stringResource(Res.string.combat_mode_title),
+                    onClose = close,
+                    overline = stringResource(Res.string.combat_mode_overline),
+                )
+            },
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                ModeOption(
+                    mode = CombatMode.SIMPLE,
+                    title = stringResource(Res.string.combat_mode_simple),
+                    subtitle =
+                        stringResource(
+                            if (sheet.simpleEnabled) {
+                                Res.string.combat_mode_simple_sub
+                            } else {
+                                Res.string.combat_mode_simple_locked
+                            },
+                        ),
+                    accent = true,
+                    onClick =
+                        {
+                            hideThen {
+                                onEvent(
+                                    CombatListEvent.ModeChosen(CombatMode.SIMPLE),
+                                )
+                            }
+                        }.takeIf { sheet.simpleEnabled },
+                )
+                ModeOption(
+                    mode = CombatMode.DETAILED,
+                    title = stringResource(Res.string.combat_mode_detailed),
+                    subtitle = stringResource(Res.string.combat_mode_detailed_sub),
+                    accent = false,
+                    onClick = { hideThen { onEvent(CombatListEvent.ModeChosen(CombatMode.DETAILED)) } },
+                )
+            }
+        }
+    }
+}
+
+private const val LOCKED_ALPHA = 0.55f
+
+/** one kind of fight as a card, the simple one gold, a locked one faded and without the chevron */
+@Composable
+private fun ModeOption(
+    mode: CombatMode,
+    title: String,
+    subtitle: String,
+    accent: Boolean,
+    onClick: (() -> Unit)?,
+) {
+    val lit = accent && onClick != null
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 64.dp)
+                .appCard(
+                    shape = AppShapes.Card,
+                    background = if (lit) AppPalette.Gold.copy(alpha = 0.08f) else AppPalette.Background,
+                    border = if (lit) AppPalette.Gold.copy(alpha = 0.5f) else AppPalette.BorderSubtle,
+                    onClick = onClick,
+                ).padding(horizontal = 14.dp, vertical = 12.dp)
+                .alpha(if (onClick == null) LOCKED_ALPHA else 1f),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CombatModeBadge(mode)
+        AppTitleSubtitle(
+            title,
+            subtitle,
+            Modifier.weight(1f),
+            maxLines = 3,
+            subtitleStyle = AppText.footnote,
+            gap = 4.dp,
+        )
+        if (onClick != null) AppChevron()
+    }
 }
 
 @Composable

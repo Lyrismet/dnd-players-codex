@@ -550,6 +550,9 @@ private fun CombatRow.toFileRecord(
     rounds = round.toInt(),
     turn = turn.toInt(),
     originId = origin_id,
+    mode = mode,
+    hpStart = hp_start?.toInt(),
+    slotsStart = slots_start?.toInt(),
 )
 
 private fun Combatant_mark.toFileRecord(
