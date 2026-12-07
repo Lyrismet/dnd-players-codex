@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
@@ -31,6 +32,8 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.component.BottomTabBar
 import com.lyrismet.incadent.core.designsystem.component.ConfirmationDialog
+import com.lyrismet.incadent.core.designsystem.component.FloatingBarLift
+import com.lyrismet.incadent.core.designsystem.component.LocalFloatingBarLift
 import com.lyrismet.incadent.core.designsystem.component.UndoToast
 import com.lyrismet.incadent.core.designsystem.component.dismissKeyboardOnTap
 import com.lyrismet.incadent.core.designsystem.component.floatingBarAnchor
@@ -124,6 +127,8 @@ internal fun AppTabHost(
     val composedTabs = remember { mutableSetOf<AppTab>() }
     composedTabs += selectedTab
     var tabBarHeightPx by remember { mutableIntStateOf(0) }
+    val lifts = remember { AppTab.entries.associateWith { FloatingBarLift() } }
+    val undoLift = with(LocalDensity.current) { lifts.getValue(selectedTab).height.toDp() }
 
     // reached only when the selected tab's own back handler passes, i.e. at a tab root
     NavigationBackHandler(
@@ -145,8 +150,10 @@ internal fun AppTabHost(
             AppTab.entries.forEach { tab ->
                 // a tab composes the first time it is shown and then stays, so its nav stack and ui state survive
                 if (tab in composedTabs) {
-                    Box(modifier = tabContentModifier(selectedTab == tab)) {
-                        TabBackstackHost(tabs.stackOf(tab), isSelected = selectedTab == tab)
+                    CompositionLocalProvider(LocalFloatingBarLift provides lifts.getValue(tab)) {
+                        Box(modifier = tabContentModifier(selectedTab == tab)) {
+                            TabBackstackHost(tabs.stackOf(tab), isSelected = selectedTab == tab)
+                        }
                     }
                 }
             }
@@ -155,7 +162,7 @@ internal fun AppTabHost(
                 onUndo = undoController::undo,
                 onFollowUp = undoController::followUp,
                 onDismiss = undoController::dismiss,
-                modifier = floatingBarAnchor(),
+                modifier = floatingBarAnchor(bottomInset = 12.dp + undoLift),
             )
         }
         BottomTabBar(

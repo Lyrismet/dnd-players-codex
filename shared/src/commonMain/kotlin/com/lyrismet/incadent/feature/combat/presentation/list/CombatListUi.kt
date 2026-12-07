@@ -48,11 +48,13 @@ import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
 import com.lyrismet.incadent.core.designsystem.component.ConfirmationDialog
 import com.lyrismet.incadent.core.designsystem.component.EmptyState
+import com.lyrismet.incadent.core.designsystem.component.LocalSheetHideThen
 import com.lyrismet.incadent.core.designsystem.component.OverlineStyle
 import com.lyrismet.incadent.core.designsystem.component.ScreenHeader
 import com.lyrismet.incadent.core.designsystem.component.SectionOverline
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.component.floatingBarAnchor
+import com.lyrismet.incadent.core.designsystem.component.liftsFloatingBar
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetEvent
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheets
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSwitcherPill
@@ -226,7 +228,7 @@ private fun CombatFooterBar(
     onEvent: (CombatListEvent) -> Unit,
 ) {
     if (footer == CombatFooter.Hidden) return
-    Column(modifier = Modifier.fillMaxWidth().background(AppPalette.SurfaceFooter)) {
+    Column(modifier = Modifier.fillMaxWidth().liftsFloatingBar().background(AppPalette.SurfaceFooter)) {
         AppDivider(color = AppPalette.BorderSubtle)
         Column(
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 12.dp),
@@ -311,6 +313,7 @@ private fun ModeSheet(
 ) {
     val close = { onEvent(CombatListEvent.ModeSheetDismissed) }
     AppBottomSheet(onDismissRequest = close) {
+        val hideThen = LocalSheetHideThen.current
         AppSheetColumn(
             header = {
                 AppSheetHeader(
@@ -333,14 +336,21 @@ private fun ModeSheet(
                             },
                         ),
                     accent = true,
-                    onClick = { onEvent(CombatListEvent.ModeChosen(CombatMode.SIMPLE)) }.takeIf { sheet.simpleEnabled },
+                    onClick =
+                        {
+                            hideThen {
+                                onEvent(
+                                    CombatListEvent.ModeChosen(CombatMode.SIMPLE),
+                                )
+                            }
+                        }.takeIf { sheet.simpleEnabled },
                 )
                 ModeOption(
                     mode = CombatMode.DETAILED,
                     title = stringResource(Res.string.combat_mode_detailed),
                     subtitle = stringResource(Res.string.combat_mode_detailed_sub),
                     accent = false,
-                    onClick = { onEvent(CombatListEvent.ModeChosen(CombatMode.DETAILED)) },
+                    onClick = { hideThen { onEvent(CombatListEvent.ModeChosen(CombatMode.DETAILED)) } },
                 )
             }
         }
