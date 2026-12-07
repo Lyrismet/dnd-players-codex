@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lyrismet.incadent.core.designsystem.AppPalette
@@ -102,11 +103,13 @@ fun MeHitPointsCard(
     }
 }
 
+/** the 6dp bar of [current] over [max] with [temp] after it in azure, [fill] colours the hit points */
 @Composable
-private fun HitPointsBar(
+fun HitPointsBar(
     current: Int,
     max: Int,
     temp: Int,
+    fill: Color = AppPalette.EmeraldBright,
 ) {
     val total = (max + temp).coerceAtLeast(1).toFloat()
     Row(
@@ -116,7 +119,7 @@ private fun HitPointsBar(
             .clip(RoundedCornerShape(3.dp))
             .background(AppPalette.BorderSubtle),
     ) {
-        if (current > 0) Box(Modifier.weight(current / total).fillMaxHeight().background(AppPalette.EmeraldBright))
+        if (current > 0) Box(Modifier.weight(current / total).fillMaxHeight().background(fill))
         if (temp > 0) Box(Modifier.weight(temp / total).fillMaxHeight().background(AppPalette.Azure))
         val rest = total - current - temp
         if (rest > 0) Box(Modifier.weight(rest / total).fillMaxHeight())

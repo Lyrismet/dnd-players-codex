@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
 import com.lyrismet.incadent.core.designsystem.AppText
@@ -136,7 +137,7 @@ private fun SpellListFoldBar(
     ) {
         Text(
             stringResource(Res.string.me_spells_list_title).uppercase(),
-            style = AppText.fieldOverlineStrong,
+            style = AppText.fieldOverlineStrong.copy(fontSize = AppFontSize.TinyPlus),
             color = AppPalette.TextMuted,
         )
         Text(count.toString(), style = AppText.footnote, color = AppPalette.TextTertiary)
@@ -452,7 +453,7 @@ private fun SpellListSection(
                 } else {
                     stringResource(Res.string.me_slots_level_title, level.toRomanNumeral())
                 }.uppercase(),
-                style = AppText.fieldOverline,
+                style = AppText.fieldOverlineStrong,
                 color = AppPalette.TextTertiary,
             )
             SpellList(spellsOfLevel(state.spells, level), state.characterLevel, send)

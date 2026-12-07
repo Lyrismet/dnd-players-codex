@@ -1,6 +1,7 @@
 package com.lyrismet.incadent.feature.me.presentation.vitals
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,13 +27,41 @@ import org.jetbrains.compose.resources.pluralStringResource
 
 private const val PIPS_WEIGHT = 1.6f
 
-/** the counters of the character as lines of cells, a press spends or returns, a hold edits when [onHold] is set */
+/**
+ * the counters of the character as lines of cells, a press spends or returns, a hold edits when [onHold] is set,
+ * [separate] puts each in its own card with "1/1" beside the name (the simple fight)
+ */
 @Composable
 fun ResourceLines(
     resources: List<CharacterResource>,
     onCellPress: (id: Long, index: Int) -> Unit,
     onHold: ((id: Long) -> Unit)? = null,
+    separate: Boolean = false,
 ) {
+    if (separate) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            resources.forEach { resource ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .appCard()
+                        .padding(start = 14.dp, end = 8.dp)
+                        .heightIn(min = 48.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(resource.name, Modifier.weight(1f), style = AppText.rowTitle, color = AppPalette.TextPrimary)
+                    Text(
+                        "${resource.current}/${resource.max}",
+                        style = AppText.footnote,
+                        color = AppPalette.TextSecondary,
+                    )
+                    ResourceCells(resource, onPress = { onCellPress(resource.id, it) })
+                }
+            }
+        }
+        return
+    }
     Column(Modifier.fillMaxWidth().appCard().padding(start = 14.dp, end = 8.dp)) {
         resources.forEachIndexed { index, resource ->
             if (index > 0) AppDivider()
@@ -61,15 +90,23 @@ private fun ResourceLine(
                 color = AppPalette.TextSecondary,
             )
         }
-        AppCells(
-            total = resource.max,
-            filled = resource.current,
-            size = CellSize.Medium,
-            tone = CellTone.Gold,
-            // a press spends or returns the same way as on a spell level
-            onPress = onPress,
-            onHold = onHold,
-            modifier = Modifier.weight(PIPS_WEIGHT),
-        )
+        ResourceCells(resource, onPress, onHold, Modifier.weight(PIPS_WEIGHT))
     }
 }
+
+@Composable
+private fun ResourceCells(
+    resource: CharacterResource,
+    onPress: (Int) -> Unit,
+    onHold: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+) = AppCells(
+    total = resource.max,
+    filled = resource.current,
+    size = CellSize.Medium,
+    tone = CellTone.Gold,
+    // a press spends or returns the same way as on a spell level
+    onPress = onPress,
+    onHold = onHold,
+    modifier = modifier,
+)

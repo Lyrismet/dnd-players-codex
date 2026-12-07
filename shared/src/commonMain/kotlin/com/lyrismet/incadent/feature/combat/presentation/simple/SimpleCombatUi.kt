@@ -46,6 +46,7 @@ import com.lyrismet.incadent.feature.me.domain.HitPointMode
 import com.lyrismet.incadent.feature.me.presentation.spells.SpellListFold
 import com.lyrismet.incadent.feature.me.presentation.spells.SpellsBlock
 import com.lyrismet.incadent.feature.me.presentation.spells.SpellsEvent
+import com.lyrismet.incadent.feature.me.presentation.vitals.ResourceLines
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.combat_simple_back
 import incadent.shared.generated.resources.combat_simple_conditions_title
@@ -95,9 +96,16 @@ fun SimpleCombatUi(
                             color = AppPalette.TextTertiary,
                             style = OverlineStyle.Field,
                         )
-                        SimpleResources(state.resources) { id, index ->
-                            send(SimpleCombatEvent.Spells(SpellsEvent.CellPressed(id, index)))
-                        }
+                        ResourceLines(
+                            state.resources,
+                            onCellPress = {
+                                id,
+                                index,
+                                ->
+                                send(SimpleCombatEvent.Spells(SpellsEvent.CellPressed(id, index)))
+                            },
+                            separate = true,
+                        )
                     }
                 }
                 ActionPanel(state)

@@ -375,7 +375,7 @@ private fun ModeOption(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CombatModeBadge(mode)
-        AppTitleSubtitle(title, subtitle, Modifier.weight(1f), maxLines = 3)
+        AppTitleSubtitle(title, subtitle, Modifier.weight(1f), maxLines = 3, subtitleStyle = AppText.footnote)
         if (onClick != null) AppChevron()
     }
 }
