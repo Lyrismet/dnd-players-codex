@@ -50,6 +50,9 @@ jobs:
       - name: detekt
         run: ./gradlew detekt --no-daemon
 
+      - name: Copy-paste
+        run: ./gradlew :shared:cpd --no-daemon
+
       - name: Unit tests
         run: ./gradlew :shared:testAndroidHostTest --no-daemon
 
@@ -62,4 +65,6 @@ jobs:
             **/build/reports/detekt/**
             **/build/reports/ktlint/**
             **/build/reports/tests/**
+            **/build/outputs/roborazzi/**
+            **/build/reports/cpd/**
           if-no-files-found: ignore

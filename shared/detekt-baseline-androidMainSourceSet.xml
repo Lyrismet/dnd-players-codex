@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ParameterNaming:FileActions.android.kt:onPicked: (FileOrigin) -&gt; Unit</ID>
+    <ID>ParameterNaming:FileActions.android.kt:onSaved: (Boolean) -&gt; Unit</ID>
+    <ID>ParameterNaming:ImagePickerLauncher.kt:onPicked: (ByteArray) -&gt; Unit</ID>
+  </CurrentIssues>
+</SmellBaseline>
