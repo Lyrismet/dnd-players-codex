@@ -1,0 +1,11 @@
+# системная кнопка Назад закрывает нижний лист и не уводит с экрана под ним
+appId: com.lyrismet.incadent
+name: Назад закрывает лист
+---
+- launchApp
+- tapOn: "Настройки|Settings"
+- tapOn: "Язык интерфейса|Interface language"
+- assertVisible: "English"
+- back
+- assertNotVisible: "English"
+- assertVisible: "Язык интерфейса|Interface language"

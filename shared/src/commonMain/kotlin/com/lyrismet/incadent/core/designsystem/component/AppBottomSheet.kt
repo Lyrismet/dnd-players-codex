@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
@@ -36,6 +37,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.navigation.LocalTabSelected
@@ -91,6 +96,8 @@ fun AppBottomSheet(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
         sheetState = sheetState,
+        // its own back handler sits on the tab's dispatcher and never fires, the content below handles back instead
+        properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
         shape = SheetShape,
         containerColor = AppPalette.Surface,
         scrimColor = SheetScrimColor,
@@ -104,10 +111,30 @@ fun AppBottomSheet(
         // the sheet is its own window, so the app-root dismiss-on-tap never sees taps inside it
         content = {
             CompositionLocalProvider(LocalSheetHideThen provides hideThen) {
-                Box(Modifier.heightIn(max = maxContentHeight).dismissKeyboardOnTap()) { content() }
+                InSheetWindowBack {
+                    NavigationBackHandler(
+                        state = rememberNavigationEventState(NavigationEventInfo.None),
+                        isBackEnabled = true,
+                        onBackCompleted = { blocked?.invoke() ?: hideThen(onDismissRequest) },
+                    )
+                    Box(Modifier.heightIn(max = maxContentHeight).dismissKeyboardOnTap()) { content() }
+                }
             }
         },
     )
+}
+
+// back presses inside the sheet reach the handlers composed here, see sheetWindowBackOwner
+@Composable
+private fun InSheetWindowBack(content: @Composable () -> Unit) {
+    val owner = sheetWindowBackOwner()
+    if (owner ==
+        null
+    ) {
+        content()
+    } else {
+        CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides owner, content)
+    }
 }
 
 // the keyboard is left out of the cap so it does not change on every frame while the keyboard animates
