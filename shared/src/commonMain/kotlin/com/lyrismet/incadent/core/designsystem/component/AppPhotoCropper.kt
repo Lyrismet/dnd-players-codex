@@ -211,6 +211,7 @@ private fun CropWindow(
     // the drag lambda lives across the whole gesture, so it must read the newest state, not the one it started with
     val latestState by rememberUpdatedState(state)
     val latestOnChange by rememberUpdatedState(onStateChange)
+    val edge = AppPalette.Gold
     Box(
         modifier =
             Modifier
@@ -221,7 +222,7 @@ private fun CropWindow(
                         latestOnChange(geometry.dragBy(latestState, drag.x / density, drag.y / density))
                     }
                 }.drawWithContent {
-                    drawCropLayers(source, shape, geometry, state)
+                    drawCropLayers(source, shape, geometry, state, edge)
                 },
     )
 }
@@ -232,6 +233,7 @@ private fun DrawScope.drawCropLayers(
     shape: Shape,
     geometry: CropGeometry,
     state: CropState,
+    edge: Color,
 ) {
     val topLeft = IntOffset((state.offsetX * density).toInt(), (state.offsetY * density).toInt())
     val displaySize =
@@ -258,7 +260,7 @@ private fun DrawScope.drawCropLayers(
             size = Size(size.width + 2 * SHADE_REACH_PX, size.height + 2 * SHADE_REACH_PX),
         )
     }
-    drawPath(window, AppPalette.Gold, style = Stroke(width = 2.dp.toPx()))
+    drawPath(window, edge, style = Stroke(width = 2.dp.toPx()))
 }
 
 private fun Outline.toPath(): Path =

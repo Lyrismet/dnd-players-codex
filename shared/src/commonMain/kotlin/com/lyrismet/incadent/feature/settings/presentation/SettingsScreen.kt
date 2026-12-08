@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.settings.presentation
 
 import com.lyrismet.incadent.core.appinfo.UpdateStatus
 import com.lyrismet.incadent.core.language.LanguageSheetEvent
+import com.lyrismet.incadent.core.preferences.AccentColor
 import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.core.preferences.MentionStyle
 import com.lyrismet.incadent.core.preferences.SessionNumbering
@@ -22,6 +23,9 @@ data class SettingsState(
     val languageSheetOpen: Boolean,
     val numbering: SessionNumbering,
     val mentionStyle: MentionStyle,
+    val accent: AccentColor = AccentColor.GOLD,
+    // the swatch picked in the open accent sheet, null while it is closed
+    val accentSheet: AccentColor? = null,
     val followPartyLevel: Boolean,
     val campaignName: String,
     val campaignSheet: CampaignSheetState,
@@ -54,6 +58,16 @@ sealed interface SettingsEvent : CircuitUiEvent {
     data class MentionStyleSelected(
         val style: MentionStyle,
     ) : SettingsEvent
+
+    data object AccentOpened : SettingsEvent
+
+    data class AccentPicked(
+        val accent: AccentColor,
+    ) : SettingsEvent
+
+    data object AccentApplied : SettingsEvent
+
+    data object AccentDismissed : SettingsEvent
 
     data class FollowPartyLevelToggled(
         val follow: Boolean,

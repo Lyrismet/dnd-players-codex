@@ -24,5 +24,5 @@ internal fun CalcMode.tint(): Color =
         CalcMode.DAMAGE -> AppPalette.MaroonBright
         CalcMode.HEAL -> AppPalette.EmeraldBright
         CalcMode.TEMP -> AppPalette.Azure
-        CalcMode.SET -> AppPalette.GoldBright
+        CalcMode.SET -> AppPalette.StateGoldBright
     }

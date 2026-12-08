@@ -25,7 +25,8 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.lyrismet.incadent.core.designsystem.AppPalette
+import com.lyrismet.incadent.core.designsystem.AccentPalette
+import com.lyrismet.incadent.core.designsystem.LocalAppAccent
 import kotlin.math.hypot
 
 private const val LAP_MILLIS = 4200
@@ -67,24 +68,28 @@ fun rememberSparkClock(): State<Float>? {
  * a gold frame with a comet circling it when there is a [clock], and an optional silver [inner] line inside it. Drawn
  * over the content, so the frame never changes the size of what it surrounds
  */
+@Composable
 fun Modifier.sparkFrame(
     cornerRadius: Dp,
     gold: Boolean,
     inner: Color? = null,
     clock: State<Float>? = null,
-): Modifier =
-    drawWithContent {
+): Modifier {
+    val accent = LocalAppAccent.current
+    return drawWithContent {
         drawContent()
-        if (gold) drawFrame(cornerRadius, clock)
+        if (gold) drawFrame(cornerRadius, clock, accent)
         if (inner != null) {
             val inset = InnerInset.toPx()
             drawRoundedOutline(inset, (cornerRadius.toPx() - inset).coerceAtLeast(0f), inner, InnerWidth.toPx())
         }
     }
+}
 
 private fun DrawScope.drawFrame(
     cornerRadius: Dp,
     clock: State<Float>?,
+    accent: AccentPalette,
 ) {
     val width = FrameWidth.toPx()
     val radius = cornerRadius.toPx()
@@ -103,7 +108,7 @@ private fun DrawScope.drawFrame(
             addRoundRect(inner)
         }
     val lap = clock?.value
-    drawPath(ring, if (lap == null) AppPalette.Gold else AppPalette.Gold.copy(alpha = RING_ALPHA))
+    drawPath(ring, if (lap == null) accent.main else accent.main.copy(alpha = RING_ALPHA))
     if (lap == null) return
     val reach = hypot(size.width, size.height)
     clipPath(ring) {
@@ -113,7 +118,7 @@ private fun DrawScope.drawFrame(
                     Brush.sweepGradient(
                         0f to Color.Transparent,
                         TAIL_START to Color.Transparent,
-                        TAIL_MID to AppPalette.GoldBright.copy(alpha = TAIL_ALPHA),
+                        TAIL_MID to accent.bright.copy(alpha = TAIL_ALPHA),
                         HEAD to Spark,
                         1f to Spark.copy(alpha = 0f),
                         center = center,

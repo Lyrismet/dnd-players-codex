@@ -24,12 +24,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.component.AppCharCountPill
 import com.lyrismet.incadent.core.designsystem.component.AppPopoverPanel
 import com.lyrismet.incadent.core.designsystem.component.AppTextInput
@@ -193,7 +191,7 @@ private fun MentionInput(
     autoFocus: Boolean,
     modifier: Modifier,
 ) {
-    val transformation = remember { MentionVisualTransformation(SpanStyle(color = AppPalette.GoldBright)) }
+    val transformation = rememberMentionVisualTransformation()
     val scroll = rememberScrollState()
     var viewportPx by remember { mutableIntStateOf(0) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }

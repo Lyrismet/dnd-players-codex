@@ -399,7 +399,7 @@ private fun calcLook(mode: CalcMode): CalcLook =
             CalcLook(
                 stringResource(mode.labelRes()),
                 mode.tint(),
-                AppPalette.Gold,
+                AppPalette.StateGold,
                 SOFT_FILL_ALPHA,
                 SOFT_BORDER_ALPHA,
             )

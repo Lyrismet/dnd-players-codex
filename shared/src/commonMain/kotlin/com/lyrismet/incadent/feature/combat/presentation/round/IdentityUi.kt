@@ -61,7 +61,6 @@ import incadent.shared.generated.resources.combat_role_title
 import org.jetbrains.compose.resources.stringResource
 
 private const val DIAMOND_TURN = 45f
-private val GOLD_LINE = AppPalette.Gold.copy(alpha = 0.4f)
 private val LABEL_DASH = Color(0xFF4A4D5C)
 
 /** the name of the participant, and below it what ties it to the codex or what a label can become */
@@ -174,7 +173,7 @@ private fun DuplicateCard(
                 .appCard(
                     shape = RoundedCornerShape(12.dp),
                     background = AppPalette.Gold.copy(alpha = 0.06f),
-                    border = GOLD_LINE,
+                    border = AppPalette.Gold.copy(alpha = 0.4f),
                 ).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {

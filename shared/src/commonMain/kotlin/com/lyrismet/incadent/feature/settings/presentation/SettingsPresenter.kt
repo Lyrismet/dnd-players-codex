@@ -17,8 +17,10 @@ import com.lyrismet.incadent.core.errors.rememberGuardedScope
 import com.lyrismet.incadent.core.file.ImportSource
 import com.lyrismet.incadent.core.language.LanguageSheet
 import com.lyrismet.incadent.core.language.LanguageSheetController
+import com.lyrismet.incadent.core.preferences.AccentColor
 import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
+import com.lyrismet.incadent.core.preferences.AppearanceRepository
 import com.lyrismet.incadent.core.preferences.DEFAULT_FOLLOW_PARTY_LEVEL
 import com.lyrismet.incadent.core.preferences.LanguageRepository
 import com.lyrismet.incadent.core.preferences.MentionStyle
@@ -47,6 +49,7 @@ import org.jetbrains.compose.resources.stringResource
 class SettingsPresenter(
     private val languageRepository: LanguageRepository,
     private val appPreferencesRepository: AppPreferencesRepository,
+    private val appearanceRepository: AppearanceRepository,
     private val swipeHintReplayController: SwipeHintReplayController,
     private val phraseSnippetRepository: PhraseSnippetRepository,
     private val sessionEntryRepository: SessionEntryRepository,
@@ -66,6 +69,8 @@ class SettingsPresenter(
             .observeSessionNumbering()
             .collectAsState(initial = SessionNumbering.ROMAN)
         val mentionStyle by appPreferencesRepository.observeMentionStyle().collectAsState(initial = MentionStyle.FILLED)
+        val accent by appearanceRepository.observeAccent().collectAsState(initial = AccentColor.GOLD)
+        var accentSheet by remember { mutableStateOf<AccentColor?>(null) }
         val followPartyLevel by appPreferencesRepository.observeFollowPartyLevel().collectAsState(
             initial = DEFAULT_FOLLOW_PARTY_LEVEL,
         )
@@ -95,6 +100,8 @@ class SettingsPresenter(
             languageSheetOpen = languageSheet.isOpen.value,
             numbering = numbering,
             mentionStyle = mentionStyle,
+            accent = accent,
+            accentSheet = accentSheet,
             followPartyLevel = followPartyLevel,
             campaignName = campaignHost.current?.name.orEmpty(),
             campaignSheet = campaignHost.sheet,
@@ -123,6 +130,13 @@ class SettingsPresenter(
                 is SettingsEvent.LanguageSheet -> languageSheet.onEvent(event.event)
                 is SettingsEvent.NumberingSelected -> appPreferencesRepository.setSessionNumbering(event.numbering)
                 is SettingsEvent.MentionStyleSelected -> appPreferencesRepository.setMentionStyle(event.style)
+                SettingsEvent.AccentOpened -> accentSheet = accent
+                is SettingsEvent.AccentPicked -> accentSheet = event.accent
+                SettingsEvent.AccentApplied -> {
+                    accentSheet?.let(appearanceRepository::setAccent)
+                    accentSheet = null
+                }
+                SettingsEvent.AccentDismissed -> accentSheet = null
                 is SettingsEvent.FollowPartyLevelToggled -> appPreferencesRepository.setFollowPartyLevel(event.follow)
                 SettingsEvent.SwipeHintsShowRequested -> {
                     // the row teaches the swipe-to-delete/edit peek, not the unrelated hold-to-edit pin card
