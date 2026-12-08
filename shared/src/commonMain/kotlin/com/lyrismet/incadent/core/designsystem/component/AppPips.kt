@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -29,14 +30,21 @@ private const val GLOW_RINGS = 4
 private const val GLOW_RING_ALPHA = 0.06f
 
 /** the colours of the squares: lavender for spell slots, gold for the uses of a resource */
-enum class CellTone(
-    internal val lit: Color,
-    internal val off: Color,
-    internal val offBorder: Color,
-) {
-    Arcane(AppPalette.ArcaneCell, AppPalette.ArcaneCellOff, AppPalette.ArcaneCellBorder),
-    Gold(AppPalette.GoldBright, AppPalette.GoldCellOff, AppPalette.GoldCellBorder),
-}
+enum class CellTone { Arcane, Gold }
+
+private class CellColors(
+    val lit: Color,
+    val off: Color,
+    val offBorder: Color,
+)
+
+@Composable
+@ReadOnlyComposable
+private fun CellTone.colors(): CellColors =
+    when (this) {
+        CellTone.Arcane -> CellColors(AppPalette.ArcaneCell, AppPalette.ArcaneCellOff, AppPalette.ArcaneCellBorder)
+        CellTone.Gold -> CellColors(AppPalette.GoldBright, AppPalette.GoldCellOff, AppPalette.GoldCellBorder)
+    }
 
 /** [Small] is only drawn (a level tile), [Medium] is a line of a resource, [Big] is the cells of an open level */
 enum class CellSize(
@@ -95,15 +103,16 @@ private fun AppCell(
     variation: CellVariation,
 ) {
     val shape = remember(size) { RoundedCornerShape(size.radius) }
+    val colors = tone.colors()
     Box(
         modifier =
             Modifier
                 .size(size.side)
-                .then(if (lit) Modifier.cellEffect(effect, clock, tone.lit, variation) else Modifier)
-                .then(if (lit) Modifier.cellGlow(tone.lit, size.glow, size.radius) else Modifier)
+                .then(if (lit) Modifier.cellEffect(effect, clock, colors.lit, variation) else Modifier)
+                .then(if (lit) Modifier.cellGlow(colors.lit, size.glow, size.radius) else Modifier)
                 .clip(shape)
-                .background(if (lit) tone.lit else tone.off)
-                .then(if (lit) Modifier else Modifier.border(1.5.dp, tone.offBorder, shape)),
+                .background(if (lit) colors.lit else colors.off)
+                .then(if (lit) Modifier else Modifier.border(1.5.dp, colors.offBorder, shape)),
     )
 }
 

@@ -1,5 +1,7 @@
 package com.lyrismet.incadent.core.designsystem
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 
 /** raw palette from the v5 design mock - feature code goes through the status mappers instead of these values */
@@ -30,9 +32,20 @@ object AppPalette {
     val TextMuted = Color(0xFFA7B0C0)
 
     // акценты
-    val Gold = Color(0xFFD4AF37)
-    val GoldBright = Color(0xFFE2C044)
-    val GoldDim = Color(0xFFB8993A)
+    // gold that means a state (hit points, wounded, party, active quest, effect), it ignores the accent
+    val StateGold = Color(0xFFD4AF37)
+    val StateGoldBright = Color(0xFFE2C044)
+
+    // the accent the player picked, gold unless changed in Settings
+    val Gold: Color
+        @Composable @ReadOnlyComposable
+        get() = LocalAppAccent.current.main
+    val GoldBright: Color
+        @Composable @ReadOnlyComposable
+        get() = LocalAppAccent.current.bright
+    val GoldDim: Color
+        @Composable @ReadOnlyComposable
+        get() = LocalAppAccent.current.dim
     val Maroon = Color(0xFF9B2C2C)
     val MaroonBright = Color(0xFFF08A8A)
     val MaroonHover = Color(0xFFB23434)
@@ -86,8 +99,12 @@ object AppPalette {
     val ArcaneCellGlow = Color(0x8CA98BF0)
     val ArcaneCellOff = Color(0xFF221C30)
     val ArcaneCellBorder = Color(0xFF3E3358)
-    val GoldCellOff = Color(0xFF211D0F)
-    val GoldCellBorder = Color(0xFF4A3F1C)
+    val GoldCellOff: Color
+        @Composable @ReadOnlyComposable
+        get() = LocalAppAccent.current.cellOff
+    val GoldCellBorder: Color
+        @Composable @ReadOnlyComposable
+        get() = LocalAppAccent.current.cellBorder
 
     val WeakeningOnFill = Color(0x3D966EDC)
     val WeakeningOnBorder = Color(0xB3966EDC)

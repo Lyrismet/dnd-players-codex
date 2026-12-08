@@ -97,6 +97,7 @@ private class PillLook(
     val border: Color,
 )
 
+@Composable
 private fun pillLook(
     selected: Boolean,
     fill: PillFill,

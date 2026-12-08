@@ -78,7 +78,7 @@ private val LinkIcon: ImageVector =
             listOf(LINK_PATH_A, LINK_PATH_B).forEach { path ->
                 addPath(
                     pathData = addPathNodes(path),
-                    stroke = SolidColor(AppPalette.Gold),
+                    stroke = SolidColor(Color.Black),
                     strokeLineWidth = 1.9f,
                     strokeLineCap = StrokeCap.Round,
                     strokeLineJoin = StrokeJoin.Round,
@@ -96,7 +96,7 @@ internal fun SpellImportButton(onClick: () -> Unit) {
         background = AppPalette.BorderSubtle,
         onClick = onClick,
     ) {
-        Icon(LinkIcon, contentDescription = null, tint = Color.Unspecified)
+        Icon(LinkIcon, contentDescription = null, tint = AppPalette.Gold)
     }
 }
 

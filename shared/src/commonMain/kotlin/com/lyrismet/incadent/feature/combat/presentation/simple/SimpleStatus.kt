@@ -158,9 +158,9 @@ private fun MarkChip(
         when {
             mark.tone == MarkTone.LAST ->
                 Triple(
-                    AppPalette.GoldBright,
-                    AppPalette.Gold.copy(alpha = 0.12f),
-                    AppPalette.Gold,
+                    AppPalette.StateGoldBright,
+                    AppPalette.StateGold.copy(alpha = 0.12f),
+                    AppPalette.StateGold,
                 )
             mark.tone == MarkTone.EXPIRED ->
                 Triple(

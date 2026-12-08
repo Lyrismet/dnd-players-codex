@@ -24,7 +24,7 @@ internal object RoundColors {
     fun wound(tone: WoundTone): Color =
         when (tone) {
             WoundTone.WHOLE -> AppPalette.EmeraldBright
-            WoundTone.WOUNDED -> AppPalette.Gold
+            WoundTone.WOUNDED -> AppPalette.StateGold
             WoundTone.BLOODIED -> AppPalette.Bloodied
             WoundTone.BARELY -> AppPalette.Barely
             WoundTone.DOWN -> AppPalette.TextSecondary
@@ -35,7 +35,7 @@ internal object RoundColors {
     fun hp(level: HpLevel): Color =
         when (level) {
             HpLevel.HIGH -> AppPalette.Emerald
-            HpLevel.MID -> AppPalette.Gold
+            HpLevel.MID -> AppPalette.StateGold
             HpLevel.LOW -> AppPalette.Enemy
             HpLevel.ZERO -> AppPalette.RadioIdle
         }
@@ -53,10 +53,10 @@ internal object RoundColors {
             ChipKind.FLED -> AppPalette.TextMuted to AppPalette.SurfaceElevated
             ChipKind.RESTRAINT -> AppPalette.RestraintChip to AppPalette.Maroon.copy(alpha = RESTRAINT_FILL_ALPHA)
             ChipKind.WEAKENING -> AppPalette.WeakeningChip to AppPalette.WeakeningTint
-            ChipKind.EFFECT -> AppPalette.GoldBright to AppPalette.Gold.copy(alpha = CHIP_FILL_ALPHA)
+            ChipKind.EFFECT -> AppPalette.StateGoldBright to AppPalette.StateGold.copy(alpha = CHIP_FILL_ALPHA)
             ChipKind.SPELL -> AppPalette.Arcane to AppPalette.Arcane.copy(alpha = CHIP_FILL_ALPHA)
             ChipKind.MARK -> AppPalette.TextSecondary to AppPalette.SurfaceElevated
-            ChipKind.MARK_LAST -> AppPalette.GoldBright to AppPalette.Gold.copy(alpha = CHIP_FILL_ALPHA)
+            ChipKind.MARK_LAST -> AppPalette.StateGoldBright to AppPalette.StateGold.copy(alpha = CHIP_FILL_ALPHA)
             ChipKind.MARK_EXPIRED -> AppPalette.Barely to AppPalette.Enemy.copy(alpha = CHIP_FILL_ALPHA)
         }
 
@@ -64,7 +64,7 @@ internal object RoundColors {
     fun markBorder(tone: MarkTone): Color =
         when (tone) {
             MarkTone.NORMAL -> AppPalette.Border
-            MarkTone.LAST -> AppPalette.Gold
+            MarkTone.LAST -> AppPalette.StateGold
             MarkTone.EXPIRED -> AppPalette.Enemy
         }
 
@@ -72,7 +72,7 @@ internal object RoundColors {
         when (group) {
             ConditionGroup.RESTRAINT -> AppPalette.MaroonBright
             ConditionGroup.WEAKENING -> AppPalette.WeakeningTitle
-            ConditionGroup.EFFECT -> AppPalette.GoldBright
+            ConditionGroup.EFFECT -> AppPalette.StateGoldBright
         }
 
     /** a condition that is on: its text, fill and border */
@@ -92,9 +92,9 @@ internal object RoundColors {
                 )
             ConditionGroup.EFFECT ->
                 Triple(
-                    AppPalette.GoldBright,
-                    AppPalette.Gold.copy(alpha = CHIP_FILL_ALPHA),
-                    AppPalette.Gold.copy(alpha = EFFECT_ON_BORDER_ALPHA),
+                    AppPalette.StateGoldBright,
+                    AppPalette.StateGold.copy(alpha = CHIP_FILL_ALPHA),
+                    AppPalette.StateGold.copy(alpha = EFFECT_ON_BORDER_ALPHA),
                 )
         }
 }

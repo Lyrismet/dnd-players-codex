@@ -39,6 +39,7 @@ private class ButtonLook(
     val border: Color?,
 )
 
+@Composable
 private fun look(
     tone: ButtonTone,
     variant: ButtonVariant,

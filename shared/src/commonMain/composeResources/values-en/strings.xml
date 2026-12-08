@@ -2192,4 +2192,17 @@
     <string name="me_spells_import_hint">Imported from %1$s. Check the damage and the growth and set them yourself</string>
     <string name="me_spells_import_hint_dice">The description mentions damage dice: %1$s</string>
     <string name="me_spells_import_hint_dismiss">Got it</string>
+    <string name="appearance_section">Appearance</string>
+    <string name="appearance_accent_title">Accent</string>
+    <string name="appearance_accent_desc">Color of buttons and selection</string>
+    <string name="appearance_accent_gold">Gold</string>
+    <string name="appearance_accent_silver">Silver</string>
+    <string name="appearance_accent_amethyst">Amethyst</string>
+    <string name="appearance_accent_turquoise">Turquoise</string>
+    <string name="appearance_sheet_overline">Appearance</string>
+    <string name="appearance_apply">Apply</string>
+    <string name="appearance_preview_new_session">+ Session</string>
+    <string name="appearance_preview_title">Session Diary</string>
+    <string name="appearance_preview_continue">Continue</string>
+    <string name="appearance_preview_import">Import</string>
 </resources>

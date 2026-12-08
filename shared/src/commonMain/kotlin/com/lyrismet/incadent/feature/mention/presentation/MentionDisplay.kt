@@ -1,10 +1,13 @@
 package com.lyrismet.incadent.feature.mention.presentation
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
+import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.feature.mention.domain.TOKEN_REGEX
 import com.lyrismet.incadent.feature.mention.domain.token
 
@@ -72,6 +75,13 @@ fun takeMentionDisplay(
     if (display.text.length <= limit) return raw
     val straddling = display.spans.firstOrNull { it.displayStart < limit && limit < it.displayEnd }
     return raw.substring(0, straddling?.rawStart ?: display.toRaw(limit))
+}
+
+/** the mention transformation of every draft field, tokens in the bright accent */
+@Composable
+fun rememberMentionVisualTransformation(): MentionVisualTransformation {
+    val gold = AppPalette.GoldBright
+    return remember(gold) { MentionVisualTransformation(SpanStyle(color = gold)) }
 }
 
 /** shows every mention token of a draft as its "@Name" in [tokenStyle], the stored text keeps the token */
