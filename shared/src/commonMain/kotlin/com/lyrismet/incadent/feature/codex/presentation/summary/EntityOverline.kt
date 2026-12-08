@@ -43,7 +43,7 @@ internal fun PinnedOverline(
                 )
             },
         color = parts.emblem.color.foreground,
-        onEditClicked =
+        onEditClick =
             (if (item is EntitySummaryItem.ItemSummary) actions.onItemEditClicked else null)
                 ?.let { edit -> { edit(parts.ref) } },
         onClose = onClose,
@@ -110,7 +110,7 @@ private val HeaderButtonSize = 36.dp
 private fun EntityOverlineRow(
     overline: String,
     color: Color,
-    onEditClicked: (() -> Unit)?,
+    onEditClick: (() -> Unit)?,
     onClose: () -> Unit,
 ) {
     // already uppercased by the caller's string resource, so SectionOverline's own uppercase is a no-op here
@@ -121,7 +121,7 @@ private fun EntityOverlineRow(
         trailingContent = {
             // matches the original Row's spacedBy(8.dp), now that the overline and the buttons are split apart
             Spacer(Modifier.width(8.dp))
-            onEditClicked?.let { onClick ->
+            onEditClick?.let { onClick ->
                 IconBadge(
                     size = HeaderButtonSize,
                     background = AppPalette.Gold.copy(alpha = 0.12f),

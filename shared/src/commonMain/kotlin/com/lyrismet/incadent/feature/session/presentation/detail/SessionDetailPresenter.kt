@@ -41,7 +41,6 @@ import com.lyrismet.incadent.feature.codex.presentation.summary.selectedEntitySu
 import com.lyrismet.incadent.feature.codex.presentation.summary.withFullPhoto
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatFactsSource
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatRepository
-import com.lyrismet.incadent.feature.combat.domain.results.CombatFacts
 import com.lyrismet.incadent.feature.combat.presentation.summary.toCardItem
 import com.lyrismet.incadent.feature.mention.domain.MentionEntity
 import com.lyrismet.incadent.feature.mention.domain.mentionsIn
@@ -66,6 +65,7 @@ import com.lyrismet.incadent.feature.session.domain.repository.SessionNoteReposi
 import com.lyrismet.incadent.feature.session.domain.repository.TagRepository
 import com.lyrismet.incadent.feature.session.domain.sessionActors
 import com.lyrismet.incadent.feature.session.domain.sessionNumberLabels
+import com.lyrismet.incadent.feature.session.presentation.collectSessionCodexLists
 import com.lyrismet.incadent.feature.session.presentation.route.SessionDetailScreen
 import com.lyrismet.incadent.feature.session.presentation.route.sessionEntryOpener
 import com.lyrismet.incadent.feature.session.presentation.text.SessionTextController
@@ -131,13 +131,14 @@ class SessionDetailPresenter(
         val entries by sessionEntryRepository
             .observeForSession(screen.sessionNoteId)
             .collectAsState(initial = emptyList())
-        val npcs by codexRepositories.npcRepository.observeAll().collectAsState(initial = emptyList())
-        val locations by codexRepositories.locationRepository.observeAll().collectAsState(initial = emptyList())
-        val quests by codexRepositories.questRepository.observeAll().collectAsState(initial = emptyList())
-        val parties by codexRepositories.partyRepository.observeAll().collectAsState(initial = emptyList())
-        val species by codexRepositories.speciesRepository.observeAll().collectAsState(initial = emptyList())
-        val items by codexRepositories.itemRepository.observeAll().collectAsState(initial = emptyList())
-        val facts by combatFactsSource.observe().collectAsState(initial = CombatFacts.EMPTY)
+        val codex = collectSessionCodexLists(codexRepositories, combatFactsSource)
+        val npcs = codex.npcs
+        val locations = codex.locations
+        val quests = codex.quests
+        val parties = codex.parties
+        val species = codex.species
+        val items = codex.items
+        val facts = codex.facts
         val numbering by appPreferencesRepository
             .observeSessionNumbering()
             .collectAsState(initial = SessionNumbering.ROMAN)
@@ -165,7 +166,10 @@ class SessionDetailPresenter(
             }
         }
         fields.toast.autoDismiss()
-        ReportFailures(failure, rememberPlaceFailureText()) { fields.toast.value = it }
+        ReportFailures(failure.value, onReport = { failure.value = null }, known = rememberPlaceFailureText()) {
+            fields.toast.value =
+                it
+        }
         // the bar of a made record points into this screen, so it loses that button once the screen is gone
         DisposableEffect(screen.sessionNoteId) { onDispose { undoController.dropFollowUp() } }
         val titleField = fields.titleField
@@ -426,6 +430,8 @@ class SessionDetailPresenter(
         )
     }
 
+    // presenter-side controllers share this state with the presenter on purpose, it is not a ui component
+    @Suppress("MutableStateParam")
     @Composable
     private fun quickEditInteractions(
         noteId: Long,
@@ -445,6 +451,8 @@ class SessionDetailPresenter(
         appPreferencesRepository.setHoldHintState(HoldHintState.SEEN)
     }
 
+    // presenter-side controllers share this state with the presenter on purpose, it is not a ui component
+    @Suppress("MutableStateParam")
     @Composable
     private fun entitySheetInteractions(
         noteId: Long,
@@ -455,7 +463,7 @@ class SessionDetailPresenter(
         codexRepositories,
         navigator.sessionEntryOpener(),
         remember(noteId) { mutableStateOf(emptyList()) },
-        onChanged = reportChange,
+        onChange = reportChange,
         followsPartyLevel = { appPreferencesRepository.observeFollowPartyLevel().first() },
     )
 }

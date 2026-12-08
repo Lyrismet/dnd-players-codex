@@ -49,7 +49,7 @@ internal fun FeaturesBlockUi(
 ) {
     var editing by remember { mutableStateOf(false) }
     HoldToEditField(
-        onHeld = { send(CombatRoundEvent.FeaturesOpened()) },
+        onHold = { send(CombatRoundEvent.FeaturesOpened()) },
         frame = HoldFrame.Note,
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -187,7 +187,7 @@ internal fun FeaturesSheetUi(
                 onTextChanged = { send(CombatRoundEvent.FactTextChanged(it)) },
                 onAdd = { send(CombatRoundEvent.FactAdded) },
                 onRemove = { send(CombatRoundEvent.FactRemoved(it)) },
-                onShieldChanged = { type, state -> send(CombatRoundEvent.VulnerabilityChanged(type, state)) },
+                onShieldChange = { type, state -> send(CombatRoundEvent.VulnerabilityChanged(type, state)) },
                 onClose = { send(CombatRoundEvent.FeaturesClosed) },
             ),
     )

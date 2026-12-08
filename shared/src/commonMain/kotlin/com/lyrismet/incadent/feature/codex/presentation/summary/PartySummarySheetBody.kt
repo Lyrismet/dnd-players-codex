@@ -65,7 +65,7 @@ private fun PartyBody(
     party: PartySummary,
     shown: EntitySummarySheetActions,
     onOpenSheet: () -> Unit,
-    onRevived: () -> Unit,
+    onReviveStart: () -> Unit,
 ) {
     val fall = party.fall
     // the player's own character has no pen and no in-place editing, the "me" sheet is where it changes
@@ -95,7 +95,7 @@ private fun PartyBody(
     EntityDescription(party.description, party.descriptionSegments, actions)
     EntityFactsGrid(
         facts = party.withLevelArrow(actions),
-        onEntityRefClicked = actions.onEntityRefClicked,
+        onEntityRefClick = actions.onEntityRefClick,
         quick = actions.quickEdit,
         footer = {
             NpcVulnerabilitySection(
@@ -104,15 +104,15 @@ private fun PartyBody(
                     actions.onPartyVulnerabilityChanged?.let { changed ->
                         { type, state -> changed(party.ref.id, type, state) }
                     },
-                onEdited =
+                onEdit =
                     actions.onPartyVulnerabilitiesEdited?.let { edited -> { before -> edited(party.ref.id, before) } },
                 withFacts = false,
             )
         },
     )
-    if (fall != null) Chronicle(fall, actions.onPartyRevived?.let { revive -> { revive(party.ref.id) } }, onRevived)
+    if (fall != null) Chronicle(fall, actions.onPartyRevived?.let { revive -> { revive(party.ref.id) } }, onReviveStart)
     EntityGearSection(party.ref, party.gear, actions)
-    EntityRelatedNotesSection(party.name, party.relatedNotes, actions.onRelatedNoteClicked)
+    EntityRelatedNotesSection(party.name, party.relatedNotes, actions.onRelatedNoteClick)
     EntityDeleteButton(party.ref, actions)
 }
 
@@ -127,7 +127,7 @@ private fun PresencePicker(
     party: PartySummary,
     actions: EntitySummarySheetActions,
 ) {
-    val onSelected = actions.onPartyPresenceSelected ?: return
+    val onSelect = actions.onPartyPresenceSelected ?: return
     val title = stringResource(Res.string.entity_sheet_party_presence_label)
     if (actions.statusesReadOnly) {
         party.presenceOptions.firstOrNull { it.isSelected }?.let { EntityStatusSeals(listOf(StatusSeal(title, it))) }
@@ -135,7 +135,7 @@ private fun PresencePicker(
         EntityStatusSection(
             title = title,
             options = party.presenceOptions,
-            onSelected = { presence -> onSelected(party.ref.id, presence) },
+            onSelect = { presence -> onSelect(party.ref.id, presence) },
         )
     }
 }
@@ -153,7 +153,7 @@ private fun Epitaph(
         } else {
             stringResource(Res.string.codex_party_epitaph_foes, session, fall.foes)
         }
-    val open = fall.sessionNoteId?.let { id -> { actions.onRelatedNoteClicked(id, 0L) } }
+    val open = fall.sessionNoteId?.let { id -> { actions.onRelatedNoteClick(id, 0L) } }
     Text(
         text = text,
         modifier = if (open != null) Modifier.clickable(onClick = open) else Modifier,
@@ -166,7 +166,7 @@ private fun Epitaph(
 private fun Chronicle(
     fall: PartyFall,
     onRevive: (() -> Unit)?,
-    onRevived: () -> Unit,
+    onReviveStart: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         FormFieldLabel(stringResource(Res.string.codex_party_chronicle_title), modifier = Modifier.fillMaxWidth())
@@ -187,7 +187,7 @@ private fun Chronicle(
             AppButton(
                 text = stringResource(Res.string.codex_party_revive),
                 onClick = {
-                    onRevived()
+                    onReviveStart()
                     onRevive()
                 },
                 modifier = Modifier.fillMaxWidth(),
@@ -203,7 +203,7 @@ private fun Chronicle(
 private fun ChronicleTile(
     value: Int,
     label: String,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier.appCard(background = AppPalette.Background).padding(horizontal = 12.dp, vertical = 10.dp),

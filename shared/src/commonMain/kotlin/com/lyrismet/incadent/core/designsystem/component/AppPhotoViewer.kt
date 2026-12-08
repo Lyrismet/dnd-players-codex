@@ -40,7 +40,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** what a slot's owner does with the photo - the slot itself only runs the picker and the viewer */
 class PhotoSlotActions(
-    val onPicked: (ByteArray) -> Unit,
+    val onPick: (ByteArray) -> Unit,
     val onCrop: () -> Unit,
     val onDelete: () -> Unit,
 )

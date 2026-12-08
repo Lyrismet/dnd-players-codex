@@ -119,6 +119,8 @@ class CodexEntryFormController private constructor(
         }
 
     companion object {
+        // the recent places are shared with the presenter on purpose, this is a controller and not a ui component
+        @Suppress("MutableStateParam")
         @Composable
         fun rememberController(
             npcRepository: NpcRepository,
@@ -165,7 +167,7 @@ class CodexEntryFormController private constructor(
         event: CodexEntryFormEvent,
         scope: CoroutineScope,
         imageCompressor: ImageCompressor,
-        onSaved: suspend (EntityKind, Long) -> Unit = { _, _ -> },
+        onSave: suspend (EntityKind, Long) -> Unit = { _, _ -> },
         onQuickAdded: suspend (String) -> Unit,
     ): Boolean {
         var isClosed = false
@@ -178,16 +180,16 @@ class CodexEntryFormController private constructor(
             CodexEntryFormEvent.EntryPhotoCropCancelled -> onPhotoCropCancelled()
             is CodexEntryFormEvent.EntryPhotoRemoved -> onPhotoRemoved(event.slot)
             is CodexEntryFormEvent.EntryNumberChanged -> onNumberChanged(event.field, event.value)
-            is CodexEntryFormEvent.EntryCreatureTypeChanged -> creatureTypes.onChanged(event.type)
+            is CodexEntryFormEvent.EntryCreatureTypeChanged -> creatureTypes.onChange(event.type)
             CodexEntryFormEvent.EntryClassSelectOpened -> setClassSelect(true)
             CodexEntryFormEvent.EntryClassSelectClosed -> setClassSelect(false)
             is CodexEntryFormEvent.EntryClassChosen -> onClassChosen(event.characterClass, event.subclass)
             is CodexEntryFormEvent.EntryClassesChanged -> fields.value = fields.value?.withClassList(event.classes)
             CodexEntryFormEvent.EntryCreatureTypeSelectOpened -> creatureTypes.onSelectToggled(true)
             CodexEntryFormEvent.EntryCreatureTypeSelectClosed -> creatureTypes.onSelectToggled(false)
-            is CodexEntryFormEvent.EntryCustomTypeCreated -> creatureTypes.onCreated(scope, event.name)
+            is CodexEntryFormEvent.EntryCustomTypeCreated -> creatureTypes.onCreate(scope, event.name)
             is CodexEntryFormEvent.EntryCustomTypeRenamed -> creatureTypes.onRenamed(scope, event.id, event.name)
-            is CodexEntryFormEvent.EntryCustomTypeDeleted -> creatureTypes.onDeleted(scope, event.id)
+            is CodexEntryFormEvent.EntryCustomTypeDeleted -> creatureTypes.onDelete(scope, event.id)
             is CodexEntryFormEvent.EntryVulnerabilityChanged -> onVulnerabilityChanged(event.type, event.state)
             is CodexEntryFormEvent.EntrySrdPicked -> onSrdPicked(event.name, event.type)
             is CodexEntryFormEvent.EntryNpcStatusChanged -> onNpcStatusChanged(event.status)
@@ -197,7 +199,7 @@ class CodexEntryFormController private constructor(
             is CodexEntryFormEvent.EntryPartyPresenceChanged -> onPartyPresenceChanged(event.presence)
             is CodexEntryFormEvent.EntryQuestStatusChanged -> onQuestStatusChanged(event.status)
             is CodexEntryFormEvent.EntryChipToggled -> onChipToggled(event.field, event.id)
-            CodexEntryFormEvent.EntryFormSaveClicked -> onSaveClicked(scope, onSaved)
+            CodexEntryFormEvent.EntryFormSaveClicked -> onSaveClicked(scope, onSave)
             CodexEntryFormEvent.EntryFormClosed -> {
                 onClosed()
                 isClosed = true
@@ -405,7 +407,7 @@ class CodexEntryFormController private constructor(
     // creates the minimal stub entity directly through the repository and selects it where the quick-add opened
     fun onQuickAddSaveClicked(
         scope: CoroutineScope,
-        onCreated: suspend (String) -> Unit,
+        onCreate: suspend (String) -> Unit,
     ) {
         val current = fields.value ?: return
         val field = current.quickAddField
@@ -420,7 +422,7 @@ class CodexEntryFormController private constructor(
                     fields.value = fields.value?.copy(questGiverId = id)
                 }
             }
-            onCreated(name)
+            onCreate(name)
         }
     }
 
@@ -601,7 +603,7 @@ class CodexEntryFormController private constructor(
 
     fun onSaveClicked(
         scope: CoroutineScope,
-        onSaved: suspend (EntityKind, Long) -> Unit = { _, _ -> },
+        onSave: suspend (EntityKind, Long) -> Unit = { _, _ -> },
     ) {
         discardPrompt.value = false
         val current = fields.value ?: return
@@ -612,7 +614,7 @@ class CodexEntryFormController private constructor(
             val form = created?.let { current.copy(npcSpeciesId = it.await()) } ?: current
             val id = persister.save(form.withDefaultClass())
             if (form.editingRef == null) analytics.track(AnalyticsEvent.RecordCreated(form.type))
-            onSaved(form.type, id)
+            onSave(form.type, id)
         }
     }
 

@@ -46,7 +46,7 @@ internal fun HpPadSheet(
                                     SegmentedTab(HpMode.TEMP, stringResource(Res.string.combat_hp_mode_temp)),
                                 ),
                             selected = pad.mode,
-                            onSelected = { onEvent(CombatPrepEvent.HpModeChanged(it)) },
+                            onSelect = { onEvent(CombatPrepEvent.HpModeChanged(it)) },
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }

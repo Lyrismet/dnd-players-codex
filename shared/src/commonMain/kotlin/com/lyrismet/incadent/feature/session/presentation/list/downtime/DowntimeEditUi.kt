@@ -172,7 +172,7 @@ private fun SignSwitch(
     val gainedDescription = stringResource(Res.string.downtime_gold_gained_description)
     SegmentedControl(
         items = listOf(true, false),
-        onSelected = onChange,
+        onSelect = onChange,
         itemBackground = { if (it == spent) AppPalette.SurfaceElevated else AppPalette.Background },
         modifier = Modifier.width(SignSwitchWidth),
         containerShape = AppShapes.Control,

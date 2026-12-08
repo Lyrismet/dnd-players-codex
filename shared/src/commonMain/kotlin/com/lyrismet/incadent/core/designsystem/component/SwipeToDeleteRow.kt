@@ -102,7 +102,7 @@ private class SwipeState(
     }
 
     suspend fun onDragEnd(
-        onDeleteRequested: () -> Unit,
+        onDeleteRequest: () -> Unit,
         onEditRequested: (() -> Unit)?,
     ) {
         val releasedAt = dragPx
@@ -110,7 +110,7 @@ private class SwipeState(
         settledOffset.snapTo(releasedAt)
         // a full swipe commits from where the finger left the row - a right swipe opens the editor and settles
         when {
-            -releasedAt > fullWidthPx -> onDeleteRequested()
+            -releasedAt > fullWidthPx -> onDeleteRequest()
             releasedAt > fullWidthPx && onEditRequested != null -> {
                 onEditRequested()
                 settle()
@@ -148,7 +148,7 @@ data class SwipeEditAction(
 // swipe-left-to-delete row chrome, the caller owns the real delete - a row without editAction stays delete-only
 @Composable
 fun SwipeToDeleteRow(
-    onDeleteRequested: () -> Unit,
+    onDeleteRequest: () -> Unit,
     modifier: Modifier = Modifier,
     deleteContentDescription: String? = null,
     editAction: SwipeEditAction? = null,
@@ -169,10 +169,11 @@ fun SwipeToDeleteRow(
         }
     // collapses in place first, Gmail-style, instead of just vanishing once the row is actually deleted
     var isRemoving by remember { mutableStateOf(false) }
+    val currentOnDeleteRequest by rememberUpdatedState(onDeleteRequest)
     LaunchedEffect(isRemoving) {
         if (isRemoving) {
             delay(COLLAPSE_ANIMATION_DURATION_MS.toLong())
-            onDeleteRequested()
+            currentOnDeleteRequest()
             // still composed after the grace period means nothing was deleted, so bring the row back
             delay(REMOVAL_GRACE_MS)
             state.reset()

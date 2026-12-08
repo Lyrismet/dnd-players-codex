@@ -41,7 +41,7 @@ import org.jetbrains.compose.resources.getString
 // process-wide since the sheet is rebuilt on every composition, so an instance lock would serialize nothing
 internal val entityWriteLock = Mutex()
 
-/** the tap/dismiss/change-value/related-note flow every entity-sheet host reuses - [onChanged] feeds the undo toast */
+/** the tap/dismiss/change-value/related-note flow every entity-sheet host reuses - [onChange] feeds the undo toast */
 @Suppress("LongParameterList", "TooManyFunctions")
 class EntitySheetInteractions(
     private val selectedRef: MutableState<EntityRef?>,
@@ -50,7 +50,7 @@ class EntitySheetInteractions(
     private val openSession: (sessionNoteId: Long, entryId: Long) -> Unit,
     // the entities left open underneath, newest last - the host keeps it alive across recompositions
     private val history: MutableState<List<EntityRef>> = mutableStateOf(emptyList()),
-    private val onChanged: suspend (EntityChange) -> Unit = {},
+    private val onChange: suspend (EntityChange) -> Unit = {},
     // null on a screen that offers no links from notes
     internal val links: LinkSuggestionInteractions? = null,
     // true when raising the player's own level takes the party along, read when the raise happens
@@ -180,7 +180,7 @@ class EntitySheetInteractions(
                 val npc = npcRepository.getById(npcId) ?: return@withLock
                 npcRepository.upsert(npc.copy(facts = facts))
                 if (npc.facts.any { it !in facts }) {
-                    onChanged(
+                    onChange(
                         EntityChange(QuickEditField.FACTS, npc.name) {
                             entityWriteLock.withLock {
                                 npcRepository.getById(npcId)?.let { npcRepository.upsert(it.copy(facts = npc.facts)) }
@@ -241,7 +241,7 @@ class EntitySheetInteractions(
             entityWriteLock.withLock {
                 val (name, after) = read() ?: return@withLock
                 if (after == before) return@withLock
-                onChanged(
+                onChange(
                     EntityChange(QuickEditField.VULNERABILITIES, name) {
                         entityWriteLock.withLock { if (read()?.second == after) write(before) }
                     },
@@ -289,7 +289,7 @@ class EntitySheetInteractions(
             followers.forEach { partyRepository.upsert(it.copy(level = after.level)) }
             val subtitle =
                 if (followers.isEmpty()) before.name else getString(Res.string.party_level_up_followed, followers.size)
-            onChanged(
+            onChange(
                 EntityChange(field, subtitle) {
                     entityWriteLock.withLock {
                         // a record changed again since this edit keeps its newer state
@@ -412,7 +412,7 @@ class EntitySheetInteractions(
                                 ?.name
                         }.distinct()
                 val moved = MovedPlaces(changes.entering.size, sources.singleOrNull())
-                onChanged(
+                onChange(
                     EntityChange(QuickEditField.INSIDE, owner.name, moved) {
                         entityWriteLock.withLock { restoreParents(locationId, changes, before) }
                     },
@@ -444,7 +444,7 @@ class EntitySheetInteractions(
         change: (Quest) -> Quest,
     ) = commitChange(field, { questRepository.getById(questId) }, Quest::title, change) { questRepository.upsert(it) }
 
-    fun onRelatedNoteClicked(
+    fun onRelatedNoteClick(
         sessionNoteId: Long,
         entryId: Long,
     ) {
@@ -465,7 +465,7 @@ class EntitySheetInteractions(
             val before = read() ?: return
             val after = change(before)?.takeIf { it != before } ?: return
             write(after)
-            onChanged(
+            onChange(
                 EntityChange(field, nameOf(before)) {
                     // a record changed again since this edit keeps its newer state instead of reverting to the snapshot
                     entityWriteLock.withLock {

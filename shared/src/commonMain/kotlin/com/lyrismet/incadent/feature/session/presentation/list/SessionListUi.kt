@@ -104,7 +104,7 @@ fun SessionListUi(
     CampaignSheets(state.campaignSheet) { event -> state.eventSink(SessionListEvent.CampaignSheet(event)) }
 
     if (state.entityLoading) {
-        EntityLoadingSheet { state.eventSink(SessionListEvent.EntitySheet(EntitySheetEvent.Dismissed)) }
+        EntityLoadingSheet(onDismiss = { state.eventSink(SessionListEvent.EntitySheet(EntitySheetEvent.Dismissed)) })
     }
     state.selectedEntity?.let { entity ->
         val onQuickEvent = { event: QuickEditUiEvent -> state.eventSink(SessionListEvent.QuickEdit(event)) }
@@ -268,7 +268,7 @@ private fun LazyListScope.liveItems(
             )
         } else {
             SwipeToDeleteRow(
-                onDeleteRequested = { state.eventSink(SessionListEvent.DeleteSessionClicked(live.id)) },
+                onDeleteRequest = { state.eventSink(SessionListEvent.DeleteSessionClicked(live.id)) },
                 deleteContentDescription = stringResource(Res.string.session_list_delete_content_description),
             ) {
                 LiveSessionCard(
@@ -368,7 +368,7 @@ private fun SessionArchiveRow(
     modifier: Modifier = Modifier,
 ) {
     SwipeToDeleteRow(
-        onDeleteRequested = onDeleteClick,
+        onDeleteRequest = onDeleteClick,
         modifier = modifier,
         deleteContentDescription = stringResource(Res.string.session_list_delete_content_description),
         peekOffsetPx = peekOffsetPx,

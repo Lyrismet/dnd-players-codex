@@ -3,6 +3,7 @@ package com.lyrismet.incadent.feature.me.presentation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -87,7 +88,7 @@ private fun Progress(step: Int) {
 }
 
 @Composable
-private fun FillButtons(
+private fun ColumnScope.FillButtons(
     step: Int,
     send: (OverlayEvent) -> Unit,
 ) {

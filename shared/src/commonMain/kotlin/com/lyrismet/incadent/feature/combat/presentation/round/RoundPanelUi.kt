@@ -116,7 +116,7 @@ internal fun RoundPanelUi(
                     add(SegmentedTab(PanelTab.MORE, stringResource(Res.string.combat_panel_tab_more)))
                 },
             selected = shown,
-            onSelected = { send(CombatRoundEvent.TabSelected(it)) },
+            onSelect = { send(CombatRoundEvent.TabSelected(it)) },
             modifier = Modifier.fillMaxWidth(),
         )
         when (shown) {
@@ -259,7 +259,8 @@ private fun DownButtons(
                 fill = AppPalette.Emerald.copy(alpha = 0.12f),
                 border = AppPalette.Emerald.copy(alpha = 0.5f),
                 modifier = Modifier.weight(1f),
-            ) { send(CombatRoundEvent.StandUp) }
+                onClick = { send(CombatRoundEvent.StandUp) },
+            )
         }
         if (down.canCapture) {
             DownButton(
@@ -271,7 +272,8 @@ private fun DownButtons(
                 fill = if (down.captured) AppPalette.Azure.copy(alpha = 0.14f) else Color.Transparent,
                 border = if (down.captured) AppPalette.Azure.copy(alpha = 0.5f) else AppPalette.BorderHover,
                 modifier = Modifier.weight(1f),
-            ) { send(CombatRoundEvent.CaptureToggled) }
+                onClick = { send(CombatRoundEvent.CaptureToggled) },
+            )
         }
         if (down.canDie) {
             DownButton(
@@ -280,7 +282,8 @@ private fun DownButtons(
                 fill = Color.Transparent,
                 border = AppPalette.BorderHover,
                 modifier = Modifier.weight(1f),
-            ) { send(CombatRoundEvent.DiedToggled) }
+                onClick = { send(CombatRoundEvent.DiedToggled) },
+            )
         }
     }
 }
@@ -291,8 +294,8 @@ private fun DownButton(
     color: Color,
     fill: Color,
     border: Color,
-    modifier: Modifier = Modifier,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Box(
         modifier =

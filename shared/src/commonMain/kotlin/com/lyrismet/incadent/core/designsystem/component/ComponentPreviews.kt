@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -49,7 +50,7 @@ private fun AppCellsPreview() {
 @Composable
 private fun AppCellsTappablePreview() {
     PreviewSurface {
-        var filled by remember { mutableStateOf(2) }
+        var filled by remember { mutableIntStateOf(2) }
         AppCells(total = 4, filled = filled, size = CellSize.Big, onPress = { filled = it + 1 })
     }
 }
@@ -66,7 +67,7 @@ private fun CellEffectPreview() {
                 animationSpec = infiniteRepeatable(tween(CLOCK_MILLIS, easing = LinearEasing), RepeatMode.Restart),
             )
         CellEffect.entries.forEach { effect ->
-            AppCells(total = 3, filled = 3, size = CellSize.Big, effect = effect, clock = clock)
+            AppCells(total = 3, filled = 3, size = CellSize.Big, effect = effect, clock = { clock.value })
         }
     }
 }

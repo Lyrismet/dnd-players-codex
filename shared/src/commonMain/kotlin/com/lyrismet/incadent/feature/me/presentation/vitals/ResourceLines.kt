@@ -35,11 +35,12 @@ private const val PIPS_WEIGHT = 1.6f
 fun ResourceLines(
     resources: List<CharacterResource>,
     onCellPress: (id: Long, index: Int) -> Unit,
+    modifier: Modifier = Modifier,
     onHold: ((id: Long) -> Unit)? = null,
     separate: Boolean = false,
 ) {
     if (separate) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             resources.forEach { resource ->
                 Row(
                     Modifier
@@ -62,7 +63,7 @@ fun ResourceLines(
         }
         return
     }
-    Column(Modifier.fillMaxWidth().appCard().padding(start = 14.dp, end = 8.dp)) {
+    Column(modifier.fillMaxWidth().appCard().padding(start = 14.dp, end = 8.dp)) {
         resources.forEachIndexed { index, resource ->
             if (index > 0) AppDivider()
             ResourceLine(resource, { onCellPress(resource.id, it) }, onHold?.let { hold -> { hold(resource.id) } })
@@ -90,7 +91,7 @@ private fun ResourceLine(
                 color = AppPalette.TextSecondary,
             )
         }
-        ResourceCells(resource, onPress, onHold, Modifier.weight(PIPS_WEIGHT))
+        ResourceCells(resource, onPress, Modifier.weight(PIPS_WEIGHT), onHold)
     }
 }
 
@@ -98,8 +99,8 @@ private fun ResourceLine(
 private fun ResourceCells(
     resource: CharacterResource,
     onPress: (Int) -> Unit,
-    onHold: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onHold: (() -> Unit)? = null,
 ) = AppCells(
     total = resource.max,
     filled = resource.current,

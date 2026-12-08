@@ -17,7 +17,7 @@ import platform.darwin.NSObject
 private val GALLERY_SOURCE = UIImagePickerControllerSourceType.UIImagePickerControllerSourceTypePhotoLibrary
 
 @Composable
-actual fun rememberImagePickerLauncher(onPicked: (ByteArray) -> Unit): ImagePickerLauncher {
+actual fun rememberImagePickerLauncher(onPick: (ByteArray) -> Unit): ImagePickerLauncher {
     val rootViewController = LocalUIViewController.current
     // UIImagePickerController.delegate is a weak reference - held here for the picker's presented lifetime
     val activeDelegate = remember { mutableStateOf<ImagePickerDelegate?>(null) }
@@ -30,7 +30,7 @@ actual fun rememberImagePickerLauncher(onPicked: (ByteArray) -> Unit): ImagePick
         }
         val picker = UIImagePickerController()
         picker.sourceType = sourceType
-        val delegate = ImagePickerDelegate(onPicked = onPicked, onFinished = { activeDelegate.value = null })
+        val delegate = ImagePickerDelegate(onPick = onPick, onFinished = { activeDelegate.value = null })
         activeDelegate.value = delegate
         picker.delegate = delegate
         rootViewController.presentViewController(picker, animated = true, completion = null)
@@ -43,7 +43,7 @@ actual fun rememberImagePickerLauncher(onPicked: (ByteArray) -> Unit): ImagePick
 }
 
 private class ImagePickerDelegate(
-    private val onPicked: (ByteArray) -> Unit,
+    private val onPick: (ByteArray) -> Unit,
     private val onFinished: () -> Unit,
 ) : NSObject(),
     UIImagePickerControllerDelegateProtocol,
@@ -55,7 +55,7 @@ private class ImagePickerDelegate(
     ) {
         picker.dismissViewControllerAnimated(true, completion = null)
         val image = didFinishPickingMediaWithInfo[UIImagePickerControllerOriginalImage] as? UIImage
-        image?.let { picked -> UIImageJPEGRepresentation(picked, 1.0)?.let { data -> onPicked(data.toByteArray()) } }
+        image?.let { picked -> UIImageJPEGRepresentation(picked, 1.0)?.let { data -> onPick(data.toByteArray()) } }
         onFinished()
     }
 

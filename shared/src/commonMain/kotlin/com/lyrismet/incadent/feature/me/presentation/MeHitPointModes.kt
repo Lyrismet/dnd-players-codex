@@ -1,5 +1,6 @@
 package com.lyrismet.incadent.feature.me.presentation
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -18,7 +19,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** the tabs of the hit point pad and the button that swaps them for the maximum */
 @Composable
-internal fun HitPointsModes(
+internal fun ColumnScope.HitPointsModes(
     pad: MeOverlay.HitPoints,
     onEvent: (HitPointsEvent) -> Unit,
 ) {
@@ -39,7 +40,7 @@ internal fun HitPointsModes(
                 SegmentedTab(HitPointMode.TEMP, stringResource(Res.string.me_hp_mode_temp)),
             ),
         selected = pad.mode,
-        onSelected = { onEvent(HitPointsEvent.ModeChanged(it)) },
+        onSelect = { onEvent(HitPointsEvent.ModeChanged(it)) },
         modifier = Modifier.fillMaxWidth(),
     )
     AppButton(

@@ -27,12 +27,12 @@ private fun AppSegmentedTabsPreview() {
                         SegmentedTab("npc", "NPC", count = 8),
                     ),
                 selected = "all",
-                onSelected = {},
+                onSelect = {},
             )
             AppSegmentedTabs(
                 tabs = listOf(SegmentedTab("roman", "Римские"), SegmentedTab("arabic", "Арабские")),
                 selected = "arabic",
-                onSelected = {},
+                onSelect = {},
             )
         }
     }

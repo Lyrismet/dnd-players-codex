@@ -21,7 +21,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun CampaignRenameSheet(
     draft: String,
-    onDraftChanged: (String) -> Unit,
+    onDraftChange: (String) -> Unit,
     onSave: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -36,7 +36,7 @@ fun CampaignRenameSheet(
         }) {
             AppNameInput(
                 name = draft,
-                onNameChanged = onDraftChanged,
+                onNameChange = onDraftChange,
                 placeholder = stringResource(Res.string.settings_rename_placeholder),
                 onDone = { if (canSave) onSave() },
             )

@@ -40,6 +40,7 @@ fun editorShieldRegions(
 fun BoxScope.EditorShield(
     hole: Rect?,
     onOutsideTap: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val currentOnTap by rememberUpdatedState(onOutsideTap)
     Layout(
@@ -48,7 +49,7 @@ fun BoxScope.EditorShield(
                 Box(Modifier.pointerInput(Unit) { detectTapGestures(onTap = { currentOnTap() }) })
             }
         },
-        modifier = Modifier.matchParentSize(),
+        modifier = modifier.matchParentSize(),
     ) { measurables, constraints ->
         val regions = editorShieldRegions(hole, constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
         val placeables =

@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import com.lyrismet.incadent.core.preferences.SwipeHintState
 import com.lyrismet.incadent.core.undo.UndoController
 
@@ -31,6 +32,7 @@ fun <T> rememberSwipeHintTarget(
     val nonce = remember { mutableIntStateOf(0) }
     // guards against markSeen()'s write lagging a recomposition and re-firing while hintState is still PENDING
     val hasStartedForPending = remember { mutableStateOf(false) }
+    val currentMarkSeen by rememberUpdatedState(markSeen)
     LaunchedEffect(hintState, firstItemId, isBlocked, undoAction) {
         if (hintState != SwipeHintState.PENDING) {
             hasStartedForPending.value = false
@@ -45,7 +47,7 @@ fun <T> rememberSwipeHintTarget(
             )
         if (eligible && firstItemId != null) {
             hasStartedForPending.value = true
-            markSeen()
+            currentMarkSeen()
             nonce.intValue += 1
             target.value = SwipeHintTarget(firstItemId, nonce.intValue)
         }

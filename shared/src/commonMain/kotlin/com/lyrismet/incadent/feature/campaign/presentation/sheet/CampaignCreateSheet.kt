@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.campaign.presentation.sheet
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -222,7 +223,7 @@ private fun CheckRow(
 }
 
 @Composable
-private fun CampaignItemsStep(
+private fun ColumnScope.CampaignItemsStep(
     sheet: CampaignSheetState.Create,
     onEvent: (CampaignSheetEvent) -> Unit,
 ) {

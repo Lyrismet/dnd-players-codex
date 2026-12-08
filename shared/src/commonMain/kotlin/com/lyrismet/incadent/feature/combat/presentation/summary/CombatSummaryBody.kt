@@ -76,9 +76,9 @@ private fun ResultsTable(rows: List<ResultRow>) {
             modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            ColumnTitle(stringResource(Res.string.combat_results_col_member), Modifier.weight(1f), TextAlign.Start)
-            ColumnTitle(stringResource(Res.string.combat_results_col_dealt), Modifier.width(DealtWidth), TextAlign.End)
-            ColumnTitle(stringResource(Res.string.combat_results_col_taken), Modifier.width(TakenWidth), TextAlign.End)
+            ColumnTitle(stringResource(Res.string.combat_results_col_member), TextAlign.Start, Modifier.weight(1f))
+            ColumnTitle(stringResource(Res.string.combat_results_col_dealt), TextAlign.End, Modifier.width(DealtWidth))
+            ColumnTitle(stringResource(Res.string.combat_results_col_taken), TextAlign.End, Modifier.width(TakenWidth))
         }
         rows.forEach { row ->
             AppDivider(color = AppPalette.SurfacePopover)
@@ -90,8 +90,8 @@ private fun ResultsTable(rows: List<ResultRow>) {
 @Composable
 private fun ColumnTitle(
     text: String,
-    modifier: Modifier,
     align: TextAlign,
+    modifier: Modifier = Modifier,
 ) {
     Text(
         text = text,
@@ -137,7 +137,7 @@ private fun ResultLine(row: ResultRow) {
 private fun StatNumber(
     value: Int,
     color: Color,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     Text(
         text = value.toString(),

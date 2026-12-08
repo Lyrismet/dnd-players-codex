@@ -109,11 +109,12 @@ fun HitPointsBar(
     current: Int,
     max: Int,
     temp: Int,
+    modifier: Modifier = Modifier,
     fill: Color = AppPalette.EmeraldBright,
 ) {
     val total = (max + temp).coerceAtLeast(1).toFloat()
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .height(6.dp)
             .clip(RoundedCornerShape(3.dp))

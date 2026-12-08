@@ -21,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -140,6 +141,9 @@ fun AppSelectSheetContent(
     optionIcon: (@Composable (SelectOption) -> Unit)? = null,
 ) {
     var query by remember { mutableStateOf("") }
+
+    // an immutable set on purpose, it keys the remembers below and a mutable LongSet would keep one instance
+    @Suppress("MutableStateAutoboxing")
     var checked by remember { mutableStateOf(selectedIds) }
     val searchQuery = rememberDebounced(query) { it.isEmpty() }
     val rows =
@@ -348,6 +352,7 @@ private fun SelectEditButton(onClick: () -> Unit) {
 }
 
 @Composable
+@ReadOnlyComposable
 private fun highlighted(row: SelectRow) =
     buildAnnotatedString {
         val title = row.option.title

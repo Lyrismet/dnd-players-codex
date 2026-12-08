@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,7 +20,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -108,7 +109,7 @@ internal fun RoundList(
                     held = held,
                     clock = clock,
                     send = rowSend,
-                    handle =
+                    handleModifier =
                         Modifier.draggableHandle(
                             onDragStarted = {
                                 scroll.note()
@@ -135,12 +136,14 @@ private fun ReinforcementButtons(send: (CombatRoundEvent) -> Unit) {
             text = stringResource(Res.string.combat_round_add_enemy),
             color = AppPalette.MaroonBright,
             modifier = Modifier.weight(1f),
-        ) { send(CombatRoundEvent.ReinforcementOpened(ally = false)) }
+            onClick = { send(CombatRoundEvent.ReinforcementOpened(ally = false)) },
+        )
         AddButton(
             text = stringResource(Res.string.combat_round_add_ally),
             color = AppPalette.EmeraldBright,
             modifier = Modifier.weight(1f),
-        ) { send(CombatRoundEvent.ReinforcementOpened(ally = true)) }
+            onClick = { send(CombatRoundEvent.ReinforcementOpened(ally = true)) },
+        )
     }
 }
 
@@ -150,10 +153,10 @@ private fun RoundRowCard(
     row: RoundRow,
     editing: Boolean,
     held: Boolean,
-    clock: State<Float>?,
+    clock: (() -> Float)?,
     send: (CombatRoundEvent) -> Unit,
-    handle: Modifier,
     modifier: Modifier = Modifier,
+    handleModifier: Modifier = Modifier,
 ) {
     val silver = AppPalette.TextSecondary
     val inner = if (held || row.current) null else silver.takeIf { row.selected }
@@ -179,11 +182,12 @@ private fun RoundRowCard(
             if (!editing) RowBars(row)
             if (!editing && row.chips.isNotEmpty()) RowChips(row.chips)
         }
-        if (editing) DragHandle(handle, held) else RowEnd(row, Modifier.width(84.dp))
+        if (editing) DragHandle(held, handleModifier) else RowEnd(row, Modifier.width(84.dp))
     }
 }
 
 @Composable
+@ReadOnlyComposable
 private fun rowBackground(
     row: RoundRow,
     held: Boolean,
@@ -195,6 +199,7 @@ private fun rowBackground(
     }
 
 @Composable
+@ReadOnlyComposable
 private fun rowBorder(
     row: RoundRow,
     held: Boolean,
@@ -208,7 +213,7 @@ private fun rowBorder(
     }
 
 @Composable
-private fun RowBars(row: RoundRow) {
+private fun ColumnScope.RowBars(row: RoundRow) {
     val hp = row.hp
     val wound = row.wound
     if (hp != null) {

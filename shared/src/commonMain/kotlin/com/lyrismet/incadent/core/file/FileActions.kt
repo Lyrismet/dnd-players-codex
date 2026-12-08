@@ -2,9 +2,9 @@ package com.lyrismet.incadent.core.file
 
 import androidx.compose.runtime.Composable
 
-/** opens the system file picker, the file the person chose comes back through [onPicked] */
+/** opens the system file picker, the file the person chose comes back through [onPick] */
 @Composable
-expect fun rememberFilePicker(onPicked: (FileOrigin) -> Unit): () -> Unit
+expect fun rememberFilePicker(onPick: (FileOrigin) -> Unit): () -> Unit
 
 /** hands a finished export that sits in [FileStorage] under a file name to the system share sheet */
 @Composable
@@ -26,9 +26,9 @@ class FileSaver(
     val save: (source: String, target: String, folder: SaveFolder?) -> Unit,
 )
 
-/** [onSaved] says whether the copy was written, a cancelled system dialog reports nothing */
+/** [onSave] says whether the copy was written, a cancelled system dialog reports nothing */
 @Composable
 expect fun rememberFileSaver(
     onFolder: (SaveFolder) -> Unit,
-    onSaved: (Boolean) -> Unit,
+    onSave: (Boolean) -> Unit,
 ): FileSaver

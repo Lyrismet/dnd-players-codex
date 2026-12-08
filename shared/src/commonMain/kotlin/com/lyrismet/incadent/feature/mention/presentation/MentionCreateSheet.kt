@@ -66,7 +66,7 @@ internal fun MentionCreateSheet(
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 FormFieldLabel(stringResource(Res.string.mention_create_name_label))
                 val namePlaceholder = stringResource(Res.string.mention_create_name_placeholder)
-                AppNameInput(sheet.name, actions.onNameChanged, namePlaceholder)
+                AppNameInput(sheet.name, actions.onNameChange, namePlaceholder)
                 val hint =
                     sheet.linkedNotes?.let {
                         pluralStringResource(
@@ -128,8 +128,8 @@ private fun MentionCreateSheetState.buttonRes(): StringResource =
 private fun MentionTypeTile(
     kind: EntityKind,
     selected: Boolean,
-    modifier: Modifier = Modifier,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val frame = if (selected) AppPalette.Gold.copy(alpha = 0.6f) else AppPalette.Border
     val fill = if (selected) AppPalette.SurfaceElevated else Color.Transparent

@@ -19,7 +19,7 @@ internal fun CodexDeletableRow(
     content: @Composable () -> Unit,
 ) {
     SwipeToDeleteRow(
-        onDeleteRequested = { eventSink(CodexEvent.EntityDeleteRequested(ref)) },
+        onDeleteRequest = { eventSink(CodexEvent.EntityDeleteRequested(ref)) },
         modifier = modifier,
         deleteContentDescription = stringResource(Res.string.codex_delete_content_description),
         peekOffsetPx = peekOffsetPx,

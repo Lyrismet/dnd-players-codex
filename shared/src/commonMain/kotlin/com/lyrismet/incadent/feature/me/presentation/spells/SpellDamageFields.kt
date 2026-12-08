@@ -260,7 +260,7 @@ private fun EffectSection(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 line.forEach { effect ->
                     val taken = rows.indexOfFirst { it.effect == effect }.takeIf { it >= 0 && it != index }
-                    EffectTile(effect, effect == chosen, taken, Modifier.weight(1f)) {
+                    EffectTile(effect, effect == chosen, taken, modifier = Modifier.weight(1f), onClick = {
                         onPick(
                             if (effect ==
                                 chosen
@@ -270,7 +270,7 @@ private fun EffectSection(
                                 effect
                             },
                         )
-                    }
+                    })
                 }
                 repeat(perRow - line.size) { Spacer(Modifier.weight(1f)) }
             }
@@ -283,8 +283,8 @@ private fun EffectTile(
     effect: SpellEffect,
     on: Boolean,
     takenBy: Int?,
-    modifier: Modifier,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier

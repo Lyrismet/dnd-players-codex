@@ -64,7 +64,7 @@ private val BarTopPadding = 8.dp
 fun BottomTabBar(
     tabs: List<BottomTabBarItem>,
     selectedIndex: Int,
-    onTabSelected: (Int) -> Unit,
+    onTabSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val raisedIndex = tabs.indexOfFirst { it.raised }
@@ -73,14 +73,14 @@ fun BottomTabBar(
         Column(modifier = Modifier.fillMaxWidth()) {
             if (raised != null) Spacer(Modifier.height(CenterOverlap))
             Column(modifier = Modifier.fillMaxWidth().barBackground(raised != null)) {
-                TabsRow(tabs, selectedIndex, onTabSelected)
+                TabsRow(tabs, selectedIndex, onTabSelect)
             }
         }
         if (raised != null) {
             CenterButton(
                 item = raised,
                 selected = selectedIndex == raisedIndex,
-                onClick = { onTabSelected(raisedIndex) },
+                onClick = { onTabSelect(raisedIndex) },
                 modifier = Modifier.align(Alignment.TopCenter),
             )
         }
@@ -125,7 +125,7 @@ private const val RADIANS_TO_DEGREES = (180.0 / PI).toFloat()
 private fun TabsRow(
     tabs: List<BottomTabBarItem>,
     selectedIndex: Int,
-    onTabSelected: (Int) -> Unit,
+    onTabSelect: (Int) -> Unit,
 ) {
     // the labels share one baseline, so the item that holds the round button decides the height
     Row(
@@ -140,7 +140,7 @@ private fun TabsRow(
             val selected = index == selectedIndex
             val tint = if (selected) AppPalette.GoldBright else AppPalette.TextTertiary
             val isCenter = tab.raised
-            Box(modifier = Modifier.weight(1f).fillMaxHeight().clickable { onTabSelected(index) }) {
+            Box(modifier = Modifier.weight(1f).fillMaxHeight().clickable { onTabSelect(index) }) {
                 if (!isCenter) SelectedIndicator(selected, Modifier.align(Alignment.TopCenter))
                 Column(
                     modifier = Modifier.fillMaxSize().padding(vertical = 6.dp),
@@ -177,7 +177,7 @@ private val CenterIconSpace = 27.dp
 @Composable
 private fun SelectedIndicator(
     selected: Boolean,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     Spacer(
         modifier

@@ -13,6 +13,9 @@ internal val TAB_ICON_STROKE_WIDTH = 1.6.dp
 
 // fixed-height slot keeps all 4 differently-sized hand-drawn glyphs aligned to the same label baseline
 @Composable
-internal fun TabIconSlot(content: @Composable BoxScope.() -> Unit) {
-    Box(modifier = Modifier.height(TAB_ICON_SLOT_HEIGHT), contentAlignment = Alignment.Center, content = content)
+internal fun TabIconSlot(
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    Box(modifier = modifier.height(TAB_ICON_SLOT_HEIGHT), contentAlignment = Alignment.Center, content = content)
 }

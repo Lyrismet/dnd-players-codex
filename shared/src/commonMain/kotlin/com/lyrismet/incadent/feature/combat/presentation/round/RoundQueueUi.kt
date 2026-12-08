@@ -134,8 +134,8 @@ internal fun QueueHeader(
 /** the three bars a row is held by in the edit of the queue, a 44dp touch target like the mockup */
 @Composable
 internal fun DragHandle(
-    modifier: Modifier,
     held: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     val description = stringResource(Res.string.combat_queue_edit_handle)
     Column(

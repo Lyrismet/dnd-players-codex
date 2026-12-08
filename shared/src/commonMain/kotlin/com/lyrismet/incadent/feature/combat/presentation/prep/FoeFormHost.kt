@@ -56,7 +56,7 @@ internal class FoeFormHost(
             event,
             scope,
             imageCompressor,
-            onSaved = { kind, id -> target.value?.let { adder.addSaved(it, kind, id) } },
+            onSave = { kind, id -> target.value?.let { adder.addSaved(it, kind, id) } },
             onQuickAdded = {},
         )
     }

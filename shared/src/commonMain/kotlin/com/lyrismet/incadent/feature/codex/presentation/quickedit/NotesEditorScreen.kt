@@ -110,7 +110,7 @@ internal fun NotesEditorScreen(
                         ).padding(start = 12.dp, top = 10.dp, end = 12.dp, bottom = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                NotesEditorField(draft, mention, state, Modifier.weight(1f), onEvent)
+                NotesEditorField(draft, mention, state, onEvent, Modifier.weight(1f))
                 NotesEditorBar(
                     canSave = dirty,
                     onAt = state::insertTrigger,
@@ -133,8 +133,8 @@ private fun NotesEditorField(
     draft: String,
     mention: MentionField,
     state: MentionFieldState,
-    modifier: Modifier,
     onEvent: (QuickEditUiEvent) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     MentionTextField(
         text = draft,

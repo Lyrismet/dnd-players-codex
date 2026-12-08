@@ -7,8 +7,8 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -52,7 +52,7 @@ val LocalReduceMotion = compositionLocalOf { false }
  * it is null when motion is reduced so the frame stays solid
  */
 @Composable
-fun rememberSparkClock(): State<Float>? {
+fun rememberSparkClock(): (() -> Float)? {
     val transition = rememberInfiniteTransition(label = "spark")
     val lap =
         transition.animateFloat(
@@ -61,7 +61,9 @@ fun rememberSparkClock(): State<Float>? {
             animationSpec = infiniteRepeatable(tween(LAP_MILLIS, easing = LinearEasing), RepeatMode.Restart),
             label = "lap",
         )
-    return if (LocalReduceMotion.current) null else lap
+    // read while drawing, so a lap redraws the frame without recomposing it
+    val read = remember(lap) { { lap.value } }
+    return if (LocalReduceMotion.current) null else read
 }
 
 /**
@@ -73,7 +75,7 @@ fun Modifier.sparkFrame(
     cornerRadius: Dp,
     gold: Boolean,
     inner: Color? = null,
-    clock: State<Float>? = null,
+    clock: (() -> Float)? = null,
 ): Modifier {
     val accent = LocalAppAccent.current
     return drawWithContent {
@@ -88,7 +90,7 @@ fun Modifier.sparkFrame(
 
 private fun DrawScope.drawFrame(
     cornerRadius: Dp,
-    clock: State<Float>?,
+    clock: (() -> Float)?,
     accent: AccentPalette,
 ) {
     val width = FrameWidth.toPx()
@@ -107,7 +109,7 @@ private fun DrawScope.drawFrame(
                 )
             addRoundRect(inner)
         }
-    val lap = clock?.value
+    val lap = clock?.invoke()
     drawPath(ring, if (lap == null) accent.main else accent.main.copy(alpha = RING_ALPHA))
     if (lap == null) return
     val reach = hypot(size.width, size.height)

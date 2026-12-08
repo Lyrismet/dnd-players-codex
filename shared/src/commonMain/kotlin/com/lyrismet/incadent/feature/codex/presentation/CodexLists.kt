@@ -34,7 +34,7 @@ private val LIST_CONTENT_PADDING = PaddingValues(start = 16.dp, top = 2.dp, end 
 // every codex list shares the padding and the 8dp rhythm
 @Composable
 internal fun CodexLazyColumn(
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     content: LazyListScope.() -> Unit,
 ) {
     val listState = rememberLazyListState()
@@ -53,7 +53,7 @@ private fun <T> CodexGroupedList(
     groups: List<CodexGroup<T>>,
     itemKey: (T) -> Any,
     modifier: Modifier = Modifier,
-    onSectionToggled: (Long) -> Unit = {},
+    onSectionToggle: (Long) -> Unit = {},
     header: (@Composable () -> Unit)? = null,
     itemContent: @Composable (T) -> Unit,
 ) {
@@ -68,7 +68,7 @@ private fun <T> CodexGroupedList(
                         path = group.path,
                         count = group.count,
                         collapsed = group.collapsed,
-                        onToggle = { onSectionToggled(toggleId) },
+                        onToggle = { onSectionToggle(toggleId) },
                     )
                 }
             } else {
@@ -181,7 +181,7 @@ internal fun CodexLocationList(
         groups = state.locations,
         itemKey = { it.id },
         modifier = modifier,
-        onSectionToggled = { state.eventSink(CodexEvent.PlaceSectionToggled(it)) },
+        onSectionToggle = { state.eventSink(CodexEvent.PlaceSectionToggled(it)) },
     ) { CodexLocationEntry(state, it, hintPeekOffsetPx) }
 }
 

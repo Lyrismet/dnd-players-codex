@@ -4,6 +4,7 @@ package com.lyrismet.incadent.feature.campaign.presentation.exchange
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -117,7 +118,7 @@ internal fun AppDividerLine() {
 }
 
 @Composable
-internal fun NothingNewStep(
+internal fun ColumnScope.NothingNewStep(
     view: CompareView,
     onClose: () -> Unit,
 ) {
@@ -229,7 +230,7 @@ private fun SessionCard(
                     SegmentedTab(false, stringResource(Res.string.exchange_session_separate)),
                 ),
             selected = session.merge,
-            onSelected = { sink(ImportEvent.SessionMerged(session.fileId, it)) },
+            onSelect = { sink(ImportEvent.SessionMerged(session.fileId, it)) },
             itemHeight = 40.dp,
             containerBackground = AppPalette.SurfaceVariant,
         )
@@ -313,7 +314,7 @@ internal fun DeletedSection(
 }
 
 @Composable
-internal fun PersonalSection(
+internal fun ColumnScope.PersonalSection(
     personal: ComparePersonal,
     sink: (ImportEvent) -> Unit,
 ) {
@@ -335,7 +336,7 @@ internal fun PersonalSection(
                     SegmentedTab(true, stringResource(Res.string.exchange_personal_take_file)),
                 ),
             selected = personal.takeAsMine,
-            onSelected = { sink(ImportEvent.OwnCopyChosen(it)) },
+            onSelect = { sink(ImportEvent.OwnCopyChosen(it)) },
             itemHeight = 36.dp,
             containerBackground = AppPalette.Background,
         )

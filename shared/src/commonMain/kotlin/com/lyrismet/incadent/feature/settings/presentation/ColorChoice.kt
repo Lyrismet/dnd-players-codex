@@ -31,7 +31,7 @@ internal class ColorChoice<T>(
 internal fun <T> ColorChoiceRow(
     choices: List<ColorChoice<T>>,
     selected: T,
-    onSelected: (T) -> Unit,
+    onSelect: (T) -> Unit,
 ) {
     Row(modifier = Modifier.fillMaxWidth().selectableGroup().padding(top = 6.dp, bottom = 2.dp)) {
         choices.forEach { choice ->
@@ -41,7 +41,7 @@ internal fun <T> ColorChoiceRow(
                     Modifier
                         .weight(
                             1f,
-                        ).selectable(isSelected, role = Role.RadioButton) { onSelected(choice.value) },
+                        ).selectable(isSelected, role = Role.RadioButton) { onSelect(choice.value) },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {

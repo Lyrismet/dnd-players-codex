@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.campaign.presentation.exchange
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -103,7 +104,7 @@ internal fun ExchangeKind.label(): StringResource =
     }
 
 @Composable
-internal fun DoneStep(
+internal fun ColumnScope.DoneStep(
     records: Int,
     onDone: () -> Unit,
 ) {

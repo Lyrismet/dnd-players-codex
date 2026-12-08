@@ -56,7 +56,7 @@ val LocalSheetHideThen = staticCompositionLocalOf<(() -> Unit) -> Unit> { { acti
 
 /**
  * modal bottom sheet matching the design's entity/action sheets - 26dp top corners, dark surface, thin gold edge.
- * A non-null [onDismissBlocked] keeps the sheet open on a scrim tap or a swipe down and calls it instead - a sheet
+ * A non-null [onBlockedDismiss] keeps the sheet open on a scrim tap or a swipe down and calls it instead - a sheet
  * with unsaved input asks first, it must not disappear and only then ask.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -64,12 +64,12 @@ val LocalSheetHideThen = staticCompositionLocalOf<(() -> Unit) -> Unit> { { acti
 fun AppBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    onDismissBlocked: (() -> Unit)? = null,
+    onBlockedDismiss: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     // the sheet is a window above everything, so it must go with its tab instead of hanging over the next one
     if (!LocalTabSelected.current) return
-    val blocked by rememberUpdatedState(onDismissBlocked)
+    val blocked by rememberUpdatedState(onBlockedDismiss)
     val maxContentHeight = sheetContentMaxHeight()
     // no PartiallyExpanded anchor - otherwise it opens to a ~50% anchor first and needs a drag
     // to reach full content height, even when the content would already fit

@@ -1,6 +1,5 @@
 package com.lyrismet.incadent.core.designsystem.component
 
-import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -95,7 +94,7 @@ private val OrbitRhythm = Rhythm(sparks = 3, cycles = 1)
  */
 fun Modifier.cellEffect(
     effect: CellEffect,
-    clock: State<Float>?,
+    clock: (() -> Float)?,
     color: Color,
     variation: CellVariation = CellVariation.None,
 ): Modifier =
@@ -104,14 +103,14 @@ fun Modifier.cellEffect(
     } else {
         drawWithContent {
             when (effect) {
-                CellEffect.SparksPulse -> pulse(shifted(clock.value, variation), color)
+                CellEffect.SparksPulse -> pulse(shifted(clock(), variation), color)
                 else -> Unit
             }
             drawContent()
             when (effect) {
-                CellEffect.Sparks -> sparks(SparksRhythm, shifted(clock.value, variation), color, variation.turn)
-                CellEffect.SparksPulse -> sparks(PulseRhythm, shifted(clock.value, variation), color, variation.turn)
-                CellEffect.Orbit -> orbit(OrbitRhythm, shifted(clock.value, variation), color, variation)
+                CellEffect.Sparks -> sparks(SparksRhythm, shifted(clock(), variation), color, variation.turn)
+                CellEffect.SparksPulse -> sparks(PulseRhythm, shifted(clock(), variation), color, variation.turn)
+                CellEffect.Orbit -> orbit(OrbitRhythm, shifted(clock(), variation), color, variation)
                 CellEffect.None -> Unit
             }
         }

@@ -197,7 +197,10 @@ class CodexPresenter(
         val labels = codexLabels()
 
         val fields = rememberFields(rememberEntityChangeReporter(undoController))
-        ReportFailures(failure, rememberPlaceFailureText()) { fields.toast.value = ToastMessage(it) }
+        ReportFailures(failure.value, onReport = { failure.value = null }, known = rememberPlaceFailureText()) {
+            fields.toast.value =
+                ToastMessage(it)
+        }
         val formController = rememberFormController(fields, parties)
 
         val records = rememberRecords(parties, npcs, quests, locations, sessionEntries, species, items)
@@ -426,7 +429,7 @@ class CodexPresenter(
                 codexRepositories,
                 navigator.sessionEntryOpener(),
                 entityHistory,
-                onChanged = reportChange,
+                onChange = reportChange,
                 followsPartyLevel = { appPreferencesRepository.observeFollowPartyLevel().first() },
                 links =
                     remember(codexRepositories, linkDismissals, undoController) {

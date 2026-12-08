@@ -42,7 +42,7 @@ internal class FeaturesSheetActions(
     val onTextChanged: (String) -> Unit,
     val onAdd: () -> Unit,
     val onRemove: (String) -> Unit,
-    val onShieldChanged: (DamageType, DamageState) -> Unit,
+    val onShieldChange: (DamageType, DamageState) -> Unit,
     val onClose: () -> Unit,
 )
 
@@ -71,7 +71,7 @@ internal fun FeaturesBottomSheet(
             if (facts != null) FactsEditor(facts, text, actions)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FormFieldLabel(stringResource(Res.string.combat_features_shields_title).uppercase())
-                VulnerabilityGridEditor(shields, actions.onShieldChanged)
+                VulnerabilityGridEditor(shields, actions.onShieldChange)
             }
         }
     }

@@ -112,9 +112,9 @@ internal class SessionDetailEventHandler(
                 endTitleEdit(currentNote, scope, fields)
                 navigator.pop()
             }
-            is SessionDetailEvent.TitleChanged -> onTitleChanged(event.title, currentNote, scope, fields.titleField)
+            is SessionDetailEvent.TitleChanged -> onTitleChange(event.title, currentNote, scope, fields.titleField)
             is SessionDetailEvent.DraftChanged ->
-                fields.composer.onDraftChanged(
+                fields.composer.onDraftChange(
                     event.text,
                     event.selection,
                     event.composition,
@@ -163,7 +163,7 @@ internal class SessionDetailEventHandler(
             is SessionDetailEvent.TagToggled -> fields.tags.toggle(scope, event.name, assignedTags)
             is SessionDetailEvent.TagSuggestionAdded -> fields.tags.add(scope, event.tag)
             SessionDetailEvent.TagAddAllSuggestionsClicked -> fields.tags.addAll(scope, tagSuggestions.map { it.tag })
-            is SessionDetailEvent.TagDraftChanged -> fields.tags.onDraftChanged(event.value)
+            is SessionDetailEvent.TagDraftChanged -> fields.tags.onDraftChange(event.value)
             SessionDetailEvent.TagDraftSubmitted -> fields.tags.submitDraft(scope)
             is SessionDetailEvent.PhraseStripPicked -> fields.composer.insertPhrase(event.text, replacing = null)
             is SessionDetailEvent.PhraseCompletionPicked ->
@@ -225,7 +225,7 @@ internal class SessionDetailEventHandler(
         }
     }
 
-    private fun onTitleChanged(
+    private fun onTitleChange(
         title: String,
         currentNote: SessionNote?,
         scope: CoroutineScope,

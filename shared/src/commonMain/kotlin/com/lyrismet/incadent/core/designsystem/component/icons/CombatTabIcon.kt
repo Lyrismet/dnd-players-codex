@@ -13,8 +13,11 @@ import androidx.compose.ui.unit.dp
 
 /** circle-with-center-dot glyph - matches players codex v4.dc.html's combat tab icon (no round-count badge yet) */
 @Composable
-fun CombatTabIcon(tint: Color) {
-    TabIconSlot {
+fun CombatTabIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
+    TabIconSlot(modifier) {
         Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
             Box(Modifier.size(18.dp).border(TAB_ICON_STROKE_WIDTH, tint, CircleShape))
             Box(Modifier.size(6.dp).background(tint, CircleShape))

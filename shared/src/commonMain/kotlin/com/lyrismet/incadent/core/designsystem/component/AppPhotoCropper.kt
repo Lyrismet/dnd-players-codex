@@ -30,6 +30,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -319,8 +320,9 @@ private fun CropControls(
                 modifier =
                     Modifier
                         .height(36.dp)
-                        .clickable(onClick = onReset)
+                        .clip(AppShapes.Control)
                         .border(1.dp, AppPalette.BorderHover, AppShapes.Control)
+                        .clickable(onClick = onReset)
                         .padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {

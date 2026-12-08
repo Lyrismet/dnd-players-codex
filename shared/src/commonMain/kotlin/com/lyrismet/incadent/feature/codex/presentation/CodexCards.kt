@@ -62,12 +62,12 @@ private const val RESERVED_END_WEIGHT = 0.6f
 @Composable
 private fun CodexCardRow(
     onClick: () -> Unit,
+    badge: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    backdropModifier: Modifier = Modifier,
     border: Color? = AppPalette.BorderSubtle,
-    backdrop: Modifier = Modifier,
     // keeps the text clear of a picture drawn along the card's right edge
     reserveEnd: Boolean = false,
-    badge: @Composable () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Row(
@@ -75,7 +75,7 @@ private fun CodexCardRow(
             modifier
                 .fillMaxWidth()
                 .appCard(shape = AppShapes.Card, border = border, onClick = onClick)
-                .then(backdrop)
+                .then(backdropModifier)
                 .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -358,7 +358,7 @@ internal fun LocationCodexCard(
         onClick = onClick,
         modifier = modifier,
         border = if (item.isTopLevel) TopLevelBorder else AppPalette.BorderSubtle,
-        backdrop =
+        backdropModifier =
             (if (item.isTopLevel) Modifier.cosmicBackdrop(item.id) else Modifier)
                 .then(cover?.let { Modifier.coverStrip(it) } ?: Modifier),
         reserveEnd = cover != null,

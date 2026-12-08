@@ -44,10 +44,8 @@ import com.lyrismet.incadent.core.designsystem.component.AppCheckBox
 import com.lyrismet.incadent.core.designsystem.component.AppDashedTile
 import com.lyrismet.incadent.core.designsystem.component.AppLoader
 import com.lyrismet.incadent.core.designsystem.component.AppStepper
-import com.lyrismet.incadent.core.designsystem.component.AppTitleSubtitle
 import com.lyrismet.incadent.core.designsystem.component.AppToast
 import com.lyrismet.incadent.core.designsystem.component.DiscardChangesDialog
-import com.lyrismet.incadent.core.designsystem.component.Dot
 import com.lyrismet.incadent.core.designsystem.component.OverlineStyle
 import com.lyrismet.incadent.core.designsystem.component.SectionOverline
 import com.lyrismet.incadent.core.designsystem.component.SheetCloseButton
@@ -212,12 +210,14 @@ private fun PrepBody(
                 text = stringResource(Res.string.combat_prep_add_party),
                 color = AppPalette.GoldBright,
                 modifier = Modifier.weight(1f).fillMaxHeight(),
-            ) { send(CombatPrepEvent.CreateOpened(CombatSide.PARTY)) }
+                onClick = { send(CombatPrepEvent.CreateOpened(CombatSide.PARTY)) },
+            )
             AddButton(
                 text = stringResource(Res.string.combat_prep_add_ally),
                 color = AppPalette.EmeraldBright,
                 modifier = Modifier.weight(1f).fillMaxHeight(),
-            ) { send(CombatPrepEvent.SearchOpened(PrepSide.ALLY)) }
+                onClick = { send(CombatPrepEvent.SearchOpened(PrepSide.ALLY)) },
+            )
         }
         SectionLabel(
             text = stringResource(Res.string.combat_prep_enemies_header),
@@ -320,21 +320,7 @@ private fun MemberRow(
     side: PrepSide,
     onEvent: (CombatPrepEvent) -> Unit,
 ) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .appCard(
-                    shape = AppShapes.Field,
-                    background = AppPalette.SurfaceVariant,
-                    border = dot.copy(alpha = 0.25f),
-                ).defaultMinSize(minHeight = 60.dp)
-                .padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) { Dot(size = 8.dp, color = dot) }
-        PrepRowTitle(row.name, row.sub, Modifier.weight(1f))
+    PrepCardRow(row.name, row.sub, dot) {
         AppStepper(
             count = row.count,
             onDecrease = { onEvent(CombatPrepEvent.MemberDecreased(side, row.key)) },
@@ -347,18 +333,11 @@ private fun MemberRow(
 }
 
 @Composable
-internal fun PrepRowTitle(
-    name: String,
-    sub: String,
-    modifier: Modifier = Modifier,
-) = AppTitleSubtitle(title = name, subtitle = sub, modifier = modifier)
-
-@Composable
 internal fun AddButton(
     text: String,
     color: Color,
-    modifier: Modifier = Modifier,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     AppDashedTile(onClick = onClick, modifier = modifier, contentPadding = PaddingValues(horizontal = 10.dp)) {
         Text("+", color = color, fontSize = AppFontSize.Heading)
