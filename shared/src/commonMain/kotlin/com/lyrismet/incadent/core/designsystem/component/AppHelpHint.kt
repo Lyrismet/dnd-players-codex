@@ -194,6 +194,7 @@ private fun HelpMarkerDot(marker: HelpMarker) {
             HelpMarker.Success -> AppPalette.Emerald
             HelpMarker.Danger -> AppPalette.Maroon
         }
+    val doubleRing = AppPalette.GoldBright
     Canvas(Modifier.size(MarkerSize + 8.dp)) {
         val center = Offset(size.width / 2, size.height / 2)
         val radius = MarkerSize.toPx() / 2
@@ -206,7 +207,7 @@ private fun HelpMarkerDot(marker: HelpMarker) {
         if (marker == HelpMarker.Double) {
             val gap = 2.dp.toPx()
             val ring = 1.5.dp.toPx()
-            drawCircle(AppPalette.GoldBright, radius + gap + ring / 2, center, style = Stroke(ring))
+            drawCircle(doubleRing, radius + gap + ring / 2, center, style = Stroke(ring))
         }
     }
 }

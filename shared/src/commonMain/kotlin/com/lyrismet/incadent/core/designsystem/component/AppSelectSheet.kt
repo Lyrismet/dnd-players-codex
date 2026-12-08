@@ -347,6 +347,7 @@ private fun SelectEditButton(onClick: () -> Unit) {
     }
 }
 
+@Composable
 private fun highlighted(row: SelectRow) =
     buildAnnotatedString {
         val title = row.option.title

@@ -85,8 +85,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-private val GoldTint = AppPalette.Gold.copy(alpha = 0.35f)
-
 /** the step after the pick: what the file brings measured against the campaign, and an answer for what is in doubt */
 @Composable
 internal fun CompareStep(state: ImportState) {
@@ -214,7 +212,7 @@ private fun SimilarCard(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .appCard(AppShapes.Card, AppPalette.Background, GoldTint)
+                .appCard(AppShapes.Card, AppPalette.Background, AppPalette.Gold.copy(alpha = 0.35f))
                 .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {

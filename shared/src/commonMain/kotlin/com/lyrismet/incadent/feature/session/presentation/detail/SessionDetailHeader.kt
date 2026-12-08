@@ -241,6 +241,7 @@ private fun SessionTitleEditor(
 ) {
     // a plain String value would start the caret at 0, so the selection is kept here and begins at the end
     var field by remember { mutableStateOf(TextFieldValue(title, TextRange(title.length))) }
+    val underline = AppPalette.Gold
     Row(
         modifier = modifier.fillMaxWidth().consumeTaps(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -268,7 +269,7 @@ private fun SessionTitleEditor(
                     .drawBehind {
                         val strokeWidth = 1.5.dp.toPx()
                         drawLine(
-                            color = AppPalette.Gold,
+                            color = underline,
                             start = Offset(0f, size.height - strokeWidth / 2),
                             end = Offset(size.width, size.height - strokeWidth / 2),
                             strokeWidth = strokeWidth,

@@ -2282,4 +2282,17 @@
     <string name="me_spells_import_hint">Импортировано с %1$s. Урон и усиление проверьте и задайте сами</string>
     <string name="me_spells_import_hint_dice">В описании есть кубы урона: %1$s</string>
     <string name="me_spells_import_hint_dismiss">Понятно</string>
+    <string name="appearance_section">Оформление</string>
+    <string name="appearance_accent_title">Акцент</string>
+    <string name="appearance_accent_desc">Цвет кнопок и выделения</string>
+    <string name="appearance_accent_gold">Золото</string>
+    <string name="appearance_accent_silver">Серебро</string>
+    <string name="appearance_accent_amethyst">Аметист</string>
+    <string name="appearance_accent_turquoise">Бирюза</string>
+    <string name="appearance_sheet_overline">Оформление</string>
+    <string name="appearance_apply">Применить</string>
+    <string name="appearance_preview_new_session">+ Сессия</string>
+    <string name="appearance_preview_title">Дневник сессий</string>
+    <string name="appearance_preview_continue">Продолжить</string>
+    <string name="appearance_preview_import">Импорт</string>
 </resources>

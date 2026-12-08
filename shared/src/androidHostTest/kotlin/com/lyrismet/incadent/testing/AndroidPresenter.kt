@@ -1,0 +1,31 @@
+package com.lyrismet.incadent.testing
+
+import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.withCompositionLocals
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.test.core.app.ApplicationProvider
+import com.lyrismet.incadent.core.navigation.LocalOverlayNavigator
+import com.lyrismet.incadent.core.navigation.OverlayNavigator
+import com.slack.circuit.runtime.CircuitUiState
+import com.slack.circuit.runtime.presenter.Presenter
+
+/** gives a presenter under test the locals the app root provides, run it with the robolectric runner */
+fun <S : CircuitUiState> Presenter<S>.withAndroidLocals(): Presenter<S> {
+    val delegate = this
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val overlay = OverlayNavigator()
+    return object : Presenter<S> {
+        @Composable
+        override fun present(): S =
+            withCompositionLocals(
+                LocalContext provides context,
+                LocalConfiguration provides context.resources.configuration,
+                LocalDensity provides Density(context),
+                LocalOverlayNavigator provides overlay,
+            ) { delegate.present() }
+    }
+}

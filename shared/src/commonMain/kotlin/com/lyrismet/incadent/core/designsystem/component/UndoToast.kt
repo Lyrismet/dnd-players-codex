@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
+import com.lyrismet.incadent.core.designsystem.LocalAppAccent
 import com.lyrismet.incadent.core.designsystem.component.icons.AppIcons
 import com.lyrismet.incadent.core.undo.UNDO_WINDOW_MILLIS
 import com.lyrismet.incadent.core.undo.UndoAction
@@ -134,6 +135,7 @@ private fun CountdownLine(
     LaunchedEffect(progress) {
         progress.animateTo(0f, tween((progress.value * UNDO_WINDOW_MILLIS).toInt(), easing = LinearEasing))
     }
+    val accent = LocalAppAccent.current
     Box(
         modifier =
             modifier
@@ -146,7 +148,7 @@ private fun CountdownLine(
                     val center = size.height / 2
                     val end = size.width * left
                     drawRect(
-                        color = AppPalette.Gold,
+                        color = accent.main,
                         topLeft = Offset(0f, center - barHeight / 2),
                         size = Size(end, barHeight),
                     )
@@ -155,14 +157,14 @@ private fun CountdownLine(
                         drawCircle(
                             brush =
                                 Brush.radialGradient(
-                                    colors = listOf(AppPalette.GoldBright.copy(alpha = 0.7f), Color.Transparent),
+                                    colors = listOf(accent.bright.copy(alpha = 0.7f), Color.Transparent),
                                     center = Offset(end, center),
                                     radius = glow,
                                 ),
                             radius = glow,
                             center = Offset(end, center),
                         )
-                        drawCircle(AppPalette.GoldBright, SparkRadius.toPx(), Offset(end, center))
+                        drawCircle(accent.bright, SparkRadius.toPx(), Offset(end, center))
                     }
                 },
     )

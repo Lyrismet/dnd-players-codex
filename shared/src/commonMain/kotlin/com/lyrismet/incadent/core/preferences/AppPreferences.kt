@@ -29,3 +29,13 @@ enum class SwipeHintState(
     PENDING("pending"),
     SEEN("seen"),
 }
+
+/** the colour that stands in for gold in buttons, selection, overlines and ornaments */
+enum class AccentColor(
+    val tag: String,
+) {
+    GOLD("gold"),
+    SILVER("silver"),
+    AMETHYST("amethyst"),
+    TURQUOISE("turquoise"),
+}

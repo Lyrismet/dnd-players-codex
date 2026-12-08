@@ -1,0 +1,7 @@
+# known copy-paste, one line per duplication with the files it spans, new code must not add lines here without a reason
+commonMain/kotlin/com/lyrismet/incadent/core/designsystem/component/AppTextInput.kt | commonMain/kotlin/com/lyrismet/incadent/core/designsystem/component/AppTextInput.kt
+commonMain/kotlin/com/lyrismet/incadent/feature/campaign/data/file/CampaignFile.kt | commonMain/kotlin/com/lyrismet/incadent/feature/codex/domain/model/CharacterSheet.kt
+commonMain/kotlin/com/lyrismet/incadent/feature/codex/data/CharacterSheetRepositoryImpl.kt | commonMain/kotlin/com/lyrismet/incadent/feature/codex/data/CharacterSheetRepositoryImpl.kt
+commonMain/kotlin/com/lyrismet/incadent/feature/combat/data/CombatRepositoryImpl.kt | commonMain/kotlin/com/lyrismet/incadent/feature/combat/data/CombatRepositoryImpl.kt
+commonMain/kotlin/com/lyrismet/incadent/feature/combat/presentation/prep/CombatPrepUi.kt | commonMain/kotlin/com/lyrismet/incadent/feature/combat/presentation/prep/PrepOrderUi.kt
+commonMain/kotlin/com/lyrismet/incadent/feature/session/presentation/detail/SessionDetailPresenter.kt | commonMain/kotlin/com/lyrismet/incadent/feature/session/presentation/list/SessionListPresenter.kt

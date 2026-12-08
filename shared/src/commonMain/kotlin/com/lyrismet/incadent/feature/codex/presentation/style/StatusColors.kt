@@ -45,7 +45,11 @@ fun PartyPresence.toStatusColor(): StatusColor =
 fun QuestStatus.toStatusColor(): StatusColor =
     when (this) {
         QuestStatus.ACTIVE ->
-            statusColor(AppPalette.GoldBright, AppPalette.Gold.copy(alpha = 0.13f), AppPalette.Gold.copy(alpha = 0.42f))
+            statusColor(
+                AppPalette.StateGoldBright,
+                AppPalette.StateGold.copy(alpha = 0.13f),
+                AppPalette.StateGold.copy(alpha = 0.42f),
+            )
 
         QuestStatus.COMPLETED -> Positive
         QuestStatus.FAILED -> Negative
