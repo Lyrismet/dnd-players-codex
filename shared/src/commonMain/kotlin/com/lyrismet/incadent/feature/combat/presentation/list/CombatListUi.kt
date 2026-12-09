@@ -336,7 +336,6 @@ private fun ModeSheet(
                                 Res.string.combat_mode_simple_locked
                             },
                         ),
-                    accent = true,
                     onClick =
                         {
                             hideThen {
@@ -350,7 +349,6 @@ private fun ModeSheet(
                     mode = CombatMode.DETAILED,
                     title = stringResource(Res.string.combat_mode_detailed),
                     subtitle = stringResource(Res.string.combat_mode_detailed_sub),
-                    accent = false,
                     onClick = { hideThen { onEvent(CombatListEvent.ModeChosen(CombatMode.DETAILED)) } },
                 )
             }
@@ -360,16 +358,14 @@ private fun ModeSheet(
 
 private const val LOCKED_ALPHA = 0.55f
 
-/** one kind of fight as a card, the simple one gold, a locked one faded and without the chevron */
+/** one kind of fight as a card, none stands out, a locked one faded and without the chevron */
 @Composable
 private fun ModeOption(
     mode: CombatMode,
     title: String,
     subtitle: String,
-    accent: Boolean,
     onClick: (() -> Unit)?,
 ) {
-    val lit = accent && onClick != null
     Row(
         modifier =
             Modifier
@@ -377,8 +373,8 @@ private fun ModeOption(
                 .heightIn(min = 64.dp)
                 .appCard(
                     shape = AppShapes.Card,
-                    background = if (lit) AppPalette.Gold.copy(alpha = 0.08f) else AppPalette.Background,
-                    border = if (lit) AppPalette.Gold.copy(alpha = 0.5f) else AppPalette.BorderSubtle,
+                    background = AppPalette.Background,
+                    border = AppPalette.BorderSubtle,
                     onClick = onClick,
                 ).padding(horizontal = 14.dp, vertical = 12.dp)
                 .alpha(if (onClick == null) LOCKED_ALPHA else 1f),

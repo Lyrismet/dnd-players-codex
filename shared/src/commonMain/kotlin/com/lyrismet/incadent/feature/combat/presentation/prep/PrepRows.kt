@@ -3,6 +3,7 @@ package com.lyrismet.incadent.feature.combat.presentation.prep
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import com.lyrismet.incadent.core.debounce.rememberDebounced
+import com.lyrismet.incadent.core.format.signed
 import com.lyrismet.incadent.core.format.toRomanNumeral
 import com.lyrismet.incadent.domain.model.EntityKind
 import com.lyrismet.incadent.feature.codex.domain.model.Npc
@@ -48,6 +49,7 @@ import incadent.shared.generated.resources.combat_prep_hp_label
 import incadent.shared.generated.resources.combat_prep_hp_temp
 import incadent.shared.generated.resources.combat_prep_hp_unknown
 import incadent.shared.generated.resources.combat_prep_hp_value
+import incadent.shared.generated.resources.combat_prep_party_initiative
 import incadent.shared.generated.resources.combat_prep_party_sub_in
 import incadent.shared.generated.resources.combat_prep_party_sub_out
 import incadent.shared.generated.resources.combat_prep_party_you
@@ -66,6 +68,8 @@ internal class PrepRows(
 internal fun prepRows(
     combat: Combat?,
     party: List<PartyMember>,
+    // the own character's initiative bonus from the sheet, none when the sheet does not know it
+    ownInitiative: Int? = null,
 ): PrepRows {
     val combatants = combat?.combatants.orEmpty()
     val inLabel = stringResource(Res.string.codex_party_presence_in)
@@ -95,6 +99,12 @@ internal fun prepRows(
                             member.characterClass,
                             presence.lowercase(),
                         )
+                    }.let { sub ->
+                        if (member.isPlayerCharacter && ownInitiative != null) {
+                            stringResource(Res.string.combat_prep_party_initiative, sub, ownInitiative.signed())
+                        } else {
+                            sub
+                        }
                     },
                 included = included,
                 hp = if (member.isPlayerCharacter) partyHp(member, seat?.tempHp ?: 0) else null,

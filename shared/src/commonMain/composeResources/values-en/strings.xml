@@ -43,6 +43,8 @@
     <string name="mention_create_row_format">+ Create “%1$s”…</string>
     <string name="mention_nickname_format">nickname “%1$s”</string>
     <string name="mention_quest_giver_format">from %1$s</string>
+    <!-- the word a note uses for the own character, linked to it like a name -->
+    <string name="mention_auto_self">I</string>
     <string name="mention_create_overline">NEW RECORD IN THE CODEX</string>
     <string name="mention_create_title">Who or what is this?</string>
     <string name="mention_create_name_label">NAME OR TITLE</string>
@@ -349,6 +351,7 @@
     <string name="combat_prep_party_you">%1$s · you</string>
     <string name="combat_prep_party_sub_in">%1$s · in the fight</string>
     <string name="combat_prep_party_sub_out">%1$s · %2$s</string>
+    <string name="combat_prep_party_initiative">%1$s · init. %2$s</string>
     <string name="combat_prep_hp_value">%1$d/%2$d</string>
     <string name="combat_prep_hp_unknown">-</string>
     <string name="combat_prep_hp_label">HP</string>

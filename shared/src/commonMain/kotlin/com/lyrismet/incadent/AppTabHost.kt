@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
@@ -127,6 +128,7 @@ internal fun AppTabHost(
     val composedTabs = remember { mutableSetOf<AppTab>() }
     composedTabs += selectedTab
     var tabBarHeightPx by remember { mutableIntStateOf(0) }
+    ClearFocusOnTabChange(selectedTab)
     val lifts = remember { AppTab.entries.associateWith { FloatingBarLift() } }
     val undoLift = with(LocalDensity.current) { lifts.getValue(selectedTab).height.toDp() }
 
@@ -183,6 +185,13 @@ internal fun AppTabHost(
             dismissLabel = stringResource(Res.string.action_cancel),
         )
     }
+}
+
+// a field left focused in a hidden tab would bring the keyboard back over another tab when the app returns
+@Composable
+private fun ClearFocusOnTabChange(selectedTab: AppTab) {
+    val focusManager = LocalFocusManager.current
+    LaunchedEffect(selectedTab) { focusManager.clearFocus(force = true) }
 }
 
 // settings asked to replay the sessions swipe hint - jump there and pop its stack to root, like onTabTapped does

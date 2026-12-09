@@ -43,6 +43,8 @@
     <string name="mention_create_row_format">+ Создать «%1$s»…</string>
     <string name="mention_nickname_format">прозвище «%1$s»</string>
     <string name="mention_quest_giver_format">от %1$s</string>
+    <!-- the word a note uses for the own character, linked to it like a name -->
+    <string name="mention_auto_self">я</string>
     <string name="mention_create_overline">НОВАЯ ЗАПИСЬ В КОДЕКСЕ</string>
     <string name="mention_create_title">Кто или что это?</string>
     <string name="mention_create_name_label">ИМЯ ИЛИ НАЗВАНИЕ</string>
@@ -365,6 +367,7 @@
     <string name="combat_prep_party_you">%1$s · вы</string>
     <string name="combat_prep_party_sub_in">%1$s · в бою</string>
     <string name="combat_prep_party_sub_out">%1$s · %2$s</string>
+    <string name="combat_prep_party_initiative">%1$s · иниц. %2$s</string>
     <string name="combat_prep_hp_value">%1$d/%2$d</string>
     <string name="combat_prep_hp_unknown">-</string>
     <string name="combat_prep_hp_label">HP</string>

@@ -43,6 +43,8 @@
     <string name="mention_create_row_format">+ Dodaj „%1$s”…</string>
     <string name="mention_nickname_format">przydomek „%1$s”</string>
     <string name="mention_quest_giver_format">od: %1$s</string>
+    <!-- the word a note uses for the own character, linked to it like a name -->
+    <string name="mention_auto_self">ja</string>
     <string name="mention_create_overline">NOWA KARTA W KODEKSIE</string>
     <string name="mention_create_title">Kto lub co to jest?</string>
     <string name="mention_create_name_label">IMIĘ LUB NAZWA</string>
@@ -365,6 +367,7 @@
     <string name="combat_prep_party_you">%1$s · ty</string>
     <string name="combat_prep_party_sub_in">%1$s · w walce</string>
     <string name="combat_prep_party_sub_out">%1$s · %2$s</string>
+    <string name="combat_prep_party_initiative">%1$s · inic. %2$s</string>
     <string name="combat_prep_hp_value">%1$d/%2$d</string>
     <string name="combat_prep_hp_unknown">-</string>
     <string name="combat_prep_hp_label">HP</string>

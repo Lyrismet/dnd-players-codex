@@ -22,6 +22,8 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -71,6 +73,8 @@ fun AppBottomSheet(
     if (!LocalTabSelected.current) return
     val blocked by rememberUpdatedState(onBlockedDismiss)
     val maxContentHeight = sheetContentMaxHeight()
+    // a blocked hide can leave the sheet stopped between its anchors where it takes no taps, this sends it back up
+    val expandBack = remember { mutableStateOf<(() -> Unit)?>(null) }
     // no PartiallyExpanded anchor - otherwise it opens to a ~50% anchor first and needs a drag
     // to reach full content height, even when the content would already fit
     val sheetState =
@@ -81,6 +85,7 @@ fun AppBottomSheet(
                 val block = blocked
                 if (target == SheetValue.Hidden && block != null) {
                     block()
+                    expandBack.value?.invoke()
                     false
                 } else {
                     true
@@ -88,6 +93,7 @@ fun AppBottomSheet(
             },
         )
     val scope = rememberCoroutineScope()
+    expandBack.value = { scope.launch { sheetState.expand() } }
     val hideThen: (
         () -> Unit,
     ) -> Unit = { action -> scope.launch { sheetState.hide() }.invokeOnCompletion { action() } }

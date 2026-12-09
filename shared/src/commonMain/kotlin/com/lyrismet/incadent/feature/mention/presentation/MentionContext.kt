@@ -23,6 +23,7 @@ import com.lyrismet.incadent.feature.mention.domain.MentionEntity
 import com.lyrismet.incadent.feature.mention.domain.MentionIndex
 import com.lyrismet.incadent.feature.mention.domain.MentionRef
 import com.lyrismet.incadent.feature.mention.domain.MentionSection
+import com.lyrismet.incadent.feature.mention.domain.SelfWord
 import com.lyrismet.incadent.feature.mention.domain.createRowShowsHint
 import com.lyrismet.incadent.feature.mention.domain.emptyMentionRows
 import com.lyrismet.incadent.feature.mention.domain.mentionDetails
@@ -36,6 +37,7 @@ import com.lyrismet.incadent.feature.mention.domain.trailingMentionQuery
 import com.lyrismet.incadent.feature.mention.presentation.MentionGlyph
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.items_owner_me
+import incadent.shared.generated.resources.mention_auto_self
 import incadent.shared.generated.resources.mention_quest_giver_format
 import incadent.shared.generated.resources.mention_section_codex
 import incadent.shared.generated.resources.mention_section_previous_session
@@ -107,7 +109,12 @@ internal fun buildMentionContext(
         remember(npcs, locations, quests, parties, species, items) {
             mentionEntitiesFrom(npcs, locations, quests, parties, species, items)
         }
-    val candidates = remember(mentionEntities) { MentionIndex(mentionEntities) }
+    val selfWord = stringResource(Res.string.mention_auto_self)
+    val own = parties.firstOrNull { it.isPlayerCharacter }
+    val candidates =
+        remember(mentionEntities, own?.id, selfWord) {
+            MentionIndex(mentionEntities, own?.let { SelfWord(selfWord, MentionEntity.PartyMention(it.id, it.name)) })
+        }
 
     val lookups = rememberMentionLookups(npcs, locations, quests, parties, items)
     val dropdown =
