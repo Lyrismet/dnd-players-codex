@@ -1166,7 +1166,7 @@
     <string name="combat_prep_create_species_hint">several alike: %1$s ×3 — a bestiary record</string>
     <string name="combat_prep_create_hint_enemy">a named enemy — one, with its own codex card</string>
     <string name="combat_prep_create_hint_ally">a named ally — one, with its own codex card</string>
-    <string name="entity_sheet_npc_vulnerabilities_label">Resistances and vulnerabilities</string>
+    <string name="entity_sheet_npc_vulnerabilities_label">Resistances</string>
     <string name="entity_sheet_npc_vulnerabilities_hint">Tap a shield: resistance, immunity, vulnerability, none</string>
     <string name="entity_sheet_npc_vulnerabilities_hint_inherited">· faded — from the species «%1$s»</string>
     <string name="entity_sheet_npc_vulnerabilities_tip_inherited">%1$s — %2$s · from the species «%3$s»</string>

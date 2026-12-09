@@ -1208,7 +1208,7 @@
     <string name="combat_prep_create_species_hint">несколько одинаковых: %1$s ×3 — запись в бестиарии</string>
     <string name="combat_prep_create_hint_enemy">именной враг — один, со своей карточкой в кодексе</string>
     <string name="combat_prep_create_hint_ally">именной союзник — один, со своей карточкой в кодексе</string>
-    <string name="entity_sheet_npc_vulnerabilities_label">Сопротивления и уязвимости</string>
+    <string name="entity_sheet_npc_vulnerabilities_label">Сопротивления</string>
     <string name="entity_sheet_npc_vulnerabilities_hint">Нажимайте на щит: сопротивление, иммунитет, уязвимость, нет</string>
     <string name="entity_sheet_npc_vulnerabilities_hint_inherited">· бледные — от вида «%1$s»</string>
     <string name="entity_sheet_npc_vulnerabilities_tip_inherited">%1$s — %2$s · от вида «%3$s»</string>
