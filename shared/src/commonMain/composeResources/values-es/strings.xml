@@ -1166,7 +1166,7 @@
     <string name="combat_prep_create_species_hint">varios iguales: %1$s ×3 — una ficha del bestiario</string>
     <string name="combat_prep_create_hint_enemy">un enemigo con nombre: uno solo, con su ficha en el códice</string>
     <string name="combat_prep_create_hint_ally">un aliado con nombre: uno solo, con su ficha en el códice</string>
-    <string name="entity_sheet_npc_vulnerabilities_label">Resistencias y vulnerabilidades</string>
+    <string name="entity_sheet_npc_vulnerabilities_label">Resistencias</string>
     <string name="entity_sheet_npc_vulnerabilities_hint">Toca un escudo: resistencia, inmunidad, vulnerabilidad, ninguna</string>
     <string name="entity_sheet_npc_vulnerabilities_hint_inherited">· atenuado: de la especie «%1$s»</string>
     <string name="entity_sheet_npc_vulnerabilities_tip_inherited">%1$s — %2$s · de la especie «%3$s»</string>

@@ -1208,7 +1208,7 @@
     <string name="combat_prep_create_species_hint">kilka takich samych: %1$s ×3 — karta w bestiariuszu</string>
     <string name="combat_prep_create_hint_enemy">wróg z imieniem — jeden, z własną kartą w kodeksie</string>
     <string name="combat_prep_create_hint_ally">sojusznik z imieniem — jeden, z własną kartą w kodeksie</string>
-    <string name="entity_sheet_npc_vulnerabilities_label">Odporności i podatności</string>
+    <string name="entity_sheet_npc_vulnerabilities_label">Odporności</string>
     <string name="entity_sheet_npc_vulnerabilities_hint">Naciśnij tarczę: odporność, niewrażliwość, podatność, brak</string>
     <string name="entity_sheet_npc_vulnerabilities_hint_inherited">· blade — z gatunku „%1$s”</string>
     <string name="entity_sheet_npc_vulnerabilities_tip_inherited">%1$s — %2$s · z gatunku „%3$s”</string>

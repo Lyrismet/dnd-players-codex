@@ -1166,7 +1166,7 @@
     <string name="combat_prep_create_species_hint">mehrere gleiche: %1$s ×3 — ein Eintrag im Bestiarium</string>
     <string name="combat_prep_create_hint_enemy">ein Gegner mit Namen — einer, mit eigener Kodex-Karte</string>
     <string name="combat_prep_create_hint_ally">ein Verbündeter mit Namen — einer, mit eigener Kodex-Karte</string>
-    <string name="entity_sheet_npc_vulnerabilities_label">Resistenzen und Anfälligkeiten</string>
+    <string name="entity_sheet_npc_vulnerabilities_label">Resistenzen</string>
     <string name="entity_sheet_npc_vulnerabilities_hint">Tippe auf ein Schild: Resistenz, Immunität, Anfälligkeit, keine</string>
     <string name="entity_sheet_npc_vulnerabilities_hint_inherited">· blass — von der Spezies „%1$s“</string>
     <string name="entity_sheet_npc_vulnerabilities_tip_inherited">%1$s — %2$s · von der Spezies „%3$s“</string>
