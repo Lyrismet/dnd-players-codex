@@ -43,7 +43,7 @@ fun playerCharacterPickState(party: List<PartyMember>): PlayerCharacterPickState
 @Composable
 fun PlayerCharacterPickSheet(
     state: PlayerCharacterPickState,
-    onPicked: (Long) -> Unit,
+    onPick: (Long) -> Unit,
     onDismiss: () -> Unit,
 ) {
     AppSelectSheet(
@@ -60,7 +60,7 @@ fun PlayerCharacterPickSheet(
         options = state.options,
         selectedIds = emptySet(),
         multi = false,
-        onConfirm = { ids -> ids.firstOrNull()?.let(onPicked) },
+        onConfirm = { ids -> ids.firstOrNull()?.let(onPick) },
         onDismiss = onDismiss,
         leadingIcon = EntityKind.PARTY.icon(),
     )

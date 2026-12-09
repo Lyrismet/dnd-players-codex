@@ -44,7 +44,7 @@ private const val COLLAPSED_NOTE_COUNT = 5
 internal fun EntityRelatedNotesSection(
     entityTitle: String,
     relatedNotes: List<RelatedNoteItem>,
-    onRelatedNoteClicked: (sessionNoteId: Long, entryId: Long) -> Unit,
+    onRelatedNoteClick: (sessionNoteId: Long, entryId: Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -72,7 +72,7 @@ internal fun EntityRelatedNotesSection(
             val shown = if (showAll) relatedNotes else relatedNotes.take(COLLAPSED_NOTE_COUNT)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 shown.forEach { item ->
-                    EntityRelatedNoteRow(item, onClick = { onRelatedNoteClicked(item.sessionNoteId, item.entryId) })
+                    EntityRelatedNoteRow(item, onClick = { onRelatedNoteClick(item.sessionNoteId, item.entryId) })
                 }
                 if (shown.size < relatedNotes.size) {
                     AppButton(

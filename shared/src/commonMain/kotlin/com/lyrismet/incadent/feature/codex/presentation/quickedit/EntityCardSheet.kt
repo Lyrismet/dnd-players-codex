@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.codex.presentation.quickedit
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import com.lyrismet.incadent.core.designsystem.component.AppBottomSheet
 import com.lyrismet.incadent.core.designsystem.component.UndoToast
 import com.lyrismet.incadent.core.designsystem.component.floatingBarAnchor
@@ -25,8 +26,9 @@ fun EntityCardSheet(
     quick: QuickEditState,
     onQuickEvent: (QuickEditUiEvent) -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    AppBottomSheet(onDismissRequest = onDismiss) {
+    AppBottomSheet(onDismissRequest = onDismiss, modifier = modifier) {
         Box {
             EntitySummarySheetContent(item = item, actions = actions, onClose = onDismiss)
             UndoToast(
@@ -42,8 +44,8 @@ fun EntityCardSheet(
     quick.placeSelect?.let { select ->
         PlaceSelectSheet(
             select = select,
-            onChosen = { onQuickEvent(QuickEditUiEvent.PlacesChosen(it)) },
-            onCreated = { name, checked -> onQuickEvent(QuickEditUiEvent.PlaceCreated(name, checked)) },
+            onChoose = { onQuickEvent(QuickEditUiEvent.PlacesChosen(it)) },
+            onCreate = { name, checked -> onQuickEvent(QuickEditUiEvent.PlaceCreated(name, checked)) },
             onDismiss = { onQuickEvent(QuickEditUiEvent.EditCancelled) },
         )
     }
@@ -52,10 +54,10 @@ fun EntityCardSheet(
             select = select,
             actions =
                 CreatureTypeSheetActions(
-                    onChosen = { onQuickEvent(QuickEditUiEvent.CreatureTypeChosen(it)) },
-                    onCreated = { onQuickEvent(QuickEditUiEvent.CustomTypeCreated(it)) },
+                    onChoose = { onQuickEvent(QuickEditUiEvent.CreatureTypeChosen(it)) },
+                    onCreate = { onQuickEvent(QuickEditUiEvent.CustomTypeCreated(it)) },
                     onRenamed = { id, name -> onQuickEvent(QuickEditUiEvent.CustomTypeRenamed(id, name)) },
-                    onDeleted = { onQuickEvent(QuickEditUiEvent.CustomTypeDeleted(it)) },
+                    onDelete = { onQuickEvent(QuickEditUiEvent.CustomTypeDeleted(it)) },
                     onDismiss = { onQuickEvent(QuickEditUiEvent.EditCancelled) },
                 ),
         )
@@ -63,7 +65,7 @@ fun EntityCardSheet(
     quick.classSelect?.let { select ->
         ClassSelectSheet(
             select = select,
-            onChosen = { characterClass, subclass ->
+            onChoose = { characterClass, subclass ->
                 onQuickEvent(QuickEditUiEvent.ClassChosen(characterClass, subclass))
             },
             onDismiss = { onQuickEvent(QuickEditUiEvent.EditCancelled) },
@@ -73,9 +75,9 @@ fun EntityCardSheet(
     quick.speciesSelect?.let { select ->
         SpeciesSelectSheet(
             select = select,
-            onChosen = { onQuickEvent(QuickEditUiEvent.LinkChosen(it.firstOrNull())) },
-            onSrdChosen = { onQuickEvent(QuickEditUiEvent.SpeciesCreated(it.name, it.type)) },
-            onCreated = { onQuickEvent(QuickEditUiEvent.SpeciesCreated(it, CreatureType.HUMANOID)) },
+            onChoose = { onQuickEvent(QuickEditUiEvent.LinkChosen(it.firstOrNull())) },
+            onSrdChoose = { onQuickEvent(QuickEditUiEvent.SpeciesCreated(it.name, it.type)) },
+            onCreate = { onQuickEvent(QuickEditUiEvent.SpeciesCreated(it, CreatureType.HUMANOID)) },
             onDismiss = { onQuickEvent(QuickEditUiEvent.EditCancelled) },
         )
     }

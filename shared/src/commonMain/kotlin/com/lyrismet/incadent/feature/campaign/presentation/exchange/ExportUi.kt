@@ -3,6 +3,7 @@ package com.lyrismet.incadent.feature.campaign.presentation.exchange
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -93,7 +94,7 @@ fun ExportUi(
 
 @Suppress("LongMethod")
 @Composable
-private fun ExportBody(state: ExportState) {
+private fun ColumnScope.ExportBody(state: ExportState) {
     val sink = state.eventSink
     val friend = state.mode == ExportMode.FRIEND
     AppSegmentedTabs(
@@ -103,7 +104,7 @@ private fun ExportBody(state: ExportState) {
                 SegmentedTab(ExportMode.FRIEND, stringResource(Res.string.exchange_mode_friend)),
             ),
         selected = state.mode,
-        onSelected = { sink(ExportEvent.ModeSelected(it)) },
+        onSelect = { sink(ExportEvent.ModeSelected(it)) },
         itemHeight = 36.dp,
         containerBackground = AppPalette.Background,
     )
@@ -115,7 +116,7 @@ private fun ExportBody(state: ExportState) {
                     SegmentedTab(false, stringResource(Res.string.exchange_scope_pick)),
                 ),
             selected = state.whole,
-            onSelected = { sink(ExportEvent.WholeSelected(it)) },
+            onSelect = { sink(ExportEvent.WholeSelected(it)) },
             itemHeight = 36.dp,
             containerBackground = AppPalette.Background,
         )

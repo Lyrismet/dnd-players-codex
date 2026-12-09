@@ -2,6 +2,7 @@ package com.lyrismet.incadent.core.designsystem.component
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
@@ -26,10 +27,11 @@ fun PortraitMarkContent(
     mark: PortraitMark,
     tint: Color,
     letterStyle: TextStyle,
+    modifier: Modifier = Modifier,
     iconSize: Dp = 24.dp,
 ) {
     when (mark) {
-        is PortraitMark.Icon -> AppEntityIcon(mark.icon, tint, size = iconSize)
-        is PortraitMark.Letter -> Text(mark.text, style = letterStyle, color = tint)
+        is PortraitMark.Icon -> AppEntityIcon(mark.icon, tint, size = iconSize, modifier = modifier)
+        is PortraitMark.Letter -> Text(mark.text, style = letterStyle, color = tint, modifier = modifier)
     }
 }

@@ -11,6 +11,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -27,16 +28,17 @@ private const val JSON_MIME = "application/json"
 private val PICK_MIMES = arrayOf(JSON_MIME, "application/octet-stream")
 
 @Composable
-actual fun rememberFilePicker(onPicked: (FileOrigin) -> Unit): () -> Unit {
+actual fun rememberFilePicker(onPick: (FileOrigin) -> Unit): () -> Unit {
     val context = LocalContext.current
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            uri?.let { onPicked(UriFileOrigin(context.applicationContext, it)) }
+            uri?.let { onPick(UriFileOrigin(context.applicationContext, it)) }
         }
     return { picker.launch(PICK_MIMES) }
 }
 
 @Composable
+@ReadOnlyComposable
 actual fun rememberFileSharing(): (String) -> Unit {
     val context = LocalContext.current
     return { name ->
@@ -58,7 +60,7 @@ actual fun rememberFileSharing(): (String) -> Unit {
 @Composable
 actual fun rememberFileSaver(
     onFolder: (SaveFolder) -> Unit,
-    onSaved: (Boolean) -> Unit,
+    onSave: (Boolean) -> Unit,
 ): FileSaver {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -69,7 +71,7 @@ actual fun rememberFileSaver(
             val source = dialogSource.value
             dialogSource.value = null
             if (uri == null || source == null) return@rememberLauncherForActivityResult
-            scope.launch { onSaved(withContext(Dispatchers.IO) { context.copyExportTo(source, uri) }) }
+            scope.launch { onSave(withContext(Dispatchers.IO) { context.copyExportTo(source, uri) }) }
         }
     val tree =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -82,10 +84,10 @@ actual fun rememberFileSaver(
             when {
                 folder != null ->
                     scope.launch {
-                        onSaved(withContext(Dispatchers.IO) { context.saveToTree(source, target, folder.key.toUri()) })
+                        onSave(withContext(Dispatchers.IO) { context.saveToTree(source, target, folder.key.toUri()) })
                     }
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ->
-                    scope.launch { onSaved(withContext(Dispatchers.IO) { context.saveToDownloads(source, target) }) }
+                    scope.launch { onSave(withContext(Dispatchers.IO) { context.saveToDownloads(source, target) }) }
                 else -> {
                     dialogSource.value = source
                     dialog.launch(target)

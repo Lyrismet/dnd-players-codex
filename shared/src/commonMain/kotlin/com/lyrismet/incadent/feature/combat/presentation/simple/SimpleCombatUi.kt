@@ -141,9 +141,9 @@ private fun ActionPanel(state: SimpleCombatState) {
                     tone = ButtonTone.Emerald,
                     size = ButtonSize.Large,
                 )
-                ReactionButton(state.reactionAvailable, Modifier.weight(1f)) {
+                ReactionButton(state.reactionAvailable, modifier = Modifier.weight(1f), onClick = {
                     send(SimpleCombatEvent.ReactionToggled)
-                }
+                })
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val backLabel = stringResource(Res.string.combat_simple_back)
@@ -172,8 +172,8 @@ private fun ActionPanel(state: SimpleCombatState) {
 @Composable
 private fun ReactionButton(
     available: Boolean,
-    modifier: Modifier,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val spentLabel = stringResource(Res.string.combat_simple_reaction_spent)
     AppButton(

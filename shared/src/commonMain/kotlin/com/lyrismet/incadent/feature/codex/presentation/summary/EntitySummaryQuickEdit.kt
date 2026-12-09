@@ -15,6 +15,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -85,15 +88,18 @@ internal fun QuickEditableValue(
     quick: QuickEditSheet?,
     content: @Composable () -> Unit,
 ) {
+    // one movable copy, so switching between viewing and editing keeps what the content remembers
+    val current by rememberUpdatedState(content)
+    val shown = remember { movableContentOf { current() } }
     if (quick == null) {
-        content()
+        shown()
         return
     }
     val editing = quick.inlineEdit?.takeIf { it.field == field }
     val notesSource = quick.mention.takeIf { field == QuickEditField.DESCRIPTION }
     if (editing != null && notesSource != null) {
         NotesEditorScreen(editing.draft, notesSource, quick.onEvent)
-        content()
+        shown()
     } else if (editing != null) {
         InlineFieldEditor(
             label = label,
@@ -103,10 +109,10 @@ internal fun QuickEditableValue(
         )
     } else {
         HoldToEditField(
-            onHeld = { quick.onEvent(QuickEditUiEvent.FieldHeld(field, value)) },
+            onHold = { quick.onEvent(QuickEditUiEvent.FieldHeld(field, value)) },
             frame = if (field == QuickEditField.DESCRIPTION) HoldFrame.Note else HoldFrame.Title,
         ) {
-            content()
+            shown()
         }
     }
 }
@@ -126,7 +132,7 @@ internal fun EntityDescription(
     val style = MaterialTheme.typography.bodyLarge.copy(fontSize = AppFontSize.Large, lineHeight = 24.sp)
     QuickEditableValue(field = QuickEditField.DESCRIPTION, label = label, value = description, quick = quick) {
         val color = if (blank) AppPalette.TextTertiary else AppPalette.TextDescription
-        ExpandableNote(shown, segments, style, color, actions.onEntityRefClicked)
+        ExpandableNote(shown, segments, style, color, actions.onEntityRefClick)
     }
 }
 
@@ -135,7 +141,7 @@ internal fun EntityDescription(
 internal fun FactLine(
     fact: FactRow,
     style: TextStyle,
-    onEntityRefClicked: (EntityRef) -> Unit,
+    onEntityRefClick: (EntityRef) -> Unit,
     quick: QuickEditSheet?,
 ) {
     val field = fact.edit
@@ -145,16 +151,16 @@ internal fun FactLine(
     when {
         quick == null || field == null ->
             Box(Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
-                FactRowContent(fact, style, onEntityRefClicked)
+                FactRowContent(fact, style, onEntityRefClick)
             }
         editing != null -> FactEditor(fact, field, quick)
         else ->
             HoldToEditField(
-                onHeld = { quick.onEvent(QuickEditUiEvent.FieldHeld(field, currentText(fact))) },
+                onHold = { quick.onEvent(QuickEditUiEvent.FieldHeld(field, currentText(fact))) },
                 frame = HoldFrame.FactLine,
             ) {
                 // a tap on a chip opens that entity, a hold anywhere on the line opens its editor
-                FactRowContent(fact, style, onEntityRefClicked)
+                FactRowContent(fact, style, onEntityRefClick)
             }
     }
 }
@@ -163,7 +169,7 @@ internal fun FactLine(
 private fun FactRowContent(
     fact: FactRow,
     style: TextStyle,
-    onEntityRefClicked: ((EntityRef) -> Unit)?,
+    onEntityRefClick: ((EntityRef) -> Unit)?,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 32.dp),
@@ -178,7 +184,7 @@ private fun FactRowContent(
         )
         Spacer(Modifier.width(FactLabelGap))
         Box(modifier = Modifier.weight(1f)) {
-            FactReadOnlyValue(fact.value, style, onEntityRefClicked)
+            FactReadOnlyValue(fact.value, style, onEntityRefClick)
         }
         fact.onRaise?.let { RaiseArrow(it) }
     }
@@ -240,7 +246,7 @@ private fun currentText(fact: FactRow): String =
 internal fun FactReadOnlyValue(
     value: FactValue,
     style: TextStyle,
-    onEntityRefClicked: ((EntityRef) -> Unit)?,
+    onEntityRefClick: ((EntityRef) -> Unit)?,
 ) {
     when (value) {
         is FactValue.Text ->
@@ -258,7 +264,7 @@ internal fun FactReadOnlyValue(
                         MentionChip(
                             item = chip,
                             onClick =
-                                onEntityRefClicked?.let { click ->
+                                onEntityRefClick?.let { click ->
                                     chip.entityRef?.let { ref -> { click(ref) } }
                                 },
                         )
@@ -269,7 +275,7 @@ internal fun FactReadOnlyValue(
         is FactValue.Link ->
             MentionChip(
                 item = value.chip,
-                onClick = onEntityRefClicked?.let { onClick -> value.chip.entityRef?.let { ref -> { onClick(ref) } } },
+                onClick = onEntityRefClick?.let { onClick -> value.chip.entityRef?.let { ref -> { onClick(ref) } } },
             )
     }
 }

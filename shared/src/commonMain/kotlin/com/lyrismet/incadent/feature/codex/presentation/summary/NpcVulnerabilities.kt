@@ -61,9 +61,9 @@ private val ShieldOrder = listOf(DamageState.IMMUNITY, DamageState.RESISTANCE, D
 internal fun NpcVulnerabilitySection(
     vulnerabilities: NpcVulnerabilities,
     onChange: ((DamageType, DamageState?) -> Unit)?,
-    onEdited: ((Map<DamageType, DamageState>) -> Unit)?,
+    onEdit: ((Map<DamageType, DamageState>) -> Unit)?,
     modifier: Modifier = Modifier,
-    onFactsChanged: ((List<String>) -> Unit)? = null,
+    onFactsChange: ((List<String>) -> Unit)? = null,
     withFacts: Boolean = true,
 ) {
     var before by remember { mutableStateOf<Map<DamageType, DamageState>?>(null) }
@@ -73,7 +73,7 @@ internal fun NpcVulnerabilitySection(
         val close: () -> Unit = {
             before = null
             text = ""
-            onEdited?.invoke(opened)
+            onEdit?.invoke(opened)
         }
         FeaturesBottomSheet(
             overline = vulnerabilities.name.uppercase(),
@@ -87,11 +87,11 @@ internal fun NpcVulnerabilitySection(
                 FeaturesSheetActions(
                     onTextChanged = { text = it },
                     onAdd = {
-                        onFactsChanged?.invoke(vulnerabilities.facts.withFact(text))
+                        onFactsChange?.invoke(vulnerabilities.facts.withFact(text))
                         text = ""
                     },
-                    onRemove = { fact -> onFactsChanged?.invoke(vulnerabilities.facts - fact) },
-                    onShieldChanged = onChange,
+                    onRemove = { fact -> onFactsChange?.invoke(vulnerabilities.facts - fact) },
+                    onShieldChange = onChange,
                     onClose = close,
                 ),
         )
@@ -101,7 +101,7 @@ internal fun NpcVulnerabilitySection(
         Box(modifier = modifier.padding(horizontal = 14.dp, vertical = 4.dp)) { rows() }
     } else {
         HoldToEditField(
-            onHeld = { before = vulnerabilities.own },
+            onHold = { before = vulnerabilities.own },
             frame = HoldFrame.FactLine,
             modifier = modifier,
             content = rows,

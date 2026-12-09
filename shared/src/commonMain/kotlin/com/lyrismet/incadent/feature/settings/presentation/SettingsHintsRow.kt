@@ -1,6 +1,7 @@
 package com.lyrismet.incadent.feature.settings.presentation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.NonRestartableComposable
 import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.AppListRow
 
@@ -19,6 +20,7 @@ internal fun HintsRow(
 
 // the "Заготовки фраз" row of the diary group - the summary counts pinned and found phrases, a tap opens the sheet
 @Composable
+@NonRestartableComposable
 internal fun PhrasesRow(
     title: String,
     summary: String,

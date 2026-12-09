@@ -26,14 +26,17 @@ fun isEntityLoading(
 
 /** the entity card's place while its summary is still being built - it only shows if the wait is not short */
 @Composable
-fun EntityLoadingSheet(onDismiss: () -> Unit) {
+fun EntityLoadingSheet(
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var waited by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         delay(LOADER_DELAY_MS)
         waited = true
     }
     if (!waited) return
-    AppBottomSheet(onDismissRequest = onDismiss) {
+    AppBottomSheet(onDismissRequest = onDismiss, modifier = modifier) {
         Box(modifier = Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) { AppLoader() }
     }
 }

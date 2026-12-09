@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -155,21 +156,20 @@ private fun circleRows(
     val last = maxOf(spell.level + 1, top + 1).coerceAtMost(MAX_CIRCLE)
     val none = stringResource(Res.string.me_spells_card_ref_none)
     val pinned = stringResource(Res.string.me_spells_card_ref_pinned)
-    var before: SpellAt? = null
-    return (spell.level..last).map { circle ->
-        val at = spell.atCircle(circle)
+    val circles = (spell.level..last).toList()
+    val ats = circles.map(spell::atCircle)
+    return circles.mapIndexed { index, circle ->
+        val at = ats[index]
+        val before = ats.getOrNull(index - 1)
         val has = columns.any { it.level == circle && it.resource.max > 0 }
-        val row =
-            RefRow(
-                circle.toRomanNumeral(),
-                at,
-                before != null && at != before,
-                !has,
-                if (spell.pinnedCircle == circle) pinned else none.takeIf { !has },
-                circle,
-            )
-        before = at
-        row
+        RefRow(
+            circle.toRomanNumeral(),
+            at,
+            before != null && at != before,
+            !has,
+            if (spell.pinnedCircle == circle) pinned else none.takeIf { !has },
+            circle,
+        )
     }
 }
 
@@ -212,7 +212,7 @@ private fun ReferenceLine(
 
 /** the duration, the extra targets, the range and the notes that the growth changes */
 @Composable
-private fun Extras(
+private fun FlowRowScope.Extras(
     spell: CharacterSpell,
     at: SpellAt,
     color: Color,
@@ -327,7 +327,7 @@ private fun SpendRow(
 @Composable
 private fun SpendChip(
     chip: Chip,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     val enabled = chip.free > 0
     Column(

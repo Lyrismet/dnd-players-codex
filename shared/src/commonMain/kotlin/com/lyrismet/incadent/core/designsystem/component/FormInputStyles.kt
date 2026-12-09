@@ -3,6 +3,7 @@ package com.lyrismet.incadent.core.designsystem.component
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -14,6 +15,7 @@ const val FORM_AREA_MIN_LINES = 3
 
 /** the text every form input types in */
 @Composable
+@ReadOnlyComposable
 fun formInputTextStyle() = MaterialTheme.typography.bodyLarge.copy(lineHeight = 22.5.sp)
 
 /** the look of a one-line form input, public for an input that sits beside another control in a row */

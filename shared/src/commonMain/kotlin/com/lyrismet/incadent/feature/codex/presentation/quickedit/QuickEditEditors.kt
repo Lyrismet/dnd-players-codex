@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,7 +61,7 @@ import org.jetbrains.compose.resources.stringResource
 /** the editor frame - gold ring, 12dp corners, 8/10/10 padding and an 8dp gap, from the mockup's edit block */
 @Composable
 private fun EditorFrame(
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val tracker = LocalEditorHoleTracker.current
@@ -238,6 +239,7 @@ private fun inputHeight(kind: InlineInputKind): Modifier =
 
 // mockup - title is serif 24/600, fields are Inter 15px, description is Inter 15px with a 1.6 line-height
 @Composable
+@ReadOnlyComposable
 internal fun inputTextStyle(kind: InlineInputKind) =
     when (kind) {
         InlineInputKind.TITLE ->

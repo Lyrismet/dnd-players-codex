@@ -34,11 +34,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.SuspendingPointerInputModifierNode
+import androidx.compose.ui.node.DelegatingNode
+import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -89,7 +90,7 @@ fun SessionDetailUi(
 
     state.selectedEntity?.let { entity -> SessionDetailEntitySheet(state, entity) }
     if (state.entityLoading) {
-        EntityLoadingSheet { state.eventSink(SessionDetailEvent.EntitySheet(EntitySheetEvent.Dismissed)) }
+        EntityLoadingSheet(onDismiss = { state.eventSink(SessionDetailEvent.EntitySheet(EntitySheetEvent.Dismissed)) })
     }
     if (state.combatDeleteVisible) {
         ConfirmationDialog(
@@ -110,7 +111,7 @@ fun SessionDetailUi(
         MentionCreateSheet(
             sheet,
             MentionCreateActions(
-                onNameChanged = { state.eventSink(SessionDetailEvent.MentionCreateNameChanged(it)) },
+                onNameChange = { state.eventSink(SessionDetailEvent.MentionCreateNameChanged(it)) },
                 onTypeChanged = { state.eventSink(SessionDetailEvent.MentionCreateTypeChanged(it)) },
                 onConfirm = { state.eventSink(SessionDetailEvent.MentionCreateConfirmed) },
                 onDismiss = { state.eventSink(SessionDetailEvent.MentionCreateDismissed) },
@@ -125,7 +126,7 @@ fun SessionDetailUi(
         ) { event -> state.eventSink(SessionDetailEvent.EntryForm(event)) }
     }
     state.phraseSheet?.let { sheet ->
-        PhraseSnippetsSheet(sheet) { event -> state.eventSink(SessionDetailEvent.PhraseSheet(event)) }
+        PhraseSnippetsSheet(sheet, onEvent = { event -> state.eventSink(SessionDetailEvent.PhraseSheet(event)) })
     }
 }
 
@@ -262,7 +263,7 @@ private fun NoteRow(
     state: SessionFeedState,
     send: (SessionDetailEvent) -> Unit,
     entry: SessionEntryItem,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     SessionEntryRow(
         entry = entry,
@@ -327,18 +328,35 @@ private fun DaySeparatorRow(
 
 // a tap no note, field or button consumed lands on free space and drops the note selection and the title editor
 private fun Modifier.clearSelectionOnTap(eventSink: (SessionDetailEvent) -> Unit): Modifier =
-    composed {
-        val currentSink by rememberUpdatedState(eventSink)
-        pointerInput(Unit) {
-            awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                // waitForUpOrCancellation(Final) would swallow the release itself, so the Final pass is read by hand
-                if (awaitTapReleaseUnconsumed(down.position, viewConfiguration.touchSlop)) {
-                    currentSink(SessionDetailEvent.OutsideTapped)
-                }
-            }
-        }
+    this then ClearSelectionOnTapElement(eventSink)
+
+private data class ClearSelectionOnTapElement(
+    val eventSink: (SessionDetailEvent) -> Unit,
+) : ModifierNodeElement<ClearSelectionOnTapNode>() {
+    override fun create() = ClearSelectionOnTapNode(eventSink)
+
+    override fun update(node: ClearSelectionOnTapNode) {
+        node.eventSink = eventSink
     }
+}
+
+private class ClearSelectionOnTapNode(
+    var eventSink: (SessionDetailEvent) -> Unit,
+) : DelegatingNode() {
+    init {
+        delegate(
+            SuspendingPointerInputModifierNode {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    // waitForUpOrCancellation(Final) would swallow the release, so the Final pass is read by hand
+                    if (awaitTapReleaseUnconsumed(down.position, viewConfiguration.touchSlop)) {
+                        eventSink(SessionDetailEvent.OutsideTapped)
+                    }
+                }
+            },
+        )
+    }
+}
 
 private suspend fun AwaitPointerEventScope.awaitTapReleaseUnconsumed(
     start: Offset,

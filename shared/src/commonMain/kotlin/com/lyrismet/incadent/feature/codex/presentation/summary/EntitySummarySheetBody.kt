@@ -3,6 +3,7 @@ package com.lyrismet.incadent.feature.codex.presentation.summary
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -130,7 +131,7 @@ fun EntitySummarySheetContent(
 }
 
 @Composable
-private fun NpcSummaryBody(
+private fun ColumnScope.NpcSummaryBody(
     npc: EntitySummaryItem.NpcSummary,
     actions: EntitySummarySheetActions,
 ) {
@@ -149,19 +150,19 @@ private fun NpcSummaryBody(
         EntityStatusSection(
             title = relationTitle,
             options = npc.statusOptions,
-            onSelected = { status -> actions.onNpcStatusSelected(npc.ref.id, status) },
+            onSelect = { status -> actions.onNpcStatusSelected(npc.ref.id, status) },
         )
         EntityStatusSection(
             title = lifeTitle,
             options = npc.lifeOptions,
-            onSelected = { life -> actions.onNpcLifeSelected(npc.ref.id, life) },
+            onSelect = { life -> actions.onNpcLifeSelected(npc.ref.id, life) },
         )
     }
     EntityDescription(npc.description, npc.descriptionSegments, actions)
     LinkOfferStrip(actions.linkOffers, actions)
     EntityFactsGrid(
         facts = npc.facts,
-        onEntityRefClicked = actions.onEntityRefClicked,
+        onEntityRefClick = actions.onEntityRefClick,
         quick = actions.quickEdit,
         footer = {
             NpcVulnerabilitySection(
@@ -170,21 +171,21 @@ private fun NpcSummaryBody(
                     actions.onNpcVulnerabilityChanged?.let { changed ->
                         { type, state -> changed(npc.ref.id, type, state) }
                     },
-                onFactsChanged =
+                onFactsChange =
                     actions.onNpcFactsChanged?.let { changed -> { facts -> changed(npc.ref.id, facts) } },
-                onEdited =
+                onEdit =
                     actions.onNpcVulnerabilitiesEdited?.let { edited -> { before -> edited(npc.ref.id, before) } },
             )
         },
     )
-    EntityRelationGroups(npc.groups, actions.onEntityRefClicked, actions.quickEdit)
+    EntityRelationGroups(npc.groups, actions.onEntityRefClick, actions.quickEdit)
     EntityGearSection(npc.ref, npc.gear, actions)
-    EntityRelatedNotesSection(npc.name, npc.relatedNotes, actions.onRelatedNoteClicked)
+    EntityRelatedNotesSection(npc.name, npc.relatedNotes, actions.onRelatedNoteClick)
     EntityDeleteButton(npc.ref, actions)
 }
 
 @Composable
-private fun LocationSummaryBody(
+private fun ColumnScope.LocationSummaryBody(
     location: EntitySummaryItem.LocationSummary,
     actions: EntitySummarySheetActions,
 ) {
@@ -206,10 +207,10 @@ private fun LocationSummaryBody(
     )
     EntityDescription(location.description, location.descriptionSegments, actions)
     LinkOfferStrip(actions.linkOffers, actions)
-    EntityFactsGrid(location.facts, actions.onEntityRefClicked, actions.quickEdit)
-    EntityRelationGroups(location.groups, actions.onEntityRefClicked, actions.quickEdit)
+    EntityFactsGrid(location.facts, actions.onEntityRefClick, quick = actions.quickEdit)
+    EntityRelationGroups(location.groups, actions.onEntityRefClick, actions.quickEdit)
     EntityGearSection(location.ref, location.gear, actions)
-    EntityRelatedNotesSection(location.name, location.relatedNotes, actions.onRelatedNoteClicked)
+    EntityRelatedNotesSection(location.name, location.relatedNotes, actions.onRelatedNoteClick)
     // the two buttons share one block, so they sit close instead of one list gap apart
     if ((actions.quickEdit != null && location.canMove) || actions.onDeleteClicked != null) {
         Column(modifier = Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -220,7 +221,7 @@ private fun LocationSummaryBody(
 }
 
 @Composable
-private fun QuestSummaryBody(
+private fun ColumnScope.QuestSummaryBody(
     quest: EntitySummaryItem.QuestSummary,
     actions: EntitySummarySheetActions,
 ) {
@@ -241,14 +242,14 @@ private fun QuestSummaryBody(
         EntityStatusSection(
             title = statusTitle,
             options = quest.statusOptions,
-            onSelected = { status -> actions.onQuestStatusSelected(quest.ref.id, status) },
+            onSelect = { status -> actions.onQuestStatusSelected(quest.ref.id, status) },
         )
     }
     EntityDescription(quest.description, quest.descriptionSegments, actions)
     LinkOfferStrip(actions.linkOffers, actions)
-    EntityFactsGrid(quest.facts, actions.onEntityRefClicked, actions.quickEdit)
-    EntityRelationGroups(quest.groups, actions.onEntityRefClicked, actions.quickEdit)
-    EntityRelatedNotesSection(quest.title, quest.relatedNotes, actions.onRelatedNoteClicked)
+    EntityFactsGrid(quest.facts, actions.onEntityRefClick, quick = actions.quickEdit)
+    EntityRelationGroups(quest.groups, actions.onEntityRefClick, actions.quickEdit)
+    EntityRelatedNotesSection(quest.title, quest.relatedNotes, actions.onRelatedNoteClick)
     EntityDeleteButton(quest.ref, actions)
 }
 
@@ -373,7 +374,7 @@ private fun EntityEmblemBox(
 internal fun <T> EntityStatusSection(
     title: String,
     options: List<StatusOption<T>>,
-    onSelected: (T) -> Unit,
+    onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -383,7 +384,7 @@ internal fun <T> EntityStatusSection(
         )
         SegmentedControl(
             items = options,
-            onSelected = { onSelected(it.value) },
+            onSelect = { onSelect(it.value) },
             itemBackground = { option -> if (option.isSelected) option.color.background else Color.Transparent },
             itemBorder = { option -> if (option.isSelected) option.color.border else Color.Transparent },
             containerBackground = AppPalette.Background,
@@ -403,9 +404,9 @@ internal fun <T> EntityStatusSection(
 @Composable
 internal fun EntityFactsGrid(
     facts: List<FactRow>,
-    onEntityRefClicked: (EntityRef) -> Unit,
-    quick: QuickEditSheet? = null,
+    onEntityRefClick: (EntityRef) -> Unit,
     modifier: Modifier = Modifier,
+    quick: QuickEditSheet? = null,
     footer: (@Composable () -> Unit)? = null,
 ) {
     // a read-only card has nothing to hold on to, so an empty nicknames row would only be noise
@@ -420,7 +421,7 @@ internal fun EntityFactsGrid(
                 .appCard(shape = AppShapes.Card, background = AppPalette.Background)
                 .padding(vertical = 6.dp),
     ) {
-        shown.forEach { fact -> FactLine(fact, factTextStyle, onEntityRefClicked, quick) }
+        shown.forEach { fact -> FactLine(fact, factTextStyle, onEntityRefClick, quick) }
         if (footer != null) {
             if (shown.isNotEmpty()) {
                 AppDivider(

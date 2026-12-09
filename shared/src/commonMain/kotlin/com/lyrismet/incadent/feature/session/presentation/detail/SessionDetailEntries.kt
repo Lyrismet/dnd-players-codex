@@ -28,8 +28,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -100,10 +102,11 @@ internal fun SessionEntryRow(
     val haptics = LocalHapticFeedback.current
     // collapses in place first, Gmail-style, instead of just vanishing once the entry is actually deleted
     var isRemoving by remember { mutableStateOf(false) }
+    val currentOnDeleteClick by rememberUpdatedState(onDeleteClick)
     LaunchedEffect(isRemoving) {
         if (isRemoving) {
             delay(ENTRY_COLLAPSE_ANIMATION_DURATION_MS.toLong())
-            onDeleteClick()
+            currentOnDeleteClick()
             // still composed after the grace period means nothing was deleted, so bring the entry back
             delay(ENTRY_REMOVAL_GRACE_MS)
             isRemoving = false
@@ -258,7 +261,7 @@ private fun EntryTimeColumn(
     timeLabel: String,
     edited: Boolean,
 ) {
-    var timeHeightPx by remember { mutableStateOf(0) }
+    var timeHeightPx by remember { mutableIntStateOf(0) }
     val gapPx = with(LocalDensity.current) { EDITED_LABEL_GAP_DP.dp.roundToPx() }
     Box(modifier = Modifier.width(38.dp).padding(top = 4.dp)) {
         Text(

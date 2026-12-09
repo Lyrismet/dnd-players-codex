@@ -75,14 +75,14 @@ private enum class HoldOutcome { HELD, RELEASED_EARLY, MOVED, TAPPED_CHILD }
 /** a press-and-hold area with a gold fill that grows over 450 ms, reporting an early release as too-short */
 @Composable
 fun HoldToEditField(
-    onHeld: () -> Unit,
+    onHold: () -> Unit,
     frame: HoldFrame,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val progress = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
-    val currentOnHeld by rememberUpdatedState(onHeld)
+    val currentOnHeld by rememberUpdatedState(onHold)
     val currentTooShort by rememberUpdatedState(LocalHoldTooShort.current)
     val slopPx = with(LocalDensity.current) { HoldSlop.toPx() }
     val holdFill = AppPalette.Gold.copy(alpha = 0.16f)

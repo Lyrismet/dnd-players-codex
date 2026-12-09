@@ -50,7 +50,10 @@ private fun emberSeeds(): List<EmberSeed> {
     }
 }
 
+// the content is drawn twice on purpose, the second copy is the one the flame band paints over while it sweeps
+
 /** tints [content] with a flame band sweeping bottom-to-top once [play] is true, keeping its silhouette */
+@Suppress("ContentSlotReused")
 @Composable
 fun FlameSweepEffect(
     play: Boolean,

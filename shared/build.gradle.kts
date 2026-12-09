@@ -1,5 +1,4 @@
 import dev.detekt.gradle.Detekt
-import dev.detekt.gradle.DetektCreateBaselineTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -139,8 +138,6 @@ sqldelight {
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt/detekt.yml"))
-    // findings that predate a rule (compose-rules came late), new code must pass every rule
-    baseline = file("detekt-baseline.xml")
 }
 
 tasks.withType<Detekt>().configureEach {
@@ -150,10 +147,6 @@ tasks.withType<Detekt>().configureEach {
 }
 
 tasks.named("check") { dependsOn("cpd") }
-
-tasks.withType<DetektCreateBaselineTask>().configureEach {
-    exclude { it.file.path.contains("/generated/") }
-}
 
 // the plain aggregate `detekt` task has no source of its own in a KMP module and reports
 // NO-SOURCE unless it's wired to the real per-source-set/per-compilation tasks below - test source

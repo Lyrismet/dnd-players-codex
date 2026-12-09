@@ -20,8 +20,11 @@ private const val SECOND_LINE_WIDTH_FRACTION = 0.6f
 
 /** hand-drawn "document with 2 lines" glyph - matches players codex v4.dc.html's sessions tab icon exactly */
 @Composable
-fun SessionsTabIcon(tint: Color) {
-    TabIconSlot {
+fun SessionsTabIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
+    TabIconSlot(modifier) {
         Box(
             modifier =
                 Modifier

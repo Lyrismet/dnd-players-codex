@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -42,7 +43,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
-import com.lyrismet.incadent.core.designsystem.AppShapes
 import com.lyrismet.incadent.core.designsystem.centeredLine
 import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.AppDivider
@@ -50,12 +50,10 @@ import com.lyrismet.incadent.core.designsystem.component.AppHelpHint
 import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.ButtonTone
 import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
-import com.lyrismet.incadent.core.designsystem.component.Dot
 import com.lyrismet.incadent.core.designsystem.component.HelpMarker
 import com.lyrismet.incadent.core.designsystem.component.HelpRow
 import com.lyrismet.incadent.core.designsystem.component.OverlineStyle
 import com.lyrismet.incadent.core.designsystem.component.SectionOverline
-import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.component.dashedBorder
 import com.lyrismet.incadent.feature.combat.domain.round.QueueSlot
 import com.lyrismet.incadent.feature.combat.domain.round.QueueStatus
@@ -148,7 +146,7 @@ internal fun QueueHelpHint(
 /** the third step: tap the participants in the order the master names them */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun PrepOrderSection(
+internal fun ColumnScope.PrepOrderSection(
     rows: List<PrepOrderRow>,
     focus: OrderFocus,
     onEvent: (CombatPrepEvent) -> Unit,
@@ -208,24 +206,13 @@ private fun OrderRow(
             OrderSide.ALLY -> AppPalette.Emerald
             OrderSide.ENEMY -> AppPalette.Enemy
         }
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .appCard(
-                    shape = AppShapes.Field,
-                    background = AppPalette.SurfaceVariant,
-                    border = if (has) AppPalette.Gold.copy(alpha = 0.35f) else dot.copy(alpha = 0.25f),
-                    onClick = onClick,
-                ).defaultMinSize(minHeight = 60.dp)
-                .padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) { Dot(size = 8.dp, color = dot) }
-        PrepRowTitle(row.name, row.sub, Modifier.weight(1f))
-        OrderNumber(row.slot)
-    }
+    PrepCardRow(
+        row.name,
+        row.sub,
+        dot,
+        border = if (has) AppPalette.Gold.copy(alpha = 0.35f) else dot.copy(alpha = 0.25f),
+        onClick = onClick,
+    ) { OrderNumber(row.slot) }
 }
 
 @Composable

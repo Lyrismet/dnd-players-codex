@@ -133,7 +133,7 @@ private fun MeSheetTab(
     character: MeCharacter,
     listState: LazyListState,
     onEvent: (MeEvent) -> Unit,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     val sheet = character.sheet
     val items = remember(sheet) { sheetItems(sheet) }
@@ -328,9 +328,9 @@ private fun FeaturesBlock(
                 } else {
                     { type, state -> onEvent(MeEvent.Sheet(SheetEvent.ShieldChanged(type, state))) }
                 },
-            onEdited = null,
+            onEdit = null,
             modifier = Modifier.fillMaxWidth().appCard().padding(horizontal = 8.dp),
-            onFactsChanged = { onEvent(MeEvent.Sheet(SheetEvent.FactsChanged(it))) },
+            onFactsChange = { onEvent(MeEvent.Sheet(SheetEvent.FactsChanged(it))) },
         )
     }
 }

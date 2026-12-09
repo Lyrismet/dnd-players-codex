@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -119,14 +120,14 @@ fun CampaignLibraryUi(
     if (state.languageSheetOpen) {
         LanguageSheet(
             selected = state.language,
-            onSelected = { state.eventSink(CampaignLibraryEvent.LanguageSheet(LanguageSheetEvent.Selected(it))) },
+            onSelect = { state.eventSink(CampaignLibraryEvent.LanguageSheet(LanguageSheetEvent.Selected(it))) },
             onDismiss = { state.eventSink(CampaignLibraryEvent.LanguageSheet(LanguageSheetEvent.Dismissed)) },
         )
     }
 }
 
 @Composable
-private fun LibraryBody(
+private fun ColumnScope.LibraryBody(
     state: CampaignLibraryScreenState,
     sink: (CampaignSheetEvent) -> Unit,
 ) {
@@ -149,7 +150,7 @@ private fun LibraryBody(
 }
 
 @Composable
-private fun OnboardingBody() {
+private fun ColumnScope.OnboardingBody() {
     Column(modifier = Modifier.padding(horizontal = 20.dp).padding(top = 16.dp, bottom = 6.dp)) {
         // the mockup sets the name 4px above the title, with no 32px header slot around it
         SectionOverline(text = stringResource(Res.string.splash_app_name))

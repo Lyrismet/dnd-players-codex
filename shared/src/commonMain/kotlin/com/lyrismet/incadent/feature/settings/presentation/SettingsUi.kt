@@ -136,8 +136,8 @@ fun SettingsUi(
                     DiarySection(
                         numbering = state.numbering,
                         mentionStyle = state.mentionStyle,
-                        onNumberingSelected = { sink(SettingsEvent.NumberingSelected(it)) },
-                        onMentionStyleSelected = { sink(SettingsEvent.MentionStyleSelected(it)) },
+                        onNumberingSelect = { sink(SettingsEvent.NumberingSelected(it)) },
+                        onMentionStyleSelect = { sink(SettingsEvent.MentionStyleSelected(it)) },
                         phrasesSummary =
                             stringResource(
                                 Res.string.settings_phrases_summary_format,
@@ -180,12 +180,12 @@ fun SettingsUi(
 private fun SettingsSheets(state: SettingsState) {
     val sink = state.eventSink
     state.phraseSheet?.let { sheet ->
-        PhraseSnippetsSheet(sheet) { event -> sink(SettingsEvent.PhraseSheet(event)) }
+        PhraseSnippetsSheet(sheet, onEvent = { event -> sink(SettingsEvent.PhraseSheet(event)) })
     }
     if (state.languageSheetOpen) {
         LanguageSheet(
             selected = state.language,
-            onSelected = { sink(SettingsEvent.LanguageSheet(LanguageSheetEvent.Selected(it))) },
+            onSelect = { sink(SettingsEvent.LanguageSheet(LanguageSheetEvent.Selected(it))) },
             onDismiss = { sink(SettingsEvent.LanguageSheet(LanguageSheetEvent.Dismissed)) },
         )
     }
@@ -193,7 +193,7 @@ private fun SettingsSheets(state: SettingsState) {
         AccentSheet(
             picked = picked,
             campaignName = state.campaignName,
-            onPicked = { sink(SettingsEvent.AccentPicked(it)) },
+            onPick = { sink(SettingsEvent.AccentPicked(it)) },
             onApply = { sink(SettingsEvent.AccentApplied) },
             onDismiss = { sink(SettingsEvent.AccentDismissed) },
         )
@@ -221,8 +221,8 @@ private fun DiarySection(
     numbering: SessionNumbering,
     mentionStyle: MentionStyle,
     phrasesSummary: String,
-    onNumberingSelected: (SessionNumbering) -> Unit,
-    onMentionStyleSelected: (MentionStyle) -> Unit,
+    onNumberingSelect: (SessionNumbering) -> Unit,
+    onMentionStyleSelect: (MentionStyle) -> Unit,
     onPhrasesClick: () -> Unit,
     onShowHintsClick: () -> Unit,
 ) {
@@ -235,7 +235,7 @@ private fun DiarySection(
                     SegmentedTab(SessionNumbering.ARABIC, stringResource(Res.string.settings_numbering_arabic)),
                 ),
             selected = numbering,
-            onSelected = onNumberingSelected,
+            onSelect = onNumberingSelect,
             labelStyle = ChoiceLabelSerif,
         )
         AppDivider()
@@ -248,7 +248,7 @@ private fun DiarySection(
                     SegmentedTab(MentionStyle.UNDERLINE, stringResource(Res.string.settings_mention_underline)),
                 ),
             selected = mentionStyle,
-            onSelected = onMentionStyleSelected,
+            onSelect = onMentionStyleSelect,
             labelStyle = ChoiceLabelSans,
             width = 150.dp,
         )
@@ -327,18 +327,18 @@ internal fun SettingsGroup(
 @Composable
 internal fun <T> ChoiceRow(
     title: String,
-    description: String? = null,
     choices: List<SegmentedTab<T>>,
     selected: T,
-    onSelected: (T) -> Unit,
+    onSelect: (T) -> Unit,
     labelStyle: TextStyle,
+    description: String? = null,
     width: Dp = 140.dp,
 ) {
     AppListRow(title = title, subtitle = description) {
         AppSegmentedTabs(
             tabs = choices,
             selected = selected,
-            onSelected = onSelected,
+            onSelect = onSelect,
             modifier = Modifier.width(width),
             labelStyle = labelStyle,
             containerShape = AppShapes.Control,

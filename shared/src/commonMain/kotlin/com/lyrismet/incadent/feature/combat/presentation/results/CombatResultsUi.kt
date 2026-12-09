@@ -195,7 +195,7 @@ private fun OutcomeRow(state: CombatResultsState) {
         AppSegmentedTabs(
             tabs = tabs,
             selected = state.outcome,
-            onSelected = { send(CombatResultsEvent.OutcomeSelected(it)) },
+            onSelect = { send(CombatResultsEvent.OutcomeSelected(it)) },
             modifier = Modifier.fillMaxWidth(),
             containerBackground = AppPalette.Background,
             itemHeight = 32.dp,

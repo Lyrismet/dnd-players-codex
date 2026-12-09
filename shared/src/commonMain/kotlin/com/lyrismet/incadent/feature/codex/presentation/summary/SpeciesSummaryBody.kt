@@ -40,7 +40,7 @@ internal fun SpeciesSummaryBody(
                     QuickEditField.HIT_POINTS,
                 ),
             ),
-        onEntityRefClicked = actions.onEntityRefClicked,
+        onEntityRefClick = actions.onEntityRefClick,
         quick = actions.quickEdit,
     )
     SpeciesVulnerabilitySection(
@@ -54,12 +54,12 @@ internal fun SpeciesSummaryBody(
         name = species.name,
         facts = species.facts,
         vulnerabilities = species.vulnerabilities,
-        onFactsChanged = actions.onSpeciesFactsChanged?.let { changed -> { facts -> changed(species.ref.id, facts) } },
-        onShieldChanged =
+        onFactsChange = actions.onSpeciesFactsChanged?.let { changed -> { facts -> changed(species.ref.id, facts) } },
+        onShieldChange =
             actions.onSpeciesVulnerabilityChanged?.let { changed ->
                 { type, state -> changed(species.ref.id, type, state.takeIf { it != DamageState.NORMAL }) }
             },
     )
-    EntityRelatedNotesSection(species.name, species.relatedNotes, actions.onRelatedNoteClicked)
+    EntityRelatedNotesSection(species.name, species.relatedNotes, actions.onRelatedNoteClick)
     EntityDeleteButton(species.ref, actions)
 }

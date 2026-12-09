@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.session.presentation.list.downtime
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -103,7 +104,7 @@ private fun CardHeadline(card: DowntimeCard) {
 }
 
 @Composable
-private fun CardBody(card: DowntimeCard) {
+private fun ColumnScope.CardBody(card: DowntimeCard) {
     val text = card.shortText.ifBlank { card.gainedText }
     if (text.isNotBlank()) {
         Text(

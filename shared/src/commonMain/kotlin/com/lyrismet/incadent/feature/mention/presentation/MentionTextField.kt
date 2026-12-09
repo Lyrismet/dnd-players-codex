@@ -11,7 +11,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +52,7 @@ fun MentionTextField(
     source: MentionSource,
     self: MentionRef?,
     modifier: Modifier = Modifier,
+    inputModifier: Modifier = Modifier,
     state: MentionFieldState = rememberMentionFieldState(text),
     // the input takes the height left over, the dropdown stays under it
     fillHeight: Boolean = false,
@@ -63,7 +63,6 @@ fun MentionTextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     focusRequester: FocusRequester? = null,
     autoFocus: Boolean = false,
-    inputModifier: Modifier = Modifier,
 ) {
     val value = state.value
     val creating = remember { mutableStateOf<MentionCreateSheetState?>(null) }
@@ -120,7 +119,7 @@ fun MentionTextField(
             AppCharCountPill(mentionDisplayLength(value.text), maxLength, Modifier.align(Alignment.End))
         }
     }
-    CreateSheetHost(creating) { sheet ->
+    CreateSheetHost(creating.value, onChange = { creating.value = it }) { sheet ->
         // the record is made even if the screen is left meanwhile, so it never ends up without its token
         scope.launch { withContext(NonCancellable) { insertCreated(source, sheet) { change(it(state.value)) } } }
     }
@@ -128,20 +127,21 @@ fun MentionTextField(
 
 @Composable
 private fun CreateSheetHost(
-    creating: MutableState<MentionCreateSheetState?>,
+    creating: MentionCreateSheetState?,
+    onChange: (MentionCreateSheetState?) -> Unit,
     onConfirm: (MentionCreateSheetState) -> Unit,
 ) {
-    val sheet = creating.value ?: return
+    val sheet = creating ?: return
     MentionCreateSheet(
         sheet,
         MentionCreateActions(
-            onNameChanged = { creating.value = creating.value?.copy(name = it) },
-            onTypeChanged = { creating.value = creating.value?.copy(type = it) },
+            onNameChange = { onChange(sheet.copy(name = it)) },
+            onTypeChanged = { onChange(sheet.copy(type = it)) },
             onConfirm = {
-                creating.value = null
+                onChange(null)
                 onConfirm(sheet)
             },
-            onDismiss = { creating.value = null },
+            onDismiss = { onChange(null) },
         ),
     )
 }
@@ -189,7 +189,7 @@ private fun MentionInput(
     keyboardActions: KeyboardActions,
     focusRequester: FocusRequester?,
     autoFocus: Boolean,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     val transformation = rememberMentionVisualTransformation()
     val scroll = rememberScrollState()

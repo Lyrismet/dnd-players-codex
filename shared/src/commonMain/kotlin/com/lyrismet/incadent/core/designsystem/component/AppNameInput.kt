@@ -20,7 +20,7 @@ import com.lyrismet.incadent.core.designsystem.SentenceKeyboardOptions
 @Composable
 fun AppNameInput(
     name: String,
-    onNameChanged: (String) -> Unit,
+    onNameChange: (String) -> Unit,
     placeholder: String,
     onDone: () -> Unit = {},
 ) {
@@ -29,7 +29,7 @@ fun AppNameInput(
         value = value,
         onValueChange = {
             value = it
-            onNameChanged(it.text)
+            onNameChange(it.text)
         },
         autoFocus = true,
         placeholder = placeholder,

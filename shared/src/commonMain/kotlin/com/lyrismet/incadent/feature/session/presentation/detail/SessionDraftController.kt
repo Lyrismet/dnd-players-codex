@@ -34,7 +34,7 @@ internal class SessionDraftController(
     private var sending = false
 
     /** a cut token goes whole, the caret lands where the same text position now is */
-    fun onDraftChanged(
+    fun onDraftChange(
         text: String,
         selection: TextRange,
         composition: TextRange? = null,

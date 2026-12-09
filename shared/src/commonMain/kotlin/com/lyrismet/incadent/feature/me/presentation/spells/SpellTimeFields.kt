@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.me.presentation.spells
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -70,7 +71,7 @@ internal fun CastTimeFields(
         CastKind.entries.chunked(2).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { kind ->
-                    KindTile(kind, spell.castKind == kind, Modifier.weight(1f)) {
+                    KindTile(kind, spell.castKind == kind, modifier = Modifier.weight(1f), onClick = {
                         change(
                             spell.copy(
                                 castKind = kind,
@@ -84,7 +85,7 @@ internal fun CastTimeFields(
                                     },
                             ),
                         )
-                    }
+                    })
                 }
             }
         }
@@ -96,8 +97,8 @@ internal fun CastTimeFields(
 private fun KindTile(
     kind: CastKind,
     on: Boolean,
-    modifier: Modifier,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier
@@ -123,7 +124,7 @@ private fun KindTile(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LongTimeChips(
+private fun ColumnScope.LongTimeChips(
     spell: CharacterSpell,
     change: (CharacterSpell) -> Unit,
 ) {

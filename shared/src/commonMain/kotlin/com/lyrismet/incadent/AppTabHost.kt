@@ -169,7 +169,7 @@ internal fun AppTabHost(
             modifier = Modifier.onSizeChanged { tabBarHeightPx = it.height },
             tabs = appTabBarItems(combatRound),
             selectedIndex = tabs.selectedTabIndex.value,
-            onTabSelected = { index -> onTabTapped(tabs, index) },
+            onTabSelect = { index -> onTabTapped(tabs, index) },
         )
     }
 

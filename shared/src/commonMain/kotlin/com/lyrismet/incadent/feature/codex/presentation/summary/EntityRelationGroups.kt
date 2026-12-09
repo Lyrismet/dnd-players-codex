@@ -28,7 +28,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun EntityRelationGroups(
     groups: List<RelationGroup>,
-    onEntityRefClicked: (EntityRef) -> Unit,
+    onEntityRefClick: (EntityRef) -> Unit,
     quick: QuickEditSheet?,
     modifier: Modifier = Modifier,
 ) {
@@ -40,7 +40,7 @@ internal fun EntityRelationGroups(
             val field = group.edit
             val title = stringResource(group.title)
             when {
-                quick == null || field == null -> RelationGroupContent(group, title, onEntityRefClicked)
+                quick == null || field == null -> RelationGroupContent(group, title, onEntityRefClick)
                 quick.inlineEdit?.field == field && field.kind == QuickEditKind.Relations ->
                     RelationOptionEditor(
                         label = title,
@@ -50,10 +50,10 @@ internal fun EntityRelationGroups(
                     )
                 else ->
                     HoldToEditField(
-                        onHeld = { quick.onEvent(QuickEditUiEvent.FieldHeld(field, "")) },
+                        onHold = { quick.onEvent(QuickEditUiEvent.FieldHeld(field, "")) },
                         frame = HoldFrame.Description,
                     ) {
-                        RelationGroupContent(group, title, onEntityRefClicked)
+                        RelationGroupContent(group, title, onEntityRefClick)
                     }
             }
         }
@@ -64,7 +64,7 @@ internal fun EntityRelationGroups(
 private fun RelationGroupContent(
     group: RelationGroup,
     title: String,
-    onEntityRefClicked: (EntityRef) -> Unit,
+    onEntityRefClick: (EntityRef) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FormFieldLabel(text = title, fontSize = AppFontSize.Caption)
@@ -82,7 +82,7 @@ private fun RelationGroupContent(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 group.items.forEach { chip ->
-                    MentionChip(item = chip, onClick = chip.entityRef?.let { ref -> { onEntityRefClicked(ref) } })
+                    MentionChip(item = chip, onClick = chip.entityRef?.let { ref -> { onEntityRefClick(ref) } })
                 }
             }
         }

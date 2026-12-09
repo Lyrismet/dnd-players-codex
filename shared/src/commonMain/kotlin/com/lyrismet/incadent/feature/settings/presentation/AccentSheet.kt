@@ -62,7 +62,7 @@ internal fun AppearanceSection(
 internal fun AccentSheet(
     picked: AccentColor,
     campaignName: String,
-    onPicked: (AccentColor) -> Unit,
+    onPick: (AccentColor) -> Unit,
     onApply: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -77,7 +77,7 @@ internal fun AccentSheet(
             ColorChoiceRow(
                 choices = AccentColor.entries.map { ColorChoice(it, it.palette.main, stringResource(it.label)) },
                 selected = picked,
-                onSelected = onPicked,
+                onSelect = onPick,
             )
             FormPrimaryButton(text = stringResource(Res.string.appearance_apply), onClick = onApply)
         }

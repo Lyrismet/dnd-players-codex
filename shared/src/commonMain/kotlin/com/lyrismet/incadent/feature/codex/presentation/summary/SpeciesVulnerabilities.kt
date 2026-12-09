@@ -83,7 +83,7 @@ internal fun SpeciesVulnerabilitySection(
         if (onChange == null) {
             shields()
         } else {
-            HoldToEditField(onHeld = { editing = true }, frame = HoldFrame.Description, content = shields)
+            HoldToEditField(onHold = { editing = true }, frame = HoldFrame.Description, content = shields)
         }
     }
 }

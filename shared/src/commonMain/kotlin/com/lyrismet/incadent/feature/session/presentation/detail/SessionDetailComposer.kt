@@ -141,7 +141,7 @@ internal fun SessionComposer(
             state.quantityHint?.let { QuantityHint(it) }
             ComposerInputCard(
                 state = state,
-                onDraftFocusChanged = { isDraftFocused = it },
+                onDraftFocusChange = { isDraftFocused = it },
                 draftFocusRequester = draftFocusRequester,
             )
         }
@@ -151,7 +151,7 @@ internal fun SessionComposer(
 @Composable
 private fun ComposerInputCard(
     state: SessionDetailState,
-    onDraftFocusChanged: (Boolean) -> Unit,
+    onDraftFocusChange: (Boolean) -> Unit,
     draftFocusRequester: FocusRequester,
     modifier: Modifier = Modifier,
 ) {
@@ -166,7 +166,7 @@ private fun ComposerInputCard(
                 ).padding(start = 12.dp, top = 10.dp, end = 12.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        ComposerDraftField(state, onDraftFocusChanged, draftFocusRequester)
+        ComposerDraftField(state, onDraftFocusChange, draftFocusRequester)
         ComposerActionRow(state, draftFocusRequester)
     }
 }
@@ -174,7 +174,7 @@ private fun ComposerInputCard(
 @Composable
 private fun ComposerDraftField(
     state: SessionDetailState,
-    onDraftFocusChanged: (Boolean) -> Unit,
+    onDraftFocusChange: (Boolean) -> Unit,
     draftFocusRequester: FocusRequester,
     modifier: Modifier = Modifier,
 ) {
@@ -205,7 +205,7 @@ private fun ComposerDraftField(
         modifier =
             modifier
                 .fillMaxWidth()
-                .onFocusChanged { onDraftFocusChanged(it.isFocused) }
+                .onFocusChanged { onDraftFocusChange(it.isFocused) }
                 .onPreviewKeyEvent { event -> acceptFirstCompletionOnTab(event, state) },
     )
 }

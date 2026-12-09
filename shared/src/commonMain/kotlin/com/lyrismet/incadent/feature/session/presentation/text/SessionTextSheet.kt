@@ -11,6 +11,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppFontSize
@@ -79,10 +81,11 @@ fun SessionTextSheet(
 ) {
     val share = rememberTextSharing()
     // the presenter has put the text together, only the view can open the system share sheet for it
+    val currentOnEvent by rememberUpdatedState(onEvent)
     LaunchedEffect(state.shareNow) {
         val text = state.shareNow ?: return@LaunchedEffect
         share(text)
-        onEvent(SessionTextEvent.Shared)
+        currentOnEvent(SessionTextEvent.Shared)
     }
     AppBottomSheet(onDismissRequest = { onEvent(SessionTextEvent.Dismissed) }) {
         AppSheetColumn(modifier = modifier, spacing = 12.dp, scroll = true, header = {

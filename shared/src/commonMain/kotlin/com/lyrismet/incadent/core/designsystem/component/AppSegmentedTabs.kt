@@ -25,7 +25,7 @@ private const val DIMMED_ACCENT_ALPHA = 0.6f
 fun <T> AppSegmentedTabs(
     tabs: List<SegmentedTab<T>>,
     selected: T,
-    onSelected: (T) -> Unit,
+    onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
     labelStyle: TextStyle = MaterialTheme.typography.labelLarge,
     containerShape: Shape = AppShapes.Field,
@@ -36,7 +36,7 @@ fun <T> AppSegmentedTabs(
 ) {
     SegmentedControl(
         items = tabs,
-        onSelected = { onSelected(it.value) },
+        onSelect = { onSelect(it.value) },
         itemBackground = { if (it.value == selected) AppPalette.SurfaceElevated else Color.Transparent },
         modifier = modifier,
         containerShape = containerShape,

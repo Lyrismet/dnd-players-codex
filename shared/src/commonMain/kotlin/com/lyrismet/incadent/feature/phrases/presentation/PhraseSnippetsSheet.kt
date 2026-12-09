@@ -47,8 +47,9 @@ import org.jetbrains.compose.resources.stringResource
 fun PhraseSnippetsSheet(
     state: PhraseSheetState,
     onEvent: (PhraseSheetEvent) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    AppBottomSheet(onDismissRequest = { onEvent(PhraseSheetEvent.Dismissed) }) {
+    AppBottomSheet(onDismissRequest = { onEvent(PhraseSheetEvent.Dismissed) }, modifier = modifier) {
         AppSheetColumn(spacing = 18.dp, scroll = true, header = {
             AppSheetHeader(
                 title = stringResource(Res.string.phrase_sheet_title),
@@ -92,7 +93,7 @@ private fun PinnedPhrasesSection(
         SheetDraftInput(
             draft = state.draft,
             placeholder = stringResource(Res.string.phrase_sheet_draft_placeholder),
-            onDraftChanged = { onEvent(PhraseSheetEvent.DraftChanged(it)) },
+            onDraftChange = { onEvent(PhraseSheetEvent.DraftChanged(it)) },
             onSubmit = { onEvent(PhraseSheetEvent.DraftSubmitted) },
         )
     }

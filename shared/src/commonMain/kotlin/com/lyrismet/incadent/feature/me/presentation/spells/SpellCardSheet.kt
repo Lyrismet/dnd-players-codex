@@ -115,7 +115,7 @@ private fun CardHeader(
     editable: Boolean,
     onMore: () -> Unit,
     onClose: () -> Unit,
-    onNameHeld: () -> Unit,
+    onNameHold: () -> Unit,
 ) {
     val look = if (spell.school.isBlank()) null else schoolOf(spell.school)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
@@ -137,7 +137,7 @@ private fun CardHeader(
                     color = AppPalette.TextHeading,
                 )
             }
-            if (editable) HoldToEditField(onNameHeld, HoldFrame.Title) { title() } else title()
+            if (editable) HoldToEditField(onNameHold, HoldFrame.Title) { title() } else title()
         }
         if (editable) {
             IconBadge(size = 40.dp, background = AppPalette.BorderSubtle, onClick = onMore) {

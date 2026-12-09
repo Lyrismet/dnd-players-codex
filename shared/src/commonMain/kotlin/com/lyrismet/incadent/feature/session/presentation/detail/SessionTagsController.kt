@@ -21,7 +21,7 @@ internal class SessionTagsController(
         isOpen.value = false
     }
 
-    fun onDraftChanged(value: String) {
+    fun onDraftChange(value: String) {
         draft.value = value
     }
 

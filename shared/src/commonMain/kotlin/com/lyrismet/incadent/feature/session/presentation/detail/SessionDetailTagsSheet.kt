@@ -162,7 +162,7 @@ private fun TagCustomInputSection(
         SheetDraftInput(
             draft = draft,
             placeholder = stringResource(Res.string.session_detail_tag_draft_placeholder),
-            onDraftChanged = { eventSink(SessionDetailEvent.TagDraftChanged(it)) },
+            onDraftChange = { eventSink(SessionDetailEvent.TagDraftChanged(it)) },
             onSubmit = { eventSink(SessionDetailEvent.TagDraftSubmitted) },
             maxLength = TextLimits.TAG,
         )

@@ -12,7 +12,7 @@ internal class CreatureTypeFormEditor(
     private val fields: MutableState<CodexEntryFormFields?>,
     private val speciesRepository: SpeciesRepository,
 ) {
-    fun onChanged(type: SpeciesType) {
+    fun onChange(type: SpeciesType) {
         fields.value = fields.value?.copy(speciesType = type, creatureTypeSelectOpen = false)
     }
 
@@ -21,12 +21,12 @@ internal class CreatureTypeFormEditor(
     }
 
     // a type made in the sheet is taken by the form at once
-    fun onCreated(
+    fun onCreate(
         scope: CoroutineScope,
         name: String,
     ) {
         if (name.isBlank()) return
-        scope.launch { onChanged(SpeciesType.Custom(speciesRepository.createCustomType(name))) }
+        scope.launch { onChange(SpeciesType.Custom(speciesRepository.createCustomType(name))) }
     }
 
     // the form keeps the type it picked, so the new name is read back
@@ -45,7 +45,7 @@ internal class CreatureTypeFormEditor(
         }
     }
 
-    fun onDeleted(
+    fun onDelete(
         scope: CoroutineScope,
         id: Long,
     ) {

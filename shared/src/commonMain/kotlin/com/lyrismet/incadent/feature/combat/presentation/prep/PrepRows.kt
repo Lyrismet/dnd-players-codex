@@ -1,5 +1,6 @@
 package com.lyrismet.incadent.feature.combat.presentation.prep
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import com.lyrismet.incadent.core.debounce.rememberDebounced
 import com.lyrismet.incadent.core.format.toRomanNumeral
@@ -236,17 +237,13 @@ private fun foundSub(
     inCombat: Boolean,
     reinforcement: Boolean,
 ): String {
-    var text = base
-    if (hitPoints != null) text = stringResource(Res.string.combat_prep_found_hp, text, hitPoints)
-    if (mentioned) text = stringResource(Res.string.combat_prep_found_mentioned, text)
-    if (inCombat) {
-        text =
-            stringResource(
-                if (reinforcement) Res.string.combat_prep_found_already else Res.string.combat_prep_found_in_combat,
-                text,
-            )
-    }
-    return text
+    val withHp = if (hitPoints != null) stringResource(Res.string.combat_prep_found_hp, base, hitPoints) else base
+    val withMention = if (mentioned) stringResource(Res.string.combat_prep_found_mentioned, withHp) else withHp
+    if (!inCombat) return withMention
+    return stringResource(
+        if (reinforcement) Res.string.combat_prep_found_already else Res.string.combat_prep_found_in_combat,
+        withMention,
+    )
 }
 
 internal data class SearchDraft(

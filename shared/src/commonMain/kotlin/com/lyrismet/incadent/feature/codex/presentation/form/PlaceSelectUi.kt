@@ -23,12 +23,12 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun PlaceSelectSheet(
     select: PlaceSelectState,
-    onChosen: (List<Long>) -> Unit,
-    onCreated: (name: String, checked: List<Long>) -> Unit,
+    onChoose: (List<Long>) -> Unit,
+    onCreate: (name: String, checked: List<Long>) -> Unit,
     onDismiss: () -> Unit,
 ) {
     AppBottomSheet(onDismissRequest = onDismiss) {
-        PlaceSelectContent(select = select, onChosen = onChosen, onCreated = onCreated)
+        PlaceSelectContent(select = select, onChoose = onChoose, onCreate = onCreate)
     }
 }
 
@@ -36,8 +36,8 @@ internal fun PlaceSelectSheet(
 @Composable
 internal fun PlaceSelectContent(
     select: PlaceSelectState,
-    onChosen: (List<Long>) -> Unit,
-    onCreated: (name: String, checked: List<Long>) -> Unit,
+    onChoose: (List<Long>) -> Unit,
+    onCreate: (name: String, checked: List<Long>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val texts =
@@ -64,10 +64,10 @@ internal fun PlaceSelectContent(
         options = select.options,
         selectedIds = select.selectedIds,
         multi = select.multi,
-        onConfirm = { ids -> onChosen(ids.toList()) },
+        onConfirm = { ids -> onChoose(ids.toList()) },
         modifier = modifier,
         recentIds = select.recentIds,
         leadingIcon = EntityKind.LOCATION.icon(),
-        onCreate = { name, checked -> onCreated(name, checked.toList()) },
+        onCreate = { name, checked -> onCreate(name, checked.toList()) },
     )
 }

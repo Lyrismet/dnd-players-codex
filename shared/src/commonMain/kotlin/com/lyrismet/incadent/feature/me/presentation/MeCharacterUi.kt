@@ -140,12 +140,12 @@ private fun Modifier.foldable(
 private fun MeTabs(
     character: MeCharacter,
     onEvent: (MeEvent) -> Unit,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     AppSegmentedTabs(
         tabs = character.tabs.map { SegmentedTab(it, tabLabel(it)) },
         selected = character.tab,
-        onSelected = { onEvent(MeEvent.TabSelected(it)) },
+        onSelect = { onEvent(MeEvent.TabSelected(it)) },
         modifier = modifier.fillMaxWidth(),
         itemHeight = 40.dp,
     )

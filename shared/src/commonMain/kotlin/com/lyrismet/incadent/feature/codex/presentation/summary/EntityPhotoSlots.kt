@@ -18,7 +18,6 @@ import incadent.shared.generated.resources.photo_kind_portrait
 import org.jetbrains.compose.resources.stringResource
 
 /** quick mode's photo slot actions - pick, crop again and delete all go to the presenter as events */
-@Composable
 internal fun quickPhotoActions(
     quick: QuickEditSheet?,
     slot: PhotoSlot,
@@ -26,7 +25,7 @@ internal fun quickPhotoActions(
 ): PhotoSlotActions? =
     quick?.let {
         PhotoSlotActions(
-            onPicked = { bytes -> it.onEvent(QuickEditUiEvent.PhotoPicked(slot, bytes)) },
+            onPick = { bytes -> it.onEvent(QuickEditUiEvent.PhotoPicked(slot, bytes)) },
             onCrop = {
                 // the list thumbnail would be upscaled into the stored photo, so wait for the full picture
                 photo?.takeIf { stored -> stored.full != null }?.let { stored ->

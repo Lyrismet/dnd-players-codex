@@ -116,7 +116,7 @@ private fun CodexEntryFormContent(
             CodexEntryTypeSwitch(
                 selected = form.type,
                 kinds = kinds,
-                onSelected = { eventSink(CodexEntryFormEvent.EntryTypeChanged(it)) },
+                onSelect = { eventSink(CodexEntryFormEvent.EntryTypeChanged(it)) },
             )
         }
         when (form.type) {
@@ -332,7 +332,7 @@ private fun LocationEntryFields(
 private fun CodexEntryTypeSwitch(
     selected: EntityKind,
     kinds: List<EntityKind>,
-    onSelected: (EntityKind) -> Unit,
+    onSelect: (EntityKind) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val options =
@@ -346,7 +346,7 @@ private fun CodexEntryTypeSwitch(
     AppSegmentedTabs(
         tabs = options,
         selected = selected,
-        onSelected = onSelected,
+        onSelect = onSelect,
         modifier = modifier,
         containerBackground = AppPalette.Background,
         itemHeight = 40.dp,
@@ -360,7 +360,7 @@ private fun ClassSheet(
 ) {
     ClassSelectSheet(
         select = select,
-        onChosen = { characterClass, subclass ->
+        onChoose = { characterClass, subclass ->
             eventSink(CodexEntryFormEvent.EntryClassChosen(characterClass, subclass))
         },
         onDismiss = { eventSink(CodexEntryFormEvent.EntryClassSelectClosed) },
@@ -379,7 +379,7 @@ internal fun CodexEntryFormSheet(
     AppBottomSheet(
         onDismissRequest = { eventSink(CodexEntryFormEvent.EntryFormCloseRequested) },
         // the sheet stays up under the "save changes?" prompt instead of hiding first
-        onDismissBlocked =
+        onBlockedDismiss =
             if (form.hasUnsavedChanges) {
                 { eventSink(CodexEntryFormEvent.EntryFormCloseRequested) }
             } else {
@@ -405,8 +405,8 @@ internal fun CodexEntryFormSheet(
     form.placeSelect?.let { select ->
         PlaceSelectSheet(
             select = select,
-            onChosen = { eventSink(CodexEntryFormEvent.EntryPlacesChosen(it)) },
-            onCreated = { name, checked -> eventSink(CodexEntryFormEvent.EntryPlaceCreated(name, checked)) },
+            onChoose = { eventSink(CodexEntryFormEvent.EntryPlacesChosen(it)) },
+            onCreate = { name, checked -> eventSink(CodexEntryFormEvent.EntryPlaceCreated(name, checked)) },
             onDismiss = { eventSink(CodexEntryFormEvent.EntryPlaceSelectClosed) },
         )
     }
@@ -416,10 +416,10 @@ internal fun CodexEntryFormSheet(
             select = select,
             actions =
                 CreatureTypeSheetActions(
-                    onChosen = { eventSink(CodexEntryFormEvent.EntryCreatureTypeChanged(it)) },
-                    onCreated = { eventSink(CodexEntryFormEvent.EntryCustomTypeCreated(it)) },
+                    onChoose = { eventSink(CodexEntryFormEvent.EntryCreatureTypeChanged(it)) },
+                    onCreate = { eventSink(CodexEntryFormEvent.EntryCustomTypeCreated(it)) },
                     onRenamed = { id, name -> eventSink(CodexEntryFormEvent.EntryCustomTypeRenamed(id, name)) },
-                    onDeleted = { eventSink(CodexEntryFormEvent.EntryCustomTypeDeleted(it)) },
+                    onDelete = { eventSink(CodexEntryFormEvent.EntryCustomTypeDeleted(it)) },
                     onDismiss = { eventSink(CodexEntryFormEvent.EntryCreatureTypeSelectClosed) },
                 ),
         )
@@ -427,9 +427,9 @@ internal fun CodexEntryFormSheet(
     form.speciesSelect?.let { select ->
         SpeciesSelectSheet(
             select = select,
-            onChosen = { eventSink(CodexEntryFormEvent.EntrySpeciesChosen(it)) },
-            onSrdChosen = { eventSink(CodexEntryFormEvent.EntrySpeciesSrdChosen(it.name, it.type)) },
-            onCreated = { eventSink(CodexEntryFormEvent.EntrySpeciesCreated(it)) },
+            onChoose = { eventSink(CodexEntryFormEvent.EntrySpeciesChosen(it)) },
+            onSrdChoose = { eventSink(CodexEntryFormEvent.EntrySpeciesSrdChosen(it.name, it.type)) },
+            onCreate = { eventSink(CodexEntryFormEvent.EntrySpeciesCreated(it)) },
             onDismiss = { eventSink(CodexEntryFormEvent.EntrySpeciesSelectClosed) },
         )
     }
