@@ -1571,7 +1571,7 @@
     <string name="me_spells_hide_hint">Puedes recuperar la pestaña cuando quieras: menú ⋯ de arriba, “Mostrar la pestaña Magia”.</string>
     <string name="me_menu_not_mine">Este no es mi personaje</string>
     <string name="me_fallen_line">† En la sección “Caídos”</string>
-    <string name="me_hp_label">HP</string>
+    <string name="me_hp_label">PG</string>
     <string name="me_hp_of_format">/ %1$s</string>
     <string name="me_hp_temp_format">+%1$d temp.</string>
     <string name="me_hp_zero">Inconsciente</string>

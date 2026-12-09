@@ -1649,7 +1649,7 @@
     <string name="me_spells_hide_hint">Zakładkę możesz przywrócić w każdej chwili: menu ⋯ u góry, „Pokaż zakładkę Magia”.</string>
     <string name="me_menu_not_mine">To nie moja postać</string>
     <string name="me_fallen_line">† W dziale „Polegli”</string>
-    <string name="me_hp_label">HP</string>
+    <string name="me_hp_label">PW</string>
     <string name="me_hp_of_format">/ %1$s</string>
     <string name="me_hp_temp_format">+%1$d tymcz.</string>
     <string name="me_hp_zero">Nieprzytomny</string>

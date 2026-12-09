@@ -1571,7 +1571,7 @@
     <string name="me_spells_hide_hint">Du kannst den Reiter jederzeit zurückholen: Menü ⋯ oben, „Reiter Magie einblenden“.</string>
     <string name="me_menu_not_mine">Das ist nicht mein Charakter</string>
     <string name="me_fallen_line">† Im Bereich „Gefallene“</string>
-    <string name="me_hp_label">HP</string>
+    <string name="me_hp_label">TP</string>
     <string name="me_hp_of_format">/ %1$s</string>
     <string name="me_hp_temp_format">+%1$d temp.</string>
     <string name="me_hp_zero">Bewusstlos</string>

@@ -1571,7 +1571,7 @@
     <string name="me_spells_hide_hint">Dá para trazer a aba de volta quando quiser: menu ⋯ no topo, “Mostrar a aba Magia”.</string>
     <string name="me_menu_not_mine">Este não é meu personagem</string>
     <string name="me_fallen_line">† Na seção “Tombados”</string>
-    <string name="me_hp_label">HP</string>
+    <string name="me_hp_label">PV</string>
     <string name="me_hp_of_format">/ %1$s</string>
     <string name="me_hp_temp_format">+%1$d temp.</string>
     <string name="me_hp_zero">Inconsciente</string>

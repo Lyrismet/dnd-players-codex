@@ -1,0 +1,9 @@
+# v9.3 шаг 6. Номер версии 0.9.3.0 в настройках, раздел "О приложении"
+# данные не стираются (нет clearState), сценарий только смотрит
+appId: com.lyrismet.incadent
+name: v9.3 шаг 6. Версия 0.9.3
+---
+- launchApp
+- tapOn: "Настройки|Settings"
+- scrollUntilVisible:
+    element: ".*0\\.9\\.3\\.0.*"
