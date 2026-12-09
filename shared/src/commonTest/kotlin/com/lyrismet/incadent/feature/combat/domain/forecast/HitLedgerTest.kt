@@ -65,4 +65,20 @@ class HitLedgerTest {
             val dropped = ledgerOf(event(CombatEventKind.SET, 5), event(CombatEventKind.STATE, 8, CombatState.BLOODIED))
             assertNull(dropped.exact)
         }
+
+    @Test
+    fun `the wounded mark of the first hit keeps the typed hit points`() =
+        runTest {
+            val ledger =
+                ledgerOf(
+                    event(CombatEventKind.SET, 150),
+                    event(CombatEventKind.DAMAGE, 40),
+                    event(CombatEventKind.STATE, 40, CombatState.WOUNDED),
+                )
+            assertEquals(ExactMark(150, 0, 0), ledger.exact)
+            assertEquals(
+                HitForecast.Exact(110, 150),
+                forecastHits(HitForecastInput(ledger.damage, ledger.marks, exact = ledger.exact)),
+            )
+        }
 }

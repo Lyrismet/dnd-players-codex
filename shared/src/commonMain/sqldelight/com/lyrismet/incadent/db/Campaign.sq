@@ -47,9 +47,6 @@ DELETE FROM campaign WHERE id = ?;
 selectFirstLiveId:
 SELECT id FROM campaign WHERE status = 'LIVE' ORDER BY last_opened_at DESC LIMIT 1;
 
-copyTags:
-INSERT OR IGNORE INTO tag(name, campaign_id) SELECT name, ? FROM tag WHERE campaign_id = ?;
-
 copyPhrases:
 INSERT OR IGNORE INTO phrase_snippet(text, campaign_id) SELECT text, ? FROM phrase_snippet WHERE campaign_id = ?;
 

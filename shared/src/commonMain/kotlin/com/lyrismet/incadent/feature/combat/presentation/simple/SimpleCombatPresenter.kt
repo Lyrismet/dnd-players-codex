@@ -132,6 +132,7 @@ class SimpleCombatPresenter(
             rememberRoundMagic(magicSources, party.orEmpty(), member, combat, combatRepository, undoController, scope)
         var conditionsOpen by remember { mutableStateOf(false) }
         var hpDraft by remember { mutableStateOf<HpDraft?>(null) }
+        var endStep by remember { mutableStateOf(SimpleEnd.Closed) }
         val sessionTitle = stringResource(Res.string.new_session_default_title)
 
         val onRound = { event: CombatRoundEvent ->
@@ -169,11 +170,23 @@ class SimpleCombatPresenter(
                 SimpleCombatEvent.ConditionsClosed -> conditionsOpen = false
                 SimpleCombatEvent.NextRound -> member?.let { editor.next(setOf(it.id)) {} }
                 SimpleCombatEvent.PreviousRound -> member?.let { editor.previous(setOf(it.id)) {} }
-                SimpleCombatEvent.EndRequested ->
+                SimpleCombatEvent.EndRequested -> endStep = SimpleEnd.Choosing
+                SimpleCombatEvent.EndDismissed -> endStep = SimpleEnd.Closed
+                SimpleCombatEvent.DeleteClicked -> endStep = SimpleEnd.ConfirmingDelete
+                SimpleCombatEvent.SaveClicked -> {
+                    endStep = SimpleEnd.Closed
                     scope.launch {
                         val fight = editor.fresh() ?: return@launch
                         end(fight, freeSlots(resources), sessionTitle)
                     }
+                }
+                SimpleCombatEvent.DeleteConfirmed -> {
+                    endStep = SimpleEnd.Closed
+                    scope.launch {
+                        combatRepository.delete(combatId)
+                        navigator.resetRoot(CombatListScreen)
+                    }
+                }
             }
         }
 
@@ -204,6 +217,7 @@ class SimpleCombatPresenter(
             reactionAvailable = member.reactionAvailable,
             hpPad = hpDraft?.let { SimpleHpPad(it.mode, padState(it, character.name, shownVitals)) },
             markSheet = markSheetFor(markDraft.value, current),
+            end = endStep,
             toast = toast.value,
             eventSink = sink,
         )

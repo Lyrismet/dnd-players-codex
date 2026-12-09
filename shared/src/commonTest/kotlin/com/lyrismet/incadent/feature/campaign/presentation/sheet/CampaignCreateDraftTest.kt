@@ -80,7 +80,7 @@ class CampaignCreateDraftTest {
     }
 
     @Test
-    fun `transfer carries the checked places and npcs and the tag flags`() {
+    fun `transfer carries the checked places and npcs and the phrase flag`() {
         val transfer =
             checkNotNull(
                 CampaignCreateDraft(sameWorld = true, sourceId = "c1", copyPhrases = false)
@@ -92,7 +92,6 @@ class CampaignCreateDraftTest {
 
         assertEquals(setOf(2L), transfer.placeIds)
         assertEquals(setOf(10L), transfer.npcIds)
-        assertTrue(transfer.copyTags)
         assertFalse(transfer.copyPhrases)
     }
 

@@ -39,7 +39,6 @@ internal class SessionDetailFields(
     val selectedEntityRef: MutableState<EntityRef?>,
     val entitySheet: EntitySheetInteractions,
     val composer: SessionDraftController,
-    val tags: SessionTagsController,
     val deleted: DeletedMentionController,
     val create: MentionCreateController,
     val phrases: PhraseSheetController,
@@ -98,8 +97,6 @@ internal class SessionDetailEventHandler(
         event: SessionDetailEvent,
         context: EventContext,
         fields: SessionDetailFields,
-        assignedTags: List<String>,
-        tagSuggestions: List<SessionTagSuggestionItem>,
         mentionData: MentionEventData,
     ) {
         val currentNote = context.currentNote
@@ -158,13 +155,6 @@ internal class SessionDetailEventHandler(
             is SessionDetailEvent.Text -> fields.text.onEvent(event.event)
             SessionDetailEvent.EndSessionClicked -> onEndSession(currentNote, scope)
             SessionDetailEvent.ResumeSessionClicked -> onResumeSession(currentNote, scope)
-            SessionDetailEvent.TagButtonClicked -> fields.tags.open()
-            SessionDetailEvent.TagSheetDismissed -> fields.tags.dismiss()
-            is SessionDetailEvent.TagToggled -> fields.tags.toggle(scope, event.name, assignedTags)
-            is SessionDetailEvent.TagSuggestionAdded -> fields.tags.add(scope, event.tag)
-            SessionDetailEvent.TagAddAllSuggestionsClicked -> fields.tags.addAll(scope, tagSuggestions.map { it.tag })
-            is SessionDetailEvent.TagDraftChanged -> fields.tags.onDraftChange(event.value)
-            SessionDetailEvent.TagDraftSubmitted -> fields.tags.submitDraft(scope)
             is SessionDetailEvent.PhraseStripPicked -> fields.composer.insertPhrase(event.text, replacing = null)
             is SessionDetailEvent.PhraseCompletionPicked ->
                 fields.composer.insertPhrase(

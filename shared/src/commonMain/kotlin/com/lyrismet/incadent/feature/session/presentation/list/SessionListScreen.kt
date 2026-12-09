@@ -57,7 +57,6 @@ data class SessionListItem(
     val dateLabel: String,
     // the archive row's meta line is the date and this count, the live card shows its own notes summary
     val noteCount: Int,
-    val tags: List<String> = emptyList(),
     // distinct @-mentioned entities (any type) across every note of the session, 0 hides the "@ N" badge
     val mentionCount: Int = 0,
     // added in the edit mode and not moved to its place yet

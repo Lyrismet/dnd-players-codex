@@ -66,7 +66,6 @@ sealed interface CampaignSheetState {
         val sameWorld: Boolean,
         val sources: List<CampaignSourceItem>,
         val sourceId: String?,
-        val copyTags: Boolean,
         val copyPhrases: Boolean,
         val step: CampaignCreateStep,
         val sourceName: String,
@@ -127,8 +126,6 @@ sealed interface CampaignSheetEvent {
     data class SourceSelected(
         val id: String,
     ) : CampaignSheetEvent
-
-    data object CopyTagsToggled : CampaignSheetEvent
 
     data object CopyPhrasesToggled : CampaignSheetEvent
 

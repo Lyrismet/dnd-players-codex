@@ -34,6 +34,7 @@ import com.lyrismet.incadent.core.designsystem.component.AppToast
 import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.ButtonTone
 import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
+import com.lyrismet.incadent.core.designsystem.component.ConfirmationDialog
 import com.lyrismet.incadent.core.designsystem.component.OverlineStyle
 import com.lyrismet.incadent.core.designsystem.component.SectionOverline
 import com.lyrismet.incadent.core.designsystem.component.floatingBarAnchor
@@ -48,6 +49,13 @@ import com.lyrismet.incadent.feature.me.presentation.spells.SpellsBlock
 import com.lyrismet.incadent.feature.me.presentation.spells.SpellsEvent
 import com.lyrismet.incadent.feature.me.presentation.vitals.ResourceLines
 import incadent.shared.generated.resources.Res
+import incadent.shared.generated.resources.combat_results_delete
+import incadent.shared.generated.resources.combat_results_delete_confirm
+import incadent.shared.generated.resources.combat_results_delete_keep
+import incadent.shared.generated.resources.combat_results_delete_text
+import incadent.shared.generated.resources.combat_results_delete_title
+import incadent.shared.generated.resources.combat_results_save
+import incadent.shared.generated.resources.combat_round_end
 import incadent.shared.generated.resources.combat_simple_back
 import incadent.shared.generated.resources.combat_simple_conditions_title
 import incadent.shared.generated.resources.combat_simple_damage
@@ -56,6 +64,7 @@ import incadent.shared.generated.resources.combat_simple_next
 import incadent.shared.generated.resources.combat_simple_reaction
 import incadent.shared.generated.resources.combat_simple_reaction_spent
 import incadent.shared.generated.resources.combat_simple_resources
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** renders the fight of the own character - read at the top, pressed at the bottom */
@@ -209,4 +218,58 @@ private fun SimpleSheets(state: SimpleCombatState) {
         }
     }
     state.markSheet?.let { MarkSheetUi(it, round) }
+    EndSheet(state.end, send)
+}
+
+/** "Завершить бой" asks where the fight goes, the same two ways as the results of the detailed fight */
+@Composable
+private fun EndSheet(
+    end: SimpleEnd,
+    send: (SimpleCombatEvent) -> Unit,
+) {
+    when (end) {
+        SimpleEnd.Closed -> Unit
+        SimpleEnd.Choosing -> {
+            val close = { send(SimpleCombatEvent.EndDismissed) }
+            AppBottomSheet(onDismissRequest = close) {
+                AppSheetColumn(
+                    spacing = 8.dp,
+                    header = { AppSheetHeader(title = stringResource(Res.string.combat_round_end), onClose = close) },
+                ) {
+                    EndButton(Res.string.combat_results_save, ButtonTone.Gold, ButtonVariant.Solid) {
+                        send(SimpleCombatEvent.SaveClicked)
+                    }
+                    EndButton(Res.string.combat_results_delete, ButtonTone.Maroon, ButtonVariant.Ghost) {
+                        send(SimpleCombatEvent.DeleteClicked)
+                    }
+                }
+            }
+        }
+        SimpleEnd.ConfirmingDelete ->
+            ConfirmationDialog(
+                title = stringResource(Res.string.combat_results_delete_title),
+                text = stringResource(Res.string.combat_results_delete_text),
+                onConfirm = { send(SimpleCombatEvent.DeleteConfirmed) },
+                onDismiss = { send(SimpleCombatEvent.EndDismissed) },
+                confirmLabel = stringResource(Res.string.combat_results_delete_confirm),
+                dismissLabel = stringResource(Res.string.combat_results_delete_keep),
+            )
+    }
+}
+
+@Composable
+private fun EndButton(
+    label: StringResource,
+    tone: ButtonTone,
+    variant: ButtonVariant,
+    onClick: () -> Unit,
+) {
+    AppButton(
+        text = stringResource(label),
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        tone = tone,
+        variant = variant,
+        size = ButtonSize.Primary,
+    )
 }

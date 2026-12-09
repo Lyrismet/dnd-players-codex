@@ -41,7 +41,6 @@ import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignTransfe
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignTransferTab
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.campaign_copy_phrases
-import incadent.shared.generated.resources.campaign_copy_tags
 import incadent.shared.generated.resources.campaign_create_button
 import incadent.shared.generated.resources.campaign_create_name_label
 import incadent.shared.generated.resources.campaign_create_name_placeholder
@@ -136,11 +135,6 @@ private fun CampaignWorldSection(
                 }
             }
             CampaignNote(stringResource(Res.string.campaign_world_same_hint))
-            CheckRow(
-                text = stringResource(Res.string.campaign_copy_tags),
-                checked = sheet.copyTags,
-                onClick = { onEvent(CampaignSheetEvent.CopyTagsToggled) },
-            )
             CheckRow(
                 text = stringResource(Res.string.campaign_copy_phrases),
                 checked = sheet.copyPhrases,

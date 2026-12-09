@@ -43,6 +43,8 @@
     <string name="mention_create_row_format">+ Criar “%1$s”…</string>
     <string name="mention_nickname_format">apelido “%1$s”</string>
     <string name="mention_quest_giver_format">de %1$s</string>
+    <!-- the word a note uses for the own character, linked to it like a name -->
+    <string name="mention_auto_self">eu</string>
     <string name="mention_create_overline">NOVA FICHA NO CÓDICE</string>
     <string name="mention_create_title">Quem ou o que é?</string>
     <string name="mention_create_name_label">NOME OU TÍTULO</string>
@@ -83,27 +85,6 @@
     <string name="codex_search_create_species">+ Criar espécie “%1$s”</string>
     <string name="codex_entry_heading_new_species">Nova espécie</string>
     <string name="deleted_mention_type_party">um personagem do grupo</string>
-    <string name="session_detail_tag_button_label_empty">+ Adicionar etiqueta</string>
-    <string name="session_detail_tag_button_label_has_tags">+ Etiqueta</string>
-    <string name="session_detail_tag_sheet_overline_format">SESSÃO %1$s · ETIQUETAS</string>
-    <string name="session_detail_tag_sheet_title">Etiquetas da sessão</string>
-    <string name="session_detail_tag_suggested_header">Sugeridas pelas notas</string>
-    <string name="session_detail_tag_add_all_button">Adicionar todas</string>
-    <string name="session_detail_tag_add_suggestion_button">+ Adicionar</string>
-    <string name="session_detail_tag_catalog_header">Todas as etiquetas</string>
-    <string name="session_detail_tag_custom_header">Etiqueta própria</string>
-    <string name="session_detail_tag_draft_placeholder">Ex.: Masmorra</string>
-    <string name="session_detail_tag_disclaimer">As sugestões nunca são aplicadas sozinhas — quem decide é você.</string>
-    <string name="session_tag_builtin_combat">Combate</string>
-    <string name="session_tag_builtin_plot">Trama</string>
-    <string name="session_tag_builtin_investigation">Investigação</string>
-    <string name="session_tag_builtin_intrigue">Intriga</string>
-    <string name="session_tag_builtin_trade">Comércio</string>
-    <string name="session_tag_builtin_travel">Viagem</string>
-    <string name="session_tag_builtin_rest">Descanso</string>
-    <string name="session_tag_reason_quest">Missão:</string>
-    <string name="session_tag_reason_quests">Missões:</string>
-    <string name="session_tag_reason_words">Palavras nas notas:</string>
 
     <string name="codex_overline">Base de conhecimento</string>
     <string name="codex_title">Códice</string>
@@ -349,9 +330,10 @@
     <string name="combat_prep_party_you">%1$s · você</string>
     <string name="combat_prep_party_sub_in">%1$s · no combate</string>
     <string name="combat_prep_party_sub_out">%1$s · %2$s</string>
+    <string name="combat_prep_party_initiative">%1$s · inic. %2$s</string>
     <string name="combat_prep_hp_value">%1$d/%2$d</string>
     <string name="combat_prep_hp_unknown">-</string>
-    <string name="combat_prep_hp_label">PV</string>
+    <string name="combat_prep_hp_label">HP</string>
     <string name="combat_prep_hp_temp">+%1$d temp.</string>
     <string name="combat_prep_ally_npc">NPC do códice</string>
     <string name="combat_prep_ally_species">espécie</string>
@@ -361,7 +343,7 @@
     <string name="combat_prep_enemy_temp">sem ficha no códice</string>
     <string name="combat_prep_group_range">%1$s · %2$s I-%3$s</string>
     <string name="combat_prep_found_species_type">espécie · %1$s</string>
-    <string name="combat_prep_found_hp">%1$s · PV %2$d</string>
+    <string name="combat_prep_found_hp">%1$s · HP %2$d</string>
     <string name="combat_prep_found_npc_enemy">do códice</string>
     <string name="combat_prep_found_npc_friend">NPC · amigo</string>
     <string name="combat_prep_found_npc_neutral">NPC · neutro</string>
@@ -384,7 +366,7 @@
     <string name="combat_prep_intro_add">+ Adicionar</string>
     <string name="combat_hp_overline">ANTES DO COMBATE</string>
     <string name="combat_hp_mode_hp">Pontos de vida</string>
-    <string name="combat_hp_mode_temp">PV temporários</string>
+    <string name="combat_hp_mode_temp">HP temporários</string>
     <string name="combat_hp_preview_unset">Não havia pontos de vida — o número vira o atual e o máximo</string>
     <string name="combat_hp_preview_now">Agora %1$d de %2$d</string>
     <string name="combat_hp_preview_over">Agora %1$d de %2$d · máximo %2$d</string>
@@ -543,7 +525,7 @@
     <string name="combat_calc_title_temp">Pontos de vida temporários</string>
     <string name="combat_calc_mode_damage">Dano</string>
     <string name="combat_calc_mode_heal">Curar</string>
-    <string name="combat_calc_mode_temp">PV temp.</string>
+    <string name="combat_calc_mode_temp">HP temp.</string>
     <string name="combat_calc_source_title">DE QUEM</string>
     <string name="combat_calc_source_environment">Ambiente</string>
     <string name="combat_calc_source_turn">%1$s · turno</string>
@@ -605,10 +587,10 @@
     <string name="calc_heal_to_max_toast_many">Pontos de vida no máximo, alvos: %1$d</string>
     <string name="calc_heal_to_max_toast_sub">%1$d → %2$d</string>
     <string name="calc_heal_to_max_toast_sub_temp">%1$d → %2$d · temporários +%3$d intactos</string>
-    <string name="combat_calc_apply_temp">Dar %1$d PV temp.</string>
+    <string name="combat_calc_apply_temp">Dar %1$d HP temp.</string>
     <string name="combat_calc_apply_targets">%1$s · %2$d alvos</string>
     <string name="combat_calc_preview_targets">Alvos: %1$s</string>
-    <string name="combat_calc_preview_hp">%1$s: %2$d → %3$d PV</string>
+    <string name="combat_calc_preview_hp">%1$s: %2$d → %3$d HP</string>
     <string name="combat_calc_preview_temp">%1$s: temp. %2$d → %3$d</string>
     <string name="combat_calc_preview_temp_same">%1$s: temp. %2$d → %3$d (não se somam)</string>
     <string name="combat_calc_preview_heal_guess">%1$s: cura %2$d</string>
@@ -673,7 +655,7 @@
     <string name="codex_party_presence_away">Ausente</string>
     <string name="codex_party_card_you">Seu personagem</string>
     <string name="codex_party_card_player_prefix">Jogador:</string>
-    <string name="codex_party_card_hp">PV</string>
+    <string name="codex_party_card_hp">HP</string>
     <string name="codex_entry_type_party">Grupo</string>
     <string name="codex_entry_heading_new_party">Membro do grupo</string>
     <string name="codex_entry_label_life">Estado</string>
@@ -687,7 +669,7 @@
     <string name="codex_entry_label_class">Classe</string>
     <string name="codex_entry_placeholder_party_class">Guerreiro, bardo…</string>
     <string name="codex_entry_label_level">Nível</string>
-    <string name="codex_entry_label_hp_max">PV máx.</string>
+    <string name="codex_entry_label_hp_max">HP máx.</string>
     <string name="codex_entry_label_presence">Elenco</string>
     <string name="codex_entry_placeholder_party_notes">História, traços…</string>
     <string name="entity_sheet_relation_label">Relação</string>
@@ -700,7 +682,7 @@
     <string name="entity_sheet_party_open_sheet">Abrir a ficha do personagem</string>
     <string name="entity_sheet_party_class_label">Classe</string>
     <string name="entity_sheet_party_level_label">Nível</string>
-    <string name="entity_sheet_party_hp_label">PV máx.</string>
+    <string name="entity_sheet_party_hp_label">HP máx.</string>
     <string name="quick_edit_label_name">Nome</string>
     <string name="quick_edit_label_description">Descrição</string>
     <string name="notes_editor_overline_format">%1$s · %2$s</string>
@@ -822,7 +804,6 @@
     <string name="campaign_world_new">Mundo novo, códice vazio</string>
     <string name="campaign_world_same">O mesmo mundo de outra campanha</string>
     <string name="campaign_world_same_hint">Depois você escolhe quais locais e NPCs copiar. O grupo não é copiado.</string>
-    <string name="campaign_copy_tags">Copiar etiquetas das sessões</string>
     <string name="campaign_copy_phrases">Copiar frases rápidas</string>
     <string name="campaign_create_button">Criar campanha</string>
     <string name="campaign_create_next">Próximo · escolher fichas</string>
@@ -930,7 +911,7 @@
     <string name="codex_species_empty_text">Goblins, lobos, esqueletos — tudo que vem em bando. Adicione uma espécie para marcá-la nas notas</string>
     <string name="codex_species_seen_prefix">Visto %1$s</string>
     <string name="codex_species_fights_format">em %1$d combates</string>
-    <string name="codex_species_row_hp_format">PV %1$s</string>
+    <string name="codex_species_row_hp_format">HP %1$s</string>
     <string name="codex_species_row_seen_format">em %1$s</string>
     <string name="codex_entry_label_name_species">Nome da espécie</string>
     <string name="codex_entry_placeholder_species_name">Por exemplo, goblin</string>
@@ -2053,7 +2034,7 @@
     <string name="me_spells_damage_type_restore">Recuperação</string>
     <string name="me_spells_damage_type_row">Linha %1$d</string>
     <string name="me_spells_damage_type_taken">na linha %1$d</string>
-    <string name="me_spells_damage_type_temp_short">PV temp.</string>
+    <string name="me_spells_damage_type_temp_short">HP temp.</string>
     <string name="me_spells_damage_type_title">Tipo de dano</string>
     <string name="me_spells_damage_type_empty">Esse tipo não existe</string>
     <string name="me_spells_effect_healing">Cura</string>

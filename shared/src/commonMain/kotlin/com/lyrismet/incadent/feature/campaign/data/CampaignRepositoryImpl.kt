@@ -199,7 +199,6 @@ class CampaignRepositoryImpl(
         speciesQueries.selectAll(source) { id, _, _, _, _, _, _, _, _, _, _ -> id }.executeAsList().forEach {
             copySpecies(it, targetId, speciesMap)
         }
-        if (transfer.copyTags) queries.copyTags(targetId, source)
         if (transfer.copyPhrases) queries.copyPhrases(targetId, source)
         return placeMap.size + copiedNpcs
     }

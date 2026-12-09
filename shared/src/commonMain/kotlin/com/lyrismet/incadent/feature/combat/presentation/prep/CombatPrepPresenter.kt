@@ -16,6 +16,7 @@ import com.lyrismet.incadent.core.preferences.SessionNumbering
 import com.lyrismet.incadent.core.toast.ToastMessage
 import com.lyrismet.incadent.core.toast.autoDismiss
 import com.lyrismet.incadent.core.undo.UndoController
+import com.lyrismet.incadent.feature.codex.domain.model.FifthEditionRules
 import com.lyrismet.incadent.feature.codex.domain.model.NpcLifeState
 import com.lyrismet.incadent.feature.codex.domain.model.NpcStatus
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
@@ -102,7 +103,11 @@ class CombatPrepPresenter(
         val scope = rememberGuardedScope { toast.value = ToastMessage(failedText) }
 
         val current = combat
-        val rows = prepRows(current, party)
+        val ownId = party.firstOrNull { it.isPlayerCharacter }?.id
+        val ownSheet by remember(ownId) {
+            ownId?.let(sheets::observeSheet) ?: flowOf(null)
+        }.collectAsState(initial = null)
+        val rows = prepRows(current, party, ownSheet?.let(FifthEditionRules::initiative))
         val searchDraft = search.value
         // the notes are parsed only while the search is open, and again only when a note or a record changes
         val mentioned =

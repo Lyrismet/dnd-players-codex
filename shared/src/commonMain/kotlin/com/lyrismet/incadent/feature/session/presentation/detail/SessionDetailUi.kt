@@ -102,7 +102,6 @@ fun SessionDetailUi(
             dismissLabel = stringResource(Res.string.combat_results_delete_keep),
         )
     }
-    state.tagSheet?.let { sheet -> SessionDetailTagsSheet(sheet, state.eventSink) }
     state.textSheet?.let { sheet ->
         SessionTextSheet(sheet, onEvent = { state.eventSink(SessionDetailEvent.Text(it)) })
     }
