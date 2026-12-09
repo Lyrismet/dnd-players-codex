@@ -70,7 +70,7 @@ data class FormChipQuickAdd(
     val placeholder: String,
     val helperText: String,
     val onOpen: () -> Unit,
-    val onDraftChanged: (String) -> Unit,
+    val onDraftChange: (String) -> Unit,
     val onSave: () -> Unit,
     val onCancel: () -> Unit,
 )
@@ -203,7 +203,7 @@ private fun QuickAddInput(
 ) {
     AppTextInput(
         value = quickAdd.draft,
-        onValueChange = quickAdd.onDraftChanged,
+        onValueChange = quickAdd.onDraftChange,
         modifier = modifier,
         placeholder = quickAdd.placeholder,
         style =

@@ -27,3 +27,26 @@ coroutines:
     # repositories use Dispatchers.Default directly and no test needs to swap it - turn this on together with
     # a DispatcherProvider if one ever does
     active: false
+
+Compose:
+  UnnecessaryLaunchedEffect:
+    # the code uses LaunchedEffect(key) for a one-shot action per key (navigate, share, focus, reset), the suggested
+    # SideEffect runs on every recomposition and would repeat the navigation or the share sheet
+    active: false
+  CompositionLocalAllowlist:
+    # app-wide context the root or a container provides (accent, overlay navigator, tab state, sheet hide), passing
+    # each through every screen would thread it through dozens of signatures - a new one still has to be added here
+    allowedCompositionLocals:
+      - LocalAnalyticsTracker
+      - LocalAppAccent
+      - LocalSheetHideThen
+      - LocalFloatingBarLift
+      - LocalQuickAddPanelBounds
+      - LocalHoldTooShort
+      - LocalReduceMotion
+      - LocalOverlayNavigator
+      - LocalTabSelected
+      - LocalTabSwitcher
+      - LocalEditorHoleTracker
+      - LocalMentionStyle
+      - LocalLocaleTag

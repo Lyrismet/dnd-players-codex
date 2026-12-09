@@ -13,11 +13,11 @@ import com.lyrismet.incadent.feature.mention.presentation.MentionField
 
 /** actions the sheet's interactive pieces dispatch - one bundle instead of one lambda param per feature */
 data class EntitySummarySheetActions(
-    val onEntityRefClicked: (EntityRef) -> Unit,
+    val onEntityRefClick: (EntityRef) -> Unit,
     val onNpcStatusSelected: (npcId: Long, status: NpcStatus) -> Unit,
     val onNpcLifeSelected: (npcId: Long, lifeState: NpcLifeState) -> Unit,
     val onQuestStatusSelected: (questId: Long, status: QuestStatus) -> Unit,
-    val onRelatedNoteClicked: (sessionNoteId: Long, entryId: Long) -> Unit,
+    val onRelatedNoteClick: (sessionNoteId: Long, entryId: Long) -> Unit,
     // null hides the delete button - only an editable codex card offers it
     val onDeleteClicked: ((EntityRef) -> Unit)? = null,
     // null hides the presence picker - only the codex manages party membership

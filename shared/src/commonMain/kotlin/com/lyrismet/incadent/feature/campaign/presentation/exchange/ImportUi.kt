@@ -68,7 +68,7 @@ fun ImportUi(
         onDismissRequest = { sink(ImportEvent.CloseRequested) },
         modifier = modifier,
         // the sheet stays up under the prompt instead of hiding first
-        onDismissBlocked = if (state.guardsClosing) ({ sink(ImportEvent.CloseRequested) }) else null,
+        onBlockedDismiss = if (state.guardsClosing) ({ sink(ImportEvent.CloseRequested) }) else null,
     ) {
         AppSheetColumn(spacing = 12.dp, scroll = true, header = {
             AppSheetHeader(

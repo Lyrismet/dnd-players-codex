@@ -109,7 +109,7 @@ internal fun SelectedTarget(
 private fun PartsLine(
     target: CalcTarget,
     emit: (CalcEvent) -> Unit,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     FlowRow(
         modifier = modifier,
@@ -142,7 +142,7 @@ private fun Sign(text: String) {
 @Composable
 private fun Plate(
     part: CalcPart,
-    onChosen: (DamageType, DamageState) -> Unit,
+    onChoose: (DamageType, DamageState) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
     val type = part.type
@@ -166,7 +166,7 @@ private fun Plate(
         if (open && type != null) {
             DefenseMenu(type, part.effect.toDamageState(), onDismiss = { open = false }) { state ->
                 open = false
-                onChosen(type, state)
+                onChoose(type, state)
             }
         }
     }
@@ -177,7 +177,7 @@ private fun DefenseMenu(
     type: DamageType,
     current: DamageState,
     onDismiss: () -> Unit,
-    onChosen: (DamageState) -> Unit,
+    onChoose: (DamageState) -> Unit,
 ) {
     val below = with(LocalDensity.current) { (PlateHeight + 4.dp).roundToPx() }
     Popup(
@@ -201,7 +201,7 @@ private fun DefenseMenu(
                             .clip(AppShapes.Small)
                             .background(if (selected) AppPalette.SurfaceElevated else Color.Transparent)
                             .padding(horizontal = 12.dp),
-                    onClick = { onChosen(state) },
+                    onClick = { onChoose(state) },
                     chevron = false,
                     minHeight = 42.dp,
                     leading = { DamageTypeShield(type, state, width = 20.dp) },

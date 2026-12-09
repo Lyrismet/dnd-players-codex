@@ -206,7 +206,7 @@ class SessionDraftControllerTest {
             val composer = controller()
             val cut = "ждали @[Громм|n:1 там"
 
-            composer.onDraftChanged(cut, TextRange(cut.length))
+            composer.onDraftChange(cut, TextRange(cut.length))
 
             assertEquals("ждали  там", composer.draft.value.text)
         }
@@ -218,7 +218,7 @@ class SessionDraftControllerTest {
             composer.draft.value = TextFieldValue("@", TextRange(1))
             composer.pickMention("@[Гоблин|s:7]")
 
-            composer.onDraftChanged("@[Гоблин|s:7] 4", TextRange(15))
+            composer.onDraftChange("@[Гоблин|s:7] 4", TextRange(15))
 
             assertEquals("@[Гоблин|s:7|4] ", composer.draft.value.text)
             assertEquals(TextRange(composer.draft.value.text.length - 1), composer.draft.value.selection)
@@ -231,7 +231,7 @@ class SessionDraftControllerTest {
             composer.draft.value = TextFieldValue("@", TextRange(1))
             composer.pickMention("@[Гоблин|s:7]")
 
-            composer.onDraftChanged("@[Гоблин|s:7] и", TextRange(15))
+            composer.onDraftChange("@[Гоблин|s:7] и", TextRange(15))
 
             assertEquals("@[Гоблин|s:7] и", composer.draft.value.text)
         }

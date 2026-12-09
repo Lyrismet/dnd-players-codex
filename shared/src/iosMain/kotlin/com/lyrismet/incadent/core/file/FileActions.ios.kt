@@ -34,14 +34,14 @@ private fun rememberPickerPresenter(): (UIDocumentPickerViewController, (NSURL) 
 }
 
 @Composable
-actual fun rememberFilePicker(onPicked: (FileOrigin) -> Unit): () -> Unit {
+actual fun rememberFilePicker(onPick: (FileOrigin) -> Unit): () -> Unit {
     val present = rememberPickerPresenter()
     // a copy is made into the app, so the file stays readable after the picker closes
     return {
         present(
             UIDocumentPickerViewController(forOpeningContentTypes = listOf(UTTypeJSON, UTTypeData), asCopy = true),
         ) {
-            onPicked(UrlFileOrigin(it))
+            onPick(UrlFileOrigin(it))
         }
     }
 }
@@ -63,7 +63,7 @@ actual fun rememberFileSharing(): (String) -> Unit {
 @Composable
 actual fun rememberFileSaver(
     onFolder: (SaveFolder) -> Unit,
-    onSaved: (Boolean) -> Unit,
+    onSave: (Boolean) -> Unit,
 ): FileSaver {
     val present = rememberPickerPresenter()
     return FileSaver(
@@ -77,7 +77,7 @@ actual fun rememberFileSaver(
         save = { source, target, folder ->
             val dir = pickedFolder?.takeIf { folder != null && it.absoluteString == folder.key }
             if (dir != null) {
-                onSaved(copyIntoFolder(source, target, dir))
+                onSave(copyIntoFolder(source, target, dir))
             } else {
                 // no folder chosen, the system export dialog asks for the place and keeps the typed name
                 if (copyExport(source, target)) {
@@ -88,10 +88,10 @@ actual fun rememberFileSaver(
                         ),
                     ) {
                         removeExportCopy(source, target)
-                        onSaved(true)
+                        onSave(true)
                     }
                 } else {
-                    onSaved(false)
+                    onSave(false)
                 }
             }
         },

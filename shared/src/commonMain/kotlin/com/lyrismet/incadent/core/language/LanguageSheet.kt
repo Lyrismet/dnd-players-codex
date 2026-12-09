@@ -68,7 +68,7 @@ internal val GlobeIcon: ImageVector =
 @Composable
 internal fun LanguageSheet(
     selected: AppLanguage,
-    onSelected: (AppLanguage) -> Unit,
+    onSelect: (AppLanguage) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
@@ -99,7 +99,7 @@ internal fun LanguageSheet(
                     color = AppPalette.TextTertiary,
                 )
             } else {
-                LanguageList(rows, selected, onSelected)
+                LanguageList(rows, selected, onSelect)
             }
             Text(
                 stringResource(Res.string.settings_language_footnote),
@@ -124,7 +124,7 @@ private class LanguageOption(
 private fun LanguageList(
     rows: List<LanguageOption>,
     selected: AppLanguage,
-    onSelected: (AppLanguage) -> Unit,
+    onSelect: (AppLanguage) -> Unit,
 ) {
     Column(
         modifier =
@@ -135,7 +135,7 @@ private fun LanguageList(
     ) {
         rows.forEachIndexed { index, row ->
             if (index > 0) AppDivider(color = AppPalette.SurfacePopover)
-            LanguageOptionRow(row, row.language == selected) { onSelected(row.language) }
+            LanguageOptionRow(row, row.language == selected) { onSelect(row.language) }
         }
     }
 }

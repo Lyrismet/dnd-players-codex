@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -59,7 +60,7 @@ internal fun StepClass(
 }
 
 @Composable
-internal fun StepAbilities(
+internal fun ColumnScope.StepAbilities(
     draft: FillDraft,
     send: (OverlayEvent) -> Unit,
 ) {
@@ -105,7 +106,7 @@ internal fun StepAbilities(
 }
 
 @Composable
-internal fun StepSkills(
+internal fun ColumnScope.StepSkills(
     draft: FillDraft,
     send: (OverlayEvent) -> Unit,
 ) {
@@ -205,7 +206,7 @@ private fun SkillChoices(
 }
 
 @Composable
-internal fun StepNumbers(
+internal fun ColumnScope.StepNumbers(
     draft: FillDraft,
     send: (OverlayEvent) -> Unit,
 ) {

@@ -1,5 +1,6 @@
 package com.lyrismet.incadent.feature.codex.presentation
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -8,7 +9,7 @@ import com.lyrismet.incadent.feature.codex.presentation.item.PartyListMode
 
 // what narrows the active tab - the named or species switch of the npc tab, the group chips of the tabs that group
 @Composable
-internal fun CodexListChoices(state: CodexState) {
+internal fun ColumnScope.CodexListChoices(state: CodexState) {
     if (state.activeTab == CodexTab.NPC) {
         CodexNpcModeSwitch(state, modifier = Modifier.padding(start = 20.dp, top = 10.dp, end = 20.dp))
     }
@@ -36,7 +37,7 @@ private fun CodexGroupRow(
     CodexFilterChipRow(
         items = state.groupOptions,
         selected = state.groupBy,
-        onSelected = { state.eventSink(CodexEvent.GroupBySelected(it)) },
+        onSelect = { state.eventSink(CodexEvent.GroupBySelected(it)) },
         modifier = modifier,
     )
 }

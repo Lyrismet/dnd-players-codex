@@ -13,10 +13,10 @@ private const val LANG_KEY = "AppleLanguages"
 @OptIn(InternalComposeUiApi::class)
 actual object LocalAppLocale {
     private val default = NSLocale.preferredLanguages.first() as String
-    private val localAppLocale = staticCompositionLocalOf { default }
+    private val LocalLocaleTag = staticCompositionLocalOf { default }
 
     actual val current: String
-        @Composable get() = localAppLocale.current
+        @Composable get() = LocalLocaleTag.current
 
     @Composable
     actual infix fun provides(value: String?): ProvidedValue<*> {
@@ -26,6 +26,6 @@ actual object LocalAppLocale {
         } else {
             NSUserDefaults.standardUserDefaults.setObject(arrayListOf(new), LANG_KEY)
         }
-        return localAppLocale.provides(new)
+        return LocalLocaleTag.provides(new)
     }
 }

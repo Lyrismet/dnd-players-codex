@@ -79,7 +79,8 @@ internal fun MeAbilityChips(
                                 bonus = bonuses[ability],
                                 active = ability == active,
                                 modifier = Modifier.weight(1f),
-                            ) { onJump(ability) }
+                                onClick = { onJump(ability) },
+                            )
                         }
                     }
                 }
@@ -117,8 +118,8 @@ private fun AbilityChip(
     ability: Ability,
     bonus: Int?,
     active: Boolean,
-    modifier: Modifier,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier =

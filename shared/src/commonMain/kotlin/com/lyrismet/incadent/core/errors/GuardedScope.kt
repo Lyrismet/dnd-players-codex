@@ -2,7 +2,7 @@ package com.lyrismet.incadent.core.errors
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -34,16 +34,19 @@ fun rememberGuardedScope(onFailure: (Throwable) -> Unit = {}): CoroutineScope {
 /** shows the localized "could not save" text, or the one [known] gives for a failure it recognises, then clears it */
 @Composable
 fun ReportFailures(
-    failure: MutableState<Throwable?>,
+    failure: Throwable?,
+    onReport: () -> Unit,
     known: (Throwable) -> String? = { null },
     show: (String) -> Unit,
 ) {
     val text = stringResource(Res.string.error_action_failed)
-    LaunchedEffect(failure.value) {
-        val current = failure.value
-        if (current != null) {
-            show(known(current) ?: text)
-            failure.value = null
+    val currentKnown by rememberUpdatedState(known)
+    val currentShow by rememberUpdatedState(show)
+    val currentOnReport by rememberUpdatedState(onReport)
+    LaunchedEffect(failure) {
+        if (failure != null) {
+            currentShow(currentKnown(failure) ?: text)
+            currentOnReport()
         }
     }
 }

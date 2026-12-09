@@ -92,7 +92,7 @@ fun CodexUi(
                     AppSegmentedTabs(
                         tabs = tabItems,
                         selected = state.activeTab,
-                        onSelected = { state.eventSink(CodexEvent.TabSelected(it)) },
+                        onSelect = { state.eventSink(CodexEvent.TabSelected(it)) },
                         modifier = Modifier.padding(start = 20.dp, top = 12.dp, end = 20.dp),
                         labelStyle = MaterialTheme.typography.labelLarge.copy(fontSize = AppFontSize.Small),
                         itemHeight = 36.dp,
@@ -126,7 +126,7 @@ private fun CodexActiveSheet(state: CodexState) {
     state.playerPick?.let { pick ->
         PlayerCharacterPickSheet(
             state = pick,
-            onPicked = { state.eventSink(CodexEvent.PlayerPicked(it)) },
+            onPick = { state.eventSink(CodexEvent.PlayerPicked(it)) },
             onDismiss = { state.eventSink(CodexEvent.PlayerPickDismissed) },
         )
     }
@@ -135,11 +135,11 @@ private fun CodexActiveSheet(state: CodexState) {
             CodexEntryFormSheet(sheet.form, state.toast?.text) { state.eventSink(CodexEvent.EntryForm(it)) }
         is CodexSheet.EntityView -> CodexEntitySheet(state, sheet.entity)
         CodexSheet.EntityLoading ->
-            EntityLoadingSheet {
+            EntityLoadingSheet(onDismiss = {
                 state.eventSink(
                     CodexEvent.EntitySheet(EntitySheetEvent.Dismissed),
                 )
-            }
+            })
         null -> Unit
     }
 }

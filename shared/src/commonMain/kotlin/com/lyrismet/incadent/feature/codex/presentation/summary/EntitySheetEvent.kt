@@ -176,7 +176,7 @@ fun EntitySheetInteractions.onEvent(
         is EntitySheetEvent.ItemQuantityStepped,
         is EntitySheetEvent.GearHeld,
         -> Unit
-        is EntitySheetEvent.RelatedNoteClicked -> onRelatedNoteClicked(event.sessionNoteId, event.entryId)
+        is EntitySheetEvent.RelatedNoteClicked -> onRelatedNoteClick(event.sessionNoteId, event.entryId)
         is EntitySheetEvent.LinkOfferApplied -> links?.apply(scope, event.offer)
         is EntitySheetEvent.LinkOfferDismissed -> links?.dismiss(scope, event.offer)
         EntitySheetEvent.Dismissed -> onDismissed()
@@ -203,11 +203,11 @@ fun entitySheetActions(
     send: (EntitySheetEvent) -> Unit,
 ): EntitySummarySheetActions =
     EntitySummarySheetActions(
-        onEntityRefClicked = { send(EntitySheetEvent.EntityClicked(it)) },
+        onEntityRefClick = { send(EntitySheetEvent.EntityClicked(it)) },
         onNpcStatusSelected = { id, status -> send(EntitySheetEvent.NpcStatusSelected(id, status)) },
         onNpcLifeSelected = { id, life -> send(EntitySheetEvent.NpcLifeSelected(id, life)) },
         onQuestStatusSelected = { id, status -> send(EntitySheetEvent.QuestStatusSelected(id, status)) },
-        onRelatedNoteClicked = { id, entryId -> send(EntitySheetEvent.RelatedNoteClicked(id, entryId)) },
+        onRelatedNoteClick = { id, entryId -> send(EntitySheetEvent.RelatedNoteClicked(id, entryId)) },
         onDeleteClicked = onDeleteClicked,
         onPartyPresenceSelected =
             if (partyPresence) {

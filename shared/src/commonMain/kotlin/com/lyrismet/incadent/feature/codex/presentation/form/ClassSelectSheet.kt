@@ -63,7 +63,7 @@ private const val GRID_COLUMNS = 3
 @Composable
 fun ClassSelectSheet(
     select: ClassSelectState,
-    onChosen: (characterClass: String, subclass: String) -> Unit,
+    onChoose: (characterClass: String, subclass: String) -> Unit,
     onDismiss: () -> Unit,
     // set with a [ClassSelectState.level], the chosen class comes back with its level
     onChosenWithLevel: (characterClass: String, subclass: String, level: Int) -> Unit = { _, _, _ -> },
@@ -97,7 +97,7 @@ fun ClassSelectSheet(
                 onClick = {
                     val name = picked.trim()
                     val sub = if (picked.isBlank()) "" else subclass.trim()
-                    if (select.level == null) onChosen(name, sub) else onChosenWithLevel(name, sub, level)
+                    if (select.level == null) onChoose(name, sub) else onChosenWithLevel(name, sub, level)
                 },
             )
             if (select.level?.canRemove == true) {
@@ -112,7 +112,7 @@ fun ClassSelectSheet(
 private fun ColumnScope.ClassPicker(
     picked: String,
     taken: List<String>,
-    onPicked: (String) -> Unit,
+    onPick: (String) -> Unit,
 ) {
     val russian = currentAppLanguage() == AppLanguage.RUSSIAN
     var query by remember { mutableStateOf("") }
@@ -133,7 +133,7 @@ private fun ColumnScope.ClassPicker(
         modifier = Modifier.fillMaxWidth(),
         height = 46.dp,
     )
-    if (picked.isNotBlank() && !isSrdClass(picked)) PickedOwnClass(picked) { onPicked("") }
+    if (picked.isNotBlank() && !isSrdClass(picked)) PickedOwnClass(picked) { onPick("") }
     if (matches.isEmpty()) {
         Text(
             stringResource(Res.string.class_sheet_not_in_srd),
@@ -149,7 +149,7 @@ private fun ColumnScope.ClassPicker(
                 SelectablePill(
                     text = srd.name(russian),
                     selected = selected,
-                    onClick = { onPicked(if (selected) "" else srd.name(russian)) },
+                    onClick = { onPick(if (selected) "" else srd.name(russian)) },
                     modifier = Modifier.weight(1f),
                     selectedFill = PillFill.GoldTint,
                 )
@@ -159,14 +159,14 @@ private fun ColumnScope.ClassPicker(
     }
     if (offersOwn) {
         ClassTextRow(stringResource(Res.string.class_sheet_custom, ownName), AppPalette.Gold) {
-            onPicked(ownName)
+            onPick(ownName)
             query = ""
         }
     }
     ClassTextRow(
         stringResource(Res.string.class_sheet_no_class),
         if (picked.isBlank()) AppPalette.GoldBright else AppPalette.TextMuted,
-    ) { onPicked("") }
+    ) { onPick("") }
 }
 
 // the level of a class, it stops at what the other classes leave of the top level
@@ -174,13 +174,13 @@ private fun ColumnScope.ClassPicker(
 private fun LevelStep(
     level: Int,
     max: Int,
-    onChanged: (Int) -> Unit,
+    onChange: (Int) -> Unit,
 ) {
     FormFieldLabel(stringResource(Res.string.class_sheet_level_label).uppercase())
     AppStepper(
         count = level,
-        onDecrease = { onChanged((level - 1).coerceAtLeast(1)) },
-        onIncrease = { onChanged((level + 1).coerceAtMost(max)) },
+        onDecrease = { onChange((level - 1).coerceAtLeast(1)) },
+        onIncrease = { onChange((level + 1).coerceAtMost(max)) },
         decreaseDescription = stringResource(Res.string.class_sheet_level_less),
         increaseDescription = stringResource(Res.string.class_sheet_level_more),
         canIncrease = level < max,
@@ -192,17 +192,17 @@ private fun LevelStep(
 
 // the subclass is typed in, the one the SRD describes for the class is offered as an example and a one-press fill
 @Composable
-private fun SubclassField(
+private fun ColumnScope.SubclassField(
     characterClass: String,
     subclass: String,
-    onChanged: (String) -> Unit,
+    onChange: (String) -> Unit,
 ) {
     val russian = currentAppLanguage() == AppLanguage.RUSSIAN
     val srd = srdClassNamed(characterClass)?.subclassNames(russian).orEmpty()
     FormFieldLabel(stringResource(Res.string.class_sheet_subclass_label).uppercase())
     AppTextInput(
         value = subclass,
-        onValueChange = onChanged,
+        onValueChange = onChange,
         modifier = Modifier.fillMaxWidth(),
         placeholder =
             srd.firstOrNull()?.let { stringResource(Res.string.class_sheet_subclass_example, it) }
@@ -210,7 +210,7 @@ private fun SubclassField(
     )
     if (srd.isNotEmpty() && subclass.isBlank()) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            srd.forEach { name -> SelectablePill(text = name, selected = false, onClick = { onChanged(name) }) }
+            srd.forEach { name -> SelectablePill(text = name, selected = false, onClick = { onChange(name) }) }
             Text(
                 stringResource(Res.string.class_sheet_srd_source),
                 color = AppPalette.TextTertiary,

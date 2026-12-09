@@ -110,9 +110,9 @@ private fun SessionDetailHeaderContent(
                 title = header.title,
                 maxLines = if (compact) 1 else TITLE_MAX_LINES,
                 isEditing = header.isTitleEditing,
-                onEditStarted = { eventSink(SessionDetailEvent.TitleEditStarted) },
-                onEditFinished = { eventSink(SessionDetailEvent.TitleEditFinished) },
-                onTitleChanged = { eventSink(SessionDetailEvent.TitleChanged(it)) },
+                onEditStart = { eventSink(SessionDetailEvent.TitleEditStarted) },
+                onEditFinish = { eventSink(SessionDetailEvent.TitleEditFinished) },
+                onTitleChange = { eventSink(SessionDetailEvent.TitleChanged(it)) },
                 modifier = Modifier.padding(top = 2.dp),
             )
             if (!compact) {
@@ -192,17 +192,17 @@ private fun SessionTitle(
     title: String,
     maxLines: Int,
     isEditing: Boolean,
-    onEditStarted: () -> Unit,
-    onEditFinished: () -> Unit,
-    onTitleChanged: (String) -> Unit,
+    onEditStart: () -> Unit,
+    onEditFinish: () -> Unit,
+    onTitleChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val titleStyle = MaterialTheme.typography.headlineLarge.copy(color = AppPalette.TextHeading)
     if (isEditing) {
-        SessionTitleEditor(title, titleStyle, onTitleChanged, onDone = onEditFinished, modifier = modifier)
+        SessionTitleEditor(title, titleStyle, onTitleChange, onDone = onEditFinish, modifier = modifier)
     } else {
         Row(
-            modifier = modifier.fillMaxWidth().clickable(onClick = onEditStarted),
+            modifier = modifier.fillMaxWidth().clickable(onClick = onEditStart),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.Top,
         ) {
@@ -235,7 +235,7 @@ private fun SessionTitle(
 private fun SessionTitleEditor(
     title: String,
     titleStyle: TextStyle,
-    onTitleChanged: (String) -> Unit,
+    onTitleChange: (String) -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -251,7 +251,7 @@ private fun SessionTitleEditor(
             value = field,
             onValueChange = {
                 field = it
-                onTitleChanged(it.text)
+                onTitleChange(it.text)
             },
             style =
                 AppTextInputStyle(

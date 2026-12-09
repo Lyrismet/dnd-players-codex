@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.me.presentation.spells
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -128,7 +129,7 @@ private fun ModeTabs(
                 SegmentedTab(GrowthMode.STEPS, stringResource(Res.string.me_spells_growth_mode_steps)),
             ),
         selected = rule.mode,
-        onSelected = { onChange(rule.copy(mode = it)) },
+        onSelect = { onChange(rule.copy(mode = it)) },
         modifier = Modifier.fillMaxWidth(),
         containerBackground = AppPalette.Surface,
     )
@@ -174,7 +175,7 @@ private fun Stepper(
 
 /** what a rule adds on each circle - dice for a dice rule, a number for the others */
 @Composable
-private fun AmountField(
+private fun ColumnScope.AmountField(
     rule: GrowthRule,
     spell: CharacterSpell,
     onAdd: (String) -> Unit,

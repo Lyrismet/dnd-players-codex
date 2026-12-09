@@ -31,6 +31,8 @@ fun versionCodeOf(versionName: String): Int {
 
 dependencies {
     implementation(project(":shared"))
+    // the shared detekt.yml configures the Compose rules, so every module that reads it needs the plugin
+    detektPlugins(libs.compose.rules.detekt)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.splashscreen)

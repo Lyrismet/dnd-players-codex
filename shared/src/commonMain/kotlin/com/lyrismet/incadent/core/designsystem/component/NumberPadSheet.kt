@@ -119,9 +119,10 @@ fun NumberPadSecondaryButton(
 fun NumberPadActions(
     secondary: NumberPadAction,
     note: String?,
+    modifier: Modifier = Modifier,
     apply: @Composable (Modifier) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             NumberPadSecondaryButton(secondary, Modifier.weight(1f))
             apply(Modifier.weight(1f))

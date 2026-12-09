@@ -25,9 +25,9 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun SpeciesSelectSheet(
     select: SpeciesSelectState,
-    onChosen: (List<Long>) -> Unit,
-    onSrdChosen: (SrdSuggestion) -> Unit,
-    onCreated: (String) -> Unit,
+    onChoose: (List<Long>) -> Unit,
+    onSrdChoose: (SrdSuggestion) -> Unit,
+    onCreate: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val texts =
@@ -48,10 +48,10 @@ internal fun SpeciesSelectSheet(
             multi = false,
             onConfirm = { ids ->
                 val srd = ids.firstNotNullOfOrNull { select.srd[it] }
-                if (srd != null) onSrdChosen(srd) else onChosen(ids.toList())
+                if (srd != null) onSrdChoose(srd) else onChoose(ids.toList())
             },
             leadingIcon = EntityKind.SPECIES.icon(),
-            onCreate = { name, _ -> onCreated(name) },
+            onCreate = { name, _ -> onCreate(name) },
         )
     }
 }

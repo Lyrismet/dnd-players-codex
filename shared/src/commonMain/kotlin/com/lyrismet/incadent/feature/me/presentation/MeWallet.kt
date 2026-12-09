@@ -201,7 +201,7 @@ private fun WalletModes(
                     SegmentedTab(WalletMode.SPEND, stringResource(Res.string.me_wallet_mode_minus)),
                 ),
             selected = pad.mode,
-            onSelected = { onEvent(WalletEvent.ModeChanged(it)) },
+            onSelect = { onEvent(WalletEvent.ModeChanged(it)) },
             modifier = Modifier.fillMaxWidth(),
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

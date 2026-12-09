@@ -135,7 +135,7 @@ internal fun CodexPlaceSectionHeader(
 internal fun <T> CodexFilterChipRow(
     items: List<CodexFilterOption<T>>,
     selected: T?,
-    onSelected: (T) -> Unit,
+    onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -146,7 +146,7 @@ internal fun <T> CodexFilterChipRow(
             SelectablePill(
                 text = option.label,
                 selected = option.value == selected,
-                onClick = { onSelected(option.value) },
+                onClick = { onSelect(option.value) },
                 size = PillSize.Small,
                 background = AppPalette.Surface,
                 unselectedContent = AppPalette.TextDescription,

@@ -24,7 +24,7 @@ fun AppPhotoSlot(
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     var viewerOpen by remember { mutableStateOf(false) }
-    val launcher = rememberImagePickerLauncher(onPicked = { actions?.onPicked?.invoke(it) })
+    val launcher = rememberImagePickerLauncher(onPick = { actions?.onPick?.invoke(it) })
     val onClick: (() -> Unit)? =
         when {
             photo != null && viewerOnTap -> {

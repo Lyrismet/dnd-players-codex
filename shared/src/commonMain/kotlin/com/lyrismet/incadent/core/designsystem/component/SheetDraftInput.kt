@@ -19,7 +19,7 @@ import com.lyrismet.incadent.core.designsystem.SentenceKeyboardOptions
 fun SheetDraftInput(
     draft: String,
     placeholder: String,
-    onDraftChanged: (String) -> Unit,
+    onDraftChange: (String) -> Unit,
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
     maxLength: Int = TextLimits.PHRASE,
@@ -27,7 +27,7 @@ fun SheetDraftInput(
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         AppTextInput(
             value = draft,
-            onValueChange = onDraftChanged,
+            onValueChange = onDraftChange,
             modifier = Modifier.weight(1f),
             placeholder = placeholder,
             style = AppTextInputStyle(height = 48.dp),

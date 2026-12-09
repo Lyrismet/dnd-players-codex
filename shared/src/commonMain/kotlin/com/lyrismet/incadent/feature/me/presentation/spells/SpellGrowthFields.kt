@@ -149,7 +149,7 @@ private fun CantripBody(
                 SegmentedTab(CantripGrowth.PROJECTILES, stringResource(Res.string.me_spells_growth_projectiles)),
             ),
         selected = spell.growth.cantrip,
-        onSelected = { change(spell.copy(growth = spell.growth.copy(cantrip = it))) },
+        onSelect = { change(spell.copy(growth = spell.growth.copy(cantrip = it))) },
         modifier = Modifier.fillMaxWidth(),
     )
     GrowthPreview(spell, characterLevel, maxCircle = 0)

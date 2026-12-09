@@ -39,7 +39,7 @@ internal fun quickAddFor(
         placeholder = placeholder,
         helperText = stringResource(Res.string.codex_entry_quick_add_helper),
         onOpen = { eventSink(CodexEntryFormEvent.EntryQuickAddOpened(field)) },
-        onDraftChanged = { eventSink(CodexEntryFormEvent.EntryQuickAddDraftChanged(it)) },
+        onDraftChange = { eventSink(CodexEntryFormEvent.EntryQuickAddDraftChanged(it)) },
         onSave = { eventSink(CodexEntryFormEvent.EntryQuickAddSaveClicked) },
         onCancel = { eventSink(CodexEntryFormEvent.EntryQuickAddCancelled) },
     )

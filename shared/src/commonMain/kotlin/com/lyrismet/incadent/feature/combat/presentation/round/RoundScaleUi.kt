@@ -111,7 +111,7 @@ internal fun TypedBlock(
 @Composable
 private fun ScaleSlider(
     scale: PanelScale,
-    onPicked: (Int) -> Unit,
+    onPick: (Int) -> Unit,
 ) {
     var drag by remember { mutableStateOf<Float?>(null) }
     // a new place from the data lets go of the finger place, the gesture handlers keep one state for good
@@ -122,7 +122,7 @@ private fun ScaleSlider(
     val tone = zoneColor(place ?: 0f)
     val current = rememberUpdatedState(drag)
     val placeAt = { x: Float -> ((x - inset) / (width - 2 * inset).coerceAtLeast(1f)).coerceIn(0f, 1f) }
-    val commit = { current.value?.let { onPicked((it * PERMILLE).roundToInt()) } }
+    val commit = { current.value?.let { onPick((it * PERMILLE).roundToInt()) } }
     Box(
         modifier =
             Modifier

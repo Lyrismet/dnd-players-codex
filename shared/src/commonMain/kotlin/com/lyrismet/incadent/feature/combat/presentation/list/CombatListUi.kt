@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -258,7 +259,7 @@ private fun CombatFooterBar(
 
 /** the abandoned preparation: what is picked so far, a reset and the way back in */
 @Composable
-private fun PreparedFooter(
+private fun ColumnScope.PreparedFooter(
     summary: String,
     onEvent: (CombatListEvent) -> Unit,
 ) {

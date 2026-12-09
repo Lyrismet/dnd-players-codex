@@ -48,6 +48,7 @@ private enum class SplashPhase { VISIBLE, FADING, GONE }
 @Composable
 fun App(
     graph: AppGraph,
+    modifier: Modifier = Modifier,
     onExit: () -> Unit = {},
 ) {
     val language by graph.languageRepository.observeLanguage().collectAsState(initial = AppLanguage.RUSSIAN)
@@ -88,7 +89,7 @@ fun App(
                     LocalAnalyticsTracker provides graph.analytics,
                 ) {
                     AppTheme(accent) {
-                        Box(modifier = Modifier.fillMaxSize()) {
+                        Box(modifier = modifier.fillMaxSize()) {
                             when {
                                 currentCampaignId != null ->
                                     AppTabHost(

@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -20,6 +21,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -153,7 +157,7 @@ private fun VerticalLine() {
 
 // the three letters, a lit one is on the spell and the material is written under them
 @Composable
-private fun Components(spell: CharacterSpell) {
+private fun ColumnScope.Components(spell: CharacterSpell) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Letter(stringResource(Res.string.me_spells_component_v), spell.verbal)
         Letter(stringResource(Res.string.me_spells_component_s), spell.somatic)
@@ -225,10 +229,13 @@ internal fun Held(
     frame: HoldFrame,
     content: @Composable () -> Unit,
 ) {
+    // one movable copy, so turning editing on or off keeps what the content remembers
+    val current by rememberUpdatedState(content)
+    val shown = remember { movableContentOf { current() } }
     if (onHold == null) {
-        Box(Modifier.padding(horizontal = frame.paddingHorizontal, vertical = frame.paddingVertical)) { content() }
+        Box(Modifier.padding(horizontal = frame.paddingHorizontal, vertical = frame.paddingVertical)) { shown() }
     } else {
-        HoldToEditField({ onHold(block) }, frame) { content() }
+        HoldToEditField({ onHold(block) }, frame) { shown() }
     }
 }
 

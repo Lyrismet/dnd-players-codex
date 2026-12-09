@@ -66,7 +66,7 @@ internal fun MeNameRow(
                         null
                     } else {
                         PhotoSlotActions(
-                            onPicked = { onEvent(MeEvent.Portrait(PortraitEvent.Picked(it))) },
+                            onPick = { onEvent(MeEvent.Portrait(PortraitEvent.Picked(it))) },
                             onCrop = { onEvent(MeEvent.Portrait(PortraitEvent.RecropRequested)) },
                             onDelete = { onEvent(MeEvent.Portrait(PortraitEvent.Removed)) },
                         )

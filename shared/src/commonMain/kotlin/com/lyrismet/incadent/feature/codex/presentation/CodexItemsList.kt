@@ -51,7 +51,7 @@ internal fun CodexPartyModeSwitch(
                 ),
             ),
         selected = state.partyMode,
-        onSelected = { state.eventSink(CodexEvent.PartyModeSelected(it)) },
+        onSelect = { state.eventSink(CodexEvent.PartyModeSelected(it)) },
         modifier = modifier,
         itemHeight = 34.dp,
     )

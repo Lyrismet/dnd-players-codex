@@ -52,7 +52,7 @@ data class MentionCreateSheetState(
 
 /** what the create sheet reports - the host decides what a name change or a confirm does */
 internal class MentionCreateActions(
-    val onNameChanged: (String) -> Unit,
+    val onNameChange: (String) -> Unit,
     val onTypeChanged: (EntityKind) -> Unit,
     val onConfirm: () -> Unit,
     val onDismiss: () -> Unit,

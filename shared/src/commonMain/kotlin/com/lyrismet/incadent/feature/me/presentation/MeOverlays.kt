@@ -202,7 +202,7 @@ private fun SkillSheet(
                     SegmentedTab(Proficiency.EXPERTISE, stringResource(Res.string.me_proficiency_expertise)),
                 ),
             selected = edit.proficiency,
-            onSelected = { send(OverlayEvent.ProficiencyChosen(it)) },
+            onSelect = { send(OverlayEvent.ProficiencyChosen(it)) },
             modifier = Modifier.fillMaxWidth(),
             itemHeight = 42.dp,
         )
@@ -322,7 +322,7 @@ internal fun NumberRow(
 private fun CalcCard(
     label: String,
     value: String,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier =

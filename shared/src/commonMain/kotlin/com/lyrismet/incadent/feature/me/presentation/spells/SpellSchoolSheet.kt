@@ -71,7 +71,13 @@ internal fun SchoolSheet(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         line.forEach { school ->
                             val name = stringResource(school.name)
-                            SchoolTile(school, name, name == chosen, Modifier.weight(1f)) { onPick(name) }
+                            SchoolTile(
+                                school,
+                                name,
+                                name == chosen,
+                                modifier = Modifier.weight(1f),
+                                onClick = { onPick(name) },
+                            )
                         }
                     }
                 }
@@ -85,8 +91,8 @@ private fun SchoolTile(
     school: School,
     name: String,
     on: Boolean,
-    modifier: Modifier,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier

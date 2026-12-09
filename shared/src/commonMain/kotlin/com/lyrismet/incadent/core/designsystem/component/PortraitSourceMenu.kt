@@ -26,9 +26,10 @@ fun PortraitSourceMenu(
     onCamera: () -> Unit,
     onGallery: () -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     if (!expanded) return
-    AppDialog(onDismissRequest = onDismiss) {
+    AppDialog(onDismissRequest = onDismiss, modifier = modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             PortraitSourceOption(stringResource(Res.string.codex_entry_portrait_source_camera), onCamera)
             PortraitSourceOption(stringResource(Res.string.codex_entry_portrait_source_gallery), onGallery)

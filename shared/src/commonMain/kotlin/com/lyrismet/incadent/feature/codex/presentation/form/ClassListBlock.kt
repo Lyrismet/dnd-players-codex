@@ -100,7 +100,7 @@ private fun ClassEntrySheet(
                         showLevel = withLevels,
                     ),
             ),
-        onChosen = { _, _ -> },
+        onChoose = { _, _ -> },
         onChosenWithLevel = { characterClass, subclass, level ->
             val entry = PartyClass(characterClass, subclass, level)
             onChange(

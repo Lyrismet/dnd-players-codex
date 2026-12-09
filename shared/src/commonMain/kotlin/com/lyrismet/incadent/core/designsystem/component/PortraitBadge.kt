@@ -28,9 +28,9 @@ fun PortraitBadge(
     portrait: Photo?,
     color: StatusColor,
     size: Dp,
+    modifier: Modifier = Modifier,
     shape: Shape = CircleShape,
     monochrome: Boolean = false,
-    modifier: Modifier = Modifier,
     emblem: @Composable () -> Unit,
 ) {
     IconBadge(modifier = modifier, size = size, shape = shape, border = color.border, borderWidth = 1.5.dp) {

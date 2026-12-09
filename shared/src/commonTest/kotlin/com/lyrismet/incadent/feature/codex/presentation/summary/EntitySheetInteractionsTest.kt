@@ -82,7 +82,7 @@ class EntitySheetInteractionsTest {
         runTest {
             val npcs = FakeNpcRepository(npc(id = 1, status = NpcStatus.NEUTRAL))
             val changes = mutableListOf<EntityChange>()
-            val interactions = interactions(npcs = npcs, onChanged = { changes += it })
+            val interactions = interactions(npcs = npcs, onChange = { changes += it })
 
             interactions.onNpcStatusSelected(this, npcId = 1, status = NpcStatus.FRIEND)
             advanceUntilIdle()
@@ -97,7 +97,7 @@ class EntitySheetInteractionsTest {
         runTest {
             val npcs = FakeNpcRepository(npc(id = 1, status = NpcStatus.NEUTRAL))
             val changes = mutableListOf<EntityChange>()
-            val interactions = interactions(npcs = npcs, onChanged = { changes += it })
+            val interactions = interactions(npcs = npcs, onChange = { changes += it })
 
             interactions.onQuickEdit(this, EntityRef.Npc(1), QuickEditField.NAME, QuickEditValue.Text("Ворон"))
             advanceUntilIdle()
@@ -113,7 +113,7 @@ class EntitySheetInteractionsTest {
         runTest {
             val npcs = FakeNpcRepository(npc(id = 1, status = NpcStatus.NEUTRAL))
             val changes = mutableListOf<EntityChange>()
-            val interactions = interactions(npcs = npcs, onChanged = { changes += it })
+            val interactions = interactions(npcs = npcs, onChange = { changes += it })
 
             interactions.onQuickEdit(this, EntityRef.Npc(1), QuickEditField.NAME, QuickEditValue.Text("Кассиан"))
             advanceUntilIdle()
@@ -126,7 +126,7 @@ class EntitySheetInteractionsTest {
         runTest {
             val npcs = FakeNpcRepository(npc(id = 1, status = NpcStatus.NEUTRAL))
             val changes = mutableListOf<EntityChange>()
-            val interactions = interactions(npcs = npcs, onChanged = { changes += it })
+            val interactions = interactions(npcs = npcs, onChange = { changes += it })
 
             interactions.onQuickEdit(this, EntityRef.Npc(1), QuickEditField.REWARD, QuickEditValue.Text("200 зм"))
             advanceUntilIdle()
@@ -197,7 +197,7 @@ class EntitySheetInteractionsTest {
         val opened = mutableListOf<Pair<Long, Long>>()
         val interactions = interactions(selected = selected, openSession = { id, entry -> opened += id to entry })
 
-        interactions.onRelatedNoteClicked(sessionNoteId = 7, entryId = 70)
+        interactions.onRelatedNoteClick(sessionNoteId = 7, entryId = 70)
 
         assertNull(selected.value)
         assertEquals(listOf(7L to 70L), opened)
@@ -239,7 +239,7 @@ class EntitySheetInteractionsTest {
         locations: FakeLocationRepository = FakeLocationRepository(),
         openSession: (Long, Long) -> Unit = { _, _ -> },
         history: androidx.compose.runtime.MutableState<List<EntityRef>> = mutableStateOf(emptyList()),
-        onChanged: (EntityChange) -> Unit = {},
+        onChange: (EntityChange) -> Unit = {},
     ) = EntitySheetInteractions(
         selected,
         CodexRepositories(
@@ -253,7 +253,7 @@ class EntitySheetInteractionsTest {
         ),
         openSession,
         history,
-        onChanged,
+        onChange,
     )
 
     private fun member(

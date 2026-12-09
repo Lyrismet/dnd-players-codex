@@ -34,7 +34,7 @@ fun CampaignSheets(
         is CampaignSheetState.Rename ->
             CampaignRenameSheet(
                 draft = sheet.draft,
-                onDraftChanged = { onEvent(CampaignSheetEvent.RenameDraftChanged(it)) },
+                onDraftChange = { onEvent(CampaignSheetEvent.RenameDraftChanged(it)) },
                 onSave = { onEvent(CampaignSheetEvent.RenameSaved) },
                 onDismiss = { onEvent(CampaignSheetEvent.Dismissed) },
             )

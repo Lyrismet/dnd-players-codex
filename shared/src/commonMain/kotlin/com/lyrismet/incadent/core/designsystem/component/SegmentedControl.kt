@@ -24,7 +24,7 @@ import com.lyrismet.incadent.core.designsystem.AppShapes
 @Composable
 fun <T> SegmentedControl(
     items: List<T>,
-    onSelected: (T) -> Unit,
+    onSelect: (T) -> Unit,
     itemBackground: (T) -> Color,
     modifier: Modifier = Modifier,
     containerShape: Shape = AppShapes.Field,
@@ -58,7 +58,7 @@ fun <T> SegmentedControl(
                         .then(
                             itemBorder?.let { border -> Modifier.border(1.dp, border(item), itemShape) }
                                 ?: Modifier,
-                        ).clickable { onSelected(item) },
+                        ).clickable { onSelect(item) },
                 contentAlignment = Alignment.Center,
             ) {
                 itemContent(item)

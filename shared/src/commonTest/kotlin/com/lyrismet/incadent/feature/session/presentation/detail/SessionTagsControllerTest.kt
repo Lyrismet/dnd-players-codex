@@ -44,7 +44,7 @@ class SessionTagsControllerTest {
     @Test
     fun `a typed custom name is normalized assigned and the field cleared`() =
         runTest {
-            controller.onDraftChanged("  засада у моста  ")
+            controller.onDraftChange("  засада у моста  ")
             controller.submitDraft(this)
             testScheduler.advanceUntilIdle()
 
@@ -56,7 +56,7 @@ class SessionTagsControllerTest {
     @Test
     fun `a blank draft assigns nothing and keeps the field`() =
         runTest {
-            controller.onDraftChanged("   ")
+            controller.onDraftChange("   ")
             controller.submitDraft(this)
             testScheduler.advanceUntilIdle()
 

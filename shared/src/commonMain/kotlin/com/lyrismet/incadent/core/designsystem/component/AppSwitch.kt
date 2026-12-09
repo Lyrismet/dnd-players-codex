@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.IntOffset
@@ -33,9 +34,10 @@ fun AppSwitch(
     Box(
         modifier =
             modifier
-                .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
                 .size(TrackWidth, TrackHeight)
-                .background(if (checked) AppPalette.Gold else AppPalette.BorderHover, CircleShape)
+                .clip(CircleShape)
+                .background(if (checked) AppPalette.Gold else AppPalette.BorderHover)
+                .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
                 .padding(KnobInset),
     ) {
         // read while placing, so the knob sliding does not recompose the switch every frame

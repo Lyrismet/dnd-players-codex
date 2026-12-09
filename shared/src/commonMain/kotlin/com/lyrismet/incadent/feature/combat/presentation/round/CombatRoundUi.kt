@@ -133,7 +133,7 @@ fun CombatRoundUi(
     state.classSheet?.let {
         ClassSelectSheet(
             it,
-            onChosen = { characterClass, subclass -> send(CombatRoundEvent.ClassChosen(characterClass, subclass)) },
+            onChoose = { characterClass, subclass -> send(CombatRoundEvent.ClassChosen(characterClass, subclass)) },
             onDismiss = { send(CombatRoundEvent.ClassClosed) },
         )
     }

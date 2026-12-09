@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,7 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -197,7 +197,7 @@ private fun NumberTile(
     value: String,
     label: String,
     help: Pair<String, String>,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     dropdown: Boolean = false,
 ) {
@@ -233,7 +233,7 @@ private fun NumberTile(
 private fun SlotRow(
     row: List<Int>,
     state: SpellsBlockState,
-    clock: State<Float>?,
+    clock: (() -> Float)?,
     send: (SpellsEvent) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -245,8 +245,9 @@ private fun SlotRow(
                     level == state.openLevel,
                     clock,
                     state.spells.count { it.isCantrip },
-                    Modifier.weight(1f),
-                ) { send(SpellsEvent.LevelToggled(level)) }
+                    modifier = Modifier.weight(1f),
+                    onClick = { send(SpellsEvent.LevelToggled(level)) },
+                )
             }
             repeat(SLOT_TILES_IN_ROW - row.size) { Spacer(Modifier.weight(1f)) }
         }
@@ -259,10 +260,10 @@ private fun LevelTile(
     level: Int,
     column: SlotColumn?,
     open: Boolean,
-    clock: State<Float>?,
+    clock: (() -> Float)?,
     cantripCount: Int,
-    modifier: Modifier,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val cantrips = level == CANTRIP_LEVEL
     val resource = column?.resource
@@ -313,7 +314,7 @@ private fun LevelTile(
 
 // the cantrip tile reads like a level, the infinity stands where the cells would be
 @Composable
-private fun CantripsTileHead(count: Int) {
+private fun ColumnScope.CantripsTileHead(count: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(Modifier.fillMaxWidth()) {
             Text(
@@ -351,7 +352,7 @@ private fun CantripsTileHead(count: Int) {
 private fun LevelPanel(
     level: Int,
     state: SpellsBlockState,
-    clock: State<Float>?,
+    clock: (() -> Float)?,
     send: (SpellsEvent) -> Unit,
 ) {
     val resource = state.columns.firstOrNull { it.level == level }?.resource

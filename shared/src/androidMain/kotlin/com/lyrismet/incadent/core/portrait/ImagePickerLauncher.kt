@@ -18,7 +18,7 @@ private const val CAMERA_DIR = "camera"
 private const val CAMERA_FILE = "capture.jpg"
 
 @Composable
-actual fun rememberImagePickerLauncher(onPicked: (ByteArray) -> Unit): ImagePickerLauncher {
+actual fun rememberImagePickerLauncher(onPick: (ByteArray) -> Unit): ImagePickerLauncher {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // the full-size shot goes to a fixed cache file through the app's FileProvider, so a recreated activity finds it
@@ -30,7 +30,7 @@ actual fun rememberImagePickerLauncher(onPicked: (ByteArray) -> Unit): ImagePick
                     withContext(Dispatchers.IO) {
                         file.takeIf { saved && it.exists() }?.readBytes().also { file.delete() }
                     }
-                bytes?.let(onPicked)
+                bytes?.let(onPick)
             }
         }
     val galleryLauncher =
@@ -41,7 +41,7 @@ actual fun rememberImagePickerLauncher(onPicked: (ByteArray) -> Unit): ImagePick
                     withContext(Dispatchers.IO) {
                         context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
                     }
-                bytes?.let(onPicked)
+                bytes?.let(onPick)
             }
         }
     return ImagePickerLauncher(

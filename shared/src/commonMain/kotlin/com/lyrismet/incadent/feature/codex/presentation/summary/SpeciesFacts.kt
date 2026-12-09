@@ -31,13 +31,13 @@ internal fun SpeciesFactsSection(
     name: String,
     facts: List<String>,
     vulnerabilities: Map<DamageType, DamageState>,
-    onFactsChanged: ((List<String>) -> Unit)?,
-    onShieldChanged: ((DamageType, DamageState) -> Unit)?,
+    onFactsChange: ((List<String>) -> Unit)?,
+    onShieldChange: ((DamageType, DamageState) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     var open by remember { mutableStateOf(false) }
     var text by remember { mutableStateOf("") }
-    if (open && onFactsChanged != null && onShieldChanged != null) {
+    if (open && onFactsChange != null && onShieldChange != null) {
         FeaturesBottomSheet(
             overline = name.uppercase(),
             facts = facts,
@@ -47,11 +47,11 @@ internal fun SpeciesFactsSection(
                 FeaturesSheetActions(
                     onTextChanged = { text = it },
                     onAdd = {
-                        onFactsChanged(facts.withFact(text))
+                        onFactsChange(facts.withFact(text))
                         text = ""
                     },
-                    onRemove = { fact -> onFactsChanged(facts - fact) },
-                    onShieldChanged = onShieldChanged,
+                    onRemove = { fact -> onFactsChange(facts - fact) },
+                    onShieldChange = onShieldChange,
                     onClose = {
                         open = false
                         text = ""
@@ -59,7 +59,7 @@ internal fun SpeciesFactsSection(
                 ),
         )
     }
-    if (onFactsChanged == null && facts.isEmpty()) return
+    if (onFactsChange == null && facts.isEmpty()) return
     val content: @Composable () -> Unit = {
         Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             FormFieldLabel(
@@ -82,9 +82,9 @@ internal fun SpeciesFactsSection(
             }
         }
     }
-    if (onFactsChanged == null) {
+    if (onFactsChange == null) {
         content()
     } else {
-        HoldToEditField(onHeld = { open = true }, frame = HoldFrame.Description, modifier = modifier, content = content)
+        HoldToEditField(onHold = { open = true }, frame = HoldFrame.Description, modifier = modifier, content = content)
     }
 }

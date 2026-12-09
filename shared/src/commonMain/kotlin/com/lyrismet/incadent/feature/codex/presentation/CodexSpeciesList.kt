@@ -47,7 +47,7 @@ internal fun CodexNpcModeSwitch(
                 ),
             ),
         selected = state.npcMode,
-        onSelected = { state.eventSink(CodexEvent.NpcModeSelected(it)) },
+        onSelect = { state.eventSink(CodexEvent.NpcModeSelected(it)) },
         modifier = modifier,
         labelStyle = MaterialTheme.typography.labelLarge.copy(fontSize = AppFontSize.Small),
         itemHeight = 34.dp,

@@ -42,11 +42,12 @@ private const val DOWNLOAD_WEIGHT = 1.5f
 fun ExportSaveSheet(
     prompt: SavePrompt,
     onEvent: (ExportEvent) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val saver =
         rememberFileSaver(
             onFolder = { onEvent(ExportEvent.SaveFolderPicked(it)) },
-            onSaved = { onEvent(ExportEvent.Delivered(saved = it)) },
+            onSave = { onEvent(ExportEvent.Delivered(saved = it)) },
         )
     val target = typedFileName(prompt.name)
     val folder =
@@ -59,7 +60,7 @@ fun ExportSaveSheet(
                 },
             )
     val cancel = { onEvent(ExportEvent.SaveCancelled) }
-    AppBottomSheet(onDismissRequest = cancel) {
+    AppBottomSheet(onDismissRequest = cancel, modifier = modifier) {
         AppSheetColumn(spacing = 14.dp, header = {
             AppSheetHeader(title = stringResource(Res.string.exchange_save_title), onClose = cancel)
         }) {

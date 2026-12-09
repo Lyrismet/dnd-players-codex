@@ -59,11 +59,11 @@ fun AppStepper(
             onIncrease,
             decreaseDescription,
             increaseDescription,
-            modifier,
             canIncrease,
             removesAtOne,
             spread,
             countText,
+            modifier,
         )
         return
     }
@@ -123,11 +123,11 @@ private fun TileStepper(
     onIncrease: () -> Unit,
     decreaseDescription: String,
     increaseDescription: String,
-    modifier: Modifier,
     canIncrease: Boolean,
     removesAtOne: Boolean,
     spread: Boolean,
     countText: String,
+    modifier: Modifier = Modifier,
 ) {
     val tile = if (spread) SPREAD_TILE else 44.dp
     Row(

@@ -49,7 +49,7 @@ private fun photoActions(
     slot: PhotoSlot,
     eventSink: (CodexEntryFormEvent) -> Unit,
 ) = PhotoSlotActions(
-    onPicked = { eventSink(CodexEntryFormEvent.EntryPhotoPicked(slot, it)) },
+    onPick = { eventSink(CodexEntryFormEvent.EntryPhotoPicked(slot, it)) },
     onCrop = { eventSink(CodexEntryFormEvent.EntryPhotoRecropRequested(slot)) },
     onDelete = { eventSink(CodexEntryFormEvent.EntryPhotoRemoved(slot)) },
 )

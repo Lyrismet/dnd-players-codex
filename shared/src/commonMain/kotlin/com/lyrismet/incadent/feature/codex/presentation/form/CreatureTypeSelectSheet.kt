@@ -64,10 +64,10 @@ data class CreatureTypeSelectState(
 
 /** what the sheet asks of its host, the host owns the writes */
 class CreatureTypeSheetActions(
-    val onChosen: (SpeciesType) -> Unit,
-    val onCreated: (String) -> Unit,
+    val onChoose: (SpeciesType) -> Unit,
+    val onCreate: (String) -> Unit,
     val onRenamed: (id: Long, name: String) -> Unit,
-    val onDeleted: (id: Long) -> Unit,
+    val onDelete: (id: Long) -> Unit,
     val onDismiss: () -> Unit,
 )
 
@@ -119,12 +119,12 @@ fun CreatureTypeSelectSheet(
                 name = target.title,
                 usedBy = select.usedBy[target.id].orEmpty(),
                 takenNames = select.options.filter { it.editable && it.id != target.id }.map { it.title.lowercase() },
-                onSaved = { name ->
+                onSave = { name ->
                     actions.onRenamed(target.id, name)
                     editing = null
                 },
-                onDeleted = {
-                    actions.onDeleted(target.id)
+                onDelete = {
+                    actions.onDelete(target.id)
                     editing = null
                 },
                 onBack = { editing = null },
@@ -154,8 +154,8 @@ private fun TypeList(
         options = select.options,
         selectedIds = select.selectedIds,
         multi = false,
-        onConfirm = { ids -> actions.onChosen(ids.firstOrNull()?.let { select.types[it] } ?: SpeciesType.None) },
-        onCreate = { name, _ -> actions.onCreated(name) },
+        onConfirm = { ids -> actions.onChoose(ids.firstOrNull()?.let { select.types[it] } ?: SpeciesType.None) },
+        onCreate = { name, _ -> actions.onCreate(name) },
         onEdit = onEdit,
     )
 }
@@ -165,8 +165,8 @@ private fun TypeEdit(
     name: String,
     usedBy: List<String>,
     takenNames: List<String>,
-    onSaved: (String) -> Unit,
-    onDeleted: () -> Unit,
+    onSave: (String) -> Unit,
+    onDelete: () -> Unit,
     onBack: () -> Unit,
 ) {
     var draft by remember(name) { mutableStateOf(name) }
@@ -177,7 +177,7 @@ private fun TypeEdit(
     ) {
         AppNameInput(
             name = name,
-            onNameChanged = { draft = it },
+            onNameChange = { draft = it },
             placeholder = stringResource(Res.string.species_type_name_placeholder),
         )
         Text(
@@ -194,7 +194,7 @@ private fun TypeEdit(
         Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             FormPrimaryButton(
                 text = stringResource(Res.string.species_type_save),
-                onClick = { onSaved(draft) },
+                onClick = { onSave(draft) },
                 enabled = draft.isNotBlank() && draft.trim().lowercase() !in takenNames,
             )
             AppButton(
@@ -218,7 +218,7 @@ private fun TypeEdit(
                 },
             onConfirm = {
                 confirmingDelete = false
-                onDeleted()
+                onDelete()
             },
             onDismiss = { confirmingDelete = false },
         )

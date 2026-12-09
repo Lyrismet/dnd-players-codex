@@ -55,14 +55,14 @@ internal fun ItemSummaryBody(
         ItemFactLine(stringResource(Res.string.items_card_owner)) {
             val chip = item.ownerChip
             if (chip != null) {
-                MentionChip(item = chip, onClick = { chip.entityRef?.let(actions.onEntityRefClicked) })
+                MentionChip(item = chip, onClick = { chip.entityRef?.let(actions.onEntityRefClick) })
             } else {
                 ItemFactText(item.owner.text())
             }
         }
     }
     EntityDescription(item.notes, item.descriptionSegments, actions)
-    EntityRelatedNotesSection(item.name, item.relatedNotes, actions.onRelatedNoteClicked)
+    EntityRelatedNotesSection(item.name, item.relatedNotes, actions.onRelatedNoteClick)
     EntityDeleteButton(item.ref, actions)
 }
 
@@ -142,7 +142,7 @@ internal fun EntityGearSection(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 gear.forEach { chip ->
-                    MentionChip(item = chip, onClick = { chip.entityRef?.let(actions.onEntityRefClicked) })
+                    MentionChip(item = chip, onClick = { chip.entityRef?.let(actions.onEntityRefClick) })
                 }
             }
         }

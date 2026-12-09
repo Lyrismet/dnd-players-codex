@@ -4,6 +4,7 @@ package com.lyrismet.incadent.feature.campaign.presentation.exchange
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -87,7 +88,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** the step after the pick: what the file brings measured against the campaign, and an answer for what is in doubt */
 @Composable
-internal fun CompareStep(state: ImportState) {
+internal fun ColumnScope.CompareStep(state: ImportState) {
     val view = state.compare
     val sink = state.eventSink
     when {
@@ -99,7 +100,7 @@ internal fun CompareStep(state: ImportState) {
 }
 
 @Composable
-private fun CompareList(
+private fun ColumnScope.CompareList(
     view: CompareView,
     sink: (ImportEvent) -> Unit,
 ) {
@@ -141,7 +142,7 @@ private fun CompareSummary(view: CompareView) {
 }
 
 @Composable
-private fun NeedSection(
+private fun ColumnScope.NeedSection(
     view: CompareView,
     sink: (ImportEvent) -> Unit,
 ) {
@@ -238,7 +239,7 @@ private fun SimilarCard(
 private fun SimilarSide(
     label: StringResource,
     name: String,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         SectionOverline(stringResource(label), color = AppPalette.TextTertiary, style = OverlineStyle.Field)

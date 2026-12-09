@@ -4,6 +4,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -62,7 +63,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-internal fun ConditionsTab(
+internal fun ColumnScope.ConditionsTab(
     panel: RoundPanel,
     send: (CombatRoundEvent) -> Unit,
 ) {
@@ -73,7 +74,7 @@ internal fun ConditionsTab(
 /** the marks that are on and every condition to put on, the simple fight shows it in a sheet */
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-internal fun ConditionsBody(
+internal fun ColumnScope.ConditionsBody(
     tags: List<PanelMark>,
     conditions: List<ConditionGroupItem>,
     customs: List<CustomItem>,
@@ -266,7 +267,7 @@ internal fun MoreTab(
             AppSegmentedTabs(
                 tabs = stances.map { SegmentedTab(it.stance, it.label) },
                 selected = stances.first { it.selected }.stance,
-                onSelected = { send(CombatRoundEvent.StanceSelected(it)) },
+                onSelect = { send(CombatRoundEvent.StanceSelected(it)) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }

@@ -42,7 +42,6 @@ import com.lyrismet.incadent.feature.codex.presentation.summary.selectedEntitySu
 import com.lyrismet.incadent.feature.codex.presentation.summary.withFullPhoto
 import com.lyrismet.incadent.feature.codex.presentation.summary.writesCampaignData
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatFactsSource
-import com.lyrismet.incadent.feature.combat.domain.results.CombatFacts
 import com.lyrismet.incadent.feature.mention.domain.MentionIndex
 import com.lyrismet.incadent.feature.mention.domain.mentionEntitiesFrom
 import com.lyrismet.incadent.feature.mention.domain.mentionsIn
@@ -57,6 +56,7 @@ import com.lyrismet.incadent.feature.session.domain.repository.SessionNoteReposi
 import com.lyrismet.incadent.feature.session.domain.repository.TagRepository
 import com.lyrismet.incadent.feature.session.domain.sessionNumberLabel
 import com.lyrismet.incadent.feature.session.domain.sessionNumberLabels
+import com.lyrismet.incadent.feature.session.presentation.collectSessionCodexLists
 import com.lyrismet.incadent.feature.session.presentation.list.downtime.DowntimeHandler
 import com.lyrismet.incadent.feature.session.presentation.list.downtime.rememberDowntimeHost
 import com.lyrismet.incadent.feature.session.presentation.route.SessionDetailScreen
@@ -105,13 +105,14 @@ class SessionListPresenter(
         val loadedSessions by sessionNoteRepository.observeAll().collectAsState(initial = null)
         val sessions = loadedSessions.orEmpty()
         val allEntries by sessionEntryRepository.observeAll().collectAsState(initial = emptyList())
-        val npcs by codexRepositories.npcRepository.observeAll().collectAsState(initial = emptyList())
-        val locations by codexRepositories.locationRepository.observeAll().collectAsState(initial = emptyList())
-        val quests by codexRepositories.questRepository.observeAll().collectAsState(initial = emptyList())
-        val parties by codexRepositories.partyRepository.observeAll().collectAsState(initial = emptyList())
-        val species by codexRepositories.speciesRepository.observeAll().collectAsState(initial = emptyList())
-        val items by codexRepositories.itemRepository.observeAll().collectAsState(initial = emptyList())
-        val facts by combatFactsSource.observe().collectAsState(initial = CombatFacts.EMPTY)
+        val codex = collectSessionCodexLists(codexRepositories, combatFactsSource)
+        val npcs = codex.npcs
+        val locations = codex.locations
+        val quests = codex.quests
+        val parties = codex.parties
+        val species = codex.species
+        val items = codex.items
+        val facts = codex.facts
         val tagsBySession by tagRepository.observeAllSessionTags().collectAsState(initial = emptyMap())
         val numbering by appPreferencesRepository
             .observeSessionNumbering()
@@ -178,7 +179,7 @@ class SessionListPresenter(
                 codexRepositories,
                 navigator.sessionEntryOpener(),
                 entityHistory,
-                onChanged = rememberEntityChangeReporter(undoController),
+                onChange = rememberEntityChangeReporter(undoController),
                 followsPartyLevel = { appPreferencesRepository.observeFollowPartyLevel().first() },
             )
         val quickEdit =

@@ -164,7 +164,7 @@ private fun CalcModes(
                 )
             },
         selected = calc.mode,
-        onSelected = { emit(CalcEvent.ModeSelected(it)) },
+        onSelect = { emit(CalcEvent.ModeSelected(it)) },
         modifier = Modifier.fillMaxWidth(),
     )
 }
@@ -247,8 +247,9 @@ private fun ApplyRow(
             accent.fill,
             accent.onFill,
             null,
-            modifier,
-        ) { emit(CalcEvent.Applied) }
+            modifier = modifier,
+            onClick = { emit(CalcEvent.Applied) },
+        )
     }
     if (calc.mode == CalcMode.DAMAGE) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -259,11 +260,12 @@ private fun ApplyRow(
                 onFill = if (calc.canMore) AppPalette.TextPrimary else AppPalette.TextTertiary,
                 border = AppPalette.BorderHover,
                 modifier = Modifier.weight(1f),
-            ) { emit(CalcEvent.MoreHit) }
+                onClick = { emit(CalcEvent.MoreHit) },
+            )
             apply(Modifier.weight(1f))
         }
     } else if (calc.toMax != null) {
-        NumberPadActions(toMaxAction(calc.toMax, emit), calc.toMax.note, apply)
+        NumberPadActions(toMaxAction(calc.toMax, emit), calc.toMax.note, apply = apply)
     } else {
         apply(Modifier.fillMaxWidth())
     }
@@ -287,8 +289,8 @@ private fun CalcButton(
     fill: Color,
     onFill: Color,
     border: Color?,
-    modifier: Modifier = Modifier,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Box(
         modifier =

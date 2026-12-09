@@ -2,9 +2,11 @@ package com.lyrismet.incadent.core.file
 
 import android.content.Intent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
+@ReadOnlyComposable
 actual fun rememberTextSharing(): (String) -> Unit {
     val context = LocalContext.current
     return { text ->
