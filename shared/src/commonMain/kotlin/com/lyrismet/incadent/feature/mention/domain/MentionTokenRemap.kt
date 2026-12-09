@@ -13,9 +13,7 @@ fun remapMentionTokens(
     TOKEN_REGEX.replace(body) { match ->
         // a key still waiting for its record is no local id, it keeps waiting
         if (match.groupValues[ID_GROUP].startsWith(GLOBAL_PREFIX)) return@replace match.value
-        val ref = match.toRef()
-        val count = match.groupValues[QUANTITY_GROUP].let { if (it.isEmpty()) "" else "|$it" }
-        "@[${match.groupValues[NAME_GROUP]}|${ref.type.code()}:${newId(ref) ?: UNKNOWN_RECORD_ID}$count]"
+        match.withId((newId(match.toRef()) ?: UNKNOWN_RECORD_ID).toString())
     }
 
 /** every record a note body points at, in order and with repeats */
@@ -39,8 +37,8 @@ fun localizeMentionTokens(
     idOf: (EntityKind, String) -> Long?,
 ): String =
     TOKEN_REGEX.replace(body) { match ->
-        val origin = match.groupValues[ID_GROUP].removePrefix(GLOBAL_PREFIX)
-        val id = if (match.groupValues[ID_GROUP].startsWith(GLOBAL_PREFIX)) idOf(match.toRef().type, origin) else null
+        val key = match.groupValues[ID_GROUP]
+        val id = if (key.startsWith(GLOBAL_PREFIX)) idOf(match.toRef().type, key.removePrefix(GLOBAL_PREFIX)) else null
         if (id == null) match.value else match.withId(id.toString())
     }
 
