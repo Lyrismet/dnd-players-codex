@@ -3,6 +3,7 @@ package com.lyrismet.incadent.feature.settings.presentation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -19,6 +20,7 @@ import com.lyrismet.incadent.core.preferences.SessionNumbering
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetState
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
@@ -31,27 +33,42 @@ class SettingsScreenshotTest {
     @Test
     fun `settings in every accent`() {
         AccentColor.entries.forEach { accent ->
-            captureRoboImage("settings/settings_${accent.tag}.png") {
-                AppTheme(accent) {
-                    SettingsUi(
-                        SettingsState(
-                            language = AppLanguage.RUSSIAN,
-                            languageSheetOpen = false,
-                            numbering = SessionNumbering.ROMAN,
-                            mentionStyle = MentionStyle.FILLED,
-                            accent = accent,
-                            followPartyLevel = true,
-                            campaignName = "Проклятие Страда",
-                            campaignSheet = CampaignSheetState.Hidden,
-                            version = "1.0.0",
-                            toast = null,
-                            pinnedPhraseCount = 3,
-                            frequentPhraseCount = 5,
-                            phraseSheet = null,
-                        ),
-                    )
-                }
-            }
+            captureRoboImage("settings/settings_${accent.tag}.png") { Settings(accent) }
+        }
+    }
+
+    // the longest words of the new languages must fit the rows, one golden per language
+    @Test
+    fun `settings in every new language`() {
+        AppLanguage.entries.filter { it != AppLanguage.RUSSIAN && it != AppLanguage.ENGLISH }.forEach { language ->
+            RuntimeEnvironment.setQualifiers("+${language.tag}")
+            captureRoboImage("settings/settings_lang_${language.tag}.png") { Settings(language = language) }
+        }
+    }
+
+    @Composable
+    private fun Settings(
+        accent: AccentColor = AccentColor.GOLD,
+        language: AppLanguage = AppLanguage.RUSSIAN,
+    ) {
+        AppTheme(accent) {
+            SettingsUi(
+                SettingsState(
+                    language = language,
+                    languageSheetOpen = false,
+                    numbering = SessionNumbering.ROMAN,
+                    mentionStyle = MentionStyle.FILLED,
+                    accent = accent,
+                    followPartyLevel = true,
+                    campaignName = "Проклятие Страда",
+                    campaignSheet = CampaignSheetState.Hidden,
+                    version = "1.0.0",
+                    toast = null,
+                    pinnedPhraseCount = 3,
+                    frequentPhraseCount = 5,
+                    phraseSheet = null,
+                ),
+            )
         }
     }
 

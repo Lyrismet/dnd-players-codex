@@ -18,7 +18,6 @@ import com.lyrismet.incadent.core.portrait.PhotoSlot
 import com.lyrismet.incadent.core.portrait.encodeAsync
 import com.lyrismet.incadent.core.portrait.prepareCropDraftAsync
 import com.lyrismet.incadent.core.portrait.recropDraft
-import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.domain.model.EntityKind
 import com.lyrismet.incadent.feature.codex.domain.grouping.PlaceTree
@@ -648,7 +647,7 @@ class CodexEntryFormController private constructor(
         val customTypes by remember(speciesRepository) {
             speciesRepository.observeCustomTypes()
         }.collectAsState(initial = emptyList())
-        val isRussian = currentAppLanguage() == AppLanguage.RUSSIAN
+        val language = currentAppLanguage()
         return CodexEntryFormState(
             mention = mention?.let { MentionField(it, current.editingRef?.toMentionRef()) },
             npcTwin = twinOfEdited(current, npcs, species),
@@ -730,15 +729,15 @@ class CodexEntryFormController private constructor(
                     speciesSelectState(
                         species,
                         current.npcSpeciesId ?: species.find { it.name.equals(current.race, ignoreCase = true) }?.id,
-                        isRussian,
+                        language,
                     )
                 } else {
                     null
                 },
             srdSuggestions =
                 if (current.type == EntityKind.SPECIES && !isEditing) {
-                    srdSuggestions(current.name, isRussian).map {
-                        SrdSuggestion(it.name(isRussian), it.type)
+                    srdSuggestions(current.name, language).map {
+                        SrdSuggestion(it.name(language), it.type)
                     }
                 } else {
                     emptyList()

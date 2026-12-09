@@ -1,36 +1,84 @@
 package com.lyrismet.incadent
 
+import com.lyrismet.incadent.core.preferences.AppLanguage
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+// the resource folder of every app language, russian is the default one
+internal val STRING_FOLDERS =
+    listOf("values") + AppLanguage.entries.filter { it != AppLanguage.RUSSIAN }.map { "values-${it.tag}" }
+
 class StringResourcesTest {
-    private fun keysOf(folder: String): Set<String> {
-        val file = File("src/commonMain/composeResources/$folder/strings.xml")
-        return Regex("""<(?:string|plurals|string-array) name="([^"]+)"""")
-            .findAll(file.readText())
+    private fun textOf(folder: String) = File("src/commonMain/composeResources/$folder/strings.xml").readText()
+
+    private fun keysOf(folder: String): Set<String> =
+        Regex("""<(?:string|plurals|string-array) name="([^"]+)"""")
+            .findAll(textOf(folder))
             .map { it.groupValues[1] }
             .toSet()
+
+    private fun slotsIn(text: String) = Regex("""%\d\$[sd]|\{\w+\}""").findAll(text).map { it.value }.toSet()
+
+    // every format slot of a key with the items of plurals and arrays merged
+    private fun slotsOf(folder: String): Map<String, Set<String>> =
+        Regex("""<(string|plurals|string-array) name="([^"]+)"[^>]*>(.*?)</\1>""", RegexOption.DOT_MATCHES_ALL)
+            .findAll(textOf(folder))
+            .associate { it.groupValues[2] to slotsIn(it.groupValues[3]) }
+
+    // every item of plurals and arrays as key, quantity (empty for an array) and its own slots
+    private fun itemsOf(folder: String): List<Triple<String, String, Set<String>>> =
+        Regex("""<(plurals|string-array) name="([^"]+)"[^>]*>(.*?)</\1>""", RegexOption.DOT_MATCHES_ALL)
+            .findAll(textOf(folder))
+            .flatMap { block ->
+                Regex("""<item(?: quantity="(\w+)")?>(.*?)</item>""", RegexOption.DOT_MATCHES_ALL)
+                    .findAll(block.groupValues[3])
+                    .map { Triple(block.groupValues[2], it.groupValues[1], slotsIn(it.groupValues[2])) }
+            }.toList()
+
+    @Test
+    fun `every language has the same keys as russian`() {
+        val russian = keysOf("values")
+        STRING_FOLDERS.drop(1).forEach { folder ->
+            val other = keysOf(folder)
+            assertEquals(emptySet(), russian - other, "keys missing in $folder")
+            assertEquals(emptySet(), other - russian, "keys missing in values")
+        }
     }
 
     @Test
-    fun `every russian string has an english one and the other way round`() {
-        val russian = keysOf("values")
-        val english = keysOf("values-en")
-        assertEquals(emptySet(), russian - english, "keys missing in values-en")
-        assertEquals(emptySet(), english - russian, "keys missing in values")
+    fun `every language keeps the format slots of english`() {
+        val english = slotsOf("values-en")
+        STRING_FOLDERS.filter { it != "values-en" && it != "values" }.forEach { folder ->
+            val mismatched = slotsOf(folder).filter { (key, slots) -> slots != english[key] }.keys
+            assertEquals(emptySet(), mismatched, "slots differ from values-en in $folder")
+        }
+    }
+
+    // only the one form may drop the number, so two to four sessions in polish still show their count
+    @Test
+    fun `every plural form and array item keeps the slots of its key`() {
+        val english = slotsOf("values-en")
+        STRING_FOLDERS.filter { it != "values-en" && it != "values" }.forEach { folder ->
+            val broken =
+                itemsOf(folder).filter { (key, quantity, slots) ->
+                    val all = english.getValue(key)
+                    if (quantity == "one") !all.containsAll(slots) else slots != all
+                }
+            assertEquals(emptyList(), broken, "plural or array items lose slots in $folder")
+        }
     }
 
     // a line break inside a value shows up in the app as a gap and an indent
     @Test
     fun `no string wraps its text across lines`() {
         val broken =
-            listOf("values", "values-en").flatMap { folder ->
+            STRING_FOLDERS.flatMap { folder ->
                 Regex("""<(string|item)(?=[\s>])[^>]*>(.*?)</\1>""", RegexOption.DOT_MATCHES_ALL)
-                    .findAll(File("src/commonMain/composeResources/$folder/strings.xml").readText())
+                    .findAll(textOf(folder))
                     .map { it.groupValues[2] }
                     .filter { it.contains('\n') || it != it.trim() }
-                    .map { it.take(40) }
+                    .map { "$folder ${it.take(40)}" }
                     .toList()
             }
         assertEquals(emptyList(), broken)

@@ -36,4 +36,24 @@ class DateFormattingTest {
         assertEquals("1 МАЯ", LocalDate(2026, 5, 1).toShortDayMonthUpper(AppLanguage.RUSSIAN))
         assertEquals("SEP 19", LocalDate(2026, 9, 19).toShortDayMonthUpper(AppLanguage.ENGLISH))
     }
+
+    @Test
+    fun `the new languages put the day first with their own month names`() {
+        val date = LocalDateTime(2026, 9, 26, 10, 0)
+        assertEquals("26 de septiembre de 2026", date.toDisplayDate(AppLanguage.SPANISH))
+        assertEquals("26 de setembro de 2026", date.toDisplayDate(AppLanguage.PORTUGUESE))
+        assertEquals("26. September 2026", date.toDisplayDate(AppLanguage.GERMAN))
+        assertEquals("26 września 2026", date.toDisplayDate(AppLanguage.POLISH))
+        assertEquals("26 de setembro", date.toShortDisplayDate(AppLanguage.PORTUGUESE))
+        assertEquals("26. September", date.toShortDisplayDate(AppLanguage.GERMAN))
+    }
+
+    @Test
+    fun `the new languages shorten the month to three capitals after the day`() {
+        val day = LocalDate(2026, 3, 19)
+        assertEquals("19 MAR", day.toShortDayMonthUpper(AppLanguage.SPANISH))
+        assertEquals("19 MAR", day.toShortDayMonthUpper(AppLanguage.PORTUGUESE))
+        assertEquals("19. MÄR", day.toShortDayMonthUpper(AppLanguage.GERMAN))
+        assertEquals("19 MAR", day.toShortDayMonthUpper(AppLanguage.POLISH))
+    }
 }

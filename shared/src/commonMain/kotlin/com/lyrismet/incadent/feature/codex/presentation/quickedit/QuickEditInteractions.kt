@@ -14,7 +14,6 @@ import com.lyrismet.incadent.core.portrait.PhotoSlot
 import com.lyrismet.incadent.core.portrait.encodeAsync
 import com.lyrismet.incadent.core.portrait.prepareCropDraftAsync
 import com.lyrismet.incadent.core.portrait.recropDraft
-import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.core.undo.UndoAction
 import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.domain.model.Photo
@@ -177,7 +176,6 @@ class QuickEditInteractions(
         ref: EntityRef?,
         records: CodexRecords,
     ): SpeciesSelectState? {
-        val isRussian = currentAppLanguage() == AppLanguage.RUSSIAN
         val npc = (ref as? EntityRef.Npc)?.let { held -> records.npcs.firstOrNull { it.id == held.id } }
         val member = (ref as? EntityRef.Party)?.let { held -> records.parties.firstOrNull { it.id == held.id } }
         val selectedId =
@@ -187,7 +185,7 @@ class QuickEditInteractions(
                     records.species.find { it.name.equals(member.race, ignoreCase = true) }?.id
                 else -> return null
             }
-        return speciesSelectState(records.species, selectedId, isRussian)
+        return speciesSelectState(records.species, selectedId, currentAppLanguage())
     }
 
     // null unless the creature type of a species card is being edited
