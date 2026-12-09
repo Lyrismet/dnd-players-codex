@@ -1,0 +1,32 @@
+# v9.3 шаг 5. Новые языки интерфейса: испанский, португальский, немецкий, польский
+# данные не стираются (нет clearState), язык в начале запоминается и возвращается в конце
+appId: com.lyrismet.incadent
+name: v9.3 шаг 5. Новые языки
+---
+- launchApp
+- evalScript: ${output.startLanguage = 'Русский'}
+- runFlow:
+    when:
+      visible: "Settings"
+    commands:
+      - evalScript: ${output.startLanguage = 'English'}
+- tapOn: "Настройки|Settings|Ajustes|Einstellungen|Ustawienia"
+- tapOn: "Язык интерфейса|Interface language|Idioma de la interfaz|Idioma da interface|Sprache der Oberfläche|Język interfejsu"
+- assertVisible: "Español"
+- assertVisible: "Português"
+- assertVisible: "Deutsch"
+- assertVisible: "Polski"
+- tapOn: "Español"
+- assertVisible: "Idioma de la interfaz"
+- tapOn: "Idioma de la interfaz"
+- tapOn: "Português"
+- assertVisible: "Idioma da interface"
+- tapOn: "Idioma da interface"
+- tapOn: "Deutsch"
+- assertVisible: "Sprache der Oberfläche"
+- tapOn: "Sprache der Oberfläche"
+- tapOn: "Polski"
+- assertVisible: "Język interfejsu"
+- tapOn: "Język interfejsu"
+- tapOn: ${output.startLanguage}
+- assertVisible: "Язык интерфейса|Interface language"

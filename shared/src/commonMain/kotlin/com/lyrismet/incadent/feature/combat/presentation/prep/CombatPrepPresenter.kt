@@ -11,7 +11,6 @@ import com.lyrismet.incadent.core.errors.rememberGuardedScope
 import com.lyrismet.incadent.core.format.EMPTY_VALUE_DASH
 import com.lyrismet.incadent.core.localization.currentAppLanguage
 import com.lyrismet.incadent.core.portrait.ImageCompressor
-import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.core.preferences.SessionNumbering
 import com.lyrismet.incadent.core.toast.ToastMessage
@@ -198,7 +197,7 @@ private fun averageLevelText(
             .mapNotNull { it.partyMemberId }
             .toSet()
     val tenths = averageLevelTenths(party.filter { it.id in inFight }.map { it.level })
-    val separator = if (currentAppLanguage() == AppLanguage.RUSSIAN) ',' else '.'
+    val separator = currentAppLanguage().decimalSeparator
     return tenths?.let { tenthsText(it, separator) } ?: EMPTY_VALUE_DASH
 }
 

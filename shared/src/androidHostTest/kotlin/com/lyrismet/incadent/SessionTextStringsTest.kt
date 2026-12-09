@@ -18,14 +18,14 @@ class SessionTextStringsTest {
     }
 
     private val sets =
-        listOf("values", "values-en").flatMap { folder ->
+        STRING_FOLDERS.flatMap { folder ->
             listOf("session_text_intros_named", "session_text_intros_plain").map { array ->
                 Triple(folder, array, intros(folder, array))
             }
         }
 
     @Test
-    fun `the named and the plain jokes pair up in both languages`() {
+    fun `the named and the plain jokes pair up in every language`() {
         val sizes = sets.map { it.third.size }.toSet()
 
         assertEquals(1, sizes.size, "every set of jokes has the same size")
@@ -51,7 +51,7 @@ class SessionTextStringsTest {
         val russianPast =
             Regex("""[а-яё]{3,}(ал|ала|ало|али|ил|ила|ило|или|ел|ела|ело|ели|ыл|ыла|ыло|ыли|ул|ула|уло|ули)\b""")
         val englishPast = Regex("""\b(was|were|had|did|\w{3,}ed)\b""")
-        sets.forEach { (folder, array, items) ->
+        sets.filter { it.first == "values" || it.first == "values-en" }.forEach { (folder, array, items) ->
             items.forEach {
                 val text = it.replace("{name}", "")
                 val regex = if (folder == "values") russianPast else englishPast

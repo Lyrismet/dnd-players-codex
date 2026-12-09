@@ -34,10 +34,18 @@ import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.component.parchmentStrokeIcon
 import com.lyrismet.incadent.core.preferences.AppLanguage
 import incadent.shared.generated.resources.Res
+import incadent.shared.generated.resources.settings_language_de
+import incadent.shared.generated.resources.settings_language_de_sub
 import incadent.shared.generated.resources.settings_language_empty
 import incadent.shared.generated.resources.settings_language_en
 import incadent.shared.generated.resources.settings_language_en_sub
+import incadent.shared.generated.resources.settings_language_es
+import incadent.shared.generated.resources.settings_language_es_sub
 import incadent.shared.generated.resources.settings_language_footnote
+import incadent.shared.generated.resources.settings_language_pl
+import incadent.shared.generated.resources.settings_language_pl_sub
+import incadent.shared.generated.resources.settings_language_pt
+import incadent.shared.generated.resources.settings_language_pt_sub
 import incadent.shared.generated.resources.settings_language_ru
 import incadent.shared.generated.resources.settings_language_ru_sub
 import incadent.shared.generated.resources.settings_language_search
@@ -182,6 +190,10 @@ private fun AppLanguage.subLabel(): String =
     when (this) {
         AppLanguage.RUSSIAN -> stringResource(Res.string.settings_language_ru_sub)
         AppLanguage.ENGLISH -> stringResource(Res.string.settings_language_en_sub)
+        AppLanguage.SPANISH -> stringResource(Res.string.settings_language_es_sub)
+        AppLanguage.PORTUGUESE -> stringResource(Res.string.settings_language_pt_sub)
+        AppLanguage.GERMAN -> stringResource(Res.string.settings_language_de_sub)
+        AppLanguage.POLISH -> stringResource(Res.string.settings_language_pl_sub)
     }
 
 @Composable
@@ -189,4 +201,8 @@ internal fun AppLanguage.label(): String =
     when (this) {
         AppLanguage.RUSSIAN -> stringResource(Res.string.settings_language_ru)
         AppLanguage.ENGLISH -> stringResource(Res.string.settings_language_en)
+        AppLanguage.SPANISH -> stringResource(Res.string.settings_language_es)
+        AppLanguage.PORTUGUESE -> stringResource(Res.string.settings_language_pt)
+        AppLanguage.GERMAN -> stringResource(Res.string.settings_language_de)
+        AppLanguage.POLISH -> stringResource(Res.string.settings_language_pl)
     }

@@ -807,6 +807,14 @@
     <string name="codex_entry_label_cover">Обложка места</string>
     <string name="settings_language_ru_sub">Russian</string>
     <string name="settings_language_en_sub">Английский</string>
+    <string name="settings_language_es">Español</string>
+    <string name="settings_language_es_sub">Spanish</string>
+    <string name="settings_language_pt">Português</string>
+    <string name="settings_language_pt_sub">Portuguese</string>
+    <string name="settings_language_de">Deutsch</string>
+    <string name="settings_language_de_sub">German</string>
+    <string name="settings_language_pl">Polski</string>
+    <string name="settings_language_pl_sub">Polish</string>
     <string name="settings_language_search">Найти язык</string>
     <string name="settings_language_empty">Такого языка пока нет в списке.</string>
     <string name="settings_language_footnote">Языки показаны на своём языке, чтобы вы их узнали.</string>
