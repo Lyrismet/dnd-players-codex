@@ -1,5 +1,7 @@
 package com.lyrismet.incadent.feature.combat.presentation.round
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.feature.combat.domain.model.ConditionGroup
@@ -45,6 +47,8 @@ internal object RoundColors {
     val Reaction: Color = AppPalette.Azure
 
     /** the text and the fill of a chip under a name */
+    @Composable
+    @ReadOnlyComposable
     fun chip(kind: ChipKind): Pair<Color, Color> =
         when (kind) {
             ChipKind.CAPTURED -> AppPalette.Azure to AppPalette.Azure.copy(alpha = CHIP_FILL_ALPHA)

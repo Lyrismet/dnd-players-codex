@@ -127,7 +127,12 @@ fun SettingsUi(
                     AppSection(language = state.language, onLanguageClick = {
                         sink(SettingsEvent.LanguageSheet(LanguageSheetEvent.Opened))
                     })
-                    AppearanceSection(accent = state.accent, onAccentClick = { sink(SettingsEvent.AccentOpened) })
+                    AppearanceSection(
+                        accent = state.accent,
+                        magic = state.magic,
+                        onAccentClick = { sink(SettingsEvent.AccentOpened) },
+                        onMagicClick = { sink(SettingsEvent.MagicOpened) },
+                    )
                     DataSection(
                         onExportClick = { sink(SettingsEvent.CampaignSheet(CampaignSheetEvent.ExportCurrentClicked)) },
                         onImportClick = pickFile,
@@ -196,6 +201,14 @@ private fun SettingsSheets(state: SettingsState) {
             onPick = { sink(SettingsEvent.AccentPicked(it)) },
             onApply = { sink(SettingsEvent.AccentApplied) },
             onDismiss = { sink(SettingsEvent.AccentDismissed) },
+        )
+    }
+    state.magicSheet?.let { picked ->
+        MagicColorSheet(
+            picked = picked,
+            onPick = { sink(SettingsEvent.MagicPicked(it)) },
+            onApply = { sink(SettingsEvent.MagicApplied) },
+            onDismiss = { sink(SettingsEvent.MagicDismissed) },
         )
     }
     CampaignSheets(state.campaignSheet) { sink(SettingsEvent.CampaignSheet(it)) }

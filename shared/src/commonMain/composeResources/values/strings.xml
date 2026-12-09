@@ -2295,4 +2295,12 @@
     <string name="appearance_preview_title">Дневник сессий</string>
     <string name="appearance_preview_continue">Продолжить</string>
     <string name="appearance_preview_import">Импорт</string>
+    <string name="appearance_magic_title">Цвет магии</string>
+    <string name="appearance_magic_desc">Ячейки, заговоры и метки заклинаний</string>
+    <string name="appearance_magic_preview">Ячейки</string>
+    <string name="appearance_magic_arcana">Аркана</string>
+    <string name="appearance_magic_ruby">Рубин</string>
+    <string name="appearance_magic_frost">Иней</string>
+    <string name="appearance_magic_gold">Золото</string>
+    <string name="appearance_magic_silver">Серебро</string>
 </resources>

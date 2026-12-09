@@ -28,7 +28,7 @@ import com.lyrismet.incadent.core.designsystem.AppPalette
 private const val GLOW_RINGS = 4
 private const val GLOW_RING_ALPHA = 0.06f
 
-/** the colours of the squares: lavender for spell slots, gold for the uses of a resource */
+/** the colours of the squares: the magic colour for spell slots, gold for the uses of a resource */
 enum class CellTone { Arcane, Gold }
 
 private class CellColors(

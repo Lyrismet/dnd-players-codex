@@ -4,6 +4,7 @@ import com.lyrismet.incadent.core.appinfo.UpdateStatus
 import com.lyrismet.incadent.core.language.LanguageSheetEvent
 import com.lyrismet.incadent.core.preferences.AccentColor
 import com.lyrismet.incadent.core.preferences.AppLanguage
+import com.lyrismet.incadent.core.preferences.MagicColor
 import com.lyrismet.incadent.core.preferences.MentionStyle
 import com.lyrismet.incadent.core.preferences.SessionNumbering
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetEvent
@@ -26,6 +27,9 @@ data class SettingsState(
     val accent: AccentColor = AccentColor.GOLD,
     // the swatch picked in the open accent sheet, null while it is closed
     val accentSheet: AccentColor? = null,
+    val magic: MagicColor = MagicColor.ARCANA,
+    // the swatch picked in the open magic colour sheet, null while it is closed
+    val magicSheet: MagicColor? = null,
     val followPartyLevel: Boolean,
     val campaignName: String,
     val campaignSheet: CampaignSheetState,
@@ -68,6 +72,16 @@ sealed interface SettingsEvent : CircuitUiEvent {
     data object AccentApplied : SettingsEvent
 
     data object AccentDismissed : SettingsEvent
+
+    data object MagicOpened : SettingsEvent
+
+    data class MagicPicked(
+        val magic: MagicColor,
+    ) : SettingsEvent
+
+    data object MagicApplied : SettingsEvent
+
+    data object MagicDismissed : SettingsEvent
 
     data class FollowPartyLevelToggled(
         val follow: Boolean,

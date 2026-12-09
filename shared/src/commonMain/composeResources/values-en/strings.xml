@@ -2205,4 +2205,12 @@
     <string name="appearance_preview_title">Session Diary</string>
     <string name="appearance_preview_continue">Continue</string>
     <string name="appearance_preview_import">Import</string>
+    <string name="appearance_magic_title">Magic color</string>
+    <string name="appearance_magic_desc">Slots, cantrips and spell labels</string>
+    <string name="appearance_magic_preview">Slots</string>
+    <string name="appearance_magic_arcana">Arcana</string>
+    <string name="appearance_magic_ruby">Ruby</string>
+    <string name="appearance_magic_frost">Frost</string>
+    <string name="appearance_magic_gold">Gold</string>
+    <string name="appearance_magic_silver">Silver</string>
 </resources>

@@ -47,7 +47,6 @@ import com.lyrismet.incadent.core.format.signed
 import com.lyrismet.incadent.core.format.toRomanNumeral
 import com.lyrismet.incadent.feature.codex.domain.model.CANTRIP_LEVEL
 import com.lyrismet.incadent.feature.codex.domain.model.CharacterResource
-import com.lyrismet.incadent.feature.me.domain.SlotColumn
 import com.lyrismet.incadent.feature.me.domain.spellLevels
 import com.lyrismet.incadent.feature.me.domain.spellListLevels
 import com.lyrismet.incadent.feature.me.domain.spellsOfLevel
@@ -239,9 +238,11 @@ private fun SlotRow(
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             row.forEach { level ->
+                val resource = state.columns.firstOrNull { it.level == level }?.resource
                 LevelTile(
                     level,
-                    state.columns.firstOrNull { it.level == level },
+                    resource?.current ?: 0,
+                    resource?.max ?: 0,
                     level == state.openLevel,
                     clock,
                     state.spells.count { it.isCantrip },
@@ -255,19 +256,20 @@ private fun SlotRow(
     }
 }
 
+/** a slot level with its free/total count and cells, the settings draw it as the magic colour preview */
 @Composable
-private fun LevelTile(
+internal fun LevelTile(
     level: Int,
-    column: SlotColumn?,
+    current: Int,
+    max: Int,
     open: Boolean,
     clock: (() -> Float)?,
     cantripCount: Int,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val cantrips = level == CANTRIP_LEVEL
-    val resource = column?.resource
-    val hasFree = cantrips || (resource?.current ?: 0) > 0
+    val hasFree = cantrips || current > 0
     Column(
         modifier =
             modifier
@@ -292,22 +294,20 @@ private fun LevelTile(
                     color = if (hasFree) AppPalette.Arcane else AppPalette.TextTertiary,
                 )
                 Text(
-                    "${resource?.current ?: 0}/${resource?.max ?: 0}",
+                    "$current/$max",
                     modifier = Modifier.alignByBaseline(),
                     style = AppText.caption,
                     color = if (hasFree) AppPalette.TextSecondary else AppPalette.RadioIdle,
                 )
             }
             Spacer(Modifier.height(10.dp))
-            if (resource != null) {
-                AppCells(
-                    total = resource.max,
-                    filled = resource.current,
-                    effect = CellEffect.forLevel(level),
-                    clock = clock,
-                    variationSeed = level,
-                )
-            }
+            AppCells(
+                total = max,
+                filled = current,
+                effect = CellEffect.forLevel(level),
+                clock = clock,
+                variationSeed = level,
+            )
         }
     }
 }

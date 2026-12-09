@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 private const val KEY_ACCENT = "accent"
+private const val KEY_MAGIC = "magic_color"
 
 @Inject
 @SingleIn(AppScope::class)
@@ -26,5 +27,15 @@ class AppearanceRepositoryImpl(
 
     override fun setAccent(accent: AccentColor) {
         settings.putString(KEY_ACCENT, accent.tag)
+    }
+
+    @OptIn(ExperimentalSettingsApi::class)
+    override fun observeMagicColor(): Flow<MagicColor> =
+        settings.getStringFlow(KEY_MAGIC, MagicColor.ARCANA.tag).map { tag ->
+            MagicColor.entries.find { it.tag == tag } ?: MagicColor.ARCANA
+        }
+
+    override fun setMagicColor(magic: MagicColor) {
+        settings.putString(KEY_MAGIC, magic.tag)
     }
 }

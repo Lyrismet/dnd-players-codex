@@ -7,4 +7,8 @@ interface AppearanceRepository {
     fun observeAccent(): Flow<AccentColor>
 
     fun setAccent(accent: AccentColor)
+
+    fun observeMagicColor(): Flow<MagicColor>
+
+    fun setMagicColor(magic: MagicColor)
 }

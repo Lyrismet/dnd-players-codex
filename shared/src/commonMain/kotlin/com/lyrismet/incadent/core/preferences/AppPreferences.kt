@@ -39,3 +39,14 @@ enum class AccentColor(
     AMETHYST("amethyst"),
     TURQUOISE("turquoise"),
 }
+
+/** the one colour of magic - spell slots, cantrips and spell labels across the app */
+enum class MagicColor(
+    val tag: String,
+) {
+    ARCANA("arcana"),
+    RUBY("ruby"),
+    FROST("frost"),
+    GOLD("gold"),
+    SILVER("silver"),
+}
