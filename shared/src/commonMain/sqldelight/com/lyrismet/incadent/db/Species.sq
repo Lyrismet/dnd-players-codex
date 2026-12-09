@@ -13,23 +13,60 @@ CREATE TABLE species (
     origin_id TEXT NOT NULL DEFAULT '',
     custom_type_id INTEGER REFERENCES creature_type(id) ON DELETE SET NULL,
     photo_source BLOB,
-    facts TEXT NOT NULL DEFAULT ''
+    facts TEXT NOT NULL DEFAULT '',
+    updated_at INTEGER NOT NULL DEFAULT 0,
+    deleted INTEGER NOT NULL DEFAULT 0,
+    edited_by TEXT NOT NULL DEFAULT '',
+    edited_at INTEGER,
+    previous_fields TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX species_campaign_id ON species(campaign_id);
 CREATE UNIQUE INDEX species_origin_id ON species(campaign_id, origin_id);
 CREATE INDEX species_custom_type_id ON species(custom_type_id);
 
+-- a new row gets its stable key and its first edit time, a sync writing its own time keeps it
+CREATE TRIGGER species_stamp AFTER INSERT ON species
+WHEN new.updated_at = 0 OR new.origin_id = ''
+BEGIN
+    UPDATE species SET
+        updated_at = CASE WHEN updated_at = 0 THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE updated_at END,
+        origin_id = CASE WHEN origin_id = '' THEN lower(hex(randomblob(16))) ELSE origin_id END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER species_touch AFTER UPDATE ON species
+WHEN new.updated_at = old.updated_at
+BEGIN
+    UPDATE species SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+-- a record coming back under its id or key replaces its soft deleted row
+CREATE TRIGGER species_purge_deleted BEFORE INSERT ON species
+BEGIN
+    DELETE FROM species WHERE deleted = 1 AND (id = new.id OR (campaign_id = new.campaign_id AND origin_id = new.origin_id AND new.origin_id != ''));
+END;
+
+-- a soft delete unlinks the rest of the codex the way the hard delete did
+CREATE TRIGGER species_soft_deleted AFTER UPDATE OF deleted ON species
+WHEN new.deleted = 1 AND old.deleted = 0
+BEGIN
+    DELETE FROM combatant WHERE species_id = new.id AND combat_id IN (SELECT id FROM combat WHERE phase = 'PREPARING');
+    UPDATE combatant SET species_id = NULL WHERE species_id = new.id;
+    UPDATE npc SET species_id = NULL WHERE species_id = new.id;
+    DELETE FROM species_hit_observation WHERE species_id = new.id;
+END;
+
 -- list queries leave the full jpeg out, a row carries only its thumbnail
 selectAll:
 SELECT s.id, s.name, s.creature_type, s.vulnerabilities, s.notes, s.hit_points, s.photo_thumb, s.origin_id, s.custom_type_id, t.name AS custom_type_name, s.facts
 FROM species s LEFT JOIN creature_type t ON t.id = s.custom_type_id
-WHERE s.campaign_id = ? ORDER BY s.name;
+WHERE s.campaign_id = ? AND s.deleted = 0 ORDER BY s.name;
 
 selectById:
 SELECT s.id, s.name, s.creature_type, s.vulnerabilities, s.notes, s.hit_points, s.photo_thumb, s.photo, s.origin_id, s.custom_type_id, t.name AS custom_type_name, s.photo_source, s.facts
 FROM species s LEFT JOIN creature_type t ON t.id = s.custom_type_id
-WHERE s.id = ?;
+WHERE s.id = ? AND s.deleted = 0;
 
 insert:
 INSERT INTO species(name, creature_type, vulnerabilities, notes, hit_points, photo, photo_thumb, campaign_id, origin_id, custom_type_id, photo_source)
@@ -62,9 +99,13 @@ UPDATE species SET photo = ?, photo_thumb = ?, photo_source = ? WHERE id = ?;
 deleteById:
 DELETE FROM species WHERE id = ?;
 
+-- a delete keeps the row as a tombstone for sync, its triggers unlink it like a hard delete did
+softDelete:
+UPDATE species SET deleted = 1 WHERE id = ?;
+
 -- the stored jpeg sizes, what an export estimates its file from
 selectPhotoSizes:
-SELECT id, COALESCE(length(photo), 0) AS size FROM species WHERE campaign_id = ?;
+SELECT id, COALESCE(length(photo), 0) AS size FROM species WHERE campaign_id = ? AND deleted = 0;
 
 -- one stored jpeg, so an export reads a photo at a time without the other columns
 selectPhoto:

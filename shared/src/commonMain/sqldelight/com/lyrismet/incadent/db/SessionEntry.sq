@@ -7,22 +7,49 @@ CREATE TABLE session_entry (
     body TEXT NOT NULL,
     edited INTEGER AS Boolean NOT NULL DEFAULT 0,
     mention_check INTEGER AS Boolean NOT NULL DEFAULT 0,
-    origin_id TEXT NOT NULL DEFAULT ''
+    origin_id TEXT NOT NULL DEFAULT '',
+    updated_at INTEGER NOT NULL DEFAULT 0,
+    deleted INTEGER NOT NULL DEFAULT 0,
+    author_uid TEXT NOT NULL DEFAULT '',
+    edited_by TEXT NOT NULL DEFAULT '',
+    edited_at INTEGER,
+    previous_body TEXT
 );
 
 -- the notes of a session come out in time order straight from this index
 CREATE INDEX session_entry_session_note_id ON session_entry(session_note_id, created_at);
 CREATE UNIQUE INDEX session_entry_origin_id ON session_entry(session_note_id, origin_id);
 
+-- a new row gets its stable key and its first edit time, a sync writing its own time keeps it
+CREATE TRIGGER session_entry_stamp AFTER INSERT ON session_entry
+WHEN new.updated_at = 0 OR new.origin_id = ''
+BEGIN
+    UPDATE session_entry SET
+        updated_at = CASE WHEN updated_at = 0 THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE updated_at END,
+        origin_id = CASE WHEN origin_id = '' THEN lower(hex(randomblob(16))) ELSE origin_id END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER session_entry_touch AFTER UPDATE ON session_entry
+WHEN new.updated_at = old.updated_at
+BEGIN
+    UPDATE session_entry SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+-- a record coming back under its id or key replaces its soft deleted row
+CREATE TRIGGER session_entry_purge_deleted BEFORE INSERT ON session_entry
+BEGIN
+    DELETE FROM session_entry WHERE deleted = 1 AND (id = new.id OR (session_note_id = new.session_note_id AND origin_id = new.origin_id AND new.origin_id != ''));
+END;
+
 selectForSession:
-SELECT * FROM session_entry WHERE session_note_id = ? ORDER BY created_at ASC;
+SELECT * FROM session_entry WHERE session_note_id = ? AND deleted = 0 ORDER BY created_at ASC;
 
 selectAll:
-SELECT session_entry.id, session_entry.session_note_id, session_entry.created_at, session_entry.body,
-    session_entry.edited, session_entry.mention_check, session_entry.origin_id
+SELECT session_entry.*
 FROM session_entry
 INNER JOIN session_note ON session_note.id = session_entry.session_note_id
-WHERE session_note.campaign_id = ?
+WHERE session_note.campaign_id = ? AND session_note.deleted = 0 AND session_entry.deleted = 0
 ORDER BY session_entry.created_at ASC;
 
 insert:
@@ -44,6 +71,10 @@ UPDATE session_entry SET mention_check = ? WHERE id = ?;
 
 deleteById:
 DELETE FROM session_entry WHERE id = ?;
+
+-- a delete keeps the row as a tombstone for sync, its triggers unlink it like a hard delete did
+softDelete:
+UPDATE session_entry SET deleted = 1 WHERE id = ?;
 
 lastInsertRowId:
 SELECT last_insert_rowid();

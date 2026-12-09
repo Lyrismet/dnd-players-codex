@@ -97,3 +97,39 @@ CREATE TRIGGER item_forget_deleted AFTER INSERT ON item
 BEGIN
     DELETE FROM deleted_origin WHERE campaign_id = new.campaign_id AND kind = 'ITEM' AND origin_id = new.origin_id;
 END;
+
+CREATE TRIGGER npc_remember_soft_deleted AFTER UPDATE OF deleted ON npc
+WHEN new.deleted = 1 AND old.deleted = 0 AND new.origin_id != '' AND EXISTS (SELECT 1 FROM campaign WHERE id = new.campaign_id)
+BEGIN
+    INSERT OR REPLACE INTO deleted_origin(campaign_id, kind, origin_id, name) VALUES (new.campaign_id, 'NPC', new.origin_id, new.name);
+END;
+
+CREATE TRIGGER location_remember_soft_deleted AFTER UPDATE OF deleted ON location
+WHEN new.deleted = 1 AND old.deleted = 0 AND new.origin_id != '' AND EXISTS (SELECT 1 FROM campaign WHERE id = new.campaign_id)
+BEGIN
+    INSERT OR REPLACE INTO deleted_origin(campaign_id, kind, origin_id, name) VALUES (new.campaign_id, 'PLACE', new.origin_id, new.name);
+END;
+
+CREATE TRIGGER quest_remember_soft_deleted AFTER UPDATE OF deleted ON quest
+WHEN new.deleted = 1 AND old.deleted = 0 AND new.origin_id != '' AND EXISTS (SELECT 1 FROM campaign WHERE id = new.campaign_id)
+BEGIN
+    INSERT OR REPLACE INTO deleted_origin(campaign_id, kind, origin_id, name) VALUES (new.campaign_id, 'QUEST', new.origin_id, new.title);
+END;
+
+CREATE TRIGGER species_remember_soft_deleted AFTER UPDATE OF deleted ON species
+WHEN new.deleted = 1 AND old.deleted = 0 AND new.origin_id != '' AND EXISTS (SELECT 1 FROM campaign WHERE id = new.campaign_id)
+BEGIN
+    INSERT OR REPLACE INTO deleted_origin(campaign_id, kind, origin_id, name) VALUES (new.campaign_id, 'SPECIES', new.origin_id, new.name);
+END;
+
+CREATE TRIGGER party_member_remember_soft_deleted AFTER UPDATE OF deleted ON party_member
+WHEN new.deleted = 1 AND old.deleted = 0 AND new.origin_id != '' AND EXISTS (SELECT 1 FROM campaign WHERE id = new.campaign_id)
+BEGIN
+    INSERT OR REPLACE INTO deleted_origin(campaign_id, kind, origin_id, name) VALUES (new.campaign_id, 'PARTY', new.origin_id, new.name);
+END;
+
+CREATE TRIGGER session_note_remember_soft_deleted AFTER UPDATE OF deleted ON session_note
+WHEN new.deleted = 1 AND old.deleted = 0 AND new.origin_id != '' AND EXISTS (SELECT 1 FROM campaign WHERE id = new.campaign_id)
+BEGIN
+    INSERT OR REPLACE INTO deleted_origin(campaign_id, kind, origin_id, name) VALUES (new.campaign_id, 'SESSION', new.origin_id, new.title);
+END;

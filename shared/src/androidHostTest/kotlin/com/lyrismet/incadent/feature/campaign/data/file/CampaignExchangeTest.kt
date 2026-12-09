@@ -202,6 +202,62 @@ class CampaignExchangeTest {
     }
 
     @Test
+    fun `a deleted record and a deleted note stay out of the catalog and the file`() {
+        seed()
+        database.npcQueries.insert(
+            "Ghost",
+            NpcStatus.FRIEND,
+            "",
+            "",
+            "",
+            "",
+            NpcLifeState.ALIVE,
+            "",
+            null,
+            "",
+            null,
+            null,
+            source,
+            "ghost-origin",
+            null,
+            "",
+        )
+        database.npcQueries.softDelete(database.npcQueries.lastInsertRowId().executeAsOne())
+        val session =
+            database.sessionNoteQueries
+                .selectAll(source)
+                .executeAsList()
+                .single()
+                .id
+        database.sessionEntryQueries.insert(session, date, "gone", false, false, "gone-origin")
+        database.sessionEntryQueries.softDelete(database.sessionEntryQueries.lastInsertRowId().executeAsOne())
+
+        assertEquals(
+            listOf("Bob"),
+            CampaignExporter(database)
+                .catalog(source)
+                .options.npcs
+                .map { it.name },
+        )
+        val target = importNew(export(allOf())).campaignId
+
+        assertEquals(
+            listOf("Bob"),
+            database.npcQueries
+                .selectAll(target)
+                .executeAsList()
+                .map { it.name },
+        )
+        assertEquals(
+            1,
+            database.sessionEntryQueries
+                .selectAll(target)
+                .executeAsList()
+                .size,
+        )
+    }
+
+    @Test
     fun `an export imported as a new campaign brings every record and link`() {
         seed()
         val result = importNew(export(allOf()))

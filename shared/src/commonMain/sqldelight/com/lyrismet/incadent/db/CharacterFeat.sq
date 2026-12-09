@@ -6,12 +6,29 @@ CREATE TABLE character_feat (
     description TEXT NOT NULL DEFAULT '',
     position INTEGER NOT NULL DEFAULT 0,
     campaign_id TEXT NOT NULL REFERENCES campaign(id) ON DELETE CASCADE,
-    origin_id TEXT NOT NULL DEFAULT ''
+    origin_id TEXT NOT NULL DEFAULT '',
+    updated_at INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX character_feat_party_member_id ON character_feat(party_member_id);
 CREATE INDEX character_feat_campaign_id ON character_feat(campaign_id);
 CREATE UNIQUE INDEX character_feat_origin_id ON character_feat(campaign_id, origin_id);
+
+-- a new row gets its stable key and its first edit time, a sync writing its own time keeps it
+CREATE TRIGGER character_feat_stamp AFTER INSERT ON character_feat
+WHEN new.updated_at = 0 OR new.origin_id = ''
+BEGIN
+    UPDATE character_feat SET
+        updated_at = CASE WHEN updated_at = 0 THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE updated_at END,
+        origin_id = CASE WHEN origin_id = '' THEN lower(hex(randomblob(16))) ELSE origin_id END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER character_feat_touch AFTER UPDATE ON character_feat
+WHEN new.updated_at = old.updated_at
+BEGIN
+    UPDATE character_feat SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
 
 selectByMember:
 SELECT id, name, source, description, position, origin_id

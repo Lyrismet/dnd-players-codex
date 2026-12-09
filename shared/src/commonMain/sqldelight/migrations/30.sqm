@@ -1,0 +1,472 @@
+-- sync groundwork, every shared row gets a stable key, an edit time and a soft delete flag
+ALTER TABLE npc ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE npc ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE npc ADD COLUMN edited_by TEXT NOT NULL DEFAULT '';
+ALTER TABLE npc ADD COLUMN edited_at INTEGER;
+ALTER TABLE npc ADD COLUMN previous_fields TEXT NOT NULL DEFAULT '';
+ALTER TABLE location ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE location ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE location ADD COLUMN edited_by TEXT NOT NULL DEFAULT '';
+ALTER TABLE location ADD COLUMN edited_at INTEGER;
+ALTER TABLE location ADD COLUMN previous_fields TEXT NOT NULL DEFAULT '';
+ALTER TABLE quest ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE quest ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE quest ADD COLUMN edited_by TEXT NOT NULL DEFAULT '';
+ALTER TABLE quest ADD COLUMN edited_at INTEGER;
+ALTER TABLE quest ADD COLUMN previous_fields TEXT NOT NULL DEFAULT '';
+ALTER TABLE species ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE species ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE species ADD COLUMN edited_by TEXT NOT NULL DEFAULT '';
+ALTER TABLE species ADD COLUMN edited_at INTEGER;
+ALTER TABLE species ADD COLUMN previous_fields TEXT NOT NULL DEFAULT '';
+ALTER TABLE party_member ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE party_member ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE party_member ADD COLUMN edited_by TEXT NOT NULL DEFAULT '';
+ALTER TABLE party_member ADD COLUMN edited_at INTEGER;
+ALTER TABLE party_member ADD COLUMN previous_fields TEXT NOT NULL DEFAULT '';
+ALTER TABLE session_note ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE session_note ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE session_entry ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE session_entry ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE session_entry ADD COLUMN author_uid TEXT NOT NULL DEFAULT '';
+ALTER TABLE session_entry ADD COLUMN edited_by TEXT NOT NULL DEFAULT '';
+ALTER TABLE session_entry ADD COLUMN edited_at INTEGER;
+ALTER TABLE session_entry ADD COLUMN previous_body TEXT;
+ALTER TABLE combat ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE combat ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE combatant ADD COLUMN origin_id TEXT NOT NULL DEFAULT '';
+ALTER TABLE combatant ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE combat_event ADD COLUMN origin_id TEXT NOT NULL DEFAULT '';
+ALTER TABLE combat_event ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE character_sheet ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE character_spell ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE character_feat ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE character_resource ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE item ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;
+
+UPDATE npc SET origin_id = lower(hex(randomblob(16))) WHERE origin_id = '';
+UPDATE location SET origin_id = lower(hex(randomblob(16))) WHERE origin_id = '';
+UPDATE quest SET origin_id = lower(hex(randomblob(16))) WHERE origin_id = '';
+UPDATE species SET origin_id = lower(hex(randomblob(16))) WHERE origin_id = '';
+UPDATE party_member SET origin_id = lower(hex(randomblob(16))) WHERE origin_id = '';
+UPDATE session_note SET origin_id = lower(hex(randomblob(16))) WHERE origin_id = '';
+UPDATE session_entry SET origin_id = lower(hex(randomblob(16))) WHERE origin_id = '';
+UPDATE combat SET origin_id = lower(hex(randomblob(16))) WHERE origin_id = '';
+UPDATE combatant SET origin_id = lower(hex(randomblob(16))) WHERE origin_id = '';
+CREATE UNIQUE INDEX combatant_origin_id ON combatant(combat_id, origin_id);
+UPDATE combat_event SET origin_id = lower(hex(randomblob(16))) WHERE origin_id = '';
+CREATE UNIQUE INDEX combat_event_origin_id ON combat_event(combat_id, origin_id);
+UPDATE character_sheet SET origin_id = lower(hex(randomblob(16))) WHERE origin_id = '';
+UPDATE character_spell SET origin_id = lower(hex(randomblob(16))) WHERE origin_id = '';
+UPDATE character_feat SET origin_id = lower(hex(randomblob(16))) WHERE origin_id = '';
+UPDATE character_resource SET origin_id = lower(hex(randomblob(16))) WHERE origin_id = '';
+UPDATE item SET origin_id = lower(hex(randomblob(16))) WHERE origin_id = '';
+-- an entry key is unique in its campaign, not only in its session, so a room can file entries by key
+UPDATE session_entry SET origin_id = lower(hex(randomblob(16)))
+WHERE EXISTS (
+    SELECT 1 FROM session_entry other
+    JOIN session_note other_note ON other_note.id = other.session_note_id
+    JOIN session_note own_note ON own_note.id = session_entry.session_note_id
+    WHERE other.origin_id = session_entry.origin_id AND other.id < session_entry.id AND other_note.campaign_id = own_note.campaign_id
+);
+-- a fresh row of every table already has a key, the old ones get the time of the migration
+UPDATE npc SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER);
+UPDATE location SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER);
+UPDATE quest SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER);
+UPDATE species SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER);
+UPDATE party_member SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER);
+UPDATE session_note SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER);
+UPDATE session_entry SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER);
+UPDATE combat SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER);
+UPDATE combatant SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER);
+UPDATE combat_event SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER);
+UPDATE character_sheet SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER);
+UPDATE character_spell SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER);
+UPDATE character_feat SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER);
+UPDATE character_resource SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER);
+UPDATE item SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER);
+
+-- a new row gets its stable key and its first edit time, a sync writing its own time keeps it
+CREATE TRIGGER npc_stamp AFTER INSERT ON npc
+WHEN new.updated_at = 0 OR new.origin_id = ''
+BEGIN
+    UPDATE npc SET
+        updated_at = CASE WHEN updated_at = 0 THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE updated_at END,
+        origin_id = CASE WHEN origin_id = '' THEN lower(hex(randomblob(16))) ELSE origin_id END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER npc_touch AFTER UPDATE ON npc
+WHEN new.updated_at = old.updated_at
+BEGIN
+    UPDATE npc SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+-- a record coming back under its id or key replaces its soft deleted row
+CREATE TRIGGER npc_purge_deleted BEFORE INSERT ON npc
+BEGIN
+    DELETE FROM npc WHERE deleted = 1 AND (id = new.id OR (campaign_id = new.campaign_id AND origin_id = new.origin_id AND new.origin_id != ''));
+END;
+
+-- a soft delete unlinks the rest of the codex the way the hard delete did
+CREATE TRIGGER npc_soft_deleted AFTER UPDATE OF deleted ON npc
+WHEN new.deleted = 1 AND old.deleted = 0
+BEGIN
+    DELETE FROM combatant WHERE npc_id = new.id AND combat_id IN (SELECT id FROM combat WHERE phase = 'PREPARING');
+    UPDATE combatant SET npc_id = NULL WHERE npc_id = new.id;
+    DELETE FROM npc_location WHERE npc_id = new.id;
+    UPDATE quest SET given_by_npc_id = NULL WHERE given_by_npc_id = new.id;
+END;
+
+-- a new row gets its stable key and its first edit time, a sync writing its own time keeps it
+CREATE TRIGGER location_stamp AFTER INSERT ON location
+WHEN new.updated_at = 0 OR new.origin_id = ''
+BEGIN
+    UPDATE location SET
+        updated_at = CASE WHEN updated_at = 0 THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE updated_at END,
+        origin_id = CASE WHEN origin_id = '' THEN lower(hex(randomblob(16))) ELSE origin_id END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER location_touch AFTER UPDATE ON location
+WHEN new.updated_at = old.updated_at
+BEGIN
+    UPDATE location SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+-- a record coming back under its id or key replaces its soft deleted row
+CREATE TRIGGER location_purge_deleted BEFORE INSERT ON location
+BEGIN
+    DELETE FROM location WHERE deleted = 1 AND (id = new.id OR (campaign_id = new.campaign_id AND origin_id = new.origin_id AND new.origin_id != ''));
+END;
+
+-- a soft delete unlinks the rest of the codex the way the hard delete did
+CREATE TRIGGER location_soft_deleted AFTER UPDATE OF deleted ON location
+WHEN new.deleted = 1 AND old.deleted = 0
+BEGIN
+    UPDATE location SET parent_id = NULL WHERE parent_id = new.id;
+    DELETE FROM npc_location WHERE location_id = new.id;
+    UPDATE quest SET location_id = NULL WHERE location_id = new.id;
+END;
+
+-- a new row gets its stable key and its first edit time, a sync writing its own time keeps it
+CREATE TRIGGER quest_stamp AFTER INSERT ON quest
+WHEN new.updated_at = 0 OR new.origin_id = ''
+BEGIN
+    UPDATE quest SET
+        updated_at = CASE WHEN updated_at = 0 THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE updated_at END,
+        origin_id = CASE WHEN origin_id = '' THEN lower(hex(randomblob(16))) ELSE origin_id END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER quest_touch AFTER UPDATE ON quest
+WHEN new.updated_at = old.updated_at
+BEGIN
+    UPDATE quest SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+-- a record coming back under its id or key replaces its soft deleted row
+CREATE TRIGGER quest_purge_deleted BEFORE INSERT ON quest
+BEGIN
+    DELETE FROM quest WHERE deleted = 1 AND (id = new.id OR (campaign_id = new.campaign_id AND origin_id = new.origin_id AND new.origin_id != ''));
+END;
+
+-- a new row gets its stable key and its first edit time, a sync writing its own time keeps it
+CREATE TRIGGER species_stamp AFTER INSERT ON species
+WHEN new.updated_at = 0 OR new.origin_id = ''
+BEGIN
+    UPDATE species SET
+        updated_at = CASE WHEN updated_at = 0 THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE updated_at END,
+        origin_id = CASE WHEN origin_id = '' THEN lower(hex(randomblob(16))) ELSE origin_id END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER species_touch AFTER UPDATE ON species
+WHEN new.updated_at = old.updated_at
+BEGIN
+    UPDATE species SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+-- a record coming back under its id or key replaces its soft deleted row
+CREATE TRIGGER species_purge_deleted BEFORE INSERT ON species
+BEGIN
+    DELETE FROM species WHERE deleted = 1 AND (id = new.id OR (campaign_id = new.campaign_id AND origin_id = new.origin_id AND new.origin_id != ''));
+END;
+
+-- a soft delete unlinks the rest of the codex the way the hard delete did
+CREATE TRIGGER species_soft_deleted AFTER UPDATE OF deleted ON species
+WHEN new.deleted = 1 AND old.deleted = 0
+BEGIN
+    DELETE FROM combatant WHERE species_id = new.id AND combat_id IN (SELECT id FROM combat WHERE phase = 'PREPARING');
+    UPDATE combatant SET species_id = NULL WHERE species_id = new.id;
+    UPDATE npc SET species_id = NULL WHERE species_id = new.id;
+    DELETE FROM species_hit_observation WHERE species_id = new.id;
+END;
+
+-- a new row gets its stable key and its first edit time, a sync writing its own time keeps it
+CREATE TRIGGER party_member_stamp AFTER INSERT ON party_member
+WHEN new.updated_at = 0 OR new.origin_id = ''
+BEGIN
+    UPDATE party_member SET
+        updated_at = CASE WHEN updated_at = 0 THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE updated_at END,
+        origin_id = CASE WHEN origin_id = '' THEN lower(hex(randomblob(16))) ELSE origin_id END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER party_member_touch AFTER UPDATE ON party_member
+WHEN new.updated_at = old.updated_at
+BEGIN
+    UPDATE party_member SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+-- a record coming back under its id or key replaces its soft deleted row
+CREATE TRIGGER party_member_purge_deleted BEFORE INSERT ON party_member
+BEGIN
+    DELETE FROM party_member WHERE deleted = 1 AND (id = new.id OR (campaign_id = new.campaign_id AND origin_id = new.origin_id AND new.origin_id != ''));
+END;
+
+-- a soft delete unlinks the rest of the codex the way the hard delete did
+CREATE TRIGGER party_member_soft_deleted AFTER UPDATE OF deleted ON party_member
+WHEN new.deleted = 1 AND old.deleted = 0
+BEGIN
+    DELETE FROM combatant WHERE party_member_id = new.id AND combat_id IN (SELECT id FROM combat WHERE phase = 'PREPARING');
+    UPDATE combatant SET party_member_id = NULL WHERE party_member_id = new.id;
+    DELETE FROM character_sheet WHERE party_member_id = new.id;
+    DELETE FROM character_spell WHERE party_member_id = new.id;
+    DELETE FROM character_feat WHERE party_member_id = new.id;
+    DELETE FROM character_resource WHERE party_member_id = new.id;
+END;
+
+-- a new row gets its stable key and its first edit time, a sync writing its own time keeps it
+CREATE TRIGGER session_note_stamp AFTER INSERT ON session_note
+WHEN new.updated_at = 0 OR new.origin_id = ''
+BEGIN
+    UPDATE session_note SET
+        updated_at = CASE WHEN updated_at = 0 THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE updated_at END,
+        origin_id = CASE WHEN origin_id = '' THEN lower(hex(randomblob(16))) ELSE origin_id END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER session_note_touch AFTER UPDATE ON session_note
+WHEN new.updated_at = old.updated_at
+BEGIN
+    UPDATE session_note SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+-- a record coming back under its id or key replaces its soft deleted row
+CREATE TRIGGER session_note_purge_deleted BEFORE INSERT ON session_note
+BEGIN
+    DELETE FROM session_note WHERE deleted = 1 AND (id = new.id OR (campaign_id = new.campaign_id AND origin_id = new.origin_id AND new.origin_id != ''));
+END;
+
+-- a soft delete unlinks the rest of the codex the way the hard delete did
+CREATE TRIGGER session_note_soft_deleted AFTER UPDATE OF deleted ON session_note
+WHEN new.deleted = 1 AND old.deleted = 0
+BEGIN
+    UPDATE session_entry SET deleted = 1 WHERE session_note_id = new.id AND deleted = 0;
+    DELETE FROM session_tag WHERE session_note_id = new.id;
+    DELETE FROM downtime WHERE after_session_id = new.id;
+    UPDATE combat SET session_note_id = NULL WHERE session_note_id = new.id;
+END;
+
+-- a new row gets its stable key and its first edit time, a sync writing its own time keeps it
+CREATE TRIGGER session_entry_stamp AFTER INSERT ON session_entry
+WHEN new.updated_at = 0 OR new.origin_id = ''
+BEGIN
+    UPDATE session_entry SET
+        updated_at = CASE WHEN updated_at = 0 THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE updated_at END,
+        origin_id = CASE WHEN origin_id = '' THEN lower(hex(randomblob(16))) ELSE origin_id END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER session_entry_touch AFTER UPDATE ON session_entry
+WHEN new.updated_at = old.updated_at
+BEGIN
+    UPDATE session_entry SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+-- a record coming back under its id or key replaces its soft deleted row
+CREATE TRIGGER session_entry_purge_deleted BEFORE INSERT ON session_entry
+BEGIN
+    DELETE FROM session_entry WHERE deleted = 1 AND (id = new.id OR (session_note_id = new.session_note_id AND origin_id = new.origin_id AND new.origin_id != ''));
+END;
+
+-- a new row gets its stable key and its first edit time, a sync writing its own time keeps it
+CREATE TRIGGER combat_stamp AFTER INSERT ON combat
+WHEN new.updated_at = 0 OR new.origin_id = ''
+BEGIN
+    UPDATE combat SET
+        updated_at = CASE WHEN updated_at = 0 THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE updated_at END,
+        origin_id = CASE WHEN origin_id = '' THEN lower(hex(randomblob(16))) ELSE origin_id END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER combat_touch AFTER UPDATE ON combat
+WHEN new.updated_at = old.updated_at
+BEGIN
+    UPDATE combat SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+-- a record coming back under its id or key replaces its soft deleted row
+CREATE TRIGGER combat_purge_deleted BEFORE INSERT ON combat
+BEGIN
+    DELETE FROM combat WHERE deleted = 1 AND (id = new.id OR (campaign_id = new.campaign_id AND origin_id = new.origin_id AND new.origin_id != ''));
+END;
+
+-- a soft delete unlinks the rest of the codex the way the hard delete did
+CREATE TRIGGER combat_soft_deleted AFTER UPDATE OF deleted ON combat
+WHEN new.deleted = 1 AND old.deleted = 0
+BEGIN
+    DELETE FROM combatant WHERE combat_id = new.id;
+    DELETE FROM species_hit_observation WHERE combat_id = new.id;
+    UPDATE party_member SET fell_combat_id = NULL WHERE fell_combat_id = new.id;
+END;
+
+-- a new row gets its stable key and its first edit time, a sync writing its own time keeps it
+CREATE TRIGGER combatant_stamp AFTER INSERT ON combatant
+WHEN new.updated_at = 0 OR new.origin_id = ''
+BEGIN
+    UPDATE combatant SET
+        updated_at = CASE WHEN updated_at = 0 THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE updated_at END,
+        origin_id = CASE WHEN origin_id = '' THEN lower(hex(randomblob(16))) ELSE origin_id END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER combatant_touch AFTER UPDATE ON combatant
+WHEN new.updated_at = old.updated_at
+BEGIN
+    UPDATE combatant SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+-- a new row gets its stable key and its first edit time, a sync writing its own time keeps it
+CREATE TRIGGER combat_event_stamp AFTER INSERT ON combat_event
+WHEN new.updated_at = 0 OR new.origin_id = ''
+BEGIN
+    UPDATE combat_event SET
+        updated_at = CASE WHEN updated_at = 0 THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE updated_at END,
+        origin_id = CASE WHEN origin_id = '' THEN lower(hex(randomblob(16))) ELSE origin_id END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER combat_event_touch AFTER UPDATE ON combat_event
+WHEN new.updated_at = old.updated_at
+BEGIN
+    UPDATE combat_event SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+-- a new row gets its stable key and its first edit time, a sync writing its own time keeps it
+CREATE TRIGGER character_sheet_stamp AFTER INSERT ON character_sheet
+WHEN new.updated_at = 0 OR new.origin_id = ''
+BEGIN
+    UPDATE character_sheet SET
+        updated_at = CASE WHEN updated_at = 0 THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE updated_at END,
+        origin_id = CASE WHEN origin_id = '' THEN lower(hex(randomblob(16))) ELSE origin_id END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER character_sheet_touch AFTER UPDATE ON character_sheet
+WHEN new.updated_at = old.updated_at
+BEGIN
+    UPDATE character_sheet SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+-- a new row gets its stable key and its first edit time, a sync writing its own time keeps it
+CREATE TRIGGER character_spell_stamp AFTER INSERT ON character_spell
+WHEN new.updated_at = 0 OR new.origin_id = ''
+BEGIN
+    UPDATE character_spell SET
+        updated_at = CASE WHEN updated_at = 0 THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE updated_at END,
+        origin_id = CASE WHEN origin_id = '' THEN lower(hex(randomblob(16))) ELSE origin_id END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER character_spell_touch AFTER UPDATE ON character_spell
+WHEN new.updated_at = old.updated_at
+BEGIN
+    UPDATE character_spell SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+-- a new row gets its stable key and its first edit time, a sync writing its own time keeps it
+CREATE TRIGGER character_feat_stamp AFTER INSERT ON character_feat
+WHEN new.updated_at = 0 OR new.origin_id = ''
+BEGIN
+    UPDATE character_feat SET
+        updated_at = CASE WHEN updated_at = 0 THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE updated_at END,
+        origin_id = CASE WHEN origin_id = '' THEN lower(hex(randomblob(16))) ELSE origin_id END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER character_feat_touch AFTER UPDATE ON character_feat
+WHEN new.updated_at = old.updated_at
+BEGIN
+    UPDATE character_feat SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+-- a new row gets its stable key and its first edit time, a sync writing its own time keeps it
+CREATE TRIGGER character_resource_stamp AFTER INSERT ON character_resource
+WHEN new.updated_at = 0 OR new.origin_id = ''
+BEGIN
+    UPDATE character_resource SET
+        updated_at = CASE WHEN updated_at = 0 THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE updated_at END,
+        origin_id = CASE WHEN origin_id = '' THEN lower(hex(randomblob(16))) ELSE origin_id END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER character_resource_touch AFTER UPDATE ON character_resource
+WHEN new.updated_at = old.updated_at
+BEGIN
+    UPDATE character_resource SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+-- a new row gets its stable key and its first edit time, a sync writing its own time keeps it
+CREATE TRIGGER item_stamp AFTER INSERT ON item
+WHEN new.updated_at = 0 OR new.origin_id = ''
+BEGIN
+    UPDATE item SET
+        updated_at = CASE WHEN updated_at = 0 THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE updated_at END,
+        origin_id = CASE WHEN origin_id = '' THEN lower(hex(randomblob(16))) ELSE origin_id END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER item_touch AFTER UPDATE ON item
+WHEN new.updated_at = old.updated_at
+BEGIN
+    UPDATE item SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+-- what a person deleted, an import does not bring it back
+CREATE TRIGGER npc_remember_soft_deleted AFTER UPDATE OF deleted ON npc
+WHEN new.deleted = 1 AND old.deleted = 0 AND new.origin_id != '' AND EXISTS (SELECT 1 FROM campaign WHERE id = new.campaign_id)
+BEGIN
+    INSERT OR REPLACE INTO deleted_origin(campaign_id, kind, origin_id, name) VALUES (new.campaign_id, 'NPC', new.origin_id, new.name);
+END;
+
+CREATE TRIGGER location_remember_soft_deleted AFTER UPDATE OF deleted ON location
+WHEN new.deleted = 1 AND old.deleted = 0 AND new.origin_id != '' AND EXISTS (SELECT 1 FROM campaign WHERE id = new.campaign_id)
+BEGIN
+    INSERT OR REPLACE INTO deleted_origin(campaign_id, kind, origin_id, name) VALUES (new.campaign_id, 'PLACE', new.origin_id, new.name);
+END;
+
+CREATE TRIGGER quest_remember_soft_deleted AFTER UPDATE OF deleted ON quest
+WHEN new.deleted = 1 AND old.deleted = 0 AND new.origin_id != '' AND EXISTS (SELECT 1 FROM campaign WHERE id = new.campaign_id)
+BEGIN
+    INSERT OR REPLACE INTO deleted_origin(campaign_id, kind, origin_id, name) VALUES (new.campaign_id, 'QUEST', new.origin_id, new.title);
+END;
+
+CREATE TRIGGER species_remember_soft_deleted AFTER UPDATE OF deleted ON species
+WHEN new.deleted = 1 AND old.deleted = 0 AND new.origin_id != '' AND EXISTS (SELECT 1 FROM campaign WHERE id = new.campaign_id)
+BEGIN
+    INSERT OR REPLACE INTO deleted_origin(campaign_id, kind, origin_id, name) VALUES (new.campaign_id, 'SPECIES', new.origin_id, new.name);
+END;
+
+CREATE TRIGGER party_member_remember_soft_deleted AFTER UPDATE OF deleted ON party_member
+WHEN new.deleted = 1 AND old.deleted = 0 AND new.origin_id != '' AND EXISTS (SELECT 1 FROM campaign WHERE id = new.campaign_id)
+BEGIN
+    INSERT OR REPLACE INTO deleted_origin(campaign_id, kind, origin_id, name) VALUES (new.campaign_id, 'PARTY', new.origin_id, new.name);
+END;
+
+CREATE TRIGGER session_note_remember_soft_deleted AFTER UPDATE OF deleted ON session_note
+WHEN new.deleted = 1 AND old.deleted = 0 AND new.origin_id != '' AND EXISTS (SELECT 1 FROM campaign WHERE id = new.campaign_id)
+BEGIN
+    INSERT OR REPLACE INTO deleted_origin(campaign_id, kind, origin_id, name) VALUES (new.campaign_id, 'SESSION', new.origin_id, new.title);
+END;

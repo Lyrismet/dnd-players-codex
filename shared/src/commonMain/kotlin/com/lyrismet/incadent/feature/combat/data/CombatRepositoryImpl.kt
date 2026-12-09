@@ -451,6 +451,6 @@ class CombatRepositoryImpl(
     }
 
     override suspend fun delete(combatId: Long) {
-        withContext(DatabaseDispatcher) { combats.deleteById(combatId, current.requireId()) }
+        withContext(DatabaseDispatcher) { combats.softDelete(combatId, current.requireId()) }
     }
 }

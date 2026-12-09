@@ -701,4 +701,41 @@ class SchemaMigrationTest {
         driver.close()
         file.delete()
     }
+
+    @Test
+    fun `migrating the thirtieth schema gives every shared row a unique key an edit time and no delete flag`() {
+        val file = File.createTempFile("schema-v30", ".db")
+        File("src/commonMain/sqldelight/databases/30.db").copyTo(file, overwrite = true)
+        val driver = JdbcSqliteDriver("jdbc:sqlite:${file.absolutePath}")
+        listOf(
+            "INSERT INTO campaign(id, name, created_at, last_opened_at) VALUES ('c', 'One', 1, 1)",
+            "INSERT INTO npc(name, status, description, campaign_id, origin_id) VALUES ('Bob', 'FRIEND', '', 'c', 'kept')",
+            "INSERT INTO npc(name, status, description, campaign_id) VALUES ('Ann', 'FRIEND', '', 'c')",
+            "INSERT INTO session_note(id, title, session_date, created_at, campaign_id, origin_id) " +
+                "VALUES (1, 'A', '2026-01-01T00:00', 1, 'c', 'a'), (2, 'B', '2026-01-02T00:00', 1, 'c', 'b')",
+            "INSERT INTO session_entry(session_note_id, created_at, body, origin_id) " +
+                "VALUES (1, '2026-01-01T00:01', 'x', 'same'), (2, '2026-01-02T00:01', 'y', 'same')",
+            "INSERT INTO combat(id, phase, started_at, campaign_id, origin_id) VALUES (1, 'FINISHED', '2026-01-01T00:00', 'c', 'f')",
+            "INSERT INTO combatant(combat_id, name, side, state, stance, conditions) " +
+                "VALUES (1, 'Wolf', 'ENEMY', 'ACTIVE', 'HOSTILE', ''), (1, 'Bear', 'ENEMY', 'ACTIVE', 'HOSTILE', '')",
+        ).forEach { driver.execute(null, it, 0) }
+
+        AppDatabase.Schema.migrate(driver, 30, AppDatabase.Schema.version)
+
+        assertEquals("kept", driver.single("SELECT origin_id FROM npc WHERE name = 'Bob'"))
+        listOf("npc", "session_note", "session_entry", "combatant").forEach { table ->
+            assertEquals(
+                "2",
+                driver.single("SELECT COUNT(DISTINCT origin_id) FROM $table WHERE origin_id != ''"),
+                table,
+            )
+            assertEquals("0", driver.single("SELECT COUNT(*) FROM $table WHERE updated_at = 0"), table)
+        }
+        assertEquals("0", driver.single("SELECT SUM(deleted) FROM npc"))
+        assertEquals("x", driver.single("SELECT body FROM session_entry WHERE origin_id = 'same'"))
+        assertEquals("", driver.single("SELECT author_uid FROM session_entry WHERE body = 'y'"))
+        assertEquals(null, driver.single("SELECT previous_body FROM session_entry WHERE body = 'y'"))
+        driver.close()
+        file.delete()
+    }
 }

@@ -11,7 +11,7 @@
 - `shared/src/commonMain/sqldelight/com/lyrismet/incadent/db/*.sq`
 - `shared/src/androidHostTest/kotlin/com/lyrismet/incadent/persistence/SchemaMigrationTest.kt`
 
-**Миграция и тесты:** `30.sqm`: backfill пустых `origin_id`, `updated_at`, `deleted` (DEFAULT 0) на общих таблицах, у `session_entry` `author_uid`, `edited_by`, `edited_at`, `previous_body`, правка записей кодекса, `updated_at` на таблицах листа (вкладка "Я") для личной синхронизации (шаг 10). Тест миграции `28 → 29`. `commonTest`: перевод токенов туда и обратно, токен с ещё не пришедшей записью, фильтр удалённых.
+**Миграция и тесты:** `30.sqm`: backfill пустых `origin_id`, `updated_at`, `deleted` (DEFAULT 0) на общих таблицах, у `session_entry` `author_uid`, `edited_by`, `edited_at`, `previous_body`, правка записей кодекса, `updated_at` на таблицах листа (вкладка "Я") для личной синхронизации (шаг 10). Тест миграции `30 → 31`. `commonTest`: перевод токенов туда и обратно, токен с ещё не пришедшей записью, фильтр удалённых.
 
 **Не трогать:** Firebase и сеть (шаги 2-3), экраны.
 

@@ -12,10 +12,8 @@ import com.russhwolf.settings.MapSettings
 internal class TestDatabase(
     campaignId: String = FIRST_CAMPAIGN,
 ) {
-    val database: AppDatabase =
-        JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-            .also { AppDatabase.Schema.create(it) }
-            .let(::createAppDatabase)
+    val driver: JdbcSqliteDriver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).also { AppDatabase.Schema.create(it) }
+    val database: AppDatabase = createAppDatabase(driver)
 
     init {
         addCampaign(campaignId)

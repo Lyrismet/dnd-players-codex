@@ -1,0 +1,27 @@
+# v9.5 шаг 1. Мягкое удаление: удалённая запись уходит из кодекса, Undo возвращает её
+# данные не стираются (нет clearState), сценарий создаёт свою запись и удаляет её в конце
+appId: com.lyrismet.incadent
+name: v9.5 шаг 1. Удаление и Undo в кодексе
+---
+- launchApp
+- tapOn: "Кодекс|Codex"
+- tapOn: "\\+ Запись|\\+ Entry"
+- tapOn: "NPC"
+- tapOn: "Например, брат Одо|.*Brother Odo.*"
+- inputText: "MaestroShade"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Добавить в кодекс|Add to codex"
+- tapOn: "Добавить в кодекс|Add to codex"
+- tapOn: "Поиск по названию|Search by name"
+- inputText: "MaestroShade"
+- hideKeyboard
+- tapOn: "MaestroShade"
+- tapOn: "Удалить запись|Delete entry"
+- assertNotVisible: "MaestroShade"
+- tapOn: "Отменить|Undo"
+- assertVisible: "MaestroShade"
+# уборка, запись остаётся в базе надгробием и в списках не видна
+- tapOn: "MaestroShade"
+- tapOn: "Удалить запись|Delete entry"
+- assertNotVisible: "MaestroShade"

@@ -166,7 +166,7 @@ class NpcRepositoryImpl(
     // a participant of the fight keeps the name as a label once its record is gone
     internal fun remove(id: Long) {
         database.combatantQueries.keepNameOfNpc(id)
-        queries.deleteById(id)
+        queries.softDelete(id)
     }
 
     private fun writeLocations(

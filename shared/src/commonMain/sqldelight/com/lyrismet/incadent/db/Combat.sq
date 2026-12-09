@@ -16,20 +16,53 @@ CREATE TABLE combat (
     origin_id TEXT NOT NULL DEFAULT '',
     mode TEXT AS CombatMode NOT NULL DEFAULT 'DETAILED',
     hp_start INTEGER,
-    slots_start INTEGER
+    slots_start INTEGER,
+    updated_at INTEGER NOT NULL DEFAULT 0,
+    deleted INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX combat_campaign_id ON combat(campaign_id);
 CREATE INDEX combat_session_note_id ON combat(session_note_id);
 CREATE UNIQUE INDEX combat_origin_id ON combat(campaign_id, origin_id);
 
+-- a new row gets its stable key and its first edit time, a sync writing its own time keeps it
+CREATE TRIGGER combat_stamp AFTER INSERT ON combat
+WHEN new.updated_at = 0 OR new.origin_id = ''
+BEGIN
+    UPDATE combat SET
+        updated_at = CASE WHEN updated_at = 0 THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE updated_at END,
+        origin_id = CASE WHEN origin_id = '' THEN lower(hex(randomblob(16))) ELSE origin_id END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER combat_touch AFTER UPDATE ON combat
+WHEN new.updated_at = old.updated_at
+BEGIN
+    UPDATE combat SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+-- a record coming back under its id or key replaces its soft deleted row
+CREATE TRIGGER combat_purge_deleted BEFORE INSERT ON combat
+BEGIN
+    DELETE FROM combat WHERE deleted = 1 AND (id = new.id OR (campaign_id = new.campaign_id AND origin_id = new.origin_id AND new.origin_id != ''));
+END;
+
+-- a soft delete unlinks the rest of the codex the way the hard delete did
+CREATE TRIGGER combat_soft_deleted AFTER UPDATE OF deleted ON combat
+WHEN new.deleted = 1 AND old.deleted = 0
+BEGIN
+    DELETE FROM combatant WHERE combat_id = new.id;
+    DELETE FROM species_hit_observation WHERE combat_id = new.id;
+    UPDATE party_member SET fell_combat_id = NULL WHERE fell_combat_id = new.id;
+END;
+
 selectAll:
 SELECT * FROM combat
-WHERE campaign_id = ?
+WHERE campaign_id = ? AND deleted = 0
 ORDER BY id DESC;
 
 selectById:
-SELECT * FROM combat WHERE id = ? AND campaign_id = ?;
+SELECT * FROM combat WHERE id = ? AND campaign_id = ? AND deleted = 0;
 
 insert:
 INSERT INTO combat(session_note_id, phase, started_at, round, campaign_id, origin_id) VALUES (?, 'PREPARING', ?, 1, ?, ?);
@@ -71,6 +104,10 @@ UPDATE combat SET outcome = ? WHERE id = ?;
 
 deleteById:
 DELETE FROM combat WHERE id = ? AND campaign_id = ?;
+
+-- a delete keeps the row as a tombstone for sync, its triggers unlink it like a hard delete did
+softDelete:
+UPDATE combat SET deleted = 1 WHERE id = ? AND campaign_id = ?;
 
 lastInsertRowId:
 SELECT last_insert_rowid();

@@ -16,11 +16,28 @@ CREATE TABLE item (
     campaign_id TEXT NOT NULL REFERENCES campaign(id) ON DELETE CASCADE,
     origin_id TEXT NOT NULL DEFAULT '',
     worn INTEGER AS Boolean NOT NULL DEFAULT 0,
-    photo_source BLOB
+    photo_source BLOB,
+    updated_at INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX item_campaign_id ON item(campaign_id);
 CREATE UNIQUE INDEX item_origin_id ON item(campaign_id, origin_id);
+
+-- a new row gets its stable key and its first edit time, a sync writing its own time keeps it
+CREATE TRIGGER item_stamp AFTER INSERT ON item
+WHEN new.updated_at = 0 OR new.origin_id = ''
+BEGIN
+    UPDATE item SET
+        updated_at = CASE WHEN updated_at = 0 THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE updated_at END,
+        origin_id = CASE WHEN origin_id = '' THEN lower(hex(randomblob(16))) ELSE origin_id END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER item_touch AFTER UPDATE ON item
+WHEN new.updated_at = old.updated_at
+BEGIN
+    UPDATE item SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
 
 -- list queries leave the full jpeg out, a row carries only its thumbnail
 selectAll:
