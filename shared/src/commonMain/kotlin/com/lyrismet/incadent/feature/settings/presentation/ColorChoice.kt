@@ -17,7 +17,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppText
+import com.lyrismet.incadent.core.designsystem.component.AppSheetColumn
+import com.lyrismet.incadent.core.designsystem.component.AppSheetHeader
 import com.lyrismet.incadent.core.designsystem.component.Dot
+import com.lyrismet.incadent.core.designsystem.component.FormPrimaryButton
+import incadent.shared.generated.resources.Res
+import incadent.shared.generated.resources.appearance_apply
+import incadent.shared.generated.resources.appearance_sheet_overline
+import org.jetbrains.compose.resources.stringResource
 
 /** one colour of a picker: what is stored, its swatch and its name */
 internal class ColorChoice<T>(
@@ -61,5 +68,28 @@ internal fun <T> ColorChoiceRow(
                 )
             }
         }
+    }
+}
+
+/** the body of an appearance colour sheet - [preview] above the swatches shows the picked, not yet applied, colour */
+@Composable
+internal fun <T> ColorPickerContent(
+    title: String,
+    choices: List<ColorChoice<T>>,
+    picked: T,
+    onPick: (T) -> Unit,
+    onApply: () -> Unit,
+    onDismiss: () -> Unit,
+    preview: @Composable () -> Unit,
+) {
+    AppSheetColumn(spacing = 12.dp) {
+        AppSheetHeader(
+            overline = stringResource(Res.string.appearance_sheet_overline),
+            title = title,
+            onClose = onDismiss,
+        )
+        preview()
+        ColorChoiceRow(choices = choices, selected = picked, onSelect = onPick)
+        FormPrimaryButton(text = stringResource(Res.string.appearance_apply), onClick = onApply)
     }
 }

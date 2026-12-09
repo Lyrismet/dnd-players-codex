@@ -92,13 +92,22 @@ object AppPalette {
     val WeakeningOn = Color(0xFFDCCBF7)
     val WeakeningTint = Color(0x33966EDC)
 
-    // spell cells
-    val Arcane = Color(0xFFB9A2F2)
-    val ArcaneLight = Color(0xFFD9CCFF)
-    val ArcaneCell = Color(0xFFA98BF0)
-    val ArcaneCellGlow = Color(0x8CA98BF0)
-    val ArcaneCellOff = Color(0xFF221C30)
-    val ArcaneCellBorder = Color(0xFF3E3358)
+    // the magic colour the player picked, arcane violet unless changed in Settings
+    val Arcane: Color
+        @Composable @ReadOnlyComposable
+        get() = LocalAppMagic.current.main
+    val ArcaneLight: Color
+        @Composable @ReadOnlyComposable
+        get() = LocalAppMagic.current.light
+    val ArcaneCell: Color
+        @Composable @ReadOnlyComposable
+        get() = LocalAppMagic.current.cell
+    val ArcaneCellOff: Color
+        @Composable @ReadOnlyComposable
+        get() = LocalAppMagic.current.cellOff
+    val ArcaneCellBorder: Color
+        @Composable @ReadOnlyComposable
+        get() = LocalAppMagic.current.cellBorder
     val GoldCellOff: Color
         @Composable @ReadOnlyComposable
         get() = LocalAppAccent.current.cellOff

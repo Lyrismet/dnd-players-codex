@@ -12,6 +12,7 @@ import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepositoryImpl
 import com.lyrismet.incadent.core.preferences.AppearanceRepositoryImpl
 import com.lyrismet.incadent.core.preferences.LanguageRepository
+import com.lyrismet.incadent.core.preferences.MagicColor
 import com.lyrismet.incadent.core.swipehint.SwipeHintReplayController
 import com.lyrismet.incadent.feature.campaign.domain.model.Campaign
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignTransfer
@@ -89,6 +90,36 @@ class SettingsPresenterAccentTest {
 
                 awaitUntil { it.accentSheet == null }
                 assertEquals(AccentColor.GOLD, appearance.observeAccent().first())
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `picking a magic colour and applying it saves it`() =
+        runTest {
+            presenter().withAndroidLocals().test {
+                awaitItem().eventSink(SettingsEvent.MagicOpened)
+                awaitUntil { it.magicSheet == MagicColor.ARCANA }.eventSink(SettingsEvent.MagicPicked(MagicColor.RUBY))
+                val picked = awaitUntil { it.magicSheet == MagicColor.RUBY }
+                assertEquals(MagicColor.ARCANA, appearance.observeMagicColor().first())
+
+                picked.eventSink(SettingsEvent.MagicApplied)
+                awaitUntil { it.magicSheet == null && it.magic == MagicColor.RUBY }
+                assertEquals(MagicColor.RUBY, appearance.observeMagicColor().first())
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `closing the magic sheet without applying keeps the old colour`() =
+        runTest {
+            presenter().withAndroidLocals().test {
+                awaitItem().eventSink(SettingsEvent.MagicOpened)
+                awaitUntil { it.magicSheet != null }.eventSink(SettingsEvent.MagicPicked(MagicColor.FROST))
+                awaitUntil { it.magicSheet == MagicColor.FROST }.eventSink(SettingsEvent.MagicDismissed)
+
+                awaitUntil { it.magicSheet == null }
+                assertEquals(MagicColor.ARCANA, appearance.observeMagicColor().first())
                 cancelAndIgnoreRemainingEvents()
             }
         }
