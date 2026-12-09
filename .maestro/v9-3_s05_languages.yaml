@@ -4,13 +4,34 @@ appId: com.lyrismet.incadent
 name: v9.3 шаг 5. Новые языки
 ---
 - launchApp
+- tapOn: "Настройки|Settings|Ajustes|Einstellungen|Ustawienia"
+# стартовый язык читается из значения строки языка в настройках
 - evalScript: ${output.startLanguage = 'Русский'}
 - runFlow:
     when:
-      visible: "Settings"
+      visible: "English"
     commands:
       - evalScript: ${output.startLanguage = 'English'}
-- tapOn: "Настройки|Settings|Ajustes|Einstellungen|Ustawienia"
+- runFlow:
+    when:
+      visible: "Español"
+    commands:
+      - evalScript: ${output.startLanguage = 'Español'}
+- runFlow:
+    when:
+      visible: "Português"
+    commands:
+      - evalScript: ${output.startLanguage = 'Português'}
+- runFlow:
+    when:
+      visible: "Deutsch"
+    commands:
+      - evalScript: ${output.startLanguage = 'Deutsch'}
+- runFlow:
+    when:
+      visible: "Polski"
+    commands:
+      - evalScript: ${output.startLanguage = 'Polski'}
 - tapOn: "Язык интерфейса|Interface language|Idioma de la interfaz|Idioma da interface|Sprache der Oberfläche|Język interfejsu"
 - assertVisible: "Español"
 - assertVisible: "Português"
@@ -29,4 +50,4 @@ name: v9.3 шаг 5. Новые языки
 - assertVisible: "Język interfejsu"
 - tapOn: "Język interfejsu"
 - tapOn: ${output.startLanguage}
-- assertVisible: "Язык интерфейса|Interface language"
+- assertVisible: ${output.startLanguage}
