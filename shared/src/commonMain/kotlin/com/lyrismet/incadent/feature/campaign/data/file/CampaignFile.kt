@@ -260,12 +260,6 @@ sealed interface FileRecord {
     ) : FileRecord
 
     @Serializable
-    @SerialName("tag")
-    data class Tag(
-        val name: String,
-    ) : FileRecord
-
-    @Serializable
     @SerialName("phrase")
     data class Phrase(
         val text: String,
@@ -279,7 +273,6 @@ sealed interface FileRecord {
         val date: LocalDateTime,
         val endedAt: LocalDateTime? = null,
         val createdAt: Long = 0,
-        val tags: List<String> = emptyList(),
         val originId: String? = null,
     ) : FileRecord
 

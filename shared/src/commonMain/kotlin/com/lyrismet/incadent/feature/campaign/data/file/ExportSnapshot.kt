@@ -41,7 +41,6 @@ internal class Snapshot(
     val party: List<PartySql>,
     val items: List<ItemSql>,
     val entries: Map<Long, List<Session_entry>>,
-    val tagNames: Map<Long, List<String>>,
     val liveFight: LiveFight? = null,
 ) {
     /** who carries each item, by item id */

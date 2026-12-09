@@ -151,4 +151,14 @@ class PartyMentionTest {
             mentionEntitiesFrom(emptyList(), emptyList(), emptyList(), listOf(member)),
         )
     }
+
+    @Test
+    fun `the self word links the own character and only as a whole word`() {
+        val tarn = MentionEntity.PartyMention(9, "Тарн")
+        val withSelf = MentionIndex(listOf(gromm, tarn), SelfWord("я", tarn))
+        val found = { text: String -> autoMatchedEntities(parseMentions(text, withSelf, autoMatch = true)) }
+        assertEquals(listOf(tarn, gromm), found("Я и Громм ушли, потом я вернулся"))
+        assertTrue(found("моя сумка").isEmpty())
+        assertEquals("@[Тарн|p:9] вернулся", linkAutoMentions("я вернулся", withSelf))
+    }
 }

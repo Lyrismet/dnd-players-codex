@@ -43,6 +43,7 @@ data class SimpleCombatState(
     val reactionAvailable: Boolean = true,
     val hpPad: SimpleHpPad? = null,
     val markSheet: MarkSheet? = null,
+    val end: SimpleEnd = SimpleEnd.Closed,
     val toast: ToastMessage? = null,
     val eventSink: (SimpleCombatEvent) -> Unit = {},
 ) : CircuitUiState
@@ -80,4 +81,15 @@ sealed interface SimpleCombatEvent : CircuitUiEvent {
     data object PreviousRound : SimpleCombatEvent
 
     data object EndRequested : SimpleCombatEvent
+
+    data object EndDismissed : SimpleCombatEvent
+
+    data object SaveClicked : SimpleCombatEvent
+
+    data object DeleteClicked : SimpleCombatEvent
+
+    data object DeleteConfirmed : SimpleCombatEvent
 }
+
+/** where "Завершить бой" stands, its sheet with the two ways out or the question before the delete */
+enum class SimpleEnd { Closed, Choosing, ConfirmingDelete }

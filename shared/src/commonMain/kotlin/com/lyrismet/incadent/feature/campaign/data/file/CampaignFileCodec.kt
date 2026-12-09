@@ -17,6 +17,9 @@ private const val BOM = "\uFEFF"
 // how the writer starts a photo line, the discriminator comes first
 private const val PHOTO_LINE_START = "{\"t\":\"photo\""
 
+// record types the app no longer keeps, an older file still holds them and they are passed over
+private val RETIRED_LINE_STARTS = listOf("tag").map { "{\"t\":\"$it\"" }
+
 internal val FileJson =
     Json {
         classDiscriminator = "t"
@@ -54,7 +57,10 @@ class CampaignFileReader private constructor(
     fun nextRecord(skipPhotos: Boolean = false): FileRecord? {
         while (true) {
             val line = readLimited() ?: return null
-            val skipped = line.isBlank() || (skipPhotos && line.startsWith(PHOTO_LINE_START))
+            val skipped =
+                line.isBlank() ||
+                    (skipPhotos && line.startsWith(PHOTO_LINE_START)) ||
+                    RETIRED_LINE_STARTS.any(line::startsWith)
             if (!line.isBlank() && ++count > MAX_RECORDS) throw ImportFailedException(ImportError.TooLarge)
             if (!skipped) accepted(line)?.let { return it }
         }

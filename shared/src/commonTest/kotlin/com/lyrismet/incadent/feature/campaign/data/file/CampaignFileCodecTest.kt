@@ -40,7 +40,7 @@ class CampaignFileCodecTest {
                 FileRecord.Place(2, "Inn", parentId = 1),
                 FileRecord.Npc(1, "Bob", NpcStatus.NEUTRAL, speciesId = 1, placeIds = listOf(2)),
                 FileRecord.Quest(1, "Find", QuestStatus.ACTIVE, giverNpcId = 1, placeId = 2),
-                FileRecord.Session(1, "Day one", date, tags = listOf("fight")),
+                FileRecord.Session(1, "Day one", date),
                 FileRecord.Entry(1, date, "met @[Bob|n:1]"),
                 FileRecord.Photo(PhotoOwner.NPC, 1, "AAAA"),
             )
@@ -157,7 +157,21 @@ class CampaignFileCodecTest {
 
     @Test
     fun `blank lines between records are skipped`() {
-        val lines = listOf("""{"format":"incadent","version":1}""", "", """{"t":"tag","name":"a"}""", "")
-        assertEquals(listOf<FileRecord>(FileRecord.Tag("a")), readAll(MemoryFile(lines)))
+        val lines = listOf("""{"format":"incadent","version":1}""", "", """{"t":"phrase","text":"a"}""", "")
+        assertEquals(listOf<FileRecord>(FileRecord.Phrase("a")), readAll(MemoryFile(lines)))
+    }
+
+    @Test
+    fun `the tags of an older file are passed over and its sessions still read`() {
+        val lines =
+            listOf(
+                """{"format":"incadent","version":10}""",
+                """{"t":"tag","name":"fight"}""",
+                """{"t":"session","id":1,"title":"Day one","date":"2026-01-01T10:00","tags":["fight"]}""",
+            )
+        assertEquals(
+            listOf<FileRecord>(FileRecord.Session(1, "Day one", LocalDateTime(2026, 1, 1, 10, 0))),
+            readAll(MemoryFile(lines)),
+        )
     }
 }

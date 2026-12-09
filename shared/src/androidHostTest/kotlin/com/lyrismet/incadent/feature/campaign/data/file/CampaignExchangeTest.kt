@@ -110,12 +110,9 @@ class CampaignExchangeTest {
             null,
             "",
         )
-        database.tagQueries.insert("fight", source)
         database.phraseSnippetQueries.insert("Roll for it", source)
         database.sessionNoteQueries.insert("Day one", date, date, 5L, source, "session-origin")
         val session = database.sessionNoteQueries.lastInsertRowId().executeAsOne()
-        val tag = database.tagQueries.selectIdByName("fight", source).executeAsOne()
-        database.sessionTagQueries.insert(session, tag)
         database.sessionEntryQueries.insert(
             session,
             date,
@@ -141,7 +138,6 @@ class CampaignExchangeTest {
             quests = options.quests.map { it.id }.toSet(),
             species = options.species.map { it.id }.toSet(),
             party = options.party.map { it.id }.toSet(),
-            tags = true,
             phrases = true,
         )
     }
@@ -239,13 +235,6 @@ class CampaignExchangeTest {
         assertEquals(npc.id, quest.given_by_npc_id)
         assertEquals(places.getValue("Inn").id, quest.location_id)
         assertEquals(
-            listOf("fight"),
-            database.tagQueries
-                .selectAll(target)
-                .executeAsList()
-                .map { it.name },
-        )
-        assertEquals(
             listOf("Roll for it"),
             database.phraseSnippetQueries
                 .selectAll(target)
@@ -288,7 +277,6 @@ class CampaignExchangeTest {
                 .first { it.name == "Inn" }
                 .id
         assertEquals("met @[Bob|n:$newNpc] at @[Inn|l:$newInn]", entry.body)
-        assertEquals(listOf("fight"), database.sessionTagQueries.selectTagNamesForSession(session.id).executeAsList())
     }
 
     @Test

@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.combat.domain.forecast
 
 import com.lyrismet.incadent.feature.combat.domain.model.Combat
 import com.lyrismet.incadent.feature.combat.domain.model.CombatEventKind
+import com.lyrismet.incadent.feature.combat.domain.model.CombatState
 
 /** what the events of one participant add up to, read once in the order they were told */
 data class HitLedger(
@@ -30,8 +31,8 @@ fun Combat.ledgerOf(memberId: Long): HitLedger {
             }
             CombatEventKind.STATE -> {
                 event.state?.let { marks += StateMark(it, event.amount, healed, event.raw.takeIf { raw -> raw > 0 }) }
-                // a later word or scale mark says something newer than the typed hit points
-                exact = null
+                // a later word or scale mark is newer than the typed hit points, the bare wounded of a first hit is not
+                if (event.state != CombatState.WOUNDED || event.raw > 0) exact = null
             }
             CombatEventKind.SET -> {
                 exact = ExactMark(event.amount, damage, healed)

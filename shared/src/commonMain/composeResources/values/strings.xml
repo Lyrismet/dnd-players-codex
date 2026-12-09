@@ -43,6 +43,8 @@
     <string name="mention_create_row_format">+ Создать «%1$s»…</string>
     <string name="mention_nickname_format">прозвище «%1$s»</string>
     <string name="mention_quest_giver_format">от %1$s</string>
+    <!-- the word a note uses for the own character, linked to it like a name -->
+    <string name="mention_auto_self">я</string>
     <string name="mention_create_overline">НОВАЯ ЗАПИСЬ В КОДЕКСЕ</string>
     <string name="mention_create_title">Кто или что это?</string>
     <string name="mention_create_name_label">ИМЯ ИЛИ НАЗВАНИЕ</string>
@@ -85,27 +87,6 @@
     <string name="codex_search_create_species">+ Создать вид «%1$s»</string>
     <string name="codex_entry_heading_new_species">Новый вид</string>
     <string name="deleted_mention_type_party">персонажа отряда</string>
-    <string name="session_detail_tag_button_label_empty">+ Добавить тег</string>
-    <string name="session_detail_tag_button_label_has_tags">+ Тег</string>
-    <string name="session_detail_tag_sheet_overline_format">СЕССИЯ %1$s · ТЕГИ</string>
-    <string name="session_detail_tag_sheet_title">Теги сессии</string>
-    <string name="session_detail_tag_suggested_header">Подсказано по записям</string>
-    <string name="session_detail_tag_add_all_button">Добавить все</string>
-    <string name="session_detail_tag_add_suggestion_button">+ Добавить</string>
-    <string name="session_detail_tag_catalog_header">Все теги</string>
-    <string name="session_detail_tag_custom_header">Свой тег</string>
-    <string name="session_detail_tag_draft_placeholder">Например, Подземелье</string>
-    <string name="session_detail_tag_disclaimer">Подсказки не ставятся сами — решаете вы.</string>
-    <string name="session_tag_builtin_combat">Бой</string>
-    <string name="session_tag_builtin_plot">Сюжет</string>
-    <string name="session_tag_builtin_investigation">Расследование</string>
-    <string name="session_tag_builtin_intrigue">Интрига</string>
-    <string name="session_tag_builtin_trade">Торговля</string>
-    <string name="session_tag_builtin_travel">Путешествие</string>
-    <string name="session_tag_builtin_rest">Отдых</string>
-    <string name="session_tag_reason_quest">Квест:</string>
-    <string name="session_tag_reason_quests">Квесты:</string>
-    <string name="session_tag_reason_words">Слова в записях:</string>
 
     <string name="codex_overline">База знаний</string>
     <string name="codex_title">Кодекс</string>
@@ -365,6 +346,7 @@
     <string name="combat_prep_party_you">%1$s · вы</string>
     <string name="combat_prep_party_sub_in">%1$s · в бою</string>
     <string name="combat_prep_party_sub_out">%1$s · %2$s</string>
+    <string name="combat_prep_party_initiative">%1$s · иниц. %2$s</string>
     <string name="combat_prep_hp_value">%1$d/%2$d</string>
     <string name="combat_prep_hp_unknown">-</string>
     <string name="combat_prep_hp_label">HP</string>
@@ -846,7 +828,6 @@
     <string name="campaign_world_new">Новый мир, пустой кодекс</string>
     <string name="campaign_world_same">Тот же мир, что в другой кампании</string>
     <string name="campaign_world_same_hint">Дальше выберете, какие места и NPC перенести. Отряд не переносится.</string>
-    <string name="campaign_copy_tags">Перенести теги сессий</string>
     <string name="campaign_copy_phrases">Перенести быстрые фразы</string>
     <string name="campaign_create_button">Создать кампанию</string>
     <string name="campaign_create_next">Далее · выбрать записи</string>
@@ -1649,7 +1630,7 @@
     <string name="me_spells_hide_hint">Вернуть вкладку можно в любой момент: меню ⋯ вверху, пункт «Показать вкладку «Заклинания»».</string>
     <string name="me_menu_not_mine">Это не мой персонаж</string>
     <string name="me_fallen_line">† В разделе «Павшие»</string>
-    <string name="me_hp_label">Хиты</string>
+    <string name="me_hp_label">HP</string>
     <string name="me_hp_of_format">/ %1$s</string>
     <string name="me_hp_temp_format">+%1$d врем.</string>
     <string name="me_hp_zero">Без сознания</string>

@@ -20,7 +20,6 @@ import com.lyrismet.incadent.core.designsystem.component.NumberLabel
 import com.lyrismet.incadent.core.designsystem.component.TagChip
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.format.joinWithDot
-import com.lyrismet.incadent.feature.session.presentation.tags.sessionTagLabel
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.mention_count_notes
 import incadent.shared.generated.resources.session_list_edit_new_mark
@@ -28,8 +27,7 @@ import incadent.shared.generated.resources.session_list_mention_count_format
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-// matches the bordered tag chip's own rendered height (16sp text + 3dp top/bottom padding) so an unbordered
-// chip in the same row - the "@N" mention badge - lines up with it instead of sizing a touch shorter
+// the height of the chips under an archive card
 private val SessionCardTagChipHeight = 22.dp
 
 /** the card of a past session, [trailing] being the handle of the edit mode */
@@ -67,7 +65,7 @@ internal fun ArchiveCard(
 
 @Composable
 internal fun ArchiveChips(session: SessionListItem) {
-    if (session.tags.isEmpty() && session.mentionCount == 0 && !session.isNew) return
+    if (session.mentionCount == 0 && !session.isNew) return
     FlowRow(
         modifier = Modifier.padding(top = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -78,15 +76,6 @@ internal fun ArchiveChips(session: SessionListItem) {
                 text = stringResource(Res.string.session_list_edit_new_mark),
                 foreground = AppPalette.GoldBright,
                 background = AppPalette.Gold.copy(alpha = 0.12f),
-                height = SessionCardTagChipHeight,
-            )
-        }
-        session.tags.forEach { tag ->
-            TagChip(
-                text = sessionTagLabel(tag),
-                foreground = AppPalette.TextDescription,
-                background = AppPalette.SurfacePopover,
-                border = AppPalette.Border,
                 height = SessionCardTagChipHeight,
             )
         }

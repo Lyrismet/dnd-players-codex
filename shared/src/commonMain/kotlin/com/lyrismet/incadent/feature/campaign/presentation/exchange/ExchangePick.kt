@@ -194,7 +194,6 @@ data class ExchangePick(
                     species = options.species.ids(),
                     party = options.party.ids(),
                     items = options.items.ids(),
-                    tags = true,
                     phrases = true,
                     photos = photos,
                 ),

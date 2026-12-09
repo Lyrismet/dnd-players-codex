@@ -7,20 +7,16 @@ import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,7 +38,6 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -57,14 +52,12 @@ import com.lyrismet.incadent.core.designsystem.component.ButtonTone
 import com.lyrismet.incadent.core.designsystem.component.ExportIcon
 import com.lyrismet.incadent.core.designsystem.component.GlowingDot
 import com.lyrismet.incadent.core.designsystem.component.IconBadge
-import com.lyrismet.incadent.core.designsystem.component.TagChip
 import com.lyrismet.incadent.core.designsystem.component.TextLimits
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.component.icons.AppIcons
 import com.lyrismet.incadent.feature.codex.presentation.summary.EntitySheetEvent
 import com.lyrismet.incadent.feature.mention.presentation.MentionChip
 import com.lyrismet.incadent.feature.mention.presentation.MentionChipItem
-import com.lyrismet.incadent.feature.session.presentation.tags.sessionTagLabel
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.session_detail_back
 import incadent.shared.generated.resources.session_detail_end_button
@@ -122,7 +115,6 @@ private fun SessionDetailHeaderContent(
                     color = AppPalette.TextSecondary,
                     modifier = Modifier.padding(top = 2.dp),
                 )
-                SessionTagsRow(header, eventSink, modifier = Modifier.padding(top = 10.dp))
             }
         }
         if (!compact && header.headerMentions.isNotEmpty()) {
@@ -315,88 +307,7 @@ private fun HeaderMentionsRow(
     }
 }
 
-// the session's own tag pills plus the dashed "+ Тег"/"+ Добавить тег" button that opens the tags bottom sheet
-@Composable
-private fun SessionTagsRow(
-    header: SessionHeaderState,
-    eventSink: (SessionDetailEvent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    FlowRow(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        header.tags.forEach { tag ->
-            TagChip(
-                text = sessionTagLabel(tag),
-                foreground = AppPalette.TextDescription,
-                background = AppPalette.SurfacePopover,
-                border = AppPalette.Border,
-                height = 32.dp,
-            )
-        }
-        TagButton(
-            label = header.tagButtonLabel,
-            suggestionCount = header.tagSuggestionCount,
-            onClick = { eventSink(SessionDetailEvent.TagButtonClicked) },
-        )
-    }
-}
-
-private val SUGGESTION_BADGE_SIZE = 18.dp
-
 private const val TITLE_MAX_LINES = 3
-
-@Composable
-private fun TagButton(
-    label: String,
-    suggestionCount: Int,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val hasSuggestions = suggestionCount > 0
-    // the mockup's button border is dashed - approximated here with a plain solid border, the one visual
-    // simplification this feature makes, since compose has no built-in dashed-stroke border primitive
-    val border = if (hasSuggestions) AppPalette.Gold.copy(alpha = 0.6f) else AppPalette.BorderHover
-    Row(
-        modifier =
-            modifier
-                .height(32.dp)
-                .appCard(
-                    shape = AppShapes.Small,
-                    background = Color.Transparent,
-                    border = border,
-                    onClick = onClick,
-                ).padding(horizontal = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = AppPalette.GoldBright)
-        if (hasSuggestions) {
-            // the count sits in a gold circle, the same suggestion cue as the sheet's "по записям" header
-            Text(
-                suggestionCount.toString(),
-                style =
-                    MaterialTheme.typography.labelSmall.copy(
-                        fontSize = AppFontSize.TinyPlus,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                color = AppPalette.Background,
-                textAlign = TextAlign.Center,
-                modifier =
-                    Modifier
-                        .defaultMinSize(minWidth = SUGGESTION_BADGE_SIZE, minHeight = SUGGESTION_BADGE_SIZE)
-                        .appCard(
-                            shape = CircleShape,
-                            background = AppPalette.Gold,
-                            border = null,
-                        ).padding(horizontal = 5.dp)
-                        .wrapContentHeight(Alignment.CenterVertically),
-            )
-        }
-    }
-}
 
 @Composable
 private fun SessionStatusBadge(

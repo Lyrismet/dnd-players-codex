@@ -12,7 +12,6 @@ import com.lyrismet.incadent.feature.session.domain.DowntimeLedger
 import com.lyrismet.incadent.feature.session.domain.repository.DowntimeRepository
 import com.lyrismet.incadent.feature.session.domain.repository.SessionEntryRepository
 import com.lyrismet.incadent.feature.session.domain.repository.SessionNoteRepository
-import com.lyrismet.incadent.feature.session.domain.repository.TagRepository
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
@@ -36,7 +35,6 @@ class SessionListPresenterFactory(
     private val sessionEntryRepository: SessionEntryRepository,
     private val combatFactsSource: CombatFactsSource,
     private val codexRepositories: CodexRepositories,
-    private val tagRepository: TagRepository,
     private val undoController: UndoController,
     private val appPreferencesRepository: AppPreferencesRepository,
     private val campaignRepository: CampaignRepository,
@@ -58,7 +56,6 @@ class SessionListPresenterFactory(
                     sessionEntryRepository,
                     combatFactsSource,
                     codexRepositories,
-                    tagRepository,
                     undoController,
                     appPreferencesRepository,
                     campaignRepository,

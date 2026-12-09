@@ -43,6 +43,8 @@
     <string name="mention_create_row_format">+ Dodaj „%1$s”…</string>
     <string name="mention_nickname_format">przydomek „%1$s”</string>
     <string name="mention_quest_giver_format">od: %1$s</string>
+    <!-- the word a note uses for the own character, linked to it like a name -->
+    <string name="mention_auto_self">ja</string>
     <string name="mention_create_overline">NOWA KARTA W KODEKSIE</string>
     <string name="mention_create_title">Kto lub co to jest?</string>
     <string name="mention_create_name_label">IMIĘ LUB NAZWA</string>
@@ -85,27 +87,6 @@
     <string name="codex_search_create_species">+ Dodaj gatunek „%1$s”</string>
     <string name="codex_entry_heading_new_species">Nowy gatunek</string>
     <string name="deleted_mention_type_party">postać z drużyny</string>
-    <string name="session_detail_tag_button_label_empty">+ Dodaj tag</string>
-    <string name="session_detail_tag_button_label_has_tags">+ Tag</string>
-    <string name="session_detail_tag_sheet_overline_format">SESJA %1$s · TAGI</string>
-    <string name="session_detail_tag_sheet_title">Tagi sesji</string>
-    <string name="session_detail_tag_suggested_header">Podpowiedzi z notatek</string>
-    <string name="session_detail_tag_add_all_button">Dodaj wszystkie</string>
-    <string name="session_detail_tag_add_suggestion_button">+ Dodaj</string>
-    <string name="session_detail_tag_catalog_header">Wszystkie tagi</string>
-    <string name="session_detail_tag_custom_header">Własny tag</string>
-    <string name="session_detail_tag_draft_placeholder">Np. Loch</string>
-    <string name="session_detail_tag_disclaimer">Podpowiedzi nigdy nie dodają się same — decydujesz ty.</string>
-    <string name="session_tag_builtin_combat">Walka</string>
-    <string name="session_tag_builtin_plot">Fabuła</string>
-    <string name="session_tag_builtin_investigation">Śledztwo</string>
-    <string name="session_tag_builtin_intrigue">Intryga</string>
-    <string name="session_tag_builtin_trade">Handel</string>
-    <string name="session_tag_builtin_travel">Podróż</string>
-    <string name="session_tag_builtin_rest">Odpoczynek</string>
-    <string name="session_tag_reason_quest">Zadanie:</string>
-    <string name="session_tag_reason_quests">Zadania:</string>
-    <string name="session_tag_reason_words">Słowa w notatkach:</string>
 
     <string name="codex_overline">Baza wiedzy</string>
     <string name="codex_title">Kodeks</string>
@@ -365,9 +346,10 @@
     <string name="combat_prep_party_you">%1$s · ty</string>
     <string name="combat_prep_party_sub_in">%1$s · w walce</string>
     <string name="combat_prep_party_sub_out">%1$s · %2$s</string>
+    <string name="combat_prep_party_initiative">%1$s · inic. %2$s</string>
     <string name="combat_prep_hp_value">%1$d/%2$d</string>
     <string name="combat_prep_hp_unknown">-</string>
-    <string name="combat_prep_hp_label">PW</string>
+    <string name="combat_prep_hp_label">HP</string>
     <string name="combat_prep_hp_temp">+%1$d tymcz.</string>
     <string name="combat_prep_ally_npc">NPC z kodeksu</string>
     <string name="combat_prep_ally_species">gatunek</string>
@@ -377,7 +359,7 @@
     <string name="combat_prep_enemy_temp">bez karty w kodeksie</string>
     <string name="combat_prep_group_range">%1$s · %2$s I-%3$s</string>
     <string name="combat_prep_found_species_type">gatunek · %1$s</string>
-    <string name="combat_prep_found_hp">%1$s · PW %2$d</string>
+    <string name="combat_prep_found_hp">%1$s · HP %2$d</string>
     <string name="combat_prep_found_npc_enemy">z kodeksu</string>
     <string name="combat_prep_found_npc_friend">NPC · przyjaciel</string>
     <string name="combat_prep_found_npc_neutral">NPC · neutralny</string>
@@ -400,7 +382,7 @@
     <string name="combat_prep_intro_add">+ Dodaj</string>
     <string name="combat_hp_overline">PRZED WALKĄ</string>
     <string name="combat_hp_mode_hp">Punkty wytrzymałości</string>
-    <string name="combat_hp_mode_temp">Tymcz. PW</string>
+    <string name="combat_hp_mode_temp">Tymcz. HP</string>
     <string name="combat_hp_preview_unset">Nie było punktów wytrzymałości — liczba stanie się bieżącą i maksymalną</string>
     <string name="combat_hp_preview_now">Teraz %1$d z %2$d</string>
     <string name="combat_hp_preview_over">Teraz %1$d z %2$d · maksimum %2$d</string>
@@ -561,7 +543,7 @@
     <string name="combat_calc_title_temp">Tymczasowe punkty wytrzymałości</string>
     <string name="combat_calc_mode_damage">Obrażenia</string>
     <string name="combat_calc_mode_heal">Lecz</string>
-    <string name="combat_calc_mode_temp">Tymcz. PW</string>
+    <string name="combat_calc_mode_temp">Tymcz. HP</string>
     <string name="combat_calc_source_title">OD KOGO</string>
     <string name="combat_calc_source_environment">Otoczenie</string>
     <string name="combat_calc_source_turn">%1$s · tura</string>
@@ -623,10 +605,10 @@
     <string name="calc_heal_to_max_toast_many">Punkty wytrzymałości do maksimum, celów: %1$d</string>
     <string name="calc_heal_to_max_toast_sub">%1$d → %2$d</string>
     <string name="calc_heal_to_max_toast_sub_temp">%1$d → %2$d · tymczasowe +%3$d bez zmian</string>
-    <string name="combat_calc_apply_temp">Daj %1$d tymcz. PW</string>
+    <string name="combat_calc_apply_temp">Daj %1$d tymcz. HP</string>
     <string name="combat_calc_apply_targets">%1$s · celów: %2$d</string>
     <string name="combat_calc_preview_targets">Cele: %1$s</string>
-    <string name="combat_calc_preview_hp">%1$s: %2$d → %3$d PW</string>
+    <string name="combat_calc_preview_hp">%1$s: %2$d → %3$d HP</string>
     <string name="combat_calc_preview_temp">%1$s: tymcz. %2$d → %3$d</string>
     <string name="combat_calc_preview_temp_same">%1$s: tymcz. %2$d → %3$d (nie sumują się)</string>
     <string name="combat_calc_preview_heal_guess">%1$s: leczenie %2$d</string>
@@ -691,7 +673,7 @@
     <string name="codex_party_presence_away">Nieobecny</string>
     <string name="codex_party_card_you">Twoja postać</string>
     <string name="codex_party_card_player_prefix">Gracz:</string>
-    <string name="codex_party_card_hp">PW</string>
+    <string name="codex_party_card_hp">HP</string>
     <string name="codex_entry_type_party">Drużyna</string>
     <string name="codex_entry_heading_new_party">Członek drużyny</string>
     <string name="codex_entry_label_life">Stan</string>
@@ -705,7 +687,7 @@
     <string name="codex_entry_label_class">Klasa</string>
     <string name="codex_entry_placeholder_party_class">Wojownik, bard…</string>
     <string name="codex_entry_label_level">Poziom</string>
-    <string name="codex_entry_label_hp_max">Maks. PW</string>
+    <string name="codex_entry_label_hp_max">Maks. HP</string>
     <string name="codex_entry_label_presence">Skład</string>
     <string name="codex_entry_placeholder_party_notes">Historia, cechy…</string>
     <string name="entity_sheet_relation_label">Relacja</string>
@@ -718,7 +700,7 @@
     <string name="entity_sheet_party_open_sheet">Otwórz kartę postaci</string>
     <string name="entity_sheet_party_class_label">Klasa</string>
     <string name="entity_sheet_party_level_label">Poziom</string>
-    <string name="entity_sheet_party_hp_label">Maks. PW</string>
+    <string name="entity_sheet_party_hp_label">Maks. HP</string>
     <string name="quick_edit_label_name">Nazwa</string>
     <string name="quick_edit_label_description">Opis</string>
     <string name="notes_editor_overline_format">%1$s · %2$s</string>
@@ -846,7 +828,6 @@
     <string name="campaign_world_new">Nowy świat, pusty kodeks</string>
     <string name="campaign_world_same">Ten sam świat co inna kampania</string>
     <string name="campaign_world_same_hint">Dalej wybierzesz, które miejsca i NPC skopiować. Drużyna nie jest kopiowana.</string>
-    <string name="campaign_copy_tags">Skopiuj tagi sesji</string>
     <string name="campaign_copy_phrases">Skopiuj szybkie frazy</string>
     <string name="campaign_create_button">Utwórz kampanię</string>
     <string name="campaign_create_next">Dalej · wybierz karty</string>
@@ -960,7 +941,7 @@
     <string name="codex_species_empty_text">Gobliny, wilki, szkielety — wszystko, co chodzi stadami. Dodaj gatunek, by oznaczać go w notatkach</string>
     <string name="codex_species_seen_prefix">Widziano %1$s</string>
     <string name="codex_species_fights_format">w walkach: %1$d</string>
-    <string name="codex_species_row_hp_format">PW %1$s</string>
+    <string name="codex_species_row_hp_format">HP %1$s</string>
     <string name="codex_species_row_seen_format">w %1$s</string>
     <string name="codex_entry_label_name_species">Nazwa gatunku</string>
     <string name="codex_entry_placeholder_species_name">Na przykład goblin</string>
@@ -1277,7 +1258,7 @@
     <string name="help_temp_title">Tymczasowe punkty wytrzymałości</string>
     <string name="help_temp_body">Znikają jako pierwsze, gdy otrzymujesz obrażenia. Nie sumują się: jeśli dostaniesz nowe, zostaw większe. Długi odpoczynek je usuwa.</string>
     <string name="help_friend_title">Czego nie wysyła się znajomemu</string>
-    <string name="help_friend_row_hp">Punkty wytrzymałości i tymczasowe PW drużyny</string>
+    <string name="help_friend_row_hp">Punkty wytrzymałości i tymczasowe HP drużyny</string>
     <string name="help_friend_row_ac">KP drużyny</string>
     <string name="help_friend_row_notes">Notatki o drużynie</string>
     <string name="help_friend_row_notes_sub">gdy przełącznik jest wyłączony</string>
@@ -2141,7 +2122,7 @@
     <string name="me_spells_damage_type_restore">Odnowienie</string>
     <string name="me_spells_damage_type_row">Wiersz %1$d</string>
     <string name="me_spells_damage_type_taken">w wierszu %1$d</string>
-    <string name="me_spells_damage_type_temp_short">tymcz. PW</string>
+    <string name="me_spells_damage_type_temp_short">tymcz. HP</string>
     <string name="me_spells_damage_type_title">Rodzaj obrażeń</string>
     <string name="me_spells_damage_type_empty">Nie ma takiego rodzaju</string>
     <string name="me_spells_effect_healing">Leczenie</string>

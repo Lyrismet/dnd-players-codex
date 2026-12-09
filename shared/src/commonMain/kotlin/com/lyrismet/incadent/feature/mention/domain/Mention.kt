@@ -99,9 +99,17 @@ fun mentionEntitiesFrom(
         species.map { MentionEntity.SpeciesMention(it.id, it.name) } +
         items.map { MentionEntity.ItemMention(it.id, it.name) }
 
+/** the pronoun a player writes for their own character and the character it stands for */
+data class SelfWord(
+    val word: String,
+    val entity: MentionEntity,
+)
+
 /** every record a note can mention right now, looked up by [MentionRef] - names are never used to find a record */
 class MentionIndex(
     val entities: List<MentionEntity>,
+    // the word a note uses for the player's own character, "я", matched as a whole word to that character
+    private val self: SelfWord? = null,
 ) {
     private val byRef = entities.associateBy { it.ref }
 
@@ -124,7 +132,9 @@ class MentionIndex(
             }.sortedByDescending { it.name.length }
     }
 
-    internal val autoNames: List<AutoName> by lazy { buildAutoNames(uniqueByName) }
+    internal val autoNames: List<AutoName> by lazy {
+        buildAutoNames(uniqueByName) + listOfNotNull(self?.let { AutoName(it.word.foldPerChar(), it.entity) })
+    }
 
     private val foldedNames: Set<String> by lazy { entities.mapTo(mutableSetOf()) { it.name.foldPerChar() } }
 

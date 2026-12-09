@@ -58,7 +58,7 @@ class RecordValidator {
             is FightRecord -> must(fights.accept(record))
             is FileRecord.Photo -> must(record.ownerId in owners(record.owner))
             is FileRecord.Condition -> must(record.name.isNotBlank() && ++conditions <= MAX_CONDITIONS)
-            is FileRecord.Tag, is FileRecord.Phrase -> Unit
+            is FileRecord.Phrase -> Unit
         }
         // set last, a record that is left out of a newer file must not move the order on
         rank = next
@@ -129,7 +129,6 @@ class RecordValidator {
                     ) &&
                         fits(MAX_LONG_CHARS, record.text, record.growth)
                 is FileRecord.Item -> fits(MAX_SHORT_CHARS, record.name) && fits(MAX_LONG_CHARS, record.notes)
-                is FileRecord.Tag -> fits(MAX_SHORT_CHARS, record.name)
                 is FileRecord.Condition -> fits(MAX_SHORT_CHARS, record.name)
                 is FileRecord.Downtime ->
                     fits(MAX_LONG_CHARS, record.shortText, record.longText, record.gainedText) &&
@@ -166,7 +165,6 @@ private enum class Section {
     PARTY,
     SHEET,
     ITEM,
-    TAG,
     PHRASE,
     SESSION,
     ENTRY,
@@ -188,7 +186,6 @@ private fun FileRecord.rank(): Int =
         is FileRecord.Spell -> Section.SHEET
         is FileRecord.Feat -> Section.SHEET
         is FileRecord.Item -> Section.ITEM
-        is FileRecord.Tag -> Section.TAG
         is FileRecord.Phrase -> Section.PHRASE
         is FileRecord.Session -> Section.SESSION
         is FileRecord.Entry -> Section.ENTRY
@@ -233,8 +230,7 @@ private fun FileRecord.Party.fits() =
 private fun FileRecord.Sheet.fits() =
     fits(MAX_SHORT_CHARS, background, alignment, languages) && fits(MAX_LONG_CHARS, personality, features, notes)
 
-private fun FileRecord.Session.fits() =
-    fits(MAX_SHORT_CHARS, title) && tags.size <= MAX_LINKS && tags.all { it.length <= MAX_SHORT_CHARS }
+private fun FileRecord.Session.fits() = fits(MAX_SHORT_CHARS, title)
 
 // a token with an id beyond a Long makes the mention parser throw, which would not read as a bad file
 private fun String.hasReadableTokens(): Boolean = runCatching { mentionRefsIn(this) }.isSuccess

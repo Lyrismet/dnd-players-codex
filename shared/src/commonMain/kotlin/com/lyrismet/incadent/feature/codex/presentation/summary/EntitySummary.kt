@@ -55,6 +55,7 @@ import incadent.shared.generated.resources.entity_sheet_party_hp_label
 import incadent.shared.generated.resources.entity_sheet_party_level_label
 import incadent.shared.generated.resources.entity_sheet_party_player_label
 import incadent.shared.generated.resources.entity_sheet_quest_location_label
+import incadent.shared.generated.resources.entity_sheet_species_hp_label
 import org.jetbrains.compose.resources.StringResource
 
 /** resolves [ref] against [lookup] - the one place every "tap a tag" entry point goes through */
@@ -132,7 +133,7 @@ private fun npcFacts(
     places: List<Location>,
     lookup: EntityLookup,
 ): List<FactRow> =
-    listOf(
+    listOfNotNull(
         lookup.species.find { it.id == npc.speciesId }?.let {
             FactRow(
                 Res.string.entity_sheet_npc_species_label,
@@ -140,6 +141,14 @@ private fun npcFacts(
                 QuickEditField.SPECIES,
             )
         } ?: FactRow(Res.string.entity_sheet_npc_species_label, FactValue.Text(npc.race), QuickEditField.SPECIES),
+        // the hit points of its kind, typed or hinted by the fights, none when nothing says
+        lookup.species.find { it.id == npc.speciesId }?.let { kind ->
+            (
+                kind.hitPoints?.toString() ?: lookup.facts.species[kind.id]
+                    ?.hitRange
+                    ?.approxText()
+            )?.let { FactRow(Res.string.entity_sheet_species_hp_label, FactValue.Text(it)) }
+        },
         FactRow(
             Res.string.entity_sheet_party_class_label,
             FactValue.Text(classLine(npc.characterClass, npc.subclass)),
