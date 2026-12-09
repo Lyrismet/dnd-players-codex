@@ -1571,7 +1571,7 @@
     <string name="me_spells_hide_hint">You can bring the tab back any time: the ⋯ menu at the top, "Show the Spells tab".</string>
     <string name="me_menu_not_mine">This is not my character</string>
     <string name="me_fallen_line">† In the “Fallen” section</string>
-    <string name="me_hp_label">Hit points</string>
+    <string name="me_hp_label">HP</string>
     <string name="me_hp_of_format">/ %1$s</string>
     <string name="me_hp_temp_format">+%1$d temp</string>
     <string name="me_hp_zero">Unconscious</string>

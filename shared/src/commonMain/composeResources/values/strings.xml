@@ -1649,7 +1649,7 @@
     <string name="me_spells_hide_hint">Вернуть вкладку можно в любой момент: меню ⋯ вверху, пункт «Показать вкладку «Заклинания»».</string>
     <string name="me_menu_not_mine">Это не мой персонаж</string>
     <string name="me_fallen_line">† В разделе «Павшие»</string>
-    <string name="me_hp_label">Хиты</string>
+    <string name="me_hp_label">HP</string>
     <string name="me_hp_of_format">/ %1$s</string>
     <string name="me_hp_temp_format">+%1$d врем.</string>
     <string name="me_hp_zero">Без сознания</string>
