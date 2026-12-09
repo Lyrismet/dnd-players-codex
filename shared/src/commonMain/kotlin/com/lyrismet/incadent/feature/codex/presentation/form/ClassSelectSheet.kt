@@ -34,7 +34,6 @@ import com.lyrismet.incadent.core.designsystem.component.SelectablePill
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.format.capitalizeFirst
 import com.lyrismet.incadent.core.localization.currentAppLanguage
-import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.feature.codex.domain.grouping.isSrdClass
 import com.lyrismet.incadent.feature.codex.domain.grouping.srdClassNamed
 import com.lyrismet.incadent.feature.codex.domain.grouping.srdClassesMatching
@@ -114,12 +113,12 @@ private fun ColumnScope.ClassPicker(
     taken: List<String>,
     onPick: (String) -> Unit,
 ) {
-    val russian = currentAppLanguage() == AppLanguage.RUSSIAN
+    val language = currentAppLanguage()
     var query by remember { mutableStateOf("") }
     // a class the character already has is not offered again
     val matches =
-        remember(query, russian, taken) {
-            srdClassesMatching(query, russian).filter { srd ->
+        remember(query, language, taken) {
+            srdClassesMatching(query, language).filter { srd ->
                 taken.none { srd.isNamed(it) }
             }
         }
@@ -147,9 +146,9 @@ private fun ColumnScope.ClassPicker(
             row.forEach { srd ->
                 val selected = srd.isNamed(picked)
                 SelectablePill(
-                    text = srd.name(russian),
+                    text = srd.name(language),
                     selected = selected,
-                    onClick = { onPick(if (selected) "" else srd.name(russian)) },
+                    onClick = { onPick(if (selected) "" else srd.name(language)) },
                     modifier = Modifier.weight(1f),
                     selectedFill = PillFill.GoldTint,
                 )
@@ -197,8 +196,7 @@ private fun ColumnScope.SubclassField(
     subclass: String,
     onChange: (String) -> Unit,
 ) {
-    val russian = currentAppLanguage() == AppLanguage.RUSSIAN
-    val srd = srdClassNamed(characterClass)?.subclassNames(russian).orEmpty()
+    val srd = srdClassNamed(characterClass)?.subclassNames(currentAppLanguage()).orEmpty()
     FormFieldLabel(stringResource(Res.string.class_sheet_subclass_label).uppercase())
     AppTextInput(
         value = subclass,

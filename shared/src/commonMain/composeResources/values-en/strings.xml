@@ -785,6 +785,14 @@
     <string name="codex_entry_label_cover">Place cover</string>
     <string name="settings_language_ru_sub">Russian</string>
     <string name="settings_language_en_sub">Английский</string>
+    <string name="settings_language_es">Español</string>
+    <string name="settings_language_es_sub">Spanish</string>
+    <string name="settings_language_pt">Português</string>
+    <string name="settings_language_pt_sub">Portuguese</string>
+    <string name="settings_language_de">Deutsch</string>
+    <string name="settings_language_de_sub">German</string>
+    <string name="settings_language_pl">Polski</string>
+    <string name="settings_language_pl_sub">Polish</string>
     <string name="settings_language_search">Find a language</string>
     <string name="settings_language_empty">No such language in the list yet.</string>
     <string name="settings_language_footnote">Languages are shown in their own language so you can recognise yours.</string>
@@ -1158,7 +1166,7 @@
     <string name="combat_prep_create_species_hint">several alike: %1$s ×3 — a bestiary record</string>
     <string name="combat_prep_create_hint_enemy">a named enemy — one, with its own codex card</string>
     <string name="combat_prep_create_hint_ally">a named ally — one, with its own codex card</string>
-    <string name="entity_sheet_npc_vulnerabilities_label">Resistances and vulnerabilities</string>
+    <string name="entity_sheet_npc_vulnerabilities_label">Resistances</string>
     <string name="entity_sheet_npc_vulnerabilities_hint">Tap a shield: resistance, immunity, vulnerability, none</string>
     <string name="entity_sheet_npc_vulnerabilities_hint_inherited">· faded — from the species «%1$s»</string>
     <string name="entity_sheet_npc_vulnerabilities_tip_inherited">%1$s — %2$s · from the species «%3$s»</string>

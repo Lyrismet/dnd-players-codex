@@ -5,6 +5,7 @@ import com.lyrismet.incadent.core.designsystem.component.AppBottomSheet
 import com.lyrismet.incadent.core.designsystem.component.AppSelectSheetContent
 import com.lyrismet.incadent.core.designsystem.component.AppSelectTexts
 import com.lyrismet.incadent.core.designsystem.component.icons.entity.icon
+import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.core.selectlist.SelectOption
 import com.lyrismet.incadent.domain.model.EntityKind
 import com.lyrismet.incadent.feature.codex.domain.grouping.srdNotAdded
@@ -61,7 +62,7 @@ internal fun SpeciesSelectSheet(
 internal fun speciesSelectState(
     species: List<Species>,
     selectedId: Long?,
-    isRussian: Boolean,
+    language: AppLanguage,
 ): SpeciesSelectState {
     val ownGroup = stringResource(Res.string.codex_species_group_own)
     val srdGroup = stringResource(Res.string.codex_species_group_srd)
@@ -72,12 +73,12 @@ internal fun speciesSelectState(
                 srd.map { (id, entry) ->
                     SelectOption(
                         id,
-                        entry.name(isRussian),
-                        searchText = "${entry.nameRu} ${entry.nameEn}",
+                        entry.name(language),
+                        searchText = entry.names.all.joinToString(" "),
                         group = srdGroup,
                     )
                 },
         selectedIds = setOfNotNull(selectedId),
-        srd = srd.associate { (id, entry) -> id to SrdSuggestion(entry.name(isRussian), entry.type) },
+        srd = srd.associate { (id, entry) -> id to SrdSuggestion(entry.name(language), entry.type) },
     )
 }

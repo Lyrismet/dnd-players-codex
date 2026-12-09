@@ -807,6 +807,14 @@
     <string name="codex_entry_label_cover">Обложка места</string>
     <string name="settings_language_ru_sub">Russian</string>
     <string name="settings_language_en_sub">Английский</string>
+    <string name="settings_language_es">Español</string>
+    <string name="settings_language_es_sub">Spanish</string>
+    <string name="settings_language_pt">Português</string>
+    <string name="settings_language_pt_sub">Portuguese</string>
+    <string name="settings_language_de">Deutsch</string>
+    <string name="settings_language_de_sub">German</string>
+    <string name="settings_language_pl">Polski</string>
+    <string name="settings_language_pl_sub">Polish</string>
     <string name="settings_language_search">Найти язык</string>
     <string name="settings_language_empty">Такого языка пока нет в списке.</string>
     <string name="settings_language_footnote">Языки показаны на своём языке, чтобы вы их узнали.</string>
@@ -1200,7 +1208,7 @@
     <string name="combat_prep_create_species_hint">несколько одинаковых: %1$s ×3 — запись в бестиарии</string>
     <string name="combat_prep_create_hint_enemy">именной враг — один, со своей карточкой в кодексе</string>
     <string name="combat_prep_create_hint_ally">именной союзник — один, со своей карточкой в кодексе</string>
-    <string name="entity_sheet_npc_vulnerabilities_label">Сопротивления и уязвимости</string>
+    <string name="entity_sheet_npc_vulnerabilities_label">Сопротивления</string>
     <string name="entity_sheet_npc_vulnerabilities_hint">Нажимайте на щит: сопротивление, иммунитет, уязвимость, нет</string>
     <string name="entity_sheet_npc_vulnerabilities_hint_inherited">· бледные — от вида «%1$s»</string>
     <string name="entity_sheet_npc_vulnerabilities_tip_inherited">%1$s — %2$s · от вида «%3$s»</string>

@@ -9,7 +9,6 @@ import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.component.AppToggleCard
 import com.lyrismet.incadent.core.format.fileSizeOf
 import com.lyrismet.incadent.core.localization.currentAppLanguage
-import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.feature.campaign.domain.model.ExportEstimate
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.exchange_approx
@@ -27,7 +26,7 @@ fun fileSizeText(
     bytes: Long,
     approximate: Boolean = false,
 ): String {
-    val size = fileSizeOf(bytes, if (currentAppLanguage() == AppLanguage.RUSSIAN) ',' else '.')
+    val size = fileSizeOf(bytes, currentAppLanguage().decimalSeparator)
     val unit = if (size.isMegabytes) Res.string.exchange_size_mb else Res.string.exchange_size_kb
     val text = stringResource(unit, size.number)
     return if (approximate) stringResource(Res.string.exchange_approx, text) else text

@@ -1,0 +1,53 @@
+# v9.3 шаг 5. Новые языки интерфейса: испанский, португальский, немецкий, польский
+# данные не стираются (нет clearState), язык в начале запоминается и возвращается в конце
+appId: com.lyrismet.incadent
+name: v9.3 шаг 5. Новые языки
+---
+- launchApp
+- tapOn: "Настройки|Settings|Ajustes|Einstellungen|Ustawienia"
+# стартовый язык читается из значения строки языка в настройках
+- evalScript: ${output.startLanguage = 'Русский'}
+- runFlow:
+    when:
+      visible: "English"
+    commands:
+      - evalScript: ${output.startLanguage = 'English'}
+- runFlow:
+    when:
+      visible: "Español"
+    commands:
+      - evalScript: ${output.startLanguage = 'Español'}
+- runFlow:
+    when:
+      visible: "Português"
+    commands:
+      - evalScript: ${output.startLanguage = 'Português'}
+- runFlow:
+    when:
+      visible: "Deutsch"
+    commands:
+      - evalScript: ${output.startLanguage = 'Deutsch'}
+- runFlow:
+    when:
+      visible: "Polski"
+    commands:
+      - evalScript: ${output.startLanguage = 'Polski'}
+- tapOn: "Язык интерфейса|Interface language|Idioma de la interfaz|Idioma da interface|Sprache der Oberfläche|Język interfejsu"
+- assertVisible: "Español"
+- assertVisible: "Português"
+- assertVisible: "Deutsch"
+- assertVisible: "Polski"
+- tapOn: "Español"
+- assertVisible: "Idioma de la interfaz"
+- tapOn: "Idioma de la interfaz"
+- tapOn: "Português"
+- assertVisible: "Idioma da interface"
+- tapOn: "Idioma da interface"
+- tapOn: "Deutsch"
+- assertVisible: "Sprache der Oberfläche"
+- tapOn: "Sprache der Oberfläche"
+- tapOn: "Polski"
+- assertVisible: "Język interfejsu"
+- tapOn: "Język interfejsu"
+- tapOn: ${output.startLanguage}
+- assertVisible: ${output.startLanguage}
