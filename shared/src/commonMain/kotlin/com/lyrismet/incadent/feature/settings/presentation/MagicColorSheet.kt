@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
 import com.lyrismet.incadent.core.designsystem.MagicPreview
+import com.lyrismet.incadent.core.designsystem.component.AppBottomSheet
 import com.lyrismet.incadent.core.designsystem.component.ListSectionHeader
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.palette
@@ -40,7 +41,18 @@ internal fun MagicColorSheet(
     onApply: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ColorPickerSheet(
+    AppBottomSheet(onDismissRequest = onDismiss) { MagicColorPicker(picked, onPick, onApply, onDismiss) }
+}
+
+/** the sheet body on its own, a screenshot test cannot see the sheet window */
+@Composable
+internal fun MagicColorPicker(
+    picked: MagicColor,
+    onPick: (MagicColor) -> Unit,
+    onApply: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ColorPickerContent(
         title = stringResource(Res.string.appearance_magic_title),
         choices = MagicColor.entries.map { ColorChoice(it, it.palette.cell, stringResource(it.label)) },
         picked = picked,
@@ -51,7 +63,7 @@ internal fun MagicColorSheet(
 }
 
 @Composable
-internal fun MagicPreviewCard() {
+private fun MagicPreviewCard() {
     Column(
         modifier =
             Modifier

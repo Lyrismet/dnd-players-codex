@@ -8,8 +8,9 @@ import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppTheme
-import com.lyrismet.incadent.core.designsystem.MagicPreview
-import com.lyrismet.incadent.core.designsystem.palette
+import com.lyrismet.incadent.core.designsystem.component.AppCells
+import com.lyrismet.incadent.core.designsystem.component.CellSize
+import com.lyrismet.incadent.core.designsystem.component.CellTone
 import com.lyrismet.incadent.core.preferences.AccentColor
 import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.core.preferences.MagicColor
@@ -54,19 +55,29 @@ class SettingsScreenshotTest {
         }
     }
 
-    // the sheet's preview and swatches, the bottom sheet itself opens in its own window the capture does not see
+    // the sheet body, the bottom sheet itself opens in its own window the capture does not see
     @Test
-    fun `magic colour preview in every colour`() {
+    fun `magic colour sheet in every colour`() {
         MagicColor.entries.forEach { magic ->
             captureRoboImage("settings/magic_${magic.tag}.png") {
                 AppTheme {
+                    Column(Modifier.background(AppPalette.Surface)) {
+                        MagicColorPicker(magic, onPick = {}, onApply = {}, onDismiss = {})
+                    }
+                }
+            }
+        }
+    }
+
+    // spell cells follow the magic colour, resource cells stay gold
+    @Test
+    fun `spell and resource cells in every magic colour`() {
+        MagicColor.entries.forEach { magic ->
+            captureRoboImage("settings/cells_${magic.tag}.png") {
+                AppTheme(magic = magic) {
                     Column(Modifier.background(AppPalette.Surface).padding(16.dp)) {
-                        MagicPreview(magic) { MagicPreviewCard() }
-                        ColorChoiceRow(
-                            choices = MagicColor.entries.map { ColorChoice(it, it.palette.cell, it.tag) },
-                            selected = magic,
-                            onSelect = {},
-                        )
+                        AppCells(total = 4, filled = 2, size = CellSize.Big)
+                        AppCells(total = 3, filled = 2, size = CellSize.Medium, tone = CellTone.Gold)
                     }
                 }
             }

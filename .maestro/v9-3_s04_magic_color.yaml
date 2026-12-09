@@ -11,6 +11,7 @@ name: v9.3 шаг 4. Цвет магии
 - assertVisible: "Ячейки|Slots"
 - tapOn: "Аркана|Arcana"
 - tapOn: "Применить|Apply"
+- assertNotVisible: "Применить|Apply"
 - assertVisible: "Аркана|Arcana"
 # закрытие без применения, нажатием на затемнение над листом
 - tapOn: "Цвет магии|Magic color"
@@ -27,4 +28,5 @@ name: v9.3 шаг 4. Цвет магии
 - tapOn: "Цвет магии|Magic color"
 - tapOn: "Аркана|Arcana"
 - tapOn: "Применить|Apply"
+- assertNotVisible: "Применить|Apply"
 - assertVisible: "Аркана|Arcana"

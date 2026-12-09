@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AccentPreview
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
+import com.lyrismet.incadent.core.designsystem.component.AppBottomSheet
 import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.AppCells
 import com.lyrismet.incadent.core.designsystem.component.AppDivider
@@ -74,14 +75,16 @@ internal fun AccentSheet(
     onApply: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ColorPickerSheet(
-        title = stringResource(Res.string.appearance_accent_title),
-        choices = AccentColor.entries.map { ColorChoice(it, it.palette.main, stringResource(it.label)) },
-        picked = picked,
-        onPick = onPick,
-        onApply = onApply,
-        onDismiss = onDismiss,
-    ) { AccentPreview(picked) { AccentPreviewCard(campaignName) } }
+    AppBottomSheet(onDismissRequest = onDismiss) {
+        ColorPickerContent(
+            title = stringResource(Res.string.appearance_accent_title),
+            choices = AccentColor.entries.map { ColorChoice(it, it.palette.main, stringResource(it.label)) },
+            picked = picked,
+            onPick = onPick,
+            onApply = onApply,
+            onDismiss = onDismiss,
+        ) { AccentPreview(picked) { AccentPreviewCard(campaignName) } }
+    }
 }
 
 @Composable
