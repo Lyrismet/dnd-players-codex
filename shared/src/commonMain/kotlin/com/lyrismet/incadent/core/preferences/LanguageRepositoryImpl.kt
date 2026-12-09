@@ -21,17 +21,34 @@ private const val KEY_LANGUAGE = "app_language"
 class LanguageRepositoryImpl(
     private val settings: ObservableSettings,
 ) : LanguageRepository {
+    init {
+        // the language is picked once and kept, later device or app updates never change it
+        if (!settings.hasKey(KEY_LANGUAGE)) {
+            settings.putString(
+                KEY_LANGUAGE,
+                firstLanguage(deviceLanguageTag(), upgrading = settings.keys.isNotEmpty()).tag,
+            )
+        }
+    }
+
     @OptIn(ExperimentalSettingsApi::class)
     override fun observeLanguage(): Flow<AppLanguage> =
-        settings.getStringFlow(KEY_LANGUAGE, deviceLanguage().tag).map { tag ->
-            AppLanguage.entries.find { it.tag == tag } ?: deviceLanguage()
+        settings.getStringFlow(KEY_LANGUAGE, AppLanguage.RUSSIAN.tag).map { tag ->
+            AppLanguage.entries.find { it.tag == tag } ?: AppLanguage.RUSSIAN
         }
-
-    // nothing chosen yet follows the device, a language the app does not have falls back to Russian
-    private fun deviceLanguage(): AppLanguage =
-        AppLanguage.entries.find { it.tag == deviceLanguageTag() } ?: AppLanguage.RUSSIAN
 
     override fun setLanguage(language: AppLanguage) {
         settings.putString(KEY_LANGUAGE, language.tag)
     }
+}
+
+/** the device language on a fresh install, what an older version showed when [upgrading] without a stored choice */
+internal fun firstLanguage(
+    deviceTag: String,
+    upgrading: Boolean,
+): AppLanguage {
+    val device = AppLanguage.entries.find { it.tag == deviceTag } ?: return AppLanguage.RUSSIAN
+    // versions before the new languages knew only Russian and English
+    val shownBefore = device == AppLanguage.RUSSIAN || device == AppLanguage.ENGLISH
+    return if (upgrading && !shownBefore) AppLanguage.RUSSIAN else device
 }
