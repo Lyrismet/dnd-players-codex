@@ -718,12 +718,21 @@ class SchemaMigrationTest {
             "INSERT INTO combat(id, phase, started_at, campaign_id, origin_id) VALUES (1, 'FINISHED', '2026-01-01T00:00', 'c', 'f')",
             "INSERT INTO combatant(combat_id, name, side, state, stance, conditions) " +
                 "VALUES (1, 'Wolf', 'ENEMY', 'ACTIVE', 'HOSTILE', ''), (1, 'Bear', 'ENEMY', 'ACTIVE', 'HOSTILE', '')",
+            "INSERT INTO combat_event(combat_id, round, kind, target_id, amount, effect, scale) " +
+                "VALUES (1, 1, 'DAMAGE', 1, 3, '', ''), (1, 1, 'DAMAGE', 2, 4, '', '')",
+            "INSERT INTO location(name, description, campaign_id, origin_id) VALUES ('Town', '', 'c', 't'), ('Inn', '', 'c', '')",
+            "INSERT INTO quest(title, status, reward, campaign_id, origin_id) VALUES ('Find', 'ACTIVE', '', 'c', 'q'), ('Lose', 'ACTIVE', '', 'c', '')",
+            "INSERT INTO species(name, creature_type, campaign_id, origin_id) VALUES ('Wolf', 'BEAST', 'c', 'w'), ('Bear', 'BEAST', 'c', '')",
+            "INSERT INTO party_member(name, campaign_id, origin_id) VALUES ('Hero', 'c', 'h'), ('Cleric', 'c', '')",
+            "INSERT INTO combat(id, phase, started_at, campaign_id) VALUES (2, 'FINISHED', '2026-01-02T00:00', 'c')",
         ).forEach { driver.execute(null, it, 0) }
 
         AppDatabase.Schema.migrate(driver, 30, AppDatabase.Schema.version)
 
         assertEquals("kept", driver.single("SELECT origin_id FROM npc WHERE name = 'Bob'"))
-        listOf("npc", "session_note", "session_entry", "combatant").forEach { table ->
+        val shared =
+            listOf("npc", "location", "quest", "species", "party_member", "session_note", "session_entry", "combat")
+        (shared + listOf("combatant", "combat_event")).forEach { table ->
             assertEquals(
                 "2",
                 driver.single("SELECT COUNT(DISTINCT origin_id) FROM $table WHERE origin_id != ''"),
@@ -731,7 +740,7 @@ class SchemaMigrationTest {
             )
             assertEquals("0", driver.single("SELECT COUNT(*) FROM $table WHERE updated_at = 0"), table)
         }
-        assertEquals("0", driver.single("SELECT SUM(deleted) FROM npc"))
+        shared.forEach { table -> assertEquals("0", driver.single("SELECT SUM(deleted) FROM $table"), table) }
         assertEquals("x", driver.single("SELECT body FROM session_entry WHERE origin_id = 'same'"))
         assertEquals("", driver.single("SELECT author_uid FROM session_entry WHERE body = 'y'"))
         assertEquals(null, driver.single("SELECT previous_body FROM session_entry WHERE body = 'y'"))

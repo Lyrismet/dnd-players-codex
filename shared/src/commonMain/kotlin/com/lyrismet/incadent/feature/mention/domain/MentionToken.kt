@@ -2,8 +2,7 @@ package com.lyrismet.incadent.feature.mention.domain
 
 import com.lyrismet.incadent.domain.model.EntityKind
 
-// the name shows once its record is gone, the kind letter and id decide who it is, the optional last number is how many
-// a "~" id is a room's global key still waiting for its record, it reads as the "?" tag until then
+// the name shows once its record is gone, the kind letter and id (or a "~" room key) decide who it is, the last number is how many
 internal val TOKEN_REGEX = Regex("@\\[([^\\[\\]|]*)\\|([npqlsi]):(\\d+|~[0-9A-Za-z_-]+)(?:\\|(\\d+))?]")
 
 internal fun EntityKind.code(): Char =

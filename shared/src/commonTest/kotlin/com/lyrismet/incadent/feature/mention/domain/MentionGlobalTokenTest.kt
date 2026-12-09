@@ -48,4 +48,10 @@ class MentionGlobalTokenTest {
     fun `an import keeps a waiting key`() {
         assertEquals("@[Bob|n:~a1b2]", remapMentionTokens("@[Bob|n:~a1b2]") { 9L })
     }
+
+    @Test
+    fun `an edit that cuts into a waiting token removes the whole token`() {
+        assertEquals("hi  there", withoutBrokenTokens("hi @[Bob|n:~a1b2 there"))
+        assertEquals("hi @[Bob|n:~a1b2]", withoutBrokenTokens("hi @[Bob|n:~a1b2]"))
+    }
 }
