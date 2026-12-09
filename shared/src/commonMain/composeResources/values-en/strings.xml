@@ -85,27 +85,6 @@
     <string name="codex_search_create_species">+ Create species “%1$s”</string>
     <string name="codex_entry_heading_new_species">New species</string>
     <string name="deleted_mention_type_party">a party character</string>
-    <string name="session_detail_tag_button_label_empty">+ Add tag</string>
-    <string name="session_detail_tag_button_label_has_tags">+ Tag</string>
-    <string name="session_detail_tag_sheet_overline_format">SESSION %1$s · TAGS</string>
-    <string name="session_detail_tag_sheet_title">Session tags</string>
-    <string name="session_detail_tag_suggested_header">Suggested from notes</string>
-    <string name="session_detail_tag_add_all_button">Add all</string>
-    <string name="session_detail_tag_add_suggestion_button">+ Add</string>
-    <string name="session_detail_tag_catalog_header">All tags</string>
-    <string name="session_detail_tag_custom_header">Custom tag</string>
-    <string name="session_detail_tag_draft_placeholder">E.g. Dungeon</string>
-    <string name="session_detail_tag_disclaimer">Suggestions are never applied on their own — you decide.</string>
-    <string name="session_tag_builtin_combat">Combat</string>
-    <string name="session_tag_builtin_plot">Plot</string>
-    <string name="session_tag_builtin_investigation">Investigation</string>
-    <string name="session_tag_builtin_intrigue">Intrigue</string>
-    <string name="session_tag_builtin_trade">Trade</string>
-    <string name="session_tag_builtin_travel">Travel</string>
-    <string name="session_tag_builtin_rest">Rest</string>
-    <string name="session_tag_reason_quest">Quest:</string>
-    <string name="session_tag_reason_quests">Quests:</string>
-    <string name="session_tag_reason_words">Words in notes:</string>
 
     <string name="codex_overline">Knowledge Base</string>
     <string name="codex_title">Codex</string>
@@ -825,7 +804,6 @@
     <string name="campaign_world_new">New world, empty codex</string>
     <string name="campaign_world_same">Same world as another campaign</string>
     <string name="campaign_world_same_hint">Next you pick which places and NPCs to copy. The party is not copied.</string>
-    <string name="campaign_copy_tags">Copy session tags</string>
     <string name="campaign_copy_phrases">Copy quick phrases</string>
     <string name="campaign_create_button">Create campaign</string>
     <string name="campaign_create_next">Next · pick entries</string>

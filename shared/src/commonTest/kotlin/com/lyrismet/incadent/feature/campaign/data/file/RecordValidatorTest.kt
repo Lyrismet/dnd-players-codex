@@ -73,9 +73,7 @@ class RecordValidatorTest {
         rejects(FileRecord.Place(1, "Town", description = note))
         rejects(FileRecord.Npc(1, "Bob", NpcStatus.NEUTRAL, race = name))
         rejects(FileRecord.Npc(1, "Bob", NpcStatus.NEUTRAL, nicknames = "x".repeat(1_001)))
-        rejects(FileRecord.Tag(name))
         rejects(FileRecord.Session(1, "A", date), FileRecord.Entry(1, date, note))
-        rejects(FileRecord.Session(1, "A", date, tags = listOf(name)))
     }
 
     @Test

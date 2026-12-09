@@ -43,7 +43,6 @@ data class SessionDetailState(
     val quickEdit: QuickEditState = QuickEditState(),
     val editingEntryTimeLabel: String? = null,
     val editingEntryId: Long? = null,
-    val tagSheet: SessionTagSheetState? = null,
     // pinned and frequent phrases offered in the row above the composer
     val phraseStrip: List<SessionPhraseItem> = emptyList(),
     // phrases continuing the sentence being typed - empty while a mention is being typed or nothing matches
@@ -72,9 +71,6 @@ data class SessionHeaderState(
     val isLive: Boolean = true,
     val isTitleEditing: Boolean = false,
     val headerMentions: List<MentionChipItem> = emptyList(),
-    val tags: List<String> = emptyList(),
-    val tagButtonLabel: String = "",
-    val tagSuggestionCount: Int = 0,
 )
 
 /** what the note list draws, apart from the state so a keystroke in the composer leaves it alone */
@@ -87,25 +83,6 @@ data class SessionFeedState(
     val highlightedEntryId: Long? = null,
     // feed position the list scrolls to while the highlight is active - null once the entry is not in the feed yet
     val focusIndex: Int? = null,
-)
-
-/** the "Теги сессии" bottom sheet's content - absent (null on [SessionDetailState]) while the sheet is closed */
-data class SessionTagSheetState(
-    val overline: String,
-    val sessionTitle: String,
-    val suggestions: List<SessionTagSuggestionItem>,
-    val catalog: List<SessionTagCatalogItem>,
-    val draft: String,
-)
-
-data class SessionTagSuggestionItem(
-    val tag: String,
-    val reason: String,
-)
-
-data class SessionTagCatalogItem(
-    val name: String,
-    val assigned: Boolean,
 )
 
 /** a phrase chip or completion row - [entryCount] is the number of notes a frequent phrase was found in, 0 if pinned */
@@ -253,26 +230,6 @@ sealed interface SessionDetailEvent : CircuitUiEvent {
     data object EndSessionClicked : SessionDetailEvent
 
     data object ResumeSessionClicked : SessionDetailEvent
-
-    data object TagButtonClicked : SessionDetailEvent
-
-    data object TagSheetDismissed : SessionDetailEvent
-
-    data class TagToggled(
-        val name: String,
-    ) : SessionDetailEvent
-
-    data class TagSuggestionAdded(
-        val tag: String,
-    ) : SessionDetailEvent
-
-    data object TagAddAllSuggestionsClicked : SessionDetailEvent
-
-    data class TagDraftChanged(
-        val value: String,
-    ) : SessionDetailEvent
-
-    data object TagDraftSubmitted : SessionDetailEvent
 
     data class PhraseStripPicked(
         val text: String,

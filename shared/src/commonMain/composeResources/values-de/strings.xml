@@ -85,27 +85,6 @@
     <string name="codex_search_create_species">+ Spezies „%1$s“ anlegen</string>
     <string name="codex_entry_heading_new_species">Neue Spezies</string>
     <string name="deleted_mention_type_party">ein Gruppenmitglied</string>
-    <string name="session_detail_tag_button_label_empty">+ Schlagwort hinzufügen</string>
-    <string name="session_detail_tag_button_label_has_tags">+ Schlagwort</string>
-    <string name="session_detail_tag_sheet_overline_format">SITZUNG %1$s · SCHLAGWÖRTER</string>
-    <string name="session_detail_tag_sheet_title">Schlagwörter der Sitzung</string>
-    <string name="session_detail_tag_suggested_header">Vorschläge aus den Notizen</string>
-    <string name="session_detail_tag_add_all_button">Alle hinzufügen</string>
-    <string name="session_detail_tag_add_suggestion_button">+ Hinzufügen</string>
-    <string name="session_detail_tag_catalog_header">Alle Schlagwörter</string>
-    <string name="session_detail_tag_custom_header">Eigenes Schlagwort</string>
-    <string name="session_detail_tag_draft_placeholder">Z. B. Verlies</string>
-    <string name="session_detail_tag_disclaimer">Vorschläge werden nie von selbst übernommen — du entscheidest.</string>
-    <string name="session_tag_builtin_combat">Kampf</string>
-    <string name="session_tag_builtin_plot">Handlung</string>
-    <string name="session_tag_builtin_investigation">Ermittlung</string>
-    <string name="session_tag_builtin_intrigue">Intrige</string>
-    <string name="session_tag_builtin_trade">Handel</string>
-    <string name="session_tag_builtin_travel">Reise</string>
-    <string name="session_tag_builtin_rest">Rast</string>
-    <string name="session_tag_reason_quest">Quest:</string>
-    <string name="session_tag_reason_quests">Quests:</string>
-    <string name="session_tag_reason_words">Wörter in Notizen:</string>
 
     <string name="codex_overline">Wissensbasis</string>
     <string name="codex_title">Kodex</string>
@@ -825,7 +804,6 @@
     <string name="campaign_world_new">Neue Welt, leerer Kodex</string>
     <string name="campaign_world_same">Dieselbe Welt wie eine andere Kampagne</string>
     <string name="campaign_world_same_hint">Danach wählst du, welche Orte und NSC kopiert werden. Die Gruppe wird nicht kopiert.</string>
-    <string name="campaign_copy_tags">Sitzungs-Schlagwörter kopieren</string>
     <string name="campaign_copy_phrases">Schnellphrasen kopieren</string>
     <string name="campaign_create_button">Kampagne anlegen</string>
     <string name="campaign_create_next">Weiter · Einträge wählen</string>

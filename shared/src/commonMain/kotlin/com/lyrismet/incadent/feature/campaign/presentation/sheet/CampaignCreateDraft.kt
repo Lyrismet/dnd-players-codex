@@ -12,7 +12,6 @@ data class CampaignCreateDraft(
     val name: String = "",
     val sameWorld: Boolean = false,
     val sourceId: String? = null,
-    val copyTags: Boolean = true,
     val copyPhrases: Boolean = true,
     val step: CampaignCreateStep = CampaignCreateStep.FORM,
     val tab: CampaignTransferTab = CampaignTransferTab.PLACES,
@@ -89,7 +88,6 @@ data class CampaignCreateDraft(
                     .map { it.id }
                     .filter { isChecked(CampaignTransferTab.NPCS, it) }
                     .toSet(),
-            copyTags = copyTags,
             copyPhrases = copyPhrases,
         )
     }

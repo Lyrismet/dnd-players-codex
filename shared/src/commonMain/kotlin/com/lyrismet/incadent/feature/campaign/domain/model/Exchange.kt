@@ -52,7 +52,6 @@ data class RecordSelection(
     val species: Set<Long> = emptySet(),
     val party: Set<Long> = emptySet(),
     val items: Set<Long> = emptySet(),
-    val tags: Boolean = false,
     /** the fight that is not over goes along, it is not a record to pick so it has its own switch */
     val liveFight: Boolean = true,
     val phrases: Boolean = false,

@@ -85,27 +85,6 @@
     <string name="codex_search_create_species">+ Criar espécie “%1$s”</string>
     <string name="codex_entry_heading_new_species">Nova espécie</string>
     <string name="deleted_mention_type_party">um personagem do grupo</string>
-    <string name="session_detail_tag_button_label_empty">+ Adicionar etiqueta</string>
-    <string name="session_detail_tag_button_label_has_tags">+ Etiqueta</string>
-    <string name="session_detail_tag_sheet_overline_format">SESSÃO %1$s · ETIQUETAS</string>
-    <string name="session_detail_tag_sheet_title">Etiquetas da sessão</string>
-    <string name="session_detail_tag_suggested_header">Sugeridas pelas notas</string>
-    <string name="session_detail_tag_add_all_button">Adicionar todas</string>
-    <string name="session_detail_tag_add_suggestion_button">+ Adicionar</string>
-    <string name="session_detail_tag_catalog_header">Todas as etiquetas</string>
-    <string name="session_detail_tag_custom_header">Etiqueta própria</string>
-    <string name="session_detail_tag_draft_placeholder">Ex.: Masmorra</string>
-    <string name="session_detail_tag_disclaimer">As sugestões nunca são aplicadas sozinhas — quem decide é você.</string>
-    <string name="session_tag_builtin_combat">Combate</string>
-    <string name="session_tag_builtin_plot">Trama</string>
-    <string name="session_tag_builtin_investigation">Investigação</string>
-    <string name="session_tag_builtin_intrigue">Intriga</string>
-    <string name="session_tag_builtin_trade">Comércio</string>
-    <string name="session_tag_builtin_travel">Viagem</string>
-    <string name="session_tag_builtin_rest">Descanso</string>
-    <string name="session_tag_reason_quest">Missão:</string>
-    <string name="session_tag_reason_quests">Missões:</string>
-    <string name="session_tag_reason_words">Palavras nas notas:</string>
 
     <string name="codex_overline">Base de conhecimento</string>
     <string name="codex_title">Códice</string>
@@ -825,7 +804,6 @@
     <string name="campaign_world_new">Mundo novo, códice vazio</string>
     <string name="campaign_world_same">O mesmo mundo de outra campanha</string>
     <string name="campaign_world_same_hint">Depois você escolhe quais locais e NPCs copiar. O grupo não é copiado.</string>
-    <string name="campaign_copy_tags">Copiar etiquetas das sessões</string>
     <string name="campaign_copy_phrases">Copiar frases rápidas</string>
     <string name="campaign_create_button">Criar campanha</string>
     <string name="campaign_create_next">Próximo · escolher fichas</string>

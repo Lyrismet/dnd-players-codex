@@ -62,7 +62,6 @@ import com.lyrismet.incadent.feature.session.domain.model.SessionEntry
 import com.lyrismet.incadent.feature.session.domain.model.SessionNote
 import com.lyrismet.incadent.feature.session.domain.repository.SessionEntryRepository
 import com.lyrismet.incadent.feature.session.domain.repository.SessionNoteRepository
-import com.lyrismet.incadent.feature.session.domain.repository.TagRepository
 import com.lyrismet.incadent.feature.session.domain.sessionActors
 import com.lyrismet.incadent.feature.session.domain.sessionNumberLabels
 import com.lyrismet.incadent.feature.session.presentation.collectSessionCodexLists
@@ -102,7 +101,6 @@ class SessionDetailPresenter(
     private val combatRepository: CombatRepository,
     private val combatFactsSource: CombatFactsSource,
     private val codexRepositories: CodexRepositories,
-    private val tagRepository: TagRepository,
     private val undoController: UndoController,
     private val appPreferencesRepository: AppPreferencesRepository,
     private val phraseSnippetRepository: PhraseSnippetRepository,
@@ -246,19 +244,6 @@ class SessionDetailPresenter(
         val undoDeletedEntryTitle = stringResource(Res.string.session_detail_undo_deleted_entry_title)
         val titleText = titleField.value ?: currentNote?.title.orEmpty()
 
-        val tagModel =
-            rememberSessionTagModel(
-                tagRepository,
-                screen.sessionNoteId,
-                entries,
-                entryMentions,
-                numberLabel,
-                titleText,
-                fields.tags,
-            )
-        val assignedTags = tagModel.assigned
-        val tagSuggestions = tagModel.suggestions
-
         val mentionData = mentionEventData(mention.candidates, mention.entities, allEntries)
         val phrasePool = remember(pinnedPhrases, frequentPhrases) { phrasePool(pinnedPhrases, frequentPhrases) }
         val phraseStrip = remember(phrasePool) { phrasePool.take(PHRASE_STRIP_SIZE).map { it.toItem() } }
@@ -279,9 +264,6 @@ class SessionDetailPresenter(
                 isLive = currentNote?.isLive ?: true,
                 isTitleEditing = fields.titleEditing.value,
                 headerMentions = headerMentions,
-                tags = assignedTags,
-                tagButtonLabel = tagModel.buttonLabel,
-                tagSuggestionCount = tagSuggestions.size,
             )
         val feedState =
             SessionFeedState(
@@ -315,7 +297,7 @@ class SessionDetailPresenter(
                         combatToDelete,
                         textSource,
                     )
-                events.handle(event, context, fields, assignedTags, tagSuggestions, mentionData)
+                events.handle(event, context, fields, mentionData)
             }
         val eventSink = remember { { event: SessionDetailEvent -> latestEvents.value(event) } }
         return SessionDetailState(
@@ -346,7 +328,6 @@ class SessionDetailPresenter(
                 ),
             editingEntryTimeLabel = editingEntryTimeLabel,
             editingEntryId = editingEntryId.value,
-            tagSheet = tagModel.sheet,
             phraseStrip = phraseStrip,
             phraseCompletions = completions.orEmpty().map { it.toItem() },
             phraseSheet = fields.phrases.sheetState(pinnedPhrases, frequentPhrases),
@@ -398,13 +379,6 @@ class SessionDetailPresenter(
                     draft = draft,
                     editingEntryId = remember(noteId) { mutableStateOf(null) },
                     selectedEntryId = remember(noteId) { mutableStateOf(null) },
-                ),
-            tags =
-                SessionTagsController(
-                    noteId,
-                    tagRepository,
-                    isOpen = remember(noteId) { mutableStateOf(false) },
-                    draft = remember(noteId) { mutableStateOf("") },
                 ),
             deleted =
                 DeletedMentionController(

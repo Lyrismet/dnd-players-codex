@@ -2,7 +2,6 @@ package com.lyrismet.incadent.feature.session.presentation.detail
 
 import com.lyrismet.incadent.feature.session.domain.model.SessionEntry
 import com.lyrismet.incadent.feature.session.domain.repository.SessionEntryRepository
-import com.lyrismet.incadent.feature.session.domain.repository.TagRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -66,36 +65,5 @@ internal class FakeSessionEntryRepository(
 
     override suspend fun delete(id: Long) {
         items.value = items.value.filterNot { it.id == id }
-    }
-}
-
-internal class FakeTagRepository : TagRepository {
-    private val assigned = MutableStateFlow<Map<Long, List<String>>>(emptyMap())
-
-    fun tagsOf(sessionNoteId: Long): List<String> = assigned.value[sessionNoteId].orEmpty()
-
-    override fun observeCatalog(): Flow<List<String>> = assigned.map { it.values.flatten().distinct() }
-
-    override fun observeTagsFor(sessionNoteId: Long): Flow<List<String>> = assigned.map { it[sessionNoteId].orEmpty() }
-
-    override fun observeAllSessionTags(): Flow<Map<Long, List<String>>> = assigned
-
-    override suspend fun addTag(
-        sessionNoteId: Long,
-        name: String,
-    ) {
-        val current = assigned.value[sessionNoteId].orEmpty()
-        if (current.none { it.equals(name, ignoreCase = true) }) {
-            assigned.value = assigned.value + (sessionNoteId to current + name)
-        }
-    }
-
-    override suspend fun removeTag(
-        sessionNoteId: Long,
-        name: String,
-    ) {
-        assigned.value =
-            assigned.value +
-            (sessionNoteId to assigned.value[sessionNoteId].orEmpty().filterNot { it.equals(name, true) })
     }
 }

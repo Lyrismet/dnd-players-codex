@@ -233,7 +233,6 @@ private fun reduceCreate(
         is CampaignSheetEvent.NameChanged -> draft.copy(name = event.value)
         is CampaignSheetEvent.WorldSelected -> draft.withWorld(event.sameWorld)
         is CampaignSheetEvent.SourceSelected -> draft.withSource(event.id)
-        CampaignSheetEvent.CopyTagsToggled -> draft.copy(copyTags = !draft.copyTags)
         CampaignSheetEvent.CopyPhrasesToggled -> draft.copy(copyPhrases = !draft.copyPhrases)
         CampaignSheetEvent.BackToForm -> draft.copy(step = CampaignCreateStep.FORM)
         is CampaignSheetEvent.TabSelected -> draft.copy(tab = event.tab, query = "")
@@ -315,7 +314,6 @@ private fun createState(
         sameWorld = draft.sameWorld,
         sources = sources,
         sourceId = draft.sourceId,
-        copyTags = draft.copyTags,
         copyPhrases = draft.copyPhrases,
         step = draft.step,
         sourceName = campaigns.firstOrNull { it.id == draft.sourceId }?.name.orEmpty(),

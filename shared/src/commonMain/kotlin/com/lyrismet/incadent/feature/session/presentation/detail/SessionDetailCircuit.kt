@@ -10,7 +10,6 @@ import com.lyrismet.incadent.feature.combat.domain.repository.CombatRepository
 import com.lyrismet.incadent.feature.phrases.domain.repository.PhraseSnippetRepository
 import com.lyrismet.incadent.feature.session.domain.repository.SessionEntryRepository
 import com.lyrismet.incadent.feature.session.domain.repository.SessionNoteRepository
-import com.lyrismet.incadent.feature.session.domain.repository.TagRepository
 import com.lyrismet.incadent.feature.session.presentation.route.SessionDetailScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
@@ -36,7 +35,6 @@ class SessionDetailPresenterFactory(
     private val combatRepository: CombatRepository,
     private val combatFactsSource: CombatFactsSource,
     private val codexRepositories: CodexRepositories,
-    private val tagRepository: TagRepository,
     private val undoController: UndoController,
     private val appPreferencesRepository: AppPreferencesRepository,
     private val phraseSnippetRepository: PhraseSnippetRepository,
@@ -58,7 +56,6 @@ class SessionDetailPresenterFactory(
                     combatRepository,
                     combatFactsSource,
                     codexRepositories,
-                    tagRepository,
                     undoController,
                     appPreferencesRepository,
                     phraseSnippetRepository,

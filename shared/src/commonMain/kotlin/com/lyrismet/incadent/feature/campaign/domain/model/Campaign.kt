@@ -37,6 +37,5 @@ data class CampaignTransfer(
     val sourceId: String,
     val placeIds: Set<Long> = emptySet(),
     val npcIds: Set<Long> = emptySet(),
-    val copyTags: Boolean = false,
     val copyPhrases: Boolean = false,
 )

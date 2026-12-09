@@ -53,7 +53,6 @@ import com.lyrismet.incadent.feature.session.domain.model.SessionNote
 import com.lyrismet.incadent.feature.session.domain.repository.DowntimeRepository
 import com.lyrismet.incadent.feature.session.domain.repository.SessionEntryRepository
 import com.lyrismet.incadent.feature.session.domain.repository.SessionNoteRepository
-import com.lyrismet.incadent.feature.session.domain.repository.TagRepository
 import com.lyrismet.incadent.feature.session.domain.sessionNumberLabel
 import com.lyrismet.incadent.feature.session.domain.sessionNumberLabels
 import com.lyrismet.incadent.feature.session.presentation.collectSessionCodexLists
@@ -88,7 +87,6 @@ class SessionListPresenter(
     private val sessionEntryRepository: SessionEntryRepository,
     private val combatFactsSource: CombatFactsSource,
     private val codexRepositories: CodexRepositories,
-    private val tagRepository: TagRepository,
     private val undoController: UndoController,
     private val appPreferencesRepository: AppPreferencesRepository,
     private val campaignRepository: CampaignRepository,
@@ -113,7 +111,6 @@ class SessionListPresenter(
         val species = codex.species
         val items = codex.items
         val facts = codex.facts
-        val tagsBySession by tagRepository.observeAllSessionTags().collectAsState(initial = emptyMap())
         val numbering by appPreferencesRepository
             .observeSessionNumbering()
             .collectAsState(initial = SessionNumbering.ROMAN)
@@ -162,8 +159,8 @@ class SessionListPresenter(
         // a session whose notes did not change keeps its mention count, so a saved note re-parses only its own session
         val mentionCounts = remember(candidates) { HashMap<Long, Pair<List<String>, Int>>() }
         val allItems =
-            remember(sessions, numbering, tagsBySession, entriesBySession, candidates, language) {
-                sessions.toListItems(numbering, tagsBySession, entriesBySession, language) { id, bodies ->
+            remember(sessions, numbering, entriesBySession, candidates, language) {
+                sessions.toListItems(numbering, entriesBySession, language) { id, bodies ->
                     mentionCounts[id]?.takeIf { it.first == bodies }?.second
                         ?: mentionsIn(bodies, candidates).size.also { mentionCounts[id] = bodies to it }
                 }
@@ -393,7 +390,6 @@ class SessionListPresenter(
         val numLabel = sessions.sessionNumberLabels(numbering)[id].orEmpty()
         scope.launch {
             val entries = sessionEntryRepository.observeForSession(id).first()
-            val tags = tagRepository.observeTagsFor(id).first()
             val gaps = downtimeRepository.observeAll().first().filter { it.afterSessionId == id }
             // the loot goes back out of the sheets with the record, undoing the delete puts it in again
             gaps.filter { it.isApplied }.forEach { downtimeLedger.revert(it) }
@@ -409,7 +405,6 @@ class SessionListPresenter(
                     }
                 val newId = sessionNoteRepository.upsert(restored)
                 entries.forEach { entry -> sessionEntryRepository.restore(entry.copy(sessionNoteId = newId)) }
-                tags.forEach { tag -> tagRepository.addTag(newId, tag) }
                 gaps.forEach { gap ->
                     val plain =
                         gap.copy(
@@ -430,7 +425,6 @@ class SessionListPresenter(
     @Suppress("LongParameterList")
     private fun List<SessionNote>.toListItems(
         numbering: SessionNumbering,
-        tagsBySession: Map<Long, List<String>>,
         entriesBySession: Map<Long, List<SessionEntry>>,
         language: AppLanguage,
         mentionCountOf: (sessionId: Long, bodies: List<String>) -> Int,
@@ -448,7 +442,6 @@ class SessionListPresenter(
                 title = note.title,
                 dateLabel = dateLabel,
                 noteCount = entries.size,
-                tags = tagsBySession[note.id].orEmpty(),
                 mentionCount = mentionCountOf(note.id, bodies),
             )
         }

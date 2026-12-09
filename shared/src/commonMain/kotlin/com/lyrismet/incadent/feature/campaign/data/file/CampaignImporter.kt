@@ -216,7 +216,6 @@ internal class CampaignImporter(
                     addSheetRecord(
                         record,
                     )
-                is FileRecord.Tag -> database.tagQueries.insert(record.name, campaignId)
                 is FileRecord.Phrase -> database.phraseSnippetQueries.insert(record.text, campaignId)
                 is FileRecord.Session -> addSession(record)
                 is FileRecord.Entry -> addEntry(record)
@@ -242,7 +241,6 @@ internal class CampaignImporter(
                 is FileRecord.Spell -> takeSheet && scope?.party?.contains(record.partyId) != false
                 is FileRecord.Feat -> takeSheet && scope?.party?.contains(record.partyId) != false
                 is FileRecord.Session -> scope?.sessions?.contains(record.id) != false
-                is FileRecord.Tag -> request.selection?.tags != false
                 is FileRecord.Phrase -> request.selection?.phrases != false
                 is FileRecord.Photo -> fileHasPhotos && request.selection?.photos != false
                 is FileRecord.Entry, is FileRecord.Condition -> true
@@ -1007,28 +1005,6 @@ internal class CampaignImporter(
 
         fun finish() = mentions.finish()
 
-        // sqlite NOCASE only folds ascii, so tags are matched in kotlin like TagRepositoryImpl does
-
-        private val tagIds: MutableMap<String, Long> by lazy {
-            database.tagQueries
-                .selectAll(campaignId)
-                .executeAsList()
-                .associateTo(mutableMapOf()) { it.name.lowercase() to it.id }
-        }
-
-        private fun tagId(name: String): Long? {
-            val key = name.lowercase()
-            tagIds[key]?.let { return it }
-            database.tagQueries.insert(name, campaignId)
-            val created =
-                database.tagQueries
-                    .selectAll(campaignId)
-                    .executeAsList()
-                    .firstOrNull { it.name.equals(name, ignoreCase = true) }
-                    ?.id
-            return created?.also { tagIds[key] = it }
-        }
-
         private fun addSession(record: FileRecord.Session) {
             val ref = ExchangeRef(ExchangeKind.SESSION, record.id)
             val day = record.date.date
@@ -1075,9 +1051,6 @@ internal class CampaignImporter(
             val id = database.sessionNoteQueries.lastInsertRowId().executeAsOne()
             sessionMap[record.id] = id
             journal.added(ExchangeKind.SESSION.name, id, origin, brought)
-            record.tags.distinct().forEach { name ->
-                tagId(name)?.let { database.sessionTagQueries.insert(id, it) }
-            }
             sessions++
         }
 

@@ -34,7 +34,6 @@ class CampaignExporter(
     private val itemQueries = database.itemQueries
     private val sessionQueries = database.sessionNoteQueries
     private val entryQueries = database.sessionEntryQueries
-    private val sessionTagQueries = database.sessionTagQueries
 
     /** [mentions] reads every note body to find what sessions mention, a plain list of records can do without it */
     fun catalog(
@@ -99,11 +98,6 @@ class CampaignExporter(
                 } else {
                     emptyMap()
                 },
-            tagNames =
-                sessionTagQueries
-                    .selectAllSessionTagNames(campaignId)
-                    .executeAsList()
-                    .groupBy({ it.session_note_id }, { it.name }),
             liveFight = readLiveFight(database, campaignId),
         )
 
@@ -150,11 +144,6 @@ class CampaignExporter(
     ) {
         writeWorld(snapshot, scope, ids, writer)
         writeCast(snapshot, selection, scope, ids, writer)
-        if (selection.tags) {
-            database.tagQueries.selectAll(snapshot.campaignId).executeAsList().forEach {
-                writer.write(FileRecord.Tag(it.name))
-            }
-        }
         if (selection.phrases) {
             database.phraseSnippetQueries.selectAll(snapshot.campaignId).executeAsList().forEach {
                 writer.write(FileRecord.Phrase(it.text))
@@ -331,7 +320,6 @@ class CampaignExporter(
     ) {
         val ordered = snapshot.sessions.filter { it.id in scope.sessions }.sortedBy { it.session_date }
         ordered.forEach {
-            val tags = snapshot.tagNames[it.id].orEmpty()
             writer.write(
                 FileRecord.Session(
                     ids.session(it.id),
@@ -339,7 +327,6 @@ class CampaignExporter(
                     it.session_date,
                     it.ended_at,
                     it.created_at,
-                    tags,
                     it.origin_id,
                 ),
             )
