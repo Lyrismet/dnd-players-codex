@@ -11,20 +11,19 @@ import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AccentPreview
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
-import com.lyrismet.incadent.core.designsystem.component.AppBottomSheet
 import com.lyrismet.incadent.core.designsystem.component.AppButton
+import com.lyrismet.incadent.core.designsystem.component.AppCells
+import com.lyrismet.incadent.core.designsystem.component.AppDivider
 import com.lyrismet.incadent.core.designsystem.component.AppIconListRow
-import com.lyrismet.incadent.core.designsystem.component.AppSheetColumn
-import com.lyrismet.incadent.core.designsystem.component.AppSheetHeader
 import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.ButtonTone
 import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
 import com.lyrismet.incadent.core.designsystem.component.Dot
-import com.lyrismet.incadent.core.designsystem.component.FormPrimaryButton
 import com.lyrismet.incadent.core.designsystem.component.ScreenHeader
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.palette
 import com.lyrismet.incadent.core.preferences.AccentColor
+import com.lyrismet.incadent.core.preferences.MagicColor
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.appearance_accent_amethyst
 import incadent.shared.generated.resources.appearance_accent_desc
@@ -32,20 +31,22 @@ import incadent.shared.generated.resources.appearance_accent_gold
 import incadent.shared.generated.resources.appearance_accent_silver
 import incadent.shared.generated.resources.appearance_accent_title
 import incadent.shared.generated.resources.appearance_accent_turquoise
-import incadent.shared.generated.resources.appearance_apply
+import incadent.shared.generated.resources.appearance_magic_desc
+import incadent.shared.generated.resources.appearance_magic_title
 import incadent.shared.generated.resources.appearance_preview_continue
 import incadent.shared.generated.resources.appearance_preview_import
 import incadent.shared.generated.resources.appearance_preview_new_session
 import incadent.shared.generated.resources.appearance_preview_title
 import incadent.shared.generated.resources.appearance_section
-import incadent.shared.generated.resources.appearance_sheet_overline
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun AppearanceSection(
     accent: AccentColor,
+    magic: MagicColor,
     onAccentClick: () -> Unit,
+    onMagicClick: () -> Unit,
 ) {
     SettingsGroup(overline = stringResource(Res.string.appearance_section), topSpacing = 12.dp) {
         AppIconListRow(
@@ -54,6 +55,13 @@ internal fun AppearanceSection(
             value = stringResource(accent.label),
             onClick = onAccentClick,
         ) { Dot(size = 14.dp, color = accent.palette.main) }
+        AppDivider()
+        AppIconListRow(
+            title = stringResource(Res.string.appearance_magic_title),
+            subtitle = stringResource(Res.string.appearance_magic_desc),
+            value = stringResource(magic.label),
+            onClick = onMagicClick,
+        ) { AppCells(total = 1, filled = 1) }
     }
 }
 
@@ -66,22 +74,14 @@ internal fun AccentSheet(
     onApply: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AppBottomSheet(onDismissRequest = onDismiss) {
-        AppSheetColumn(spacing = 12.dp) {
-            AppSheetHeader(
-                overline = stringResource(Res.string.appearance_sheet_overline),
-                title = stringResource(Res.string.appearance_accent_title),
-                onClose = onDismiss,
-            )
-            AccentPreview(picked) { AccentPreviewCard(campaignName) }
-            ColorChoiceRow(
-                choices = AccentColor.entries.map { ColorChoice(it, it.palette.main, stringResource(it.label)) },
-                selected = picked,
-                onSelect = onPick,
-            )
-            FormPrimaryButton(text = stringResource(Res.string.appearance_apply), onClick = onApply)
-        }
-    }
+    ColorPickerSheet(
+        title = stringResource(Res.string.appearance_accent_title),
+        choices = AccentColor.entries.map { ColorChoice(it, it.palette.main, stringResource(it.label)) },
+        picked = picked,
+        onPick = onPick,
+        onApply = onApply,
+        onDismiss = onDismiss,
+    ) { AccentPreview(picked) { AccentPreviewCard(campaignName) } }
 }
 
 @Composable

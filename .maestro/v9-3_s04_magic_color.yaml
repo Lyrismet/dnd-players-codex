@@ -1,0 +1,30 @@
+# v9.3 шаг 4. Цвет магии: выбор цвета, закрытие без применения, применение
+# данные не стираются (нет clearState), сценарий начинает и заканчивает Арканой, это значение по умолчанию
+appId: com.lyrismet.incadent
+name: v9.3 шаг 4. Цвет магии
+---
+- launchApp
+- tapOn: "Настройки|Settings"
+- scrollUntilVisible:
+    element: "Цвет магии|Magic color"
+- tapOn: "Цвет магии|Magic color"
+- assertVisible: "Ячейки|Slots"
+- tapOn: "Аркана|Arcana"
+- tapOn: "Применить|Apply"
+- assertVisible: "Аркана|Arcana"
+# закрытие без применения, нажатием на затемнение над листом
+- tapOn: "Цвет магии|Magic color"
+- tapOn: "Иней|Frost"
+- tapOn:
+    point: "50%,10%"
+- assertNotVisible: "Применить|Apply"
+- assertVisible: "Аркана|Arcana"
+- tapOn: "Цвет магии|Magic color"
+- tapOn: "Рубин|Ruby"
+- tapOn: "Применить|Apply"
+- assertNotVisible: "Применить|Apply"
+- assertVisible: "Рубин|Ruby"
+- tapOn: "Цвет магии|Magic color"
+- tapOn: "Аркана|Arcana"
+- tapOn: "Применить|Apply"
+- assertVisible: "Аркана|Arcana"

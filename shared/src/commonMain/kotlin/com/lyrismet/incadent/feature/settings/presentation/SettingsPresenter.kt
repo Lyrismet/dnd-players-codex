@@ -23,6 +23,7 @@ import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.core.preferences.AppearanceRepository
 import com.lyrismet.incadent.core.preferences.DEFAULT_FOLLOW_PARTY_LEVEL
 import com.lyrismet.incadent.core.preferences.LanguageRepository
+import com.lyrismet.incadent.core.preferences.MagicColor
 import com.lyrismet.incadent.core.preferences.MentionStyle
 import com.lyrismet.incadent.core.preferences.SessionNumbering
 import com.lyrismet.incadent.core.preferences.SwipeHintState
@@ -69,8 +70,11 @@ class SettingsPresenter(
             .observeSessionNumbering()
             .collectAsState(initial = SessionNumbering.ROMAN)
         val mentionStyle by appPreferencesRepository.observeMentionStyle().collectAsState(initial = MentionStyle.FILLED)
-        val accent by appearanceRepository.observeAccent().collectAsState(initial = AccentColor.GOLD)
+        // remembered, a new flow on every recomposition would resubscribe both while the store notifies them
+        val accent by remember { appearanceRepository.observeAccent() }.collectAsState(initial = AccentColor.GOLD)
         var accentSheet by remember { mutableStateOf<AccentColor?>(null) }
+        val magic by remember { appearanceRepository.observeMagicColor() }.collectAsState(initial = MagicColor.ARCANA)
+        var magicSheet by remember { mutableStateOf<MagicColor?>(null) }
         val followPartyLevel by appPreferencesRepository.observeFollowPartyLevel().collectAsState(
             initial = DEFAULT_FOLLOW_PARTY_LEVEL,
         )
@@ -102,6 +106,8 @@ class SettingsPresenter(
             mentionStyle = mentionStyle,
             accent = accent,
             accentSheet = accentSheet,
+            magic = magic,
+            magicSheet = magicSheet,
             followPartyLevel = followPartyLevel,
             campaignName = campaignHost.current?.name.orEmpty(),
             campaignSheet = campaignHost.sheet,
@@ -137,6 +143,13 @@ class SettingsPresenter(
                     accentSheet = null
                 }
                 SettingsEvent.AccentDismissed -> accentSheet = null
+                SettingsEvent.MagicOpened -> magicSheet = magic
+                is SettingsEvent.MagicPicked -> magicSheet = event.magic
+                SettingsEvent.MagicApplied -> {
+                    magicSheet?.let(appearanceRepository::setMagicColor)
+                    magicSheet = null
+                }
+                SettingsEvent.MagicDismissed -> magicSheet = null
                 is SettingsEvent.FollowPartyLevelToggled -> appPreferencesRepository.setFollowPartyLevel(event.follow)
                 SettingsEvent.SwipeHintsShowRequested -> {
                     // the row teaches the swipe-to-delete/edit peek, not the unrelated hold-to-edit pin card

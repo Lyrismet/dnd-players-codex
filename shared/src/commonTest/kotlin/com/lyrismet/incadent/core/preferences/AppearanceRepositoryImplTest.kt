@@ -34,4 +34,23 @@ class AppearanceRepositoryImplTest {
 
             assertEquals(AccentColor.GOLD, repository.observeAccent().first())
         }
+
+    @Test
+    fun `magic colour defaults to arcana and survives a restart`() =
+        runTest {
+            val settings = MapSettings()
+            assertEquals(MagicColor.ARCANA, AppearanceRepositoryImpl(settings).observeMagicColor().first())
+
+            AppearanceRepositoryImpl(settings).setMagicColor(MagicColor.RUBY)
+
+            assertEquals(MagicColor.RUBY, AppearanceRepositoryImpl(settings).observeMagicColor().first())
+        }
+
+    @Test
+    fun `unknown stored magic colour falls back to arcana`() =
+        runTest {
+            val repository = AppearanceRepositoryImpl(MapSettings("magic_color" to "bogus"))
+
+            assertEquals(MagicColor.ARCANA, repository.observeMagicColor().first())
+        }
 }

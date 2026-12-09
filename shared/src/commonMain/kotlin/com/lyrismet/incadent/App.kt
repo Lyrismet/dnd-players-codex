@@ -25,6 +25,7 @@ import com.lyrismet.incadent.core.navigation.LocalTabSwitcher
 import com.lyrismet.incadent.core.navigation.OverlayNavigator
 import com.lyrismet.incadent.core.preferences.AccentColor
 import com.lyrismet.incadent.core.preferences.AppLanguage
+import com.lyrismet.incadent.core.preferences.MagicColor
 import com.lyrismet.incadent.core.preferences.MentionStyle
 import com.lyrismet.incadent.di.AppGraph
 import com.lyrismet.incadent.feature.campaign.presentation.CampaignLibraryScreen
@@ -57,6 +58,7 @@ fun App(
         .observeMentionStyle()
         .collectAsState(initial = MentionStyle.FILLED)
     val accent by graph.appearanceRepository.observeAccent().collectAsState(initial = AccentColor.GOLD)
+    val magic by graph.appearanceRepository.observeMagicColor().collectAsState(initial = MagicColor.ARCANA)
 
     var splashPhase by remember { mutableStateOf(SplashPhase.VISIBLE) }
     LaunchedEffect(Unit) {
@@ -88,7 +90,7 @@ fun App(
                     LocalTabSwitcher provides { tab -> tabs.selectedTabIndex.value = tab.ordinal },
                     LocalAnalyticsTracker provides graph.analytics,
                 ) {
-                    AppTheme(accent) {
+                    AppTheme(accent, magic) {
                         Box(modifier = modifier.fillMaxSize()) {
                             when {
                                 currentCampaignId != null ->

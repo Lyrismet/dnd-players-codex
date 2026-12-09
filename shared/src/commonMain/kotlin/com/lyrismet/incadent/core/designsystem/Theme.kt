@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import com.lyrismet.incadent.core.preferences.AccentColor
+import com.lyrismet.incadent.core.preferences.MagicColor
 
 // Dark Fantasy Codex is dark-only by design - no light color scheme
 private fun appDarkColorScheme(accent: AccentPalette) =
@@ -31,10 +32,11 @@ private fun appDarkColorScheme(accent: AccentPalette) =
 @Composable
 fun AppTheme(
     accent: AccentColor = AccentColor.GOLD,
+    magic: MagicColor = MagicColor.ARCANA,
     content: @Composable () -> Unit,
 ) {
     val palette = accent.palette
-    CompositionLocalProvider(LocalAppAccent provides palette) {
+    CompositionLocalProvider(LocalAppAccent provides palette, LocalAppMagic provides magic.palette) {
         MaterialTheme(
             colorScheme = remember(palette) { appDarkColorScheme(palette) },
             typography = appTypography(),
@@ -50,4 +52,13 @@ fun AccentPreview(
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(LocalAppAccent provides accent.palette, content = content)
+}
+
+/** the magic colour of [AppTheme] swapped for [magic] inside [content] - the preview of a not yet applied choice */
+@Composable
+fun MagicPreview(
+    magic: MagicColor,
+    content: @Composable () -> Unit,
+) {
+    CompositionLocalProvider(LocalAppMagic provides magic.palette, content = content)
 }
