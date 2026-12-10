@@ -12,6 +12,8 @@ data class Campaign(
     val sessionCount: Int,
     val lastSessionDate: LocalDateTime?,
     val player: CampaignPlayer?,
+    /** the room the campaign is shared through, null for a campaign of this device only */
+    val room: CampaignRoom? = null,
 )
 
 data class CampaignPlayer(

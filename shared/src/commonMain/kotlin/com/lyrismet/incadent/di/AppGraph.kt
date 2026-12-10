@@ -11,6 +11,7 @@ import com.lyrismet.incadent.core.swipehint.SwipeHintReplayController
 import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.feature.campaign.data.remote.RemoteFactory
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.domain.repository.RoomRepository
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatRepository
 import com.lyrismet.incadent.persistence.DatabaseDriverFactory
 import com.russhwolf.settings.ObservableSettings
@@ -28,6 +29,7 @@ interface AppGraph {
     val appearanceRepository: AppearanceRepository
     val campaignRepository: CampaignRepository
     val combatRepository: CombatRepository
+    val roomRepository: RoomRepository
     val undoController: UndoController
     val importSource: ImportSource
     val swipeHintReplayController: SwipeHintReplayController

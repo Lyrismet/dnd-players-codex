@@ -9,6 +9,7 @@ import com.lyrismet.incadent.db.AppDatabase
 import com.lyrismet.incadent.feature.campaign.data.remote.RemoteEntitlementSource
 import com.lyrismet.incadent.feature.campaign.data.remote.RemoteFactory
 import com.lyrismet.incadent.feature.campaign.data.remote.RemoteRecordStore
+import com.lyrismet.incadent.feature.campaign.data.remote.RemoteRoomSource
 import com.lyrismet.incadent.feature.campaign.domain.repository.AuthRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
 import com.lyrismet.incadent.feature.codex.domain.repository.ItemRepository
@@ -84,6 +85,10 @@ object DataBindings {
     @Provides
     @SingleIn(AppScope::class)
     fun provideRecordStore(remoteFactory: RemoteFactory): RemoteRecordStore = remoteFactory.records()
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideRoomSource(remoteFactory: RemoteFactory): RemoteRoomSource = remoteFactory.rooms()
 
     @Provides
     @SingleIn(AppScope::class)

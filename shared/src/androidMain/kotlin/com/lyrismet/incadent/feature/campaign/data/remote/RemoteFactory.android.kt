@@ -33,4 +33,7 @@ actual class RemoteFactory(
 
     actual fun records(): RemoteRecordStore =
         if (firebaseReady) FirestoreRecordStore(FirebaseFirestore.getInstance()) else UnavailableRecordStore
+
+    actual fun rooms(): RemoteRoomSource =
+        if (firebaseReady) FirestoreRoomSource(FirebaseFirestore.getInstance()) else UnavailableRoomSource
 }

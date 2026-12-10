@@ -1,6 +1,8 @@
 package com.lyrismet.incadent.feature.campaign.presentation.sheet
 
 import com.lyrismet.incadent.core.file.FileOrigin
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomEvent
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomSheet
 
 /** one campaign as the library card shows it - every label is already formatted */
 data class CampaignCardItem(
@@ -10,12 +12,18 @@ data class CampaignCardItem(
     val lastLabel: String,
     val isCurrent: Boolean,
     val isArchived: Boolean,
+    /** null for a campaign of this device only, the member count of a room (0 until the room is heard from) */
+    val roomMembers: Int? = null,
 )
+
+/** the "Играть вместе" buttons the account allows - none where there is no sign-in, joining needs no right */
+enum class PlayTogether { HIDDEN, JOIN, CREATE_AND_JOIN }
 
 /** the campaign list split the way the library draws it: running ones first, finished ones after */
 data class CampaignLibraryState(
     val live: List<CampaignCardItem> = emptyList(),
     val archived: List<CampaignCardItem> = emptyList(),
+    val playTogether: PlayTogether = PlayTogether.HIDDEN,
 ) {
     val isEmpty: Boolean get() = live.isEmpty() && archived.isEmpty()
 }
@@ -77,6 +85,13 @@ sealed interface CampaignSheetState {
         val allChecked: Boolean,
         val transferCount: Int,
         val canProceed: Boolean,
+        // the "Где вести" choice, offered only with the right to create rooms
+        val canCreateRoom: Boolean = false,
+        val together: Boolean = false,
+    ) : CampaignSheetState
+
+    data class Room(
+        val sheet: RoomSheet,
     ) : CampaignSheetState
 }
 
@@ -153,6 +168,14 @@ sealed interface CampaignSheetEvent {
 
     /** exports the open campaign, what Settings and the delete dialog offer */
     data object ExportCurrentClicked : CampaignSheetEvent
+
+    data class TogetherSelected(
+        val together: Boolean,
+    ) : CampaignSheetEvent
+
+    data class Room(
+        val event: RoomEvent,
+    ) : CampaignSheetEvent
 
     /** a file the person picked to import, or one the system handed to the app */
     data class FilePicked(

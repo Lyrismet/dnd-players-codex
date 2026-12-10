@@ -3,6 +3,7 @@ package com.lyrismet.incadent.feature.campaign.presentation
 import com.lyrismet.incadent.core.file.ImportSource
 import com.lyrismet.incadent.core.preferences.LanguageRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomServices
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
@@ -24,6 +25,7 @@ class CampaignLibraryPresenterFactory(
     private val campaignRepository: CampaignRepository,
     private val languageRepository: LanguageRepository,
     private val importSource: ImportSource,
+    private val roomServices: RoomServices,
 ) : Presenter.Factory {
     override fun create(
         screen: Screen,
@@ -36,6 +38,7 @@ class CampaignLibraryPresenterFactory(
                     campaignRepository,
                     languageRepository,
                     importSource,
+                    roomServices,
                 )
             else -> null
         }

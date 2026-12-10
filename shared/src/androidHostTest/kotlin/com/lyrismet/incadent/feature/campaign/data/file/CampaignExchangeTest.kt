@@ -706,7 +706,7 @@ class CampaignExchangeTest {
         lines[lines.size - 2] = """{"t":"entry","sessionId":99,"createdAt":"2026-03-04T18:00","body":"x"}"""
         val campaigns =
             database.campaignQueries
-                .selectSummaries { id, _, _, _, _, _, _, _ -> id }
+                .selectSummaries { id, _, _, _, _, _, _, _, _, _ -> id }
                 .executeAsList()
                 .size
         assertFailsWith<ImportFailedException> {
@@ -717,6 +717,8 @@ class CampaignExchangeTest {
             database.campaignQueries
                 .selectSummaries {
                     id,
+                    _,
+                    _,
                     _,
                     _,
                     _,
@@ -781,7 +783,7 @@ class CampaignExchangeTest {
         assertEquals(
             1,
             database.campaignQueries
-                .selectSummaries { id, _, _, _, _, _, _, _ -> id }
+                .selectSummaries { id, _, _, _, _, _, _, _, _, _ -> id }
                 .executeAsList()
                 .size,
         )

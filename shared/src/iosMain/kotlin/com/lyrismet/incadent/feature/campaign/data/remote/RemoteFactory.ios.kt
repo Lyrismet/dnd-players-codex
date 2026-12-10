@@ -9,4 +9,6 @@ actual class RemoteFactory {
     actual fun entitlements(): RemoteEntitlementSource = UnavailableEntitlementSource
 
     actual fun records(): RemoteRecordStore = UnavailableRecordStore
+
+    actual fun rooms(): RemoteRoomSource = UnavailableRoomSource
 }

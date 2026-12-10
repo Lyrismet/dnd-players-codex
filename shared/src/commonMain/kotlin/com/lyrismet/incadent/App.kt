@@ -59,6 +59,8 @@ fun App(
         .collectAsState(initial = MentionStyle.FILLED)
     val accent by graph.appearanceRepository.observeAccent().collectAsState(initial = AccentColor.GOLD)
     val magic by graph.appearanceRepository.observeMagicColor().collectAsState(initial = MagicColor.ARCANA)
+    // the open room keeps in step with its room for as long as the app is on screen
+    LaunchedEffect(Unit) { graph.roomRepository.syncOpenRoom() }
 
     var splashPhase by remember { mutableStateOf(SplashPhase.VISIBLE) }
     LaunchedEffect(Unit) {

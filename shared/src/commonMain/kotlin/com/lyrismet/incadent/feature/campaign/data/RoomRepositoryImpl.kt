@@ -1,0 +1,219 @@
+package com.lyrismet.incadent.feature.campaign.data
+
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
+import com.lyrismet.incadent.core.campaign.CurrentCampaign
+import com.lyrismet.incadent.core.coroutines.DatabaseDispatcher
+import com.lyrismet.incadent.core.identity.newOriginId
+import com.lyrismet.incadent.core.portrait.ImageCompressor
+import com.lyrismet.incadent.core.portrait.makeThumb
+import com.lyrismet.incadent.db.AppDatabase
+import com.lyrismet.incadent.feature.campaign.data.file.RoomCampaignCopy
+import com.lyrismet.incadent.feature.campaign.data.remote.CodeLookup
+import com.lyrismet.incadent.feature.campaign.data.remote.NewRoom
+import com.lyrismet.incadent.feature.campaign.data.remote.RemoteRoomSource
+import com.lyrismet.incadent.feature.campaign.data.remote.RoomWrite
+import com.lyrismet.incadent.feature.campaign.domain.model.Account
+import com.lyrismet.incadent.feature.campaign.domain.model.CreateRoomResult
+import com.lyrismet.incadent.feature.campaign.domain.model.JoinRoomResult
+import com.lyrismet.incadent.feature.campaign.domain.model.MyCharacter
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomInvite
+import com.lyrismet.incadent.feature.campaign.domain.repository.AuthRepository
+import com.lyrismet.incadent.feature.campaign.domain.repository.RoomRepository
+import com.lyrismet.incadent.feature.campaign.domain.repository.SyncRepository
+import com.lyrismet.incadent.feature.campaign.domain.room.ROOM_CODE_LIFETIME_MILLIS
+import com.lyrismet.incadent.feature.campaign.domain.room.newRoomCode
+import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
+
+// a code the server would see as a little past seven days because of a fast clock is refused, so it is cut short
+private const val CLOCK_MARGIN_MILLIS = 10 * 60 * 1000L
+
+// a code already taken by a live room is rare, a few new ones settle it
+private const val CODE_ATTEMPTS = 3
+
+@OptIn(ExperimentalTime::class, ExperimentalCoroutinesApi::class)
+@Inject
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+class RoomRepositoryImpl(
+    private val database: AppDatabase,
+    private val auth: AuthRepository,
+    private val remote: RemoteRoomSource,
+    private val sync: SyncRepository,
+    private val current: CurrentCampaign,
+    compressor: ImageCompressor,
+) : RoomRepository {
+    private val queries = database.campaignQueries
+    private val copier = RoomCampaignCopy(database) { full, slot -> makeThumb(full, slot, compressor) }
+
+    override suspend fun create(
+        name: String,
+        sourceCampaignId: String?,
+    ): CreateRoomResult {
+        val account = auth.observeAccount().first() ?: return CreateRoomResult.Failed
+        val roomId = newOriginId()
+        val sourceKey =
+            sourceCampaignId?.let {
+                withContext(
+                    DatabaseDispatcher,
+                ) { queries.selectOriginId(it).executeAsOneOrNull() }
+            }
+        val expiresAt = Clock.System.now().toEpochMilliseconds() + ROOM_CODE_LIFETIME_MILLIS - CLOCK_MARGIN_MILLIS
+        val (write, code) =
+            publish { NewRoom(roomId, account.uid, account.name, name, it, expiresAt, sourceKey.orEmpty()) }
+        return when (write) {
+            RoomWrite.OFFLINE -> CreateRoomResult.Offline
+            RoomWrite.DENIED -> CreateRoomResult.Failed
+            RoomWrite.DONE -> {
+                val campaignId =
+                    withContext(DatabaseDispatcher) {
+                        val id = sourceCampaignId?.let { copier.copy(it, name) } ?: queries.insertLive(name)
+                        queries.setRoom(roomId, true, id)
+                        id
+                    }
+                CreateRoomResult.Created(campaignId, name, RoomInvite(code, expiresAt))
+            }
+        }
+    }
+
+    // a taken code is the one reason the server turns a new room down, so a fresh code is tried a few times
+    private suspend fun publish(room: (String) -> NewRoom): Pair<RoomWrite, String> {
+        repeat(CODE_ATTEMPTS) {
+            val code = newRoomCode()
+            val written = remote.create(room(code))
+            if (written != RoomWrite.DENIED) return written to code
+        }
+        return RoomWrite.DENIED to ""
+    }
+
+    override suspend fun join(code: String): JoinRoomResult {
+        val account = auth.observeAccount().first() ?: return JoinRoomResult.Offline
+        return when (val found = remote.findCode(code)) {
+            CodeLookup.Missing -> JoinRoomResult.NotFound
+            CodeLookup.Offline -> JoinRoomResult.Offline
+            is CodeLookup.Found -> enter(found.roomId, account, code)
+        }
+    }
+
+    // a member already, from another device or before a reinstall, reads the room without joining again
+    private suspend fun enter(
+        roomId: String,
+        account: Account,
+        code: String,
+    ): JoinRoomResult {
+        val known = remote.read(roomId)
+        val write = if (known != null) RoomWrite.DONE else remote.join(roomId, account.uid, account.name, code)
+        return when (write) {
+            RoomWrite.DENIED -> JoinRoomResult.Full
+            RoomWrite.OFFLINE -> JoinRoomResult.Offline
+            RoomWrite.DONE -> {
+                val room = known ?: remote.read(roomId)
+                val name = room?.first?.ifBlank { null } ?: code
+                val others =
+                    room
+                        ?.second
+                        .orEmpty()
+                        .filter { it.uid != account.uid }
+                        .map { it.name }
+                val campaignId =
+                    withContext(DatabaseDispatcher) {
+                        database.transactionWithResult {
+                            queries.selectIdByRoom(roomId).executeAsOneOrNull()
+                                ?: queries.insertLive(name).also { queries.setRoom(roomId, false, it) }
+                        }
+                    }
+                JoinRoomResult.Joined(campaignId, name, others)
+            }
+        }
+    }
+
+    override fun observeMemberCounts(): Flow<Map<String, Int>> =
+        combine(
+            queries.selectRooms().asFlow().mapToList(DatabaseDispatcher),
+            auth.observeAccount().map { it?.uid }.distinctUntilChanged(),
+        ) { rooms, uid -> if (uid == null) emptyList() else rooms.map { it.id to it.room_id } }
+            .distinctUntilChanged()
+            .flatMapLatest { rooms ->
+                if (rooms.isEmpty()) {
+                    flowOf(emptyMap())
+                } else {
+                    combine(
+                        rooms.map { (id, roomId) ->
+                            remote.observeMemberCount(roomId).map { id to it }
+                        },
+                    ) { counts ->
+                        counts.mapNotNull { (id, count) -> count?.let { id to it } }.toMap()
+                    }
+                }
+            }
+
+    override suspend fun setShowCharacter(
+        campaignId: String,
+        show: Boolean,
+    ) {
+        val uid = auth.observeAccount().first()?.uid ?: return
+        val roomId = withContext(DatabaseDispatcher) { roomOf(campaignId) } ?: return
+        remote.setShowCharacter(roomId, uid, show)
+    }
+
+    override suspend fun addMyCharacter(
+        campaignId: String,
+        character: MyCharacter,
+    ) {
+        val player =
+            auth
+                .observeAccount()
+                .first()
+                ?.name
+                .orEmpty()
+        withContext(DatabaseDispatcher) {
+            database.partyMemberQueries.insert(
+                character.name.trim(),
+                character.characterClass.trim(),
+                "",
+                character.race.trim(),
+                character.level?.toLong(),
+                player,
+                true,
+                PartyPresence.IN,
+                character.hpMax?.toLong(),
+                character.hpMax?.toLong(),
+                "",
+                null,
+                null,
+                campaignId,
+                newOriginId(),
+                "",
+                null,
+                "",
+            )
+        }
+    }
+
+    override suspend fun syncOpenRoom() {
+        combine(current.id, auth.observeAccount().map { it?.uid }) { id, uid -> id.takeIf { uid != null } }
+            .distinctUntilChanged()
+            .collectLatest { campaignId ->
+                val roomId = campaignId?.let { withContext(DatabaseDispatcher) { roomOf(it) } }
+                if (campaignId != null && roomId != null) sync.syncRoom(campaignId, roomId)
+            }
+    }
+
+    private fun roomOf(campaignId: String): String? = queries.selectRoomId(campaignId).executeAsOneOrNull()?.room_id
+}

@@ -3,6 +3,7 @@ package com.lyrismet.incadent.feature.combat.presentation.list
 import com.lyrismet.incadent.core.file.ImportSource
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomServices
 import com.lyrismet.incadent.feature.codex.domain.repository.CharacterResourceRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.CharacterSheetRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
@@ -33,6 +34,7 @@ class CombatListPresenterFactory(
     private val campaignRepository: CampaignRepository,
     private val appPreferencesRepository: AppPreferencesRepository,
     private val importSource: ImportSource,
+    private val roomServices: RoomServices,
     private val sheets: CharacterSheetRepository,
     private val resources: CharacterResourceRepository,
 ) : Presenter.Factory {
@@ -51,6 +53,7 @@ class CombatListPresenterFactory(
                     campaignRepository,
                     appPreferencesRepository,
                     importSource,
+                    roomServices,
                     sheets,
                     resources,
                 )

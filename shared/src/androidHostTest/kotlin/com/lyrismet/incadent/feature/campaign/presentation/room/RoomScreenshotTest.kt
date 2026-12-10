@@ -1,0 +1,113 @@
+package com.lyrismet.incadent.feature.campaign.presentation.room
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.lyrismet.incadent.core.designsystem.AppPalette
+import com.lyrismet.incadent.core.designsystem.AppTheme
+import com.lyrismet.incadent.feature.campaign.presentation.CampaignLibraryScreenState
+import com.lyrismet.incadent.feature.campaign.presentation.CampaignLibraryUi
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignCardItem
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignLibraryState
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSections
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSourceItem
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.PlayTogether
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.PlayTogetherSection
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import kotlin.test.Test
+
+// the sheet bodies, the bottom sheet opens in its own window the capture does not see
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "ru-w411dp-h891dp-xhdpi")
+class RoomScreenshotTest {
+    private val sources =
+        listOf(
+            CampaignSourceItem("c1", "Тени Блэквуда", "8 сессий · Мира, колдунья 5 ур."),
+            CampaignSourceItem("c2", "Проклятие Сан-Читлана", "8 сессий"),
+        )
+
+    @Test
+    fun `room sheets in every state`() {
+        listOf(
+            "create_empty" to RoomSheet.Create(name = "Морской дракон"),
+            "create_copy" to RoomSheet.Create(true, "Тени Блэквуда", sources, "c1"),
+            "create_offline" to RoomSheet.Create(name = "Морской дракон", error = CreateError.OFFLINE),
+            "created" to RoomSheet.Created("Морской дракон", "H7QM2P", 7),
+            "join_empty" to RoomSheet.Join(),
+            "join_typing" to RoomSheet.Join("H7QM"),
+            "join_checking" to RoomSheet.Join("H7QM2P", JoinStatus.CHECKING),
+            "join_not_found" to RoomSheet.Join("H7QM2B", JoinStatus.NOT_FOUND),
+            "join_full" to RoomSheet.Join("H7QM2P", JoinStatus.FULL),
+            "join_offline" to RoomSheet.Join("H7QM2P", JoinStatus.OFFLINE),
+            "joined" to RoomSheet.Joined("Морской дракон", listOf("Аня", "Дима", "Лена", "Кирилл"), true),
+            "character" to RoomSheet.Character("Морской дракон", listOf("Аня", "Дима"), true),
+            "character_form" to
+                RoomSheet.Character("Морской дракон", emptyList(), true, CharacterForm("Мира", "Колдунья", "", 3, 21)),
+        ).forEach { (tag, sheet) ->
+            captureRoboImage("room/sheet_$tag.png") { SheetBody { RoomSheetContent(sheet, onEvent = {}) } }
+        }
+    }
+
+    @Test
+    fun `campaign cards with the room mark and the play together buttons`() {
+        val library =
+            CampaignLibraryState(
+                live =
+                    listOf(
+                        card("1", "Морской дракон", current = true, members = 5),
+                        card("2", "Тени Блэквуда"),
+                        card("3", "Пепел Арканума", members = 4),
+                    ),
+                archived = listOf(card("4", "Проклятие Сан-Читлана", archived = true)),
+            )
+        listOf(PlayTogether.CREATE_AND_JOIN, PlayTogether.JOIN).forEach { play ->
+            captureRoboImage("room/library_${play.name.lowercase()}.png") {
+                SheetBody {
+                    CampaignSections(library, onOpen = {}, onRename = {}, onFinish = {}, onExport = {})
+                    PlayTogetherSection(play, onEvent = {})
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `first launch with the party card and the code button`() {
+        captureRoboImage("room/onboarding.png") {
+            AppTheme {
+                CampaignLibraryUi(
+                    CampaignLibraryScreenState(
+                        library = CampaignLibraryState(playTogether = PlayTogether.JOIN),
+                        isOnboarding = true,
+                    ),
+                )
+            }
+        }
+    }
+
+    private fun card(
+        id: String,
+        name: String,
+        current: Boolean = false,
+        archived: Boolean = false,
+        members: Int? = null,
+    ) = CampaignCardItem(id, name, "8 сессий · Мира, колдунья 7 ур.", "3 окт", current, archived, members)
+
+    @Composable
+    private fun SheetBody(content: @Composable () -> Unit) {
+        AppTheme {
+            Column(
+                Modifier.background(AppPalette.Surface).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) { content() }
+        }
+    }
+}

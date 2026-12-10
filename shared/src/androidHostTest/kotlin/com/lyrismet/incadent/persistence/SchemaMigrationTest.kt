@@ -747,4 +747,20 @@ class SchemaMigrationTest {
         driver.close()
         file.delete()
     }
+
+    @Test
+    fun `migrating the thirty first schema leaves every campaign out of a room`() {
+        val file = File.createTempFile("schema-v31", ".db")
+        File("src/commonMain/sqldelight/databases/31.db").copyTo(file, overwrite = true)
+        val driver = JdbcSqliteDriver("jdbc:sqlite:${file.absolutePath}")
+        driver.execute(null, "INSERT INTO campaign(id, name, created_at, last_opened_at) VALUES ('c', 'One', 1, 1)", 0)
+
+        AppDatabase.Schema.migrate(driver, 31, AppDatabase.Schema.version)
+
+        assertEquals("One", driver.single("SELECT name FROM campaign"))
+        assertEquals(null, driver.single("SELECT room_id FROM campaign"))
+        assertEquals("0", driver.single("SELECT room_owner FROM campaign"))
+        driver.close()
+        file.delete()
+    }
 }

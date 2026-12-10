@@ -36,6 +36,7 @@ import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignReposito
 import com.lyrismet.incadent.feature.campaign.domain.repository.EntitlementRepository
 import com.lyrismet.incadent.feature.campaign.presentation.account.AccountController
 import com.lyrismet.incadent.feature.campaign.presentation.account.rememberAccountState
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomServices
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.rememberCampaignSheetHost
 import com.lyrismet.incadent.feature.phrases.domain.phrasePool
 import com.lyrismet.incadent.feature.phrases.domain.repository.PhraseSnippetRepository
@@ -62,6 +63,7 @@ class SettingsPresenter(
     private val sessionEntryRepository: SessionEntryRepository,
     private val campaignRepository: CampaignRepository,
     private val importSource: ImportSource,
+    private val roomServices: RoomServices,
     private val exchangeRepository: CampaignExchangeRepository,
     private val versionName: String,
     private val latestVersionSource: LatestVersionSource,
@@ -93,7 +95,7 @@ class SettingsPresenter(
         toast.autoDismiss()
         val failedText = stringResource(Res.string.error_action_failed)
         val campaignHost =
-            rememberCampaignSheetHost(campaignRepository, importSource) { text -> toast.value = text }
+            rememberCampaignSheetHost(campaignRepository, importSource, roomServices) { text -> toast.value = text }
         val languageSheet = remember { LanguageSheetController(languageRepository) }
         val pinnedPhrases by phraseSnippetRepository.observeAll().collectAsState(initial = emptyList())
         val allEntries by sessionEntryRepository.observeAll().collectAsState(initial = emptyList())

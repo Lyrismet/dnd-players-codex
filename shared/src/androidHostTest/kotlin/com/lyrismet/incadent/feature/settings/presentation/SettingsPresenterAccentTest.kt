@@ -14,6 +14,7 @@ import com.lyrismet.incadent.core.preferences.AppearanceRepositoryImpl
 import com.lyrismet.incadent.core.preferences.LanguageRepository
 import com.lyrismet.incadent.core.preferences.MagicColor
 import com.lyrismet.incadent.core.swipehint.SwipeHintReplayController
+import com.lyrismet.incadent.feature.campaign.data.remote.FakeRoomRepository
 import com.lyrismet.incadent.feature.campaign.data.remote.UnavailableAuthRepository
 import com.lyrismet.incadent.feature.campaign.domain.model.Campaign
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignTransfer
@@ -29,6 +30,7 @@ import com.lyrismet.incadent.feature.campaign.domain.repository.AuthRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignExchangeRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.EntitlementRepository
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomServices
 import com.lyrismet.incadent.feature.phrases.domain.repository.PhraseSnippetRepository
 import com.lyrismet.incadent.feature.session.presentation.detail.FakeSessionEntryRepository
 import com.lyrismet.incadent.testing.withAndroidLocals
@@ -126,6 +128,7 @@ internal fun settingsPresenter(
         sessionEntryRepository = FakeSessionEntryRepository(),
         campaignRepository = NoCampaigns,
         importSource = ImportSource(),
+        roomServices = RoomServices(auth, entitlements, FakeRoomRepository()),
         exchangeRepository = NoExchange,
         versionName = "1.0.0",
         latestVersionSource = NoLatestVersion,
@@ -135,13 +138,13 @@ internal fun settingsPresenter(
     )
 
 // the real repository asks the device for its language, a host test has no device
-private object RussianOnly : LanguageRepository {
+internal object RussianOnly : LanguageRepository {
     override fun observeLanguage(): Flow<AppLanguage> = flowOf(AppLanguage.RUSSIAN)
 
     override fun setLanguage(language: AppLanguage) = Unit
 }
 
-private object NoRights : EntitlementRepository {
+internal object NoRights : EntitlementRepository {
     override fun observeCanCreateRooms(): Flow<Boolean> = flowOf(false)
 }
 
@@ -157,7 +160,7 @@ private object NoLatestVersion : LatestVersionSource {
     override suspend fun latest(): VersionNumber? = null
 }
 
-private object NoCampaigns : CampaignRepository {
+internal object NoCampaigns : CampaignRepository {
     override fun observeAll(): Flow<List<Campaign>> = flowOf(emptyList())
 
     override fun observeCurrent(): Flow<Campaign?> = flowOf(null)

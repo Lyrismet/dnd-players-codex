@@ -10,8 +10,8 @@ private const val BASE = "com.lyrismet.incadent"
 private val SHARED_PRESENTATION: Map<String, Set<String>> =
     mapOf(
         "codex" to setOf("summary", "quickedit", "style", "form", "party", "item"),
-        // account adds the sign-in and account sheets the room screens open too
-        "campaign" to setOf("sheet", "account"),
+        // account adds the sign-in and account sheets, room the room sheets and what the campaign sheets need for them
+        "campaign" to setOf("sheet", "account", "room"),
         // the spells block, the hit points card and the counters of the character, shown in the fight too
         "me" to setOf("spells", "vitals"),
         // the saved fight as a card in a session and the outcome badge
