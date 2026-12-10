@@ -1,5 +1,7 @@
 package com.lyrismet.incadent.feature.campaign.presentation.room
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,9 +22,11 @@ import com.lyrismet.incadent.feature.campaign.presentation.sheet.PlayTogether
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.PlayTogetherSection
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 // the sheet bodies, the bottom sheet opens in its own window the capture does not see
 @RunWith(RobolectricTestRunner::class)
@@ -55,6 +59,18 @@ class RoomScreenshotTest {
         ).forEach { (tag, sheet) ->
             captureRoboImage("room/sheet_$tag.png") { SheetBody { RoomSheetContent(sheet, onEvent = {}) } }
         }
+    }
+
+    // a code a friend sent is on the clipboard, the empty join sheet takes it at once
+    @Test
+    fun `the join sheet takes a whole code from the clipboard`() {
+        val clipboard = RuntimeEnvironment.getApplication().getSystemService(ClipboardManager::class.java)
+        clipboard.setPrimaryClip(ClipData.newPlainText("code", "h7q-m2p"))
+        val events = mutableListOf<RoomEvent>()
+        captureRoboImage("room/sheet_join_clipboard.png") {
+            SheetBody { RoomSheetContent(RoomSheet.Join(), onEvent = { events += it }) }
+        }
+        assertEquals(listOf<RoomEvent>(RoomEvent.CodeChanged("H7QM2P")), events)
     }
 
     @Test

@@ -52,7 +52,8 @@ internal class FirestoreRoomSource(
                 ).set(room(room.roomId).collection(MEMBERS).document(room.ownerUid), member(room.ownerName, room.code))
                 .set(code(room.code), mapOf("roomId" to room.roomId, EXPIRES_AT to expires))
                 .commit()
-                .awaitServer()
+                // no time limit, a write cut short would still land later and leave a room nobody holds
+                .await()
             RoomWrite.DONE
         }
 
@@ -85,8 +86,9 @@ internal class FirestoreRoomSource(
             RoomWrite.DONE
         }
 
+    // null only when the rules turn a stranger away, a network failure throws so it never reads as "not a member"
     override suspend fun read(roomId: String): Pair<String, List<RoomMember>>? =
-        runCatching {
+        try {
             val name =
                 room(roomId)
                     .get()
@@ -101,7 +103,10 @@ internal class FirestoreRoomSource(
                     .documents
                     .map { RoomMember(it.id, it.getString("name").orEmpty()) }
             name to members
-        }.onFailure { Logger.w(it) { "room read failed" } }.getOrNull()
+        } catch (error: FirebaseFirestoreException) {
+            if (error.code != FirebaseFirestoreException.Code.PERMISSION_DENIED) throw error
+            null
+        }
 
     override fun observeMemberCount(roomId: String): Flow<Int?> =
         callbackFlow {

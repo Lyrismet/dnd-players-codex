@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.campaign.data
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
+import co.touchlab.kermit.Logger
 import com.lyrismet.incadent.core.campaign.CurrentCampaign
 import com.lyrismet.incadent.core.coroutines.DatabaseDispatcher
 import com.lyrismet.incadent.core.identity.newOriginId
@@ -29,6 +30,7 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -38,6 +40,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
@@ -75,20 +78,29 @@ class RoomRepositoryImpl(
                 ) { queries.selectOriginId(it).executeAsOneOrNull() }
             }
         val expiresAt = Clock.System.now().toEpochMilliseconds() + ROOM_CODE_LIFETIME_MILLIS - CLOCK_MARGIN_MILLIS
-        val (write, code) =
-            publish { NewRoom(roomId, account.uid, account.name, name, it, expiresAt, sourceKey.orEmpty()) }
+        // the campaign is made first and taken away again when the room is not, so a room never lives without one
+        val campaignId =
+            withContext(DatabaseDispatcher) {
+                sourceCampaignId?.let { copier.copy(it, name) }
+                    ?: queries.insertLive(name)
+            }
+        var published = RoomWrite.OFFLINE to ""
+        try {
+            published = publish { NewRoom(roomId, account.uid, account.name, name, it, expiresAt, sourceKey.orEmpty()) }
+        } finally {
+            withContext(NonCancellable + DatabaseDispatcher) {
+                if (published.first == RoomWrite.DONE) {
+                    queries.setRoom(roomId, true, campaignId)
+                } else {
+                    queries.deleteById(campaignId)
+                }
+            }
+        }
+        val (write, code) = published
         return when (write) {
             RoomWrite.OFFLINE -> CreateRoomResult.Offline
             RoomWrite.DENIED -> CreateRoomResult.Failed
-            RoomWrite.DONE -> {
-                val campaignId =
-                    withContext(DatabaseDispatcher) {
-                        val id = sourceCampaignId?.let { copier.copy(it, name) } ?: queries.insertLive(name)
-                        queries.setRoom(roomId, true, id)
-                        id
-                    }
-                CreateRoomResult.Created(campaignId, name, RoomInvite(code, expiresAt))
-            }
+            RoomWrite.DONE -> CreateRoomResult.Created(campaignId, name, RoomInvite(code, expiresAt))
         }
     }
 
@@ -183,27 +195,40 @@ class RoomRepositoryImpl(
                 ?.name
                 .orEmpty()
         withContext(DatabaseDispatcher) {
-            database.partyMemberQueries.insert(
-                character.name.trim(),
-                character.characterClass.trim(),
-                "",
-                character.race.trim(),
-                character.level?.toLong(),
-                player,
-                true,
-                PartyPresence.IN,
-                character.hpMax?.toLong(),
-                character.hpMax?.toLong(),
-                "",
-                null,
-                null,
-                campaignId,
-                newOriginId(),
-                "",
-                null,
-                "",
-            )
+            val party = database.partyMemberQueries
+            party.transaction {
+                insertMine(campaignId, character, player)
+                // one "я" per campaign, a hero added on rejoining takes the mark from the old one
+                party.clearOtherPlayerCharacters(party.lastInsertRowId().executeAsOne(), campaignId)
+            }
         }
+    }
+
+    private fun insertMine(
+        campaignId: String,
+        character: MyCharacter,
+        player: String,
+    ) {
+        database.partyMemberQueries.insert(
+            character.name.trim(),
+            character.characterClass.trim(),
+            "",
+            character.race.trim(),
+            character.level?.toLong(),
+            player,
+            true,
+            PartyPresence.IN,
+            character.hpMax?.toLong(),
+            character.hpMax?.toLong(),
+            "",
+            null,
+            null,
+            campaignId,
+            newOriginId(),
+            "",
+            null,
+            "",
+        )
     }
 
     override suspend fun syncOpenRoom() {
@@ -211,7 +236,18 @@ class RoomRepositoryImpl(
             .distinctUntilChanged()
             .collectLatest { campaignId ->
                 val roomId = campaignId?.let { withContext(DatabaseDispatcher) { roomOf(it) } }
-                if (campaignId != null && roomId != null) sync.syncRoom(campaignId, roomId)
+                if (campaignId != null && roomId != null) {
+                    // a failed sync waits for the next open or sign-in instead of taking the app down
+                    try {
+                        sync.syncRoom(campaignId, roomId)
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (
+                        @Suppress("TooGenericExceptionCaught") error: Exception,
+                    ) {
+                        Logger.w(error) { "room sync stopped" }
+                    }
+                }
             }
     }
 
