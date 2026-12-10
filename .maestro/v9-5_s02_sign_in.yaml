@@ -1,0 +1,16 @@
+# v9.5 шаг 2. Вход Google: строка "Войти через Google" в настройках открывает шит входа, закрытие без входа
+# данные не стираются (нет clearState), сценарий ничего не меняет и рассчитан на устройство без входа в аккаунт
+appId: com.lyrismet.incadent
+name: v9.5 шаг 2. Шит входа в настройках
+---
+- launchApp
+- tapOn: "Настройки|Settings"
+- assertVisible: "ИГРАТЬ ВМЕСТЕ|PLAY TOGETHER"
+- tapOn: "Комнаты отряда и свои кампании.*|Party rooms and your campaigns.*"
+- assertVisible: "Обычные кампании без аккаунта работают как раньше|Regular campaigns work without an account as before"
+- assertVisible: "Чтобы вести одну кампанию с отрядом.*|To keep one campaign with your party.*"
+# закрытие нажатием на затемнение над листом
+- tapOn:
+    point: "50%,10%"
+- assertNotVisible: "Обычные кампании без аккаунта работают как раньше|Regular campaigns work without an account as before"
+- assertVisible: "Войти через Google|Sign in with Google"

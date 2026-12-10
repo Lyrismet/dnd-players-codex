@@ -5,6 +5,9 @@ import com.lyrismet.incadent.core.appinfo.UpdatePolicy
 import com.lyrismet.incadent.core.coroutines.AppCoroutineScope
 import com.lyrismet.incadent.core.portrait.ImageCompressor
 import com.lyrismet.incadent.db.AppDatabase
+import com.lyrismet.incadent.feature.campaign.data.remote.RemoteEntitlementSource
+import com.lyrismet.incadent.feature.campaign.data.remote.RemoteFactory
+import com.lyrismet.incadent.feature.campaign.domain.repository.AuthRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
 import com.lyrismet.incadent.feature.codex.domain.repository.ItemRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.LocationRepository
@@ -64,6 +67,14 @@ object DataBindings {
         object : LatestVersionSource {
             override suspend fun latest() = null
         }
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideAuthRepository(remoteFactory: RemoteFactory): AuthRepository = remoteFactory.auth()
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideEntitlementSource(remoteFactory: RemoteFactory): RemoteEntitlementSource = remoteFactory.entitlements()
 
     @Provides
     @SingleIn(AppScope::class)

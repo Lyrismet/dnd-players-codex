@@ -17,6 +17,11 @@ import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.core.preferences.MagicColor
 import com.lyrismet.incadent.core.preferences.MentionStyle
 import com.lyrismet.incadent.core.preferences.SessionNumbering
+import com.lyrismet.incadent.feature.campaign.data.remote.TestAccount
+import com.lyrismet.incadent.feature.campaign.presentation.account.AccountContent
+import com.lyrismet.incadent.feature.campaign.presentation.account.AccountSheet
+import com.lyrismet.incadent.feature.campaign.presentation.account.AccountState
+import com.lyrismet.incadent.feature.campaign.presentation.account.SignInContent
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetState
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -46,10 +51,38 @@ class SettingsScreenshotTest {
         }
     }
 
+    @Test
+    fun `settings with the play together group`() {
+        captureRoboImage("settings/settings_signed_out.png") { Settings(account = AccountState.SignedOut) }
+        captureRoboImage("settings/settings_signed_in.png") {
+            Settings(account = AccountState.SignedIn(TestAccount, canCreateRooms = true))
+        }
+    }
+
+    // the busy sheet has a spinning loader, a frame of it differs on every run, so it is covered by AccountControllerTest
+    @Test
+    fun `sign in and account sheets`() {
+        listOf(
+            "default" to AccountSheet.SignIn(),
+            "failed" to AccountSheet.SignIn(failed = true),
+        ).forEach { (tag, sheet) ->
+            captureRoboImage("settings/sign_in_$tag.png") { SheetBody { SignInContent(sheet, onEvent = {}) } }
+        }
+        captureRoboImage("settings/account.png") {
+            SheetBody { AccountContent(AccountState.SignedIn(TestAccount, canCreateRooms = true), onEvent = {}) }
+        }
+    }
+
+    @Composable
+    private fun SheetBody(content: @Composable () -> Unit) {
+        AppTheme { Column(Modifier.background(AppPalette.Surface)) { content() } }
+    }
+
     @Composable
     private fun Settings(
         accent: AccentColor = AccentColor.GOLD,
         language: AppLanguage = AppLanguage.RUSSIAN,
+        account: AccountState = AccountState.Hidden,
     ) {
         AppTheme(accent) {
             SettingsUi(
@@ -67,6 +100,7 @@ class SettingsScreenshotTest {
                     pinnedPhraseCount = 3,
                     frequentPhraseCount = 5,
                     phraseSheet = null,
+                    account = account,
                 ),
             )
         }
@@ -77,11 +111,7 @@ class SettingsScreenshotTest {
     fun `magic colour sheet in every colour`() {
         MagicColor.entries.forEach { magic ->
             captureRoboImage("settings/magic_${magic.tag}.png") {
-                AppTheme {
-                    Column(Modifier.background(AppPalette.Surface)) {
-                        MagicColorPicker(magic, onPick = {}, onApply = {}, onDismiss = {})
-                    }
-                }
+                SheetBody { MagicColorPicker(magic, onPick = {}, onApply = {}, onDismiss = {}) }
             }
         }
     }

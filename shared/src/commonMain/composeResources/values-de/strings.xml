@@ -2202,4 +2202,15 @@
     <string name="appearance_magic_frost">Frost</string>
     <string name="appearance_magic_gold">Gold</string>
     <string name="appearance_magic_silver">Silber</string>
+    <string name="auth_play_together">Zusammen spielen</string>
+    <string name="auth_account_title">Konto</string>
+    <string name="auth_account_provider">%1$s · Google</string>
+    <string name="auth_sign_in">Mit Google anmelden</string>
+    <string name="auth_sign_in_row_hint">Gruppenräume und deine Kampagnen auf allen Geräten</string>
+    <string name="auth_sign_in_intro">Um eine Kampagne mit deiner Gruppe zu führen, melde dich an. Der Raum erkennt dich an diesem Konto.</string>
+    <string name="auth_sign_in_busy">Anmeldung…</string>
+    <string name="auth_sign_in_failed">Anmeldung fehlgeschlagen. Prüfe die Verbindung und versuche es erneut</string>
+    <string name="auth_sign_in_footnote">Normale Kampagnen funktionieren wie bisher ohne Konto</string>
+    <string name="auth_signed_out">Abgemeldet</string>
+    <string name="auth_sign_out">Abmelden</string>
 </resources>

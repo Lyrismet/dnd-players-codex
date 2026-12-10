@@ -41,7 +41,7 @@ Google Play), 12 (разведка веба), 13 (приёмка). Общий б
 
 ### Шаг 2. Вход Google, Firestore и доступ
 
-Статус: `[ ]`. Ветка: `sync`. Зависит от: шаг 1. Миграции: нет. Бриф: `steps/02-firebase-auth.md`.
+Статус: `[x]`. Ветка: `sync`. Зависит от: шаг 1. Миграции: нет. Бриф: `steps/02-firebase-auth.md`.
 
 **Часть 1. Вход Google, Firestore и доступ**
 Цель: Подключить Firebase (Auth с Google, Firestore) в `data/remote`, правила безопасности комнат и право `entitlements/{uid}`, заготовку `users/{uid}`.

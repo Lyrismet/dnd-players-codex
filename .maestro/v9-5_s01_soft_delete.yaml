@@ -1,7 +1,7 @@
-# v9.5 шаг 1. Мягкое удаление: удалённая запись уходит из кодекса, Undo возвращает её
+# v9.5 шаг 1. Мягкое удаление: удалённая запись уходит из кодекса
 # данные не стираются (нет clearState), сценарий создаёт свою запись и удаляет её в конце
 appId: com.lyrismet.incadent
-name: v9.5 шаг 1. Удаление и Undo в кодексе
+name: v9.5 шаг 1. Удаление в кодексе
 ---
 - launchApp
 - tapOn: "Кодекс|Codex"
@@ -16,12 +16,15 @@ name: v9.5 шаг 1. Удаление и Undo в кодексе
 - tapOn: "Поиск по названию|Search by name"
 - inputText: "MaestroShade"
 - hideKeyboard
-- tapOn: "MaestroShade"
+# тот же текст стоит в поле поиска, карточка вторая по порядку
+- tapOn:
+    text: "MaestroShade"
+    index: 1
+- scrollUntilVisible:
+    element: "Удалить запись|Delete entry"
 - tapOn: "Удалить запись|Delete entry"
-- assertNotVisible: "MaestroShade"
-- tapOn: "Отменить|Undo"
-- assertVisible: "MaestroShade"
-# уборка, запись остаётся в базе надгробием и в списках не видна
-- tapOn: "MaestroShade"
-- tapOn: "Удалить запись|Delete entry"
-- assertNotVisible: "MaestroShade"
+# запись остаётся в базе надгробием и в списках не видна, Undo проверяют SoftDeleteTest и UndoControllerTest
+# пока бежит полоска плашки, Maestro ждёт покоя экрана дольше 5 секунд и кнопку "Отменить" не застаёт
+- assertNotVisible:
+    text: "MaestroShade"
+    index: 1

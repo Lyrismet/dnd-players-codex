@@ -54,6 +54,8 @@ import com.lyrismet.incadent.core.language.label
 import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.core.preferences.MentionStyle
 import com.lyrismet.incadent.core.preferences.SessionNumbering
+import com.lyrismet.incadent.feature.campaign.presentation.account.AccountSheets
+import com.lyrismet.incadent.feature.campaign.presentation.account.AccountState
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetEvent
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheets
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.rememberImportPicker
@@ -124,9 +126,12 @@ fun SettingsUi(
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    AppSection(language = state.language, onLanguageClick = {
-                        sink(SettingsEvent.LanguageSheet(LanguageSheetEvent.Opened))
-                    })
+                    PlayTogetherSection(state.account) { sink(SettingsEvent.Account(it)) }
+                    AppSection(
+                        language = state.language,
+                        onLanguageClick = { sink(SettingsEvent.LanguageSheet(LanguageSheetEvent.Opened)) },
+                        topSpacing = if (state.account is AccountState.Hidden) 0.dp else 12.dp,
+                    )
                     AppearanceSection(
                         accent = state.accent,
                         magic = state.magic,
@@ -212,14 +217,16 @@ private fun SettingsSheets(state: SettingsState) {
         )
     }
     CampaignSheets(state.campaignSheet) { sink(SettingsEvent.CampaignSheet(it)) }
+    AccountSheets(state.accountSheet, state.account) { sink(SettingsEvent.Account(it)) }
 }
 
 @Composable
 private fun AppSection(
     language: AppLanguage,
     onLanguageClick: () -> Unit,
+    topSpacing: Dp,
 ) {
-    SettingsGroup(overline = stringResource(Res.string.settings_section_general)) {
+    SettingsGroup(overline = stringResource(Res.string.settings_section_general), topSpacing = topSpacing) {
         LanguageRow(
             title = stringResource(Res.string.settings_language_title),
             description = stringResource(Res.string.settings_language_desc),

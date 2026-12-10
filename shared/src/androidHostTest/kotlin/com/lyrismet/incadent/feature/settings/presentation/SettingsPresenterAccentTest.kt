@@ -14,6 +14,7 @@ import com.lyrismet.incadent.core.preferences.AppearanceRepositoryImpl
 import com.lyrismet.incadent.core.preferences.LanguageRepository
 import com.lyrismet.incadent.core.preferences.MagicColor
 import com.lyrismet.incadent.core.swipehint.SwipeHintReplayController
+import com.lyrismet.incadent.feature.campaign.data.remote.UnavailableAuthRepository
 import com.lyrismet.incadent.feature.campaign.domain.model.Campaign
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignTransfer
 import com.lyrismet.incadent.feature.campaign.domain.model.ExchangeCatalog
@@ -24,8 +25,10 @@ import com.lyrismet.incadent.feature.campaign.domain.model.ImportRequest
 import com.lyrismet.incadent.feature.campaign.domain.model.ImportResult
 import com.lyrismet.incadent.feature.campaign.domain.model.RecordSelection
 import com.lyrismet.incadent.feature.campaign.domain.model.TransferCandidates
+import com.lyrismet.incadent.feature.campaign.domain.repository.AuthRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignExchangeRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.domain.repository.EntitlementRepository
 import com.lyrismet.incadent.feature.phrases.domain.repository.PhraseSnippetRepository
 import com.lyrismet.incadent.feature.session.presentation.detail.FakeSessionEntryRepository
 import com.lyrismet.incadent.testing.withAndroidLocals
@@ -44,23 +47,7 @@ import kotlin.test.assertEquals
 class SettingsPresenterAccentTest {
     private val appearance = AppearanceRepositoryImpl(MapSettings())
 
-    private fun presenter(): SettingsPresenter {
-        val settings = MapSettings()
-        return SettingsPresenter(
-            languageRepository = RussianOnly,
-            appPreferencesRepository = AppPreferencesRepositoryImpl(settings),
-            appearanceRepository = appearance,
-            swipeHintReplayController = SwipeHintReplayController(),
-            phraseSnippetRepository = NoPhrases,
-            sessionEntryRepository = FakeSessionEntryRepository(),
-            campaignRepository = NoCampaigns,
-            importSource = ImportSource(),
-            exchangeRepository = NoExchange,
-            versionName = "1.0.0",
-            latestVersionSource = NoLatestVersion,
-            updatePolicy = UpdatePolicy(),
-        )
-    }
+    private fun presenter(): SettingsPresenter = settingsPresenter(appearance)
 
     @Test
     fun `picking a colour and applying it saves the accent`() =
@@ -125,11 +112,37 @@ class SettingsPresenterAccentTest {
         }
 }
 
+internal fun settingsPresenter(
+    appearance: AppearanceRepositoryImpl = AppearanceRepositoryImpl(MapSettings()),
+    auth: AuthRepository = UnavailableAuthRepository,
+    entitlements: EntitlementRepository = NoRights,
+): SettingsPresenter =
+    SettingsPresenter(
+        languageRepository = RussianOnly,
+        appPreferencesRepository = AppPreferencesRepositoryImpl(MapSettings()),
+        appearanceRepository = appearance,
+        swipeHintReplayController = SwipeHintReplayController(),
+        phraseSnippetRepository = NoPhrases,
+        sessionEntryRepository = FakeSessionEntryRepository(),
+        campaignRepository = NoCampaigns,
+        importSource = ImportSource(),
+        exchangeRepository = NoExchange,
+        versionName = "1.0.0",
+        latestVersionSource = NoLatestVersion,
+        updatePolicy = UpdatePolicy(),
+        authRepository = auth,
+        entitlementRepository = entitlements,
+    )
+
 // the real repository asks the device for its language, a host test has no device
 private object RussianOnly : LanguageRepository {
     override fun observeLanguage(): Flow<AppLanguage> = flowOf(AppLanguage.RUSSIAN)
 
     override fun setLanguage(language: AppLanguage) = Unit
+}
+
+private object NoRights : EntitlementRepository {
+    override fun observeCanCreateRooms(): Flow<Boolean> = flowOf(false)
 }
 
 private object NoPhrases : PhraseSnippetRepository {
@@ -202,7 +215,7 @@ private object NoExchange : CampaignExchangeRepository {
     override suspend fun undoLastImport(campaignId: String) = Unit
 }
 
-private suspend fun ReceiveTurbine<SettingsState>.awaitUntil(check: (SettingsState) -> Boolean): SettingsState {
+internal suspend fun ReceiveTurbine<SettingsState>.awaitUntil(check: (SettingsState) -> Boolean): SettingsState {
     while (true) {
         val state = awaitItem()
         if (check(state)) return state

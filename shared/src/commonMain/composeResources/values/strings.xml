@@ -2292,4 +2292,15 @@
     <string name="appearance_magic_frost">Иней</string>
     <string name="appearance_magic_gold">Золото</string>
     <string name="appearance_magic_silver">Серебро</string>
+    <string name="auth_play_together">Играть вместе</string>
+    <string name="auth_account_title">Аккаунт</string>
+    <string name="auth_account_provider">%1$s · Google</string>
+    <string name="auth_sign_in">Войти через Google</string>
+    <string name="auth_sign_in_row_hint">Комнаты отряда и свои кампании на всех устройствах</string>
+    <string name="auth_sign_in_intro">Чтобы вести одну кампанию с отрядом, войдите в аккаунт. По нему вас узнают в комнате.</string>
+    <string name="auth_sign_in_busy">Входим…</string>
+    <string name="auth_sign_in_failed">Вход не удался. Проверьте сеть и попробуйте ещё раз</string>
+    <string name="auth_sign_in_footnote">Обычные кампании без аккаунта работают как раньше</string>
+    <string name="auth_signed_out">Вы вышли из аккаунта</string>
+    <string name="auth_sign_out">Выйти из аккаунта</string>
 </resources>

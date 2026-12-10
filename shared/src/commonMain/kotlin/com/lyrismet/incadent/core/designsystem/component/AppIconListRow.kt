@@ -43,7 +43,8 @@ val ImportIcon: ImageVector = parchmentStrokeIcon("Import", "M12 4v11", "M7.5 10
 fun AppIconListRow(
     title: String,
     icon: ImageVector,
-    onClick: () -> Unit,
+    // null makes it a plain display row
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     value: String? = null,
@@ -51,11 +52,11 @@ fun AppIconListRow(
     AppIconListRow(title, onClick, modifier, subtitle, value) { Image(imageVector = icon, contentDescription = null) }
 }
 
-/** the same row with anything in the tile, e.g. a colour dot */
+/** the same row with anything in the tile, e.g. a colour dot, a null [onClick] makes it a plain display row */
 @Composable
 fun AppIconListRow(
     title: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     value: String? = null,

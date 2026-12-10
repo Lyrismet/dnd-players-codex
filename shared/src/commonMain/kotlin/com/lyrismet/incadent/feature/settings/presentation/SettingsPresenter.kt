@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import com.lyrismet.incadent.core.analytics.LocalAnalyticsTracker
 import com.lyrismet.incadent.core.analytics.action
@@ -29,8 +30,12 @@ import com.lyrismet.incadent.core.preferences.SessionNumbering
 import com.lyrismet.incadent.core.preferences.SwipeHintState
 import com.lyrismet.incadent.core.swipehint.SwipeHintReplayController
 import com.lyrismet.incadent.core.toast.autoDismiss
+import com.lyrismet.incadent.feature.campaign.domain.repository.AuthRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignExchangeRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.domain.repository.EntitlementRepository
+import com.lyrismet.incadent.feature.campaign.presentation.account.AccountController
+import com.lyrismet.incadent.feature.campaign.presentation.account.rememberAccountState
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.rememberCampaignSheetHost
 import com.lyrismet.incadent.feature.phrases.domain.phrasePool
 import com.lyrismet.incadent.feature.phrases.domain.repository.PhraseSnippetRepository
@@ -40,6 +45,7 @@ import com.lyrismet.incadent.feature.phrases.presentation.sheetState
 import com.lyrismet.incadent.feature.session.domain.repository.SessionEntryRepository
 import com.slack.circuit.runtime.presenter.Presenter
 import incadent.shared.generated.resources.Res
+import incadent.shared.generated.resources.auth_signed_out
 import incadent.shared.generated.resources.error_action_failed
 import incadent.shared.generated.resources.settings_data_undo_import_done
 import kotlinx.coroutines.flow.flowOf
@@ -60,6 +66,8 @@ class SettingsPresenter(
     private val versionName: String,
     private val latestVersionSource: LatestVersionSource,
     private val updatePolicy: UpdatePolicy,
+    private val authRepository: AuthRepository,
+    private val entitlementRepository: EntitlementRepository,
 ) : Presenter<SettingsState> {
     @Suppress("CyclomaticComplexMethod", "LongMethod")
     @Composable
@@ -98,6 +106,9 @@ class SettingsPresenter(
         }.collectAsState(initial = false)
         var undoPrompt by remember { mutableStateOf(false) }
         val undoneText = stringResource(Res.string.settings_data_undo_import_done)
+        val account = rememberAccountState(authRepository, entitlementRepository)
+        val signedOutText by rememberUpdatedState(stringResource(Res.string.auth_signed_out))
+        val accountController = remember { AccountController(authRepository) { toast.value = signedOutText } }
 
         return SettingsState(
             language = language,
@@ -119,6 +130,8 @@ class SettingsPresenter(
             phraseSheet = phrases.sheetState(pinnedPhrases, frequentPhrases),
             canUndoImport = canUndoImport,
             undoImportPrompt = undoPrompt,
+            account = account,
+            accountSheet = accountController.sheet,
         ) { event ->
             analytics.action("Settings", event)
             when (event) {
@@ -163,6 +176,7 @@ class SettingsPresenter(
                 SettingsEvent.PhrasesOpened -> phrases.open()
                 is SettingsEvent.PhraseSheet -> phrases.onEvent(event.event, scope)
                 is SettingsEvent.CampaignSheet -> campaignHost.onEvent(event.event)
+                is SettingsEvent.Account -> accountController.onEvent(event.event, account, scope)
             }
         }
     }

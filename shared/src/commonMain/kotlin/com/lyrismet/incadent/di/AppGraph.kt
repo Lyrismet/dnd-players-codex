@@ -9,6 +9,7 @@ import com.lyrismet.incadent.core.preferences.AppearanceRepository
 import com.lyrismet.incadent.core.preferences.LanguageRepository
 import com.lyrismet.incadent.core.swipehint.SwipeHintReplayController
 import com.lyrismet.incadent.core.undo.UndoController
+import com.lyrismet.incadent.feature.campaign.data.remote.RemoteFactory
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatRepository
 import com.lyrismet.incadent.persistence.DatabaseDriverFactory
@@ -42,6 +43,7 @@ interface AppGraph {
             @Provides fileStorage: FileStorage,
             @Provides appVersion: AppVersion,
             @Provides analytics: AnalyticsTracker,
+            @Provides remoteFactory: RemoteFactory,
         ): AppGraph
     }
 }
