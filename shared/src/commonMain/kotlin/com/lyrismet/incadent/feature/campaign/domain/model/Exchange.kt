@@ -61,6 +61,20 @@ data class RecordSelection(
     val partyNotes: Boolean = false,
 )
 
+/** every record of these options ticked, the party and the phrases too - what "the whole campaign" takes */
+fun ExchangeOptions.everything(photos: Boolean = true): RecordSelection =
+    RecordSelection(
+        sessions = sessions.mapTo(mutableSetOf()) { it.id },
+        places = places.mapTo(mutableSetOf()) { it.id },
+        npcs = npcs.mapTo(mutableSetOf()) { it.id },
+        quests = quests.mapTo(mutableSetOf()) { it.id },
+        species = species.mapTo(mutableSetOf()) { it.id },
+        party = party.mapTo(mutableSetOf()) { it.id },
+        items = items.mapTo(mutableSetOf()) { it.id },
+        phrases = true,
+        photos = photos,
+    )
+
 /** true when [scope] takes this record, a null scope takes the whole file */
 fun ExchangeRef.isIn(scope: RecordScope?): Boolean =
     scope == null ||

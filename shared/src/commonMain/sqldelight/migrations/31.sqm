@@ -1,0 +1,3 @@
+-- a campaign shared as a room, null for a campaign that lives only on this device
+ALTER TABLE campaign ADD COLUMN room_id TEXT;
+ALTER TABLE campaign ADD COLUMN room_owner INTEGER NOT NULL DEFAULT 0;

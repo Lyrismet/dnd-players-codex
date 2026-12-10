@@ -16,7 +16,10 @@ import com.lyrismet.incadent.feature.campaign.domain.model.Campaign
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
 import com.lyrismet.incadent.feature.campaign.domain.model.TransferCandidates
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.presentation.account.rememberAccountState
 import com.lyrismet.incadent.feature.campaign.presentation.exchange.ExportScreen
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomFlow
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomServices
 import com.slack.circuit.runtime.GoToNavigator
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.campaign_items_tab_format
@@ -80,9 +83,14 @@ private val NoCandidates = TransferCandidates(emptyList(), emptyList())
 fun rememberCampaignSheetHost(
     repository: CampaignRepository,
     importSource: ImportSource,
+    room: RoomServices,
     showToast: (String) -> Unit,
 ): CampaignSheetHost {
     val campaigns by repository.observeAll().collectAsState(initial = emptyList())
+    val account = rememberAccountState(room.auth, room.entitlements)
+    val memberCounts by remember { room.rooms.observeMemberCounts() }.collectAsState(initial = emptyMap())
+    val roomFlow = remember { RoomFlow(room.auth, room.rooms) { repository.open(it) } }
+    val playTogether = playTogetherOf(account)
     val current by repository.observeCurrent().collectAsState(initial = null)
     var dialog by remember { mutableStateOf<HostDialog>(HostDialog.Hidden) }
     val failedText = stringResource(Res.string.error_action_failed)
@@ -101,44 +109,67 @@ fun rememberCampaignSheetHost(
     val suffixes = campaigns.associate { it.id to playerSuffix(it) }
     // rebuilt when the campaigns change, not on every key typed into a rename or a delete confirmation
     val library =
-        remember(campaigns, current?.id, sessionWords, suffixes, lastNew, language) {
+        remember(campaigns, current?.id, sessionWords, suffixes, lastNew, language, memberCounts, playTogether) {
             val cards =
                 campaigns.map {
-                    it.toCard(current?.id, sessionWords.getValue(it.id), lastNew, suffixes.getValue(it.id), language)
+                    it
+                        .toCard(current?.id, sessionWords.getValue(it.id), lastNew, suffixes.getValue(it.id), language)
+                        .copy(roomMembers = it.room?.let { _ -> memberCounts[it.id] ?: 0 })
                 }
             CampaignLibraryState(
                 live = cards.filterNot { it.isArchived },
                 archived = cards.filter { it.isArchived },
+                playTogether = playTogether,
             )
         }
-
     val sheet =
-        when (val open = dialog) {
-            HostDialog.Hidden -> CampaignSheetState.Hidden
-            HostDialog.Library -> CampaignSheetState.Library(library)
-            is HostDialog.Rename -> CampaignSheetState.Rename(open.draft)
-            HostDialog.Finish -> CampaignSheetState.Finish(current?.name.orEmpty())
-            is HostDialog.DeleteData -> CampaignSheetState.DeleteData(current?.name.orEmpty(), open.typed)
-            is HostDialog.Create -> createState(open.draft, campaigns, effectiveCandidates)
-        }
+        roomFlow.sheet?.let(CampaignSheetState::Room)
+            ?: dialogState(dialog, library, current, campaigns, effectiveCandidates, playTogether)
 
     val onEvent: (CampaignSheetEvent) -> Unit = { event ->
         val next =
-            reduce(
-                event = event,
-                dialog = dialog,
-                current = current,
-                candidates = effectiveCandidates,
-                repository = repository,
-                importSource = importSource,
-                overlay = overlay,
-                scope = scope,
-                showToast = showToast,
-            )
+            if (event is CampaignSheetEvent.Room) {
+                roomFlow.onEvent(event.event, { roomSourcesOf(campaigns, sessionWords, suffixes) }, scope)
+                // the room sheets take the place of the campaign one
+                HostDialog.Hidden.takeIf { event.event in RoomOpeners }
+            } else {
+                reduce(
+                    event = event,
+                    dialog = dialog,
+                    current = current,
+                    candidates = effectiveCandidates,
+                    repository = repository,
+                    importSource = importSource,
+                    overlay = overlay,
+                    scope = scope,
+                    showToast = showToast,
+                    createRoom = { name -> roomFlow.createEmpty(name, scope) },
+                )
+            }
         if (next != null) dialog = next
     }
     return CampaignSheetHost(library, current, sheet, onEvent)
 }
+
+@Suppress("LongParameterList")
+@Composable
+private fun dialogState(
+    dialog: HostDialog,
+    library: CampaignLibraryState,
+    current: Campaign?,
+    campaigns: List<Campaign>,
+    candidates: TransferCandidates,
+    playTogether: PlayTogether,
+): CampaignSheetState =
+    when (val open = dialog) {
+        HostDialog.Hidden -> CampaignSheetState.Hidden
+        HostDialog.Library -> CampaignSheetState.Library(library)
+        is HostDialog.Rename -> CampaignSheetState.Rename(open.draft)
+        HostDialog.Finish -> CampaignSheetState.Finish(current?.name.orEmpty())
+        is HostDialog.DeleteData -> CampaignSheetState.DeleteData(current?.name.orEmpty(), open.typed)
+        is HostDialog.Create ->
+            createState(open.draft, campaigns, candidates, playTogether == PlayTogether.CREATE_AND_JOIN)
+    }
 
 // returns the dialog to show next, or null when the event changes nothing on screen
 @Suppress("LongParameterList", "CyclomaticComplexMethod", "LongMethod")
@@ -152,6 +183,7 @@ private fun reduce(
     overlay: GoToNavigator,
     scope: CoroutineScope,
     showToast: (String) -> Unit,
+    createRoom: (String) -> Unit,
 ): HostDialog? {
     val draft = (dialog as? HostDialog.Create)?.draft
     return when (event) {
@@ -216,7 +248,17 @@ private fun reduce(
                 HostDialog.Hidden
             }
         }
-        else -> draft?.let { HostDialog.Create(reduceCreate(event, it, candidates, repository, scope, showToast)) }
+        else ->
+            draft?.let {
+                val roomName = savableCampaignName(it.name)?.takeIf { _ -> it.together }
+                if (event == CampaignSheetEvent.FormNext && roomName != null) {
+                    // "Вместе с отрядом" goes on in the room sheets
+                    createRoom(roomName)
+                    HostDialog.Hidden
+                } else {
+                    HostDialog.Create(reduceCreate(event, it, candidates, repository, scope, showToast))
+                }
+            }
     }
 }
 
@@ -232,6 +274,7 @@ private fun reduceCreate(
     when (event) {
         is CampaignSheetEvent.NameChanged -> draft.copy(name = event.value)
         is CampaignSheetEvent.WorldSelected -> draft.withWorld(event.sameWorld)
+        is CampaignSheetEvent.TogetherSelected -> draft.copy(together = event.together)
         is CampaignSheetEvent.SourceSelected -> draft.withSource(event.id)
         CampaignSheetEvent.CopyPhrasesToggled -> draft.copy(copyPhrases = !draft.copyPhrases)
         CampaignSheetEvent.BackToForm -> draft.copy(step = CampaignCreateStep.FORM)
@@ -288,6 +331,7 @@ private fun createState(
     draft: CampaignCreateDraft,
     campaigns: List<Campaign>,
     candidates: TransferCandidates,
+    canCreateRoom: Boolean,
 ): CampaignSheetState.Create {
     val sessionWords = campaignSessionLabels(campaigns)
     val sources =
@@ -325,6 +369,8 @@ private fun createState(
         allChecked = rows.isNotEmpty() && rows.all { it.checked },
         transferCount = draft.transferCount(candidates),
         canProceed = draft.canProceed,
+        canCreateRoom = canCreateRoom,
+        together = draft.together && canCreateRoom,
     )
 }
 

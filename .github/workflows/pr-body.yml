@@ -1,0 +1,20 @@
+name: PR Body
+
+# a step PR must carry its acceptance table and spec section, see docs/RULES.md "Готовность задачи" points 11 and 12
+on:
+  pull_request:
+    branches: [master, sync]
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  step-pr-body:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check acceptance and spec sections
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: scripts/check-pr-body.sh

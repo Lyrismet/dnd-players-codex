@@ -57,8 +57,13 @@ internal val SYNC_TABLES =
             links = SyncLinks("placeKeys", "npc_location", "npc_id", "location_id", PLACE_TABLE),
         ),
         SyncTable("quests", QUEST_TABLE, refs = mapOf("given_by_npc_id" to NPC_TABLE, "location_id" to PLACE_TABLE)),
-        // the fight a member fell in is not shared yet
-        SyncTable("party", PARTY_TABLE, localOnly = setOf("fell_combat_id"), counters = setOf("hp_current")),
+        // the fight a member fell in is not shared yet, the "я" mark belongs to each device's own player
+        SyncTable(
+            "party",
+            PARTY_TABLE,
+            localOnly = setOf("fell_combat_id", "is_player_character"),
+            counters = setOf("hp_current"),
+        ),
         SyncTable("sessions", SESSION_TABLE),
         NOTES,
     )

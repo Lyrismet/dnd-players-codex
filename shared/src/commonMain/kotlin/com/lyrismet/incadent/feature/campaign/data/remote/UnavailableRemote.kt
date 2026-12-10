@@ -35,3 +35,26 @@ object UnavailableRecordStore : RemoteRecordStore {
         writes: List<RecordWrite>,
     ) = Unit
 }
+
+object UnavailableRoomSource : RemoteRoomSource {
+    override suspend fun create(room: NewRoom): RoomWrite = RoomWrite.OFFLINE
+
+    override suspend fun findCode(code: String): CodeLookup = CodeLookup.Offline
+
+    override suspend fun join(
+        roomId: String,
+        uid: String,
+        name: String,
+        code: String,
+    ): RoomWrite = RoomWrite.OFFLINE
+
+    override suspend fun read(roomId: String): Pair<String, List<RoomMember>>? = null
+
+    override fun observeMemberCount(roomId: String): Flow<Int?> = flowOf(null)
+
+    override suspend fun setShowCharacter(
+        roomId: String,
+        uid: String,
+        show: Boolean,
+    ) = Unit
+}

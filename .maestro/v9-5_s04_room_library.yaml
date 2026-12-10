@@ -1,0 +1,21 @@
+# v9.5 шаг 4. В листе кампаний есть раздел "Играть вместе", "Войти по коду" без аккаунта открывает шит входа
+# данные не стираются (нет clearState), сценарий ничего не меняет и рассчитан на устройство без входа в аккаунт
+appId: com.lyrismet.incadent
+name: v9.5 шаг 4. Комната в библиотеке
+---
+- launchApp
+# the previous flow's screen is still on display for a moment after the restart
+- waitForAnimationToEnd
+- tapOn: "Сменить кампанию|Switch campaign"
+- scrollUntilVisible:
+    element: "Войти по коду|Join with a code"
+    direction: DOWN
+- assertVisible: "ИГРАТЬ ВМЕСТЕ|PLAY TOGETHER"
+# создать комнату может только аккаунт с правом, без входа его нет
+- assertNotVisible: "Создать комнату|Create a room"
+- tapOn: "Войти по коду|Join with a code"
+- assertVisible: "Войти через Google|Sign in with Google"
+# закрытие нажатием на затемнение над листом
+- tapOn:
+    point: "50%,10%"
+- assertNotVisible: "Войти через Google|Sign in with Google"

@@ -25,6 +25,7 @@ import com.lyrismet.incadent.core.designsystem.AppShapes
 import com.lyrismet.incadent.core.designsystem.AppText
 import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.AppChevron
+import com.lyrismet.incadent.core.designsystem.component.AppPeopleBadge
 import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.ButtonTone
 import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
@@ -42,6 +43,7 @@ import incadent.shared.generated.resources.campaign_badge_open
 import incadent.shared.generated.resources.campaign_library_empty_live
 import incadent.shared.generated.resources.campaign_section_archived
 import incadent.shared.generated.resources.campaign_section_live
+import incadent.shared.generated.resources.room_members_description
 import org.jetbrains.compose.resources.stringResource
 
 private val CardShape = AppShapes.Card
@@ -118,6 +120,7 @@ private fun CurrentCampaignCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             CampaignTitle(item, nameSize = 18.sp, nameColor = AppPalette.TextHeading, modifier = Modifier.weight(1f))
+            RoomBadge(item)
             TagChip(
                 text = stringResource(Res.string.campaign_badge_open),
                 foreground = AppPalette.Background,
@@ -182,6 +185,7 @@ private fun CampaignRow(
             nameColor = if (item.isArchived) AppPalette.TextDescription else AppPalette.TextHeading,
             modifier = Modifier.weight(1f),
         )
+        RoomBadge(item)
         if (onExport != null) {
             AppButton(
                 text = stringResource(Res.string.campaign_action_export),
@@ -210,6 +214,13 @@ private fun CampaignRow(
             AppChevron()
         }
     }
+}
+
+// the blue mark of a room with its member count, nothing for a campaign of this device only
+@Composable
+private fun RoomBadge(item: CampaignCardItem) {
+    val members = item.roomMembers ?: return
+    AppPeopleBadge(count = members, description = stringResource(Res.string.room_members_description, members))
 }
 
 @Composable

@@ -11,6 +11,7 @@ import com.lyrismet.incadent.feature.campaign.domain.model.ExchangeRef
 import com.lyrismet.incadent.feature.campaign.domain.model.ExportMode
 import com.lyrismet.incadent.feature.campaign.domain.model.RecordScope
 import com.lyrismet.incadent.feature.campaign.domain.model.RecordSelection
+import com.lyrismet.incadent.feature.campaign.domain.model.everything
 
 enum class ExchangeTab { PLACES, NPCS, QUESTS, SPECIES, ITEMS, SESSIONS }
 
@@ -182,22 +183,7 @@ data class ExchangePick(
             options: ExchangeOptions,
             graph: ExchangeGraph,
             photos: Boolean = true,
-        ): ExchangePick =
-            ExchangePick(
-                options,
-                graph,
-                RecordSelection(
-                    sessions = options.sessions.ids(),
-                    places = options.places.ids(),
-                    npcs = options.npcs.ids(),
-                    quests = options.quests.ids(),
-                    species = options.species.ids(),
-                    party = options.party.ids(),
-                    items = options.items.ids(),
-                    phrases = true,
-                    photos = photos,
-                ),
-            )
+        ): ExchangePick = ExchangePick(options, graph, options.everything(photos))
 
         /** the start of a hand pick, everything ticked but the party, which only comes when a note mentions it */
         fun handPick(
@@ -208,8 +194,6 @@ data class ExchangePick(
             everything(options, graph, photos).let { it.copy(selection = it.selection.copy(party = emptySet())) }
     }
 }
-
-private fun List<ExchangeItem>.ids(): Set<Long> = map { it.id }.toSet()
 
 private fun ExchangeOptions.itemsOf(tab: ExchangeTab): List<ExchangeItem> =
     when (tab) {

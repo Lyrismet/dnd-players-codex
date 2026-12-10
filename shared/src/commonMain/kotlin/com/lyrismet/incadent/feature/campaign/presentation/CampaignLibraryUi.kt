@@ -16,12 +16,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lyrismet.incadent.core.designsystem.AppFontSize
@@ -39,6 +41,7 @@ import com.lyrismet.incadent.core.designsystem.component.DiamondOutline
 import com.lyrismet.incadent.core.designsystem.component.FormPrimaryButton
 import com.lyrismet.incadent.core.designsystem.component.HeaderDivider
 import com.lyrismet.incadent.core.designsystem.component.IconBadge
+import com.lyrismet.incadent.core.designsystem.component.PeopleIcon
 import com.lyrismet.incadent.core.designsystem.component.SectionOverline
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.component.floatingBarAnchor
@@ -47,9 +50,11 @@ import com.lyrismet.incadent.core.language.LanguageSheet
 import com.lyrismet.incadent.core.language.LanguageSheetEvent
 import com.lyrismet.incadent.core.language.label
 import com.lyrismet.incadent.core.preferences.AppLanguage
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomEvent
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSections
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetEvent
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheets
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.PlayTogether
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.rememberImportPicker
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.campaign_import_from_file
@@ -63,6 +68,9 @@ import incadent.shared.generated.resources.campaign_onboarding_lead
 import incadent.shared.generated.resources.campaign_onboarding_notes_text
 import incadent.shared.generated.resources.campaign_onboarding_notes_title
 import incadent.shared.generated.resources.campaign_onboarding_title
+import incadent.shared.generated.resources.room_have_code
+import incadent.shared.generated.resources.room_onboarding_text
+import incadent.shared.generated.resources.room_onboarding_title
 import incadent.shared.generated.resources.settings_language_title
 import incadent.shared.generated.resources.splash_app_name
 import org.jetbrains.compose.resources.StringResource
@@ -75,12 +83,13 @@ fun CampaignLibraryUi(
     modifier: Modifier = Modifier,
 ) {
     val sink = { event: CampaignSheetEvent -> state.eventSink(CampaignLibraryEvent.CampaignSheet(event)) }
+    val together = state.library.playTogether != PlayTogether.HIDDEN
     Scaffold(modifier = modifier) { contentPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(contentPadding)) {
             Column(modifier = Modifier.fillMaxSize()) {
                 Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                     if (state.isOnboarding) {
-                        OnboardingBody()
+                        OnboardingBody(together = together)
                     } else {
                         LibraryBody(state, sink)
                     }
@@ -100,14 +109,12 @@ fun CampaignLibraryUi(
                         text = stringResource(Res.string.campaign_new),
                         onClick = { sink(CampaignSheetEvent.NewCampaignClicked) },
                     )
-                    AppButton(
-                        text = stringResource(Res.string.campaign_import_from_file),
-                        onClick = rememberImportPicker(sink),
-                        modifier = Modifier.fillMaxWidth(),
-                        tone = ButtonTone.Neutral,
-                        variant = ButtonVariant.Ghost,
-                        size = ButtonSize.Large,
-                    )
+                    if (together) {
+                        WideGhostButton(stringResource(Res.string.room_have_code)) {
+                            sink(CampaignSheetEvent.Room(RoomEvent.JoinClicked))
+                        }
+                    }
+                    WideGhostButton(stringResource(Res.string.campaign_import_from_file), rememberImportPicker(sink))
                 }
             }
             AppToast(
@@ -150,7 +157,7 @@ private fun ColumnScope.LibraryBody(
 }
 
 @Composable
-private fun ColumnScope.OnboardingBody() {
+private fun ColumnScope.OnboardingBody(together: Boolean) {
     Column(modifier = Modifier.padding(horizontal = 20.dp).padding(top = 16.dp, bottom = 6.dp)) {
         // the mockup sets the name 4px above the title, with no 32px header slot around it
         SectionOverline(text = stringResource(Res.string.splash_app_name))
@@ -184,6 +191,12 @@ private fun ColumnScope.OnboardingBody() {
         OnboardingCard(Res.string.campaign_onboarding_combat_title, Res.string.campaign_onboarding_combat_text) {
             Box(Modifier.size(14.dp).border(1.6.dp, AppPalette.GoldBright, CircleShape))
         }
+        // the blue of the room mark, a newcomer mostly comes invited by a friend
+        if (together) {
+            OnboardingCard(Res.string.room_onboarding_title, Res.string.room_onboarding_text, AppPalette.Azure) {
+                Icon(PeopleIcon, contentDescription = null, tint = AppPalette.Azure, modifier = Modifier.size(16.dp))
+            }
+        }
     }
 }
 
@@ -191,14 +204,18 @@ private fun ColumnScope.OnboardingBody() {
 private fun OnboardingCard(
     title: StringResource,
     text: StringResource,
+    accent: Color? = null,
     icon: @Composable () -> Unit,
 ) {
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .appCard(AppShapes.Card, AppPalette.Surface, AppPalette.BorderSubtle)
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .appCard(
+                    AppShapes.Card,
+                    accent?.copy(alpha = 0.06f) ?: AppPalette.Surface,
+                    accent?.copy(alpha = 0.35f) ?: AppPalette.BorderSubtle,
+                ).padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -234,4 +251,19 @@ private fun OnboardingLanguageRow(
             leading = { Image(imageVector = GlobeIcon, contentDescription = null, modifier = Modifier.size(16.dp)) },
         )
     }
+}
+
+@Composable
+private fun WideGhostButton(
+    text: String,
+    onClick: () -> Unit,
+) {
+    AppButton(
+        text = text,
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        tone = ButtonTone.Neutral,
+        variant = ButtonVariant.Ghost,
+        size = ButtonSize.Large,
+    )
 }

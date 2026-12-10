@@ -12,6 +12,7 @@ import com.lyrismet.incadent.feature.campaign.domain.repository.AuthRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignExchangeRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.EntitlementRepository
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomServices
 import com.lyrismet.incadent.feature.phrases.domain.repository.PhraseSnippetRepository
 import com.lyrismet.incadent.feature.session.domain.repository.SessionEntryRepository
 import com.slack.circuit.runtime.CircuitContext
@@ -41,6 +42,7 @@ class SettingsPresenterFactory(
     private val sessionEntryRepository: SessionEntryRepository,
     private val campaignRepository: CampaignRepository,
     private val importSource: ImportSource,
+    private val roomServices: RoomServices,
     private val exchangeRepository: CampaignExchangeRepository,
     private val appVersion: AppVersion,
     private val latestVersionSource: LatestVersionSource,
@@ -64,6 +66,7 @@ class SettingsPresenterFactory(
                     sessionEntryRepository,
                     campaignRepository,
                     importSource,
+                    roomServices,
                     exchangeRepository,
                     appVersion.name,
                     latestVersionSource,

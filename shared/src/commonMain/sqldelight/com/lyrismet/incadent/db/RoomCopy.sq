@@ -1,0 +1,55 @@
+-- a campaign copied into a room gets keys of its own, so the room and the campaign it came from never share a record
+
+rekeyCampaign:
+UPDATE campaign SET origin_id = lower(hex(randomblob(16))) WHERE id = :campaignId;
+
+rekeySpecies:
+UPDATE species SET origin_id = lower(hex(randomblob(16))) WHERE campaign_id = :campaignId;
+
+rekeyPlaces:
+UPDATE location SET origin_id = lower(hex(randomblob(16))) WHERE campaign_id = :campaignId;
+
+rekeyNpcs:
+UPDATE npc SET origin_id = lower(hex(randomblob(16))) WHERE campaign_id = :campaignId;
+
+rekeyQuests:
+UPDATE quest SET origin_id = lower(hex(randomblob(16))) WHERE campaign_id = :campaignId;
+
+rekeyParty:
+UPDATE party_member SET origin_id = lower(hex(randomblob(16))) WHERE campaign_id = :campaignId;
+
+rekeySessions:
+UPDATE session_note SET origin_id = lower(hex(randomblob(16))) WHERE campaign_id = :campaignId;
+
+rekeyEntries:
+UPDATE session_entry SET origin_id = lower(hex(randomblob(16)))
+WHERE session_note_id IN (SELECT id FROM session_note WHERE campaign_id = :campaignId);
+
+rekeyCombats:
+UPDATE combat SET origin_id = lower(hex(randomblob(16))) WHERE campaign_id = :campaignId;
+
+rekeyCombatants:
+UPDATE combatant SET origin_id = lower(hex(randomblob(16)))
+WHERE combat_id IN (SELECT id FROM combat WHERE campaign_id = :campaignId);
+
+rekeyCombatEvents:
+UPDATE combat_event SET origin_id = lower(hex(randomblob(16)))
+WHERE combat_id IN (SELECT id FROM combat WHERE campaign_id = :campaignId);
+
+rekeyItems:
+UPDATE item SET origin_id = lower(hex(randomblob(16))) WHERE campaign_id = :campaignId;
+
+rekeySheets:
+UPDATE character_sheet SET origin_id = lower(hex(randomblob(16))) WHERE campaign_id = :campaignId;
+
+rekeySpells:
+UPDATE character_spell SET origin_id = lower(hex(randomblob(16))) WHERE campaign_id = :campaignId;
+
+rekeyFeats:
+UPDATE character_feat SET origin_id = lower(hex(randomblob(16))) WHERE campaign_id = :campaignId;
+
+rekeyResources:
+UPDATE character_resource SET origin_id = lower(hex(randomblob(16))) WHERE campaign_id = :campaignId;
+
+rekeyDowntimes:
+UPDATE downtime SET origin_id = lower(hex(randomblob(16))) WHERE campaign_id = :campaignId;

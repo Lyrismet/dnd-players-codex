@@ -20,10 +20,12 @@ data class CampaignCreateDraft(
     val checkedNpcIds: Set<Long> = emptySet(),
     // set once create is launched so a second tap cannot insert a duplicate
     val submitting: Boolean = false,
+    // "Вместе с отрядом", the campaign is made as an empty room
+    val together: Boolean = false,
 ) {
     /** a same-world campaign needs its source, and every campaign its name */
     val canProceed: Boolean
-        get() = savableCampaignName(name) != null && (!sameWorld || sourceId != null)
+        get() = savableCampaignName(name) != null && (together || !sameWorld || sourceId != null)
 
     fun withWorld(sameWorld: Boolean): CampaignCreateDraft =
         copy(sameWorld = sameWorld, sourceId = if (sameWorld) sourceId else null)

@@ -59,6 +59,7 @@ import incadent.shared.generated.resources.campaign_items_transfer
 import incadent.shared.generated.resources.campaign_world_new
 import incadent.shared.generated.resources.campaign_world_same
 import incadent.shared.generated.resources.campaign_world_same_hint
+import incadent.shared.generated.resources.room_create_button
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -94,11 +95,16 @@ private fun CampaignFormStep(
         placeholder = stringResource(Res.string.campaign_create_name_placeholder),
         required = true,
     )
-    CampaignWorldSection(sheet, onEvent)
+    CampaignWhereSection(sheet, onEvent)
+    if (!sheet.together) CampaignWorldSection(sheet, onEvent)
     FormPrimaryButton(
         text =
             stringResource(
-                if (sheet.sameWorld) Res.string.campaign_create_next else Res.string.campaign_create_button,
+                when {
+                    sheet.together -> Res.string.room_create_button
+                    sheet.sameWorld -> Res.string.campaign_create_next
+                    else -> Res.string.campaign_create_button
+                },
             ),
         onClick = { onEvent(CampaignSheetEvent.FormNext) },
         enabled = sheet.canProceed,

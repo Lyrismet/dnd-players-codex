@@ -1,3 +1,4 @@
+import kotlin.Boolean;
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus;
 CREATE TABLE campaign (
     id TEXT NOT NULL PRIMARY KEY,
@@ -5,7 +6,10 @@ CREATE TABLE campaign (
     status TEXT AS CampaignStatus NOT NULL DEFAULT 'LIVE',
     created_at INTEGER NOT NULL,
     last_opened_at INTEGER NOT NULL,
-    origin_id TEXT NOT NULL DEFAULT ''
+    origin_id TEXT NOT NULL DEFAULT '',
+    -- the room this campaign is shared through, null for a campaign of this device only
+    room_id TEXT,
+    room_owner INTEGER AS Boolean NOT NULL DEFAULT 0
 );
 
 CREATE INDEX campaign_origin_id ON campaign(origin_id);
@@ -20,7 +24,9 @@ SELECT
     (SELECT MAX(session_date) FROM session_note WHERE session_note.campaign_id = campaign.id AND session_note.deleted = 0) AS last_session_date,
     player.name AS player_name,
     player.character_class AS player_class,
-    player.level AS player_level
+    player.level AS player_level,
+    campaign.room_id,
+    campaign.room_owner
 FROM campaign
 LEFT JOIN party_member AS player
     ON player.campaign_id = campaign.id AND player.is_player_character = 1 AND player.deleted = 0
@@ -55,3 +61,15 @@ SELECT name FROM campaign WHERE id = ?;
 
 selectOriginId:
 SELECT origin_id FROM campaign WHERE id = ?;
+
+setRoom:
+UPDATE campaign SET room_id = ?, room_owner = ? WHERE id = ?;
+
+selectIdByRoom:
+SELECT id FROM campaign WHERE room_id = ? LIMIT 1;
+
+selectRoomId:
+SELECT room_id FROM campaign WHERE id = ?;
+
+selectRooms:
+SELECT id, room_id FROM campaign WHERE room_id IS NOT NULL;

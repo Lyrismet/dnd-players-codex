@@ -9,4 +9,6 @@ expect class RemoteFactory {
     fun entitlements(): RemoteEntitlementSource
 
     fun records(): RemoteRecordStore
+
+    fun rooms(): RemoteRoomSource
 }

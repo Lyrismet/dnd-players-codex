@@ -5,6 +5,7 @@ import com.lyrismet.incadent.core.portrait.ImageCompressor
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomServices
 import com.lyrismet.incadent.feature.codex.domain.repository.CharacterSheetRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatFactsSource
@@ -39,6 +40,7 @@ class SessionListPresenterFactory(
     private val appPreferencesRepository: AppPreferencesRepository,
     private val campaignRepository: CampaignRepository,
     private val importSource: ImportSource,
+    private val roomServices: RoomServices,
     private val imageCompressor: ImageCompressor,
     private val downtimeRepository: DowntimeRepository,
     private val sheetRepository: CharacterSheetRepository,
@@ -60,6 +62,7 @@ class SessionListPresenterFactory(
                     appPreferencesRepository,
                     campaignRepository,
                     importSource,
+                    roomServices,
                     imageCompressor,
                     downtimeRepository,
                     DowntimeLedger(sheetRepository, codexRepositories.itemRepository),

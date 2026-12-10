@@ -9,6 +9,7 @@ import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.db.AppDatabase
 import com.lyrismet.incadent.feature.campaign.domain.model.Campaign
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignPlayer
+import com.lyrismet.incadent.feature.campaign.domain.model.CampaignRoom
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignTransfer
 import com.lyrismet.incadent.feature.campaign.domain.model.TransferCandidate
@@ -246,6 +247,8 @@ class CampaignRepositoryImpl(
         playerName: String?,
         playerClass: String?,
         playerLevel: Long?,
+        roomId: String?,
+        roomOwner: Boolean,
     ) = Campaign(
         id = id,
         name = name,
@@ -253,5 +256,6 @@ class CampaignRepositoryImpl(
         sessionCount = sessionCount.toInt(),
         lastSessionDate = lastSessionDate,
         player = playerName?.let { CampaignPlayer(it, playerClass.orEmpty(), playerLevel?.toInt()) },
+        room = roomId?.let { CampaignRoom(it, roomOwner) },
     )
 }

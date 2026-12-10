@@ -32,7 +32,7 @@ class SyncColumnsTest {
                     ),
                 "party_member" to
                     columns(
-                        "name, character_class, race, level, player_name, is_player_character, presence, hp_max, hp_current, description, fallen, temp_hp, armor_class, armor_class_from, death_saves_success, death_saves_failure, subclass, vulnerabilities, hp_max_approx, hp_bonus_per_level, last_level_gain, classes, updated_at, deleted, edited_by, edited_at",
+                        "name, character_class, race, level, player_name, presence, hp_max, hp_current, description, fallen, temp_hp, armor_class, armor_class_from, death_saves_success, death_saves_failure, subclass, vulnerabilities, hp_max_approx, hp_bonus_per_level, last_level_gain, classes, updated_at, deleted, edited_by, edited_at",
                     ),
                 "session_note" to columns("title, session_date, ended_at, created_at, updated_at, deleted"),
                 "session_entry" to

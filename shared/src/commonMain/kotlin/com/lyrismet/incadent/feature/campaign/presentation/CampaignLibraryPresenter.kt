@@ -13,6 +13,7 @@ import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.core.preferences.LanguageRepository
 import com.lyrismet.incadent.core.toast.autoDismiss
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomServices
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.rememberCampaignSheetHost
 import com.slack.circuit.runtime.presenter.Presenter
 
@@ -21,13 +22,15 @@ class CampaignLibraryPresenter(
     private val campaignRepository: CampaignRepository,
     private val languageRepository: LanguageRepository,
     private val importSource: ImportSource,
+    private val roomServices: RoomServices,
 ) : Presenter<CampaignLibraryScreenState> {
     @Composable
     override fun present(): CampaignLibraryScreenState {
         val analytics = LocalAnalyticsTracker.current
         val toast = remember { mutableStateOf<String?>(null) }
         toast.autoDismiss()
-        val host = rememberCampaignSheetHost(campaignRepository, importSource) { text -> toast.value = text }
+        val host =
+            rememberCampaignSheetHost(campaignRepository, importSource, roomServices) { toast.value = it }
         val language by languageRepository.observeLanguage().collectAsState(initial = AppLanguage.RUSSIAN)
         val languageSheet = remember { LanguageSheetController(languageRepository) }
         return CampaignLibraryScreenState(

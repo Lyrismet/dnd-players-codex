@@ -25,6 +25,7 @@ import com.lyrismet.incadent.core.toast.autoDismiss
 import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomServices
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetEvent
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetState
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.rememberCampaignSheetHost
@@ -91,6 +92,7 @@ class SessionListPresenter(
     private val appPreferencesRepository: AppPreferencesRepository,
     private val campaignRepository: CampaignRepository,
     private val importSource: ImportSource,
+    private val roomServices: RoomServices,
     private val imageCompressor: ImageCompressor,
     private val downtimeRepository: DowntimeRepository,
     private val downtimeLedger: DowntimeLedger,
@@ -126,7 +128,7 @@ class SessionListPresenter(
         val failedText = stringResource(Res.string.error_action_failed)
         val scope = rememberGuardedScope { toast.value = ToastMessage(failedText) }
         val campaignHost =
-            rememberCampaignSheetHost(campaignRepository, importSource) { text -> toast.value = ToastMessage(text) }
+            rememberCampaignSheetHost(campaignRepository, importSource, roomServices) { toast.value = ToastMessage(it) }
         val campaignArchived = campaignHost.current?.status == CampaignStatus.ARCHIVED
         val entriesBySession = remember(allEntries) { allEntries.groupBy { it.sessionNoteId } }
 

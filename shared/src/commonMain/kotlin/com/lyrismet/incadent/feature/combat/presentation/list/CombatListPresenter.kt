@@ -19,6 +19,7 @@ import com.lyrismet.incadent.core.toast.ToastMessage
 import com.lyrismet.incadent.core.toast.autoDismiss
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomServices
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.rememberCampaignSheetHost
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
@@ -79,6 +80,7 @@ class CombatListPresenter(
     private val campaignRepository: CampaignRepository,
     private val appPreferencesRepository: AppPreferencesRepository,
     private val importSource: ImportSource,
+    private val roomServices: RoomServices,
     private val sheets: CharacterSheetRepository,
     private val resources: CharacterResourceRepository,
 ) : Presenter<CombatListState> {
@@ -102,7 +104,7 @@ class CombatListPresenter(
         val failedText = stringResource(Res.string.error_action_failed)
         val scope = rememberGuardedScope { toast.value = ToastMessage(failedText) }
         val campaignHost =
-            rememberCampaignSheetHost(campaignRepository, importSource) { text -> toast.value = ToastMessage(text) }
+            rememberCampaignSheetHost(campaignRepository, importSource, roomServices) { toast.value = ToastMessage(it) }
         val campaignArchived = campaignHost.current?.status == CampaignStatus.ARCHIVED
 
         val groups = journalGroups(combats, sessions, numbering)
