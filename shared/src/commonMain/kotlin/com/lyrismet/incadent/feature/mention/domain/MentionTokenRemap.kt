@@ -19,7 +19,8 @@ fun remapMentionTokens(
 /** every record a note body points at, in order and with repeats */
 fun mentionRefsIn(body: String): List<MentionRef> = TOKEN_REGEX.findAll(body).map { it.toRef() }.toList()
 
-private const val GLOBAL_PREFIX = "~"
+// marks a token that holds a global key instead of a local id
+internal const val GLOBAL_PREFIX = "~"
 
 /** the note as a room carries it, every token pointing at its record's global key, one without a key stays as it is */
 fun globalizeMentionTokens(

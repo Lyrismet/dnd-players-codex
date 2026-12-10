@@ -7,4 +7,6 @@ actual class RemoteFactory {
     actual fun auth(): AuthRepository = UnavailableAuthRepository
 
     actual fun entitlements(): RemoteEntitlementSource = UnavailableEntitlementSource
+
+    actual fun records(): RemoteRecordStore = UnavailableRecordStore
 }

@@ -7,4 +7,6 @@ expect class RemoteFactory {
     fun auth(): AuthRepository
 
     fun entitlements(): RemoteEntitlementSource
+
+    fun records(): RemoteRecordStore
 }

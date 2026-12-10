@@ -30,4 +30,7 @@ actual class RemoteFactory(
 
     actual fun entitlements(): RemoteEntitlementSource =
         if (firebaseReady) FirestoreEntitlementSource(FirebaseFirestore.getInstance()) else UnavailableEntitlementSource
+
+    actual fun records(): RemoteRecordStore =
+        if (firebaseReady) FirestoreRecordStore(FirebaseFirestore.getInstance()) else UnavailableRecordStore
 }
