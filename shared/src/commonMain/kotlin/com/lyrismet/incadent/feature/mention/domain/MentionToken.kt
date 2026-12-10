@@ -2,8 +2,8 @@ package com.lyrismet.incadent.feature.mention.domain
 
 import com.lyrismet.incadent.domain.model.EntityKind
 
-// the name shows once its record is gone, the kind letter and id decide who it is, the optional last number is how many
-internal val TOKEN_REGEX = Regex("@\\[([^\\[\\]|]*)\\|([npqlsi]):(\\d+)(?:\\|(\\d+))?]")
+// kind letter and id (or a "~" room key) say who it is, the name shows once it is gone, the last number is how many
+internal val TOKEN_REGEX = Regex("@\\[([^\\[\\]|]*)\\|([npqlsi]):(\\d+|~[0-9A-Za-z_-]+)(?:\\|(\\d+))?]")
 
 internal fun EntityKind.code(): Char =
     when (this) {
@@ -27,11 +27,14 @@ private fun Char.toMentionType(): EntityKind =
 
 internal const val NAME_GROUP = 1
 private const val KIND_GROUP = 2
-private const val ID_GROUP = 3
+internal const val ID_GROUP = 3
 internal const val QUANTITY_GROUP = 4
 
 internal fun MatchResult.toRef() =
-    MentionRef(groupValues[KIND_GROUP].single().toMentionType(), groupValues[ID_GROUP].toLong())
+    MentionRef(
+        groupValues[KIND_GROUP].single().toMentionType(),
+        groupValues[ID_GROUP].toLongOrNull() ?: UNKNOWN_RECORD_ID,
+    )
 
 /** how many a species token stands for, 1 for any other kind or when the token carries no number */
 internal fun MatchResult.quantity(): Int =

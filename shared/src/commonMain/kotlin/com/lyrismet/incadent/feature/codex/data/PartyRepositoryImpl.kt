@@ -214,7 +214,7 @@ class PartyRepositoryImpl(
 
     override suspend fun delete(id: Long) {
         withContext(DatabaseDispatcher) {
-            queries.deleteById(id)
+            queries.softDelete(id)
         }
     }
 

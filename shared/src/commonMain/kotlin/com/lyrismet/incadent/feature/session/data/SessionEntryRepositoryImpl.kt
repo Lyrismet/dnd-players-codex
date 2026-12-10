@@ -8,6 +8,7 @@ import com.lyrismet.incadent.core.coroutines.DatabaseDispatcher
 import com.lyrismet.incadent.core.identity.newOriginId
 import com.lyrismet.incadent.core.identity.orNewOriginId
 import com.lyrismet.incadent.db.AppDatabase
+import com.lyrismet.incadent.db.Session_entry
 import com.lyrismet.incadent.feature.session.domain.model.SessionEntry
 import com.lyrismet.incadent.feature.session.domain.repository.SessionEntryRepository
 import dev.zacsweers.metro.AppScope
@@ -15,8 +16,8 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
@@ -32,11 +33,19 @@ class SessionEntryRepositoryImpl(
     private val queries = database.sessionEntryQueries
 
     override fun observeForSession(sessionNoteId: Long): Flow<List<SessionEntry>> =
-        queries.selectForSession(sessionNoteId, ::toDomain).asFlow().mapToList(DatabaseDispatcher)
+        queries
+            .selectForSession(sessionNoteId)
+            .asFlow()
+            .mapToList(DatabaseDispatcher)
+            .map { rows -> rows.map { it.toDomain() } }
 
     override fun observeAll(): Flow<List<SessionEntry>> =
         current.observe { campaignId ->
-            queries.selectAll(campaignId, ::toDomain).asFlow().mapToList(DatabaseDispatcher)
+            queries
+                .selectAll(campaignId)
+                .asFlow()
+                .mapToList(DatabaseDispatcher)
+                .map { rows -> rows.map { it.toDomain() } }
         }
 
     @OptIn(ExperimentalTime::class)
@@ -98,27 +107,18 @@ class SessionEntryRepositoryImpl(
 
     override suspend fun delete(id: Long) {
         withContext(DatabaseDispatcher) {
-            queries.deleteById(id)
+            queries.softDelete(id)
         }
     }
 
-    // one parameter per column of the row, the shape SQLDelight hands a mapper
-    @Suppress("LongParameterList")
-    private fun toDomain(
-        id: Long,
-        sessionNoteId: Long,
-        createdAt: LocalDateTime,
-        body: String,
-        edited: Boolean,
-        mentionCheck: Boolean,
-        originId: String,
-    ) = SessionEntry(
-        id = id,
-        sessionNoteId = sessionNoteId,
-        createdAt = createdAt,
-        body = body,
-        edited = edited,
-        mentionCheck = mentionCheck,
-        originId = originId,
-    )
+    private fun Session_entry.toDomain() =
+        SessionEntry(
+            id = id,
+            sessionNoteId = session_note_id,
+            createdAt = created_at,
+            body = body,
+            edited = edited,
+            mentionCheck = mention_check,
+            originId = origin_id,
+        )
 }

@@ -29,12 +29,51 @@ CREATE TABLE party_member (
     hp_max_approx INTEGER AS Boolean NOT NULL DEFAULT 0,
     hp_bonus_per_level INTEGER NOT NULL DEFAULT 0,
     last_level_gain INTEGER,
-    classes TEXT NOT NULL DEFAULT ''
+    classes TEXT NOT NULL DEFAULT '',
+    updated_at INTEGER NOT NULL DEFAULT 0,
+    deleted INTEGER NOT NULL DEFAULT 0,
+    edited_by TEXT NOT NULL DEFAULT '',
+    edited_at INTEGER,
+    previous_fields TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX party_member_campaign_id ON party_member(campaign_id);
 CREATE UNIQUE INDEX party_member_origin_id ON party_member(campaign_id, origin_id);
 CREATE INDEX party_member_fell_combat_id ON party_member(fell_combat_id);
+
+-- a new row gets its stable key and its first edit time, a sync writing its own time keeps it
+CREATE TRIGGER party_member_stamp AFTER INSERT ON party_member
+WHEN new.updated_at = 0 OR new.origin_id = ''
+BEGIN
+    UPDATE party_member SET
+        updated_at = CASE WHEN updated_at = 0 THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE updated_at END,
+        origin_id = CASE WHEN origin_id = '' THEN lower(hex(randomblob(16))) ELSE origin_id END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER party_member_touch AFTER UPDATE ON party_member
+WHEN new.updated_at = old.updated_at
+BEGIN
+    UPDATE party_member SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+-- a record coming back under its id or key replaces its soft deleted row
+CREATE TRIGGER party_member_purge_deleted BEFORE INSERT ON party_member
+BEGIN
+    DELETE FROM party_member WHERE deleted = 1 AND (id = new.id OR (campaign_id = new.campaign_id AND origin_id = new.origin_id AND new.origin_id != ''));
+END;
+
+-- a soft delete unlinks the rest of the codex the way the hard delete did
+CREATE TRIGGER party_member_soft_deleted AFTER UPDATE OF deleted ON party_member
+WHEN new.deleted = 1 AND old.deleted = 0
+BEGIN
+    DELETE FROM combatant WHERE party_member_id = new.id AND combat_id IN (SELECT id FROM combat WHERE phase = 'PREPARING');
+    UPDATE combatant SET party_member_id = NULL WHERE party_member_id = new.id;
+    DELETE FROM character_sheet WHERE party_member_id = new.id;
+    DELETE FROM character_spell WHERE party_member_id = new.id;
+    DELETE FROM character_feat WHERE party_member_id = new.id;
+    DELETE FROM character_resource WHERE party_member_id = new.id;
+END;
 
 -- list queries leave the full jpeg out, a row carries only its thumbnail
 selectAll:
@@ -42,7 +81,7 @@ SELECT id, name, character_class, subclass, race, level, player_name, is_player_
     description, fallen, fell_combat_id, portrait_thumb, origin_id, vulnerabilities, hp_max_approx,
     hp_bonus_per_level, last_level_gain, classes
 FROM party_member
-WHERE campaign_id = ?
+WHERE campaign_id = ? AND deleted = 0
 ORDER BY name;
 
 selectById:
@@ -50,7 +89,7 @@ SELECT id, name, character_class, subclass, race, level, player_name, is_player_
     description, fallen, fell_combat_id, portrait_thumb, portrait, origin_id, vulnerabilities, photo_source, hp_max_approx,
     hp_bonus_per_level, last_level_gain, classes
 FROM party_member
-WHERE id = ?;
+WHERE id = ? AND deleted = 0;
 
 insert:
 INSERT INTO party_member(name, character_class, subclass, race, level, player_name, is_player_character, presence, hp_max, hp_current, description, portrait, portrait_thumb, campaign_id, origin_id, vulnerabilities, photo_source, classes)
@@ -89,14 +128,18 @@ setVulnerabilities:
 UPDATE party_member SET vulnerabilities = ? WHERE id = ?;
 
 clearOtherPlayerCharacters:
-UPDATE party_member SET is_player_character = 0, player_name = '' WHERE is_player_character = 1 AND id != ? AND campaign_id = ?;
+UPDATE party_member SET is_player_character = 0, player_name = '' WHERE is_player_character = 1 AND id != ? AND campaign_id = ? AND deleted = 0;
 
 deleteById:
 DELETE FROM party_member WHERE id = ?;
 
+-- a delete keeps the row as a tombstone for sync, its triggers unlink it like a hard delete did
+softDelete:
+UPDATE party_member SET deleted = 1 WHERE id = ?;
+
 -- the stored jpeg sizes, what an export estimates its file from
 selectPhotoSizes:
-SELECT id, COALESCE(length(portrait), 0) AS size FROM party_member WHERE campaign_id = ?;
+SELECT id, COALESCE(length(portrait), 0) AS size FROM party_member WHERE campaign_id = ? AND deleted = 0;
 
 -- one stored jpeg, so an export reads a photo at a time without the other columns
 selectPhoto:

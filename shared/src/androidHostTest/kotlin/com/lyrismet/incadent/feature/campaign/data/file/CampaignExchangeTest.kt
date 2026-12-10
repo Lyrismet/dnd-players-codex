@@ -34,6 +34,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -198,6 +199,75 @@ class CampaignExchangeTest {
                 .executeAsList()
                 .single()
                 .facts,
+        )
+    }
+
+    @Test
+    fun `a deleted record and a deleted note stay out of the catalog and the file`() {
+        seed()
+        database.npcQueries.insert(
+            "Ghost",
+            NpcStatus.FRIEND,
+            "",
+            "",
+            "",
+            "",
+            NpcLifeState.ALIVE,
+            "",
+            null,
+            "",
+            null,
+            null,
+            source,
+            "ghost-origin",
+            null,
+            "",
+        )
+        database.npcQueries.softDelete(database.npcQueries.lastInsertRowId().executeAsOne())
+        val session =
+            database.sessionNoteQueries
+                .selectAll(source)
+                .executeAsList()
+                .single()
+                .id
+        database.sessionEntryQueries.insert(session, date, "gone", false, false, "gone-origin")
+        database.sessionEntryQueries.softDelete(database.sessionEntryQueries.lastInsertRowId().executeAsOne())
+
+        assertEquals(
+            listOf("Bob"),
+            CampaignExporter(database)
+                .catalog(source)
+                .options.npcs
+                .map { it.name },
+        )
+        val file = export(allOf())
+        // the sync columns belong to a room, a campaign file never carries them
+        listOf(
+            "ghost-origin",
+            "gone-origin",
+            "updatedAt",
+            "updated_at",
+            "authorUid",
+            "author_uid",
+            "editedBy",
+            "edited_by",
+        ).plus(listOf("previousBody", "previous_body", "previousFields", "previous_fields"))
+            .forEach { assertFalse(it in file.text, it) }
+        val target = importNew(file).campaignId
+
+        assertEquals(
+            listOf("Bob"),
+            database.npcQueries
+                .selectAll(target)
+                .executeAsList()
+                .map { it.name },
+        )
+        assertEquals(
+            1,
+            database.sessionEntryQueries
+                .selectAll(target)
+                .executeAsList()
+                .size,
         )
     }
 

@@ -16,14 +16,14 @@ SELECT
     campaign.id,
     campaign.name,
     campaign.status,
-    (SELECT COUNT(*) FROM session_note WHERE session_note.campaign_id = campaign.id) AS session_count,
-    (SELECT MAX(session_date) FROM session_note WHERE session_note.campaign_id = campaign.id) AS last_session_date,
+    (SELECT COUNT(*) FROM session_note WHERE session_note.campaign_id = campaign.id AND session_note.deleted = 0) AS session_count,
+    (SELECT MAX(session_date) FROM session_note WHERE session_note.campaign_id = campaign.id AND session_note.deleted = 0) AS last_session_date,
     player.name AS player_name,
     player.character_class AS player_class,
     player.level AS player_level
 FROM campaign
 LEFT JOIN party_member AS player
-    ON player.campaign_id = campaign.id AND player.is_player_character = 1
+    ON player.campaign_id = campaign.id AND player.is_player_character = 1 AND player.deleted = 0
 ORDER BY campaign.last_opened_at DESC, campaign.created_at DESC;
 
 exists:
