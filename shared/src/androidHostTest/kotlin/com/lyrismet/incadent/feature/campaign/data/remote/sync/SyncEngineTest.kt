@@ -4,6 +4,7 @@ import com.lyrismet.incadent.feature.campaign.data.remote.RecordWrite
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
@@ -159,6 +160,43 @@ class SyncEngineTest {
         }
 
     @Test
+    fun `hit points changed while the engine was stopped go out after the restart`() =
+        runTest {
+            a.addMember("Lira", hp = 20)
+            start(a)
+            val first = start(b)
+            settle()
+            first.cancel()
+            settle()
+
+            b.exec("UPDATE party_member SET hp_current = 15 WHERE name = 'Lira'")
+            start(b)
+            settle()
+
+            assertEquals("15", b.text("SELECT hp_current FROM party_member WHERE name = 'Lira'"))
+            assertEquals("15", a.text("SELECT hp_current FROM party_member WHERE name = 'Lira'"))
+        }
+
+    @Test
+    fun `unsent hit points survive a newer edit of the same card`() =
+        runTest {
+            a.addMember("Lira", hp = 20)
+            start(a)
+            start(b)
+            settle()
+
+            a.exec("UPDATE party_member SET description = 'tall', updated_at = 2000000000000 WHERE name = 'Lira'")
+            advanceTimeBy(EARLY_MS)
+            // the card of a arrives while this change still waits for the push delay
+            b.exec("UPDATE party_member SET hp_current = 15 WHERE name = 'Lira'")
+            settle()
+
+            assertEquals("15", b.text("SELECT hp_current FROM party_member WHERE name = 'Lira'"))
+            assertEquals("15", a.text("SELECT hp_current FROM party_member WHERE name = 'Lira'"))
+            assertEquals("tall", b.text("SELECT description FROM party_member WHERE name = 'Lira'"))
+        }
+
+    @Test
     fun `hit points changed on two phones at once add up`() =
         runTest {
             a.addMember("Lira", hp = 20)
@@ -214,6 +252,7 @@ class SyncEngineTest {
     )
 
     private companion object {
+        const val EARLY_MS = 2_000L
         const val ROOM_SESSIONS = "${SyncPeer.ROOM}/sessions"
         const val ROOM_NOTES = "${SyncPeer.ROOM}/notes"
         const val ROOM_NPCS = "${SyncPeer.ROOM}/npcs"

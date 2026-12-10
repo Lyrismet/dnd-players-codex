@@ -4,6 +4,8 @@ appId: com.lyrismet.incadent
 name: v9.5 шаг 1. Удаление в кодексе
 ---
 - launchApp
+# the previous flow's screen is still on display for a moment after the restart
+- waitForAnimationToEnd
 - tapOn: "Кодекс|Codex"
 - tapOn: "\\+ Запись|\\+ Entry"
 - tapOn: "NPC"

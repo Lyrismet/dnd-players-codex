@@ -65,17 +65,17 @@ internal class FirestoreRecordStore(
         writes: List<RecordWrite>,
     ) {
         val collection = firestore.collection(path)
-        writes.chunked(BATCH_LIMIT).forEach { chunk ->
-            val batch = firestore.batch()
-            chunk.forEach { write ->
-                val data: Map<String, Any?> =
-                    write.fields.mapValues { (_, value) -> value.toFirestore() } +
-                        write.increments.mapValues { (_, step) -> FieldValue.increment(step) } +
-                        (SYNCED_AT to FieldValue.serverTimestamp())
-                batch.set(collection.document(write.key), data, SetOptions.merge())
-            }
+        // one write per document, a batch would lose every note with the one the rules reject
+        writes.forEach { write ->
+            val data: Map<String, Any?> =
+                write.fields.mapValues { (_, value) -> value.toFirestore() } +
+                    write.increments.mapValues { (_, step) -> FieldValue.increment(step) } +
+                    (SYNCED_AT to FieldValue.serverTimestamp())
             // the task ends only when the server answers, offline the write waits in the cache
-            batch.commit().addOnFailureListener { Logger.w(it) { "writing $path failed" } }
+            collection
+                .document(write.key)
+                .set(data, SetOptions.merge())
+                .addOnFailureListener { Logger.w(it) { "writing $path/${write.key} failed" } }
         }
     }
 }
@@ -106,6 +106,3 @@ private fun DocumentSnapshot.toRecord(): RemoteRecord {
 }
 
 private const val SYNCED_AT = "syncedAt"
-
-// a Firestore batch takes at most 500 writes
-private const val BATCH_LIMIT = 400

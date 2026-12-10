@@ -4,7 +4,7 @@ import com.lyrismet.incadent.persistence.TestDatabase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// a new column of a shared table travels on its own, this list makes that a decision: keep it or add it to localOnly
+// a new column of a shared table travels on its own, this list makes that a decision to keep it or add it to localOnly
 class SyncColumnsTest {
     @Test
     fun `every shared table sends exactly these columns`() {

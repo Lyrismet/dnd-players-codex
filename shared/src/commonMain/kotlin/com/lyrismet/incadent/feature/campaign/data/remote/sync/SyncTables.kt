@@ -11,10 +11,7 @@ internal data class SyncLinks(
     val otherTable: String,
 )
 
-/**
- * one shared table and its remote collection - every column travels except the ones named here and photos,
- * so a new column needs no code, see SyncColumnsTest
- */
+/** one shared table and its collection, every column travels but photos and the ones named here (SyncColumnsTest) */
 internal data class SyncTable(
     val collection: String,
     val table: String,

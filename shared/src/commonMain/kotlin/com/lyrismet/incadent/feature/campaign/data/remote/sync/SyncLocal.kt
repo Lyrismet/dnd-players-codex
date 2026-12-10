@@ -30,6 +30,8 @@ internal data class LocalRow(
 
 internal const val UPDATED_AT = "updated_at"
 
+// one small function per kind of statement the engine runs
+@Suppress("TooManyFunctions")
 /** the synced rows of one campaign read and written by column name, the column list comes from the table itself */
 internal class SyncLocal(
     private val driver: SqlDriver,
@@ -52,6 +54,14 @@ internal class SyncLocal(
         table: SyncTable,
         key: String,
     ): LocalRow? = select(table, " AND t.origin_id = ?", key).firstOrNull()
+
+    /** runs [block] so that a failure leaves none of its statements behind, the transaction around it goes on */
+    fun <T> atomically(block: () -> T): Result<T> {
+        execute("SAVEPOINT sync_doc") {}
+        return runCatching(block)
+            .onFailure { execute("ROLLBACK TO sync_doc") {} }
+            .also { execute("RELEASE sync_doc") {} }
+    }
 
     /** the notes still holding a mention of a record that has not arrived */
     fun waitingNotes(notes: SyncTable): List<LocalRow> = select(notes, " AND t.$NOTE_BODY LIKE '%:$GLOBAL_PREFIX%'")

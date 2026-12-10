@@ -49,10 +49,7 @@ private class OutgoingKeys(
     val mentions: Map<EntityKind, Map<Long, String>>,
 )
 
-/**
- * keeps one campaign and the documents under [root] in step - changes on the server land in the database,
- * changed rows go out in a batch a few seconds after the last edit, the newer version of a record wins
- */
+/** keeps one campaign and the documents under [root] in step, the newer version of a record wins */
 @Suppress("TooManyFunctions")
 internal class SyncEngine(
     private val database: Transacter,
@@ -237,7 +234,7 @@ internal class SyncEngine(
         table: SyncTable,
         item: Pending,
     ): Applied =
-        runCatching { apply(table, item.doc, item.force) }.getOrElse { error ->
+        local.atomically { apply(table, item.doc, item.force) }.getOrElse { error ->
             // a document another client wrote wrong must not stop the rest
             Logger.withTag(TAG).w(error) { "$root dropped ${table.collection}/${item.doc.key}" }
             Applied.DONE
@@ -253,13 +250,17 @@ internal class SyncEngine(
         val row = local.find(table, doc.key)
         val seen = mirror.getValue(table)
         val before = seen[doc.key]
-        val seenNow = Seen(remoteUpdatedAt, table.counters.associateWith { doc.fields[fieldOf(it)]?.longOrNull })
+        val wins = remoteWins(row?.updatedAt, remoteUpdatedAt) || (force && row?.updatedAt == remoteUpdatedAt)
+        val remoteCounters = table.counters.associateWith { doc.fields[fieldOf(it)]?.longOrNull }
         val counters =
             table.counters.associateWith { column ->
-                val remote = doc.fields[fieldOf(column)]?.longOrNull
-                mergeCounter(row?.values[column]?.longOrNull, before?.counters?.get(column), remote)
+                // nothing seen yet and the row is newer, so the change since the server's value is the device's own
+                val base = before?.counters?.get(column) ?: remoteCounters.getValue(column).takeUnless { wins }
+                mergeCounter(row?.values[column]?.longOrNull, base, remoteCounters.getValue(column))
             }
-        val wins = remoteWins(row?.updatedAt, remoteUpdatedAt) || (force && row?.updatedAt == remoteUpdatedAt)
+        // a counter the device moved and has not sent yet keeps the row due for the next push
+        val unsent = row != null && counters != remoteCounters
+        val seenNow = Seen(if (unsent) remoteUpdatedAt - 1 else remoteUpdatedAt, remoteCounters)
         if (!wins) {
             if (row != null && counters.any { (column, value) -> row.values[column]?.longOrNull != value }) {
                 local.update(

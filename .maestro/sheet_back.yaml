@@ -3,6 +3,8 @@ appId: com.lyrismet.incadent
 name: Назад закрывает лист
 ---
 - launchApp
+# the previous flow's screen is still on display for a moment after the restart
+- waitForAnimationToEnd
 - tapOn: "Настройки|Settings"
 - tapOn: "Язык интерфейса|Interface language"
 - assertVisible: "English"
