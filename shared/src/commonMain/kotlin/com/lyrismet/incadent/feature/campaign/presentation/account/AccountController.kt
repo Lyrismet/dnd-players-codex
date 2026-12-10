@@ -11,6 +11,7 @@ import com.lyrismet.incadent.feature.campaign.domain.model.SignInResult
 import com.lyrismet.incadent.feature.campaign.domain.repository.AuthRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.EntitlementRepository
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /** where the player stands with the shared features - hidden on a platform without sign-in */
@@ -68,6 +69,9 @@ class AccountController(
     var sheet by mutableStateOf<AccountSheet?>(null)
         private set
 
+    // the running sign-in outlives a closed sheet, a second one must not start next to it
+    private var signing: Job? = null
+
     fun onEvent(
         event: AccountEvent,
         state: AccountState,
@@ -75,7 +79,12 @@ class AccountController(
     ) {
         when (event) {
             AccountEvent.Opened ->
-                sheet = if (state is AccountState.SignedIn) AccountSheet.Details else AccountSheet.SignIn()
+                sheet =
+                    if (state is AccountState.SignedIn) {
+                        AccountSheet.Details
+                    } else {
+                        AccountSheet.SignIn(busy = signing?.isActive == true)
+                    }
             AccountEvent.SignInClicked -> signIn(scope)
             AccountEvent.SignOutClicked -> {
                 sheet = null
@@ -86,18 +95,24 @@ class AccountController(
     }
 
     private fun signIn(scope: CoroutineScope) {
-        if ((sheet as? AccountSheet.SignIn)?.busy == true) return
+        if (signing?.isActive == true) return
         sheet = AccountSheet.SignIn(busy = true)
-        scope.launch {
-            val result = auth.signIn()
-            // the sheet closed while the picker was up, the result has nowhere to show
-            if (sheet !is AccountSheet.SignIn) return@launch
-            sheet =
-                when (result) {
-                    SignInResult.Success -> null
-                    SignInResult.Cancelled -> AccountSheet.SignIn()
-                    SignInResult.Failed -> AccountSheet.SignIn(failed = true)
+        signing =
+            scope.launch {
+                try {
+                    val result = auth.signIn()
+                    // the sheet closed while the picker was up, the result has nowhere to show
+                    if (sheet !is AccountSheet.SignIn) return@launch
+                    sheet =
+                        when (result) {
+                            SignInResult.Success -> null
+                            SignInResult.Cancelled -> AccountSheet.SignIn()
+                            SignInResult.Failed -> AccountSheet.SignIn(failed = true)
+                        }
+                } finally {
+                    // a sign-in that threw must not leave the button spinning
+                    if ((sheet as? AccountSheet.SignIn)?.busy == true) sheet = AccountSheet.SignIn(failed = true)
                 }
-        }
+            }
     }
 }

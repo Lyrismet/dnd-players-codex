@@ -113,6 +113,26 @@ describe('room access', () => {
     await assertFails(getDocs(collection(db('eve'), 'codes')));
   });
 
+  test('the owner of another room cannot take over a live code', async () => {
+    await seed({ members });
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), 'rooms', 'mallory'), { ownerUid: 'mal', code: CODE, codeExpiresAt: inDays(7), memberCount: 1 }));
+    await assertFails(setDoc(doc(db('mal'), 'codes', CODE), { roomId: 'mallory', expiresAt: inDays(7) }));
+  });
+
+  test('the owner publishes the own code of the room only', async () => {
+    await seed({ members });
+    await env.withSecurityRulesDisabled((ctx) => deleteDoc(doc(ctx.firestore(), 'codes', CODE)));
+    await assertFails(setDoc(doc(db('owner'), 'codes', 'OTHER1'), { roomId: ROOM, expiresAt: inDays(7) }));
+    await assertSucceeds(setDoc(doc(db('owner'), 'codes', CODE), { roomId: ROOM, expiresAt: inDays(7) }));
+  });
+
+  test('a code of a deleted room can be cleared', async () => {
+    await seed({ members });
+    await env.withSecurityRulesDisabled((ctx) => deleteDoc(doc(ctx.firestore(), 'rooms', ROOM)));
+    await assertSucceeds(deleteDoc(doc(db('eve'), 'codes', CODE)));
+  });
+
   test('joining with the live code adds one member', async () => {
     await seed({ members });
     const store = db('eve');
@@ -130,6 +150,17 @@ describe('room access', () => {
     await assertFails(setDoc(doc(db('eve'), 'rooms', ROOM, 'members', 'eve'), { name: 'E', code: CODE }));
   });
 
+  test('joining without raising the count is refused', async () => {
+    await seed({ members });
+    await assertFails(setDoc(doc(db('eve'), 'rooms', ROOM, 'members', 'eve'), { name: 'E', code: CODE }));
+  });
+
+  test('leaving or removing without lowering the count is refused', async () => {
+    await seed({ members });
+    await assertFails(deleteDoc(doc(db('bob'), 'rooms', ROOM, 'members', 'bob')));
+    await assertFails(deleteDoc(doc(db('owner'), 'rooms', ROOM, 'members', 'bob')));
+  });
+
   test('a ninth member is refused', async () => {
     await seed({ members: Array.from({ length: 8 }, (_, i) => ({ uid: i ? `m${i}` : 'owner', name: 'M' })) });
     const store = db('eve');
@@ -145,7 +176,11 @@ describe('room access', () => {
     await assertFails(updateDoc(doc(db('bob'), 'rooms', ROOM), { code: 'NEW222', codeExpiresAt: inDays(7) }));
     await assertFails(deleteDoc(doc(db('bob'), 'rooms', ROOM, 'members', 'owner')));
     await assertSucceeds(updateDoc(doc(db('owner'), 'rooms', ROOM), { code: 'NEW222', codeExpiresAt: inDays(7) }));
-    await assertSucceeds(deleteDoc(doc(db('owner'), 'rooms', ROOM, 'members', 'bob')));
+    const owner = db('owner');
+    const kick = writeBatch(owner);
+    kick.delete(doc(owner, 'rooms', ROOM, 'members', 'bob'));
+    kick.update(doc(owner, 'rooms', ROOM), { memberCount: 1 });
+    await assertSucceeds(kick.commit());
     await assertSucceeds(deleteDoc(doc(db('owner'), 'rooms', ROOM)));
   });
 

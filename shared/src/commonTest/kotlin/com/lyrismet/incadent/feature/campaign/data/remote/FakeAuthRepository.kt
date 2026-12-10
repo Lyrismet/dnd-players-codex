@@ -18,10 +18,14 @@ class FakeAuthRepository(
     var nextResult: SignInResult = SignInResult.Success
     var pending: CompletableDeferred<SignInResult>? = null
     var signOuts = 0
+    var signIns = 0
+    var failure: Exception? = null
 
     override fun observeAccount(): Flow<Account?> = account
 
     override suspend fun signIn(): SignInResult {
+        signIns++
+        failure?.let { throw it }
         val result = pending?.await() ?: nextResult
         if (result == SignInResult.Success) account.value = TestAccount
         return result

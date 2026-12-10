@@ -4,6 +4,9 @@ import com.lyrismet.incadent.feature.campaign.data.remote.FakeAuthRepository
 import com.lyrismet.incadent.feature.campaign.data.remote.TestAccount
 import com.lyrismet.incadent.feature.campaign.domain.model.SignInResult
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -69,6 +72,38 @@ class AccountControllerTest {
             pending.complete(SignInResult.Failed)
             runCurrent()
             assertNull(controller.sheet)
+        }
+
+    @Test
+    fun `a second sign in does not start while the first is still running`() =
+        runTest {
+            val pending = CompletableDeferred<SignInResult>()
+            auth.pending = pending
+            send(AccountEvent.Opened)
+            send(AccountEvent.SignInClicked)
+            send(AccountEvent.Dismissed)
+            send(AccountEvent.Opened)
+            assertEquals(AccountSheet.SignIn(busy = true), controller.sheet)
+            send(AccountEvent.SignInClicked)
+            assertEquals(1, auth.signIns)
+            pending.complete(SignInResult.Success)
+            runCurrent()
+            assertNull(controller.sheet)
+        }
+
+    @Test
+    fun `a sign in that throws shows the error instead of a spinning button`() =
+        runTest {
+            auth.failure = IllegalStateException("sdk")
+            send(AccountEvent.Opened)
+            // the guarded scope of a presenter swallows the failure after reporting it
+            val swallowing =
+                CoroutineScope(
+                    StandardTestDispatcher(testScheduler) + CoroutineExceptionHandler { _, _ -> },
+                )
+            controller.onEvent(AccountEvent.SignInClicked, AccountState.SignedOut, swallowing)
+            runCurrent()
+            assertEquals(AccountSheet.SignIn(failed = true), controller.sheet)
         }
 
     @Test
