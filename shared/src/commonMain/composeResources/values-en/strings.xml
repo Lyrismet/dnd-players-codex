@@ -2202,4 +2202,16 @@
     <string name="appearance_magic_frost">Frost</string>
     <string name="appearance_magic_gold">Gold</string>
     <string name="appearance_magic_silver">Silver</string>
+    <string name="auth_play_together">Play together</string>
+    <string name="auth_account_title">Account</string>
+    <string name="auth_account_provider">%1$s · Google</string>
+    <string name="auth_sign_in">Sign in with Google</string>
+    <string name="auth_sign_in_row_hint">Party rooms and your campaigns on all your devices</string>
+    <string name="auth_sign_in_intro">To keep one campaign with your party, sign in. The room knows you by this account.</string>
+    <string name="auth_sign_in_busy">Signing in…</string>
+    <string name="auth_sign_in_failed">Sign-in failed. Check your connection and try again</string>
+    <string name="auth_sign_in_footnote">Regular campaigns work without an account as before</string>
+    <string name="auth_account_info">With an account: party rooms and personal sync — your campaigns and sheet on all your devices.</string>
+    <string name="auth_account_info_rooms">With an account: party rooms with an invite code.</string>
+    <string name="auth_sign_out">Sign out</string>
 </resources>

@@ -2202,4 +2202,16 @@
     <string name="appearance_magic_frost">Escarcha</string>
     <string name="appearance_magic_gold">Oro</string>
     <string name="appearance_magic_silver">Plata</string>
+    <string name="auth_play_together">Jugar juntos</string>
+    <string name="auth_account_title">Cuenta</string>
+    <string name="auth_account_provider">%1$s · Google</string>
+    <string name="auth_sign_in">Iniciar sesión con Google</string>
+    <string name="auth_sign_in_row_hint">Salas del grupo y tus campañas en todos tus dispositivos</string>
+    <string name="auth_sign_in_intro">Para llevar una campaña con tu grupo, inicia sesión. La sala te reconoce por esta cuenta.</string>
+    <string name="auth_sign_in_busy">Iniciando sesión…</string>
+    <string name="auth_sign_in_failed">No se pudo iniciar sesión. Revisa la conexión e inténtalo de nuevo</string>
+    <string name="auth_sign_in_footnote">Las campañas normales funcionan sin cuenta como antes</string>
+    <string name="auth_account_info">Con cuenta: salas del grupo y sincronización personal — tus campañas y tu hoja en todos tus dispositivos.</string>
+    <string name="auth_account_info_rooms">Con cuenta: salas del grupo con un código de invitación.</string>
+    <string name="auth_sign_out">Cerrar sesión</string>
 </resources>

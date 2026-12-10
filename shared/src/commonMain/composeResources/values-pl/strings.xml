@@ -2292,4 +2292,16 @@
     <string name="appearance_magic_frost">Szron</string>
     <string name="appearance_magic_gold">Złoto</string>
     <string name="appearance_magic_silver">Srebro</string>
+    <string name="auth_play_together">Grajmy razem</string>
+    <string name="auth_account_title">Konto</string>
+    <string name="auth_account_provider">%1$s · Google</string>
+    <string name="auth_sign_in">Zaloguj się przez Google</string>
+    <string name="auth_sign_in_row_hint">Pokoje drużyny i twoje kampanie na wszystkich urządzeniach</string>
+    <string name="auth_sign_in_intro">Aby prowadzić jedną kampanię z drużyną, zaloguj się. Pokój rozpozna cię po tym koncie.</string>
+    <string name="auth_sign_in_busy">Logowanie…</string>
+    <string name="auth_sign_in_failed">Nie udało się zalogować. Sprawdź połączenie i spróbuj ponownie</string>
+    <string name="auth_sign_in_footnote">Zwykłe kampanie działają bez konta jak dotąd</string>
+    <string name="auth_account_info">Z kontem: pokoje drużyny i osobista synchronizacja — twoje kampanie i karta na wszystkich urządzeniach.</string>
+    <string name="auth_account_info_rooms">Z kontem: pokoje drużyny z kodem zaproszenia.</string>
+    <string name="auth_sign_out">Wyloguj się</string>
 </resources>

@@ -30,3 +30,6 @@ google-services.json
 
 # monetization notes, private
 docs/private/
+
+# firestore emulator logs
+firebase/*-debug.log

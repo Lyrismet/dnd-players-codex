@@ -8,8 +8,10 @@ import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.core.preferences.AppearanceRepository
 import com.lyrismet.incadent.core.preferences.LanguageRepository
 import com.lyrismet.incadent.core.swipehint.SwipeHintReplayController
+import com.lyrismet.incadent.feature.campaign.domain.repository.AuthRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignExchangeRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.domain.repository.EntitlementRepository
 import com.lyrismet.incadent.feature.phrases.domain.repository.PhraseSnippetRepository
 import com.lyrismet.incadent.feature.session.domain.repository.SessionEntryRepository
 import com.slack.circuit.runtime.CircuitContext
@@ -43,6 +45,8 @@ class SettingsPresenterFactory(
     private val appVersion: AppVersion,
     private val latestVersionSource: LatestVersionSource,
     private val updatePolicy: UpdatePolicy,
+    private val authRepository: AuthRepository,
+    private val entitlementRepository: EntitlementRepository,
 ) : Presenter.Factory {
     override fun create(
         screen: Screen,
@@ -64,6 +68,8 @@ class SettingsPresenterFactory(
                     appVersion.name,
                     latestVersionSource,
                     updatePolicy,
+                    authRepository,
+                    entitlementRepository,
                 )
             else -> null
         }

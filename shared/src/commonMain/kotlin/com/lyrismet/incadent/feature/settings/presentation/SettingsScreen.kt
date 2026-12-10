@@ -7,6 +7,9 @@ import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.core.preferences.MagicColor
 import com.lyrismet.incadent.core.preferences.MentionStyle
 import com.lyrismet.incadent.core.preferences.SessionNumbering
+import com.lyrismet.incadent.feature.campaign.presentation.account.AccountEvent
+import com.lyrismet.incadent.feature.campaign.presentation.account.AccountSheet
+import com.lyrismet.incadent.feature.campaign.presentation.account.AccountState
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetEvent
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetState
 import com.lyrismet.incadent.feature.phrases.presentation.PhraseSheetEvent
@@ -41,6 +44,8 @@ data class SettingsState(
     val phraseSheet: PhraseSheetState?,
     val canUndoImport: Boolean = false,
     val undoImportPrompt: Boolean = false,
+    val account: AccountState = AccountState.Hidden,
+    val accountSheet: AccountSheet? = null,
     val eventSink: (SettingsEvent) -> Unit = {},
 ) : CircuitUiState
 
@@ -99,5 +104,9 @@ sealed interface SettingsEvent : CircuitUiEvent {
 
     data class CampaignSheet(
         val event: CampaignSheetEvent,
+    ) : SettingsEvent
+
+    data class Account(
+        val event: AccountEvent,
     ) : SettingsEvent
 }

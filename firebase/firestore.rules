@@ -1,0 +1,132 @@
+rules_version = '2';
+
+// Incadent rooms, personal data and rights. The repository is public, so these rules are the only protection:
+// every rule here has a test in firebase/test/rules.test.mjs.
+//
+// rooms/{roomId}                 ownerUid, code, codeExpiresAt, memberCount, plus the room's own fields
+// rooms/{roomId}/members/{uid}   name, code (the code joined with), allowEdits (others may edit my notes)
+// rooms/{roomId}/notes/{key}     authorUid plus the note, key is the global key of the record
+// rooms/{roomId}/{kind}/{key}    every other shared record kind (codex, sessions, fights), any member writes
+// codes/{code}                   roomId, expiresAt - the lookup of a room by its 6 character code
+// users/{uid}/...                personal data, only the account itself
+// entitlements/{uid}             product flags (sync, pro), written by the console or Admin SDK only
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function me() {
+      return request.auth.uid;
+    }
+
+    function roomPath(roomId) {
+      return /databases/$(database)/documents/rooms/$(roomId);
+    }
+
+    function hasSync() {
+      let rights = /databases/$(database)/documents/entitlements/$(me());
+      return exists(rights) && get(rights).data.get('sync', false) == true;
+    }
+
+    // a code lives at most 7 days
+    function codeWindowOk(data) {
+      return data.codeExpiresAt is timestamp && data.codeExpiresAt <= request.time + duration.value(7, 'd');
+    }
+
+    match /entitlements/{uid} {
+      allow read: if signedIn() && me() == uid;
+      allow write: if false;
+    }
+
+    match /users/{uid}/{document=**} {
+      allow read, write: if signedIn() && me() == uid;
+    }
+
+    match /codes/{code} {
+      // only a direct lookup by code, never a listing of every room
+      allow get: if signedIn();
+      allow list: if false;
+      allow create, update: if signedIn()
+        && getAfter(roomPath(request.resource.data.roomId)).data.ownerUid == me()
+        && request.resource.data.expiresAt <= request.time + duration.value(7, 'd');
+      allow delete: if signedIn() && get(roomPath(resource.data.roomId)).data.ownerUid == me();
+    }
+
+    match /rooms/{roomId} {
+      function memberPath(uid) {
+        return /databases/$(database)/documents/rooms/$(roomId)/members/$(uid);
+      }
+
+      function isMember() {
+        return signedIn() && exists(memberPath(me()));
+      }
+
+      function isOwner() {
+        return signedIn() && get(roomPath(roomId)).data.ownerUid == me();
+      }
+
+      function onlyCount() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberCount']);
+      }
+
+      allow read: if isMember();
+      // creating a room needs the sync right, the creator is its owner and first member in the same batch
+      allow create: if signedIn() && hasSync()
+        && request.resource.data.ownerUid == me()
+        && request.resource.data.memberCount == 1
+        && codeWindowOk(request.resource.data)
+        && existsAfter(memberPath(me()));
+      allow update: if signedIn() && (
+        // the owner resets the code and edits the room, never hands it over or passes 8 members
+        (resource.data.ownerUid == me()
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.memberCount <= 8
+          && codeWindowOk(request.resource.data))
+        // a joiner adds exactly one to the count together with their own member document
+        || (onlyCount() && !exists(memberPath(me())) && existsAfter(memberPath(me()))
+          && request.resource.data.memberCount == resource.data.memberCount + 1
+          && request.resource.data.memberCount <= 8)
+        // a leaving member takes exactly one off together with their own member document
+        || (onlyCount() && exists(memberPath(me())) && !existsAfter(memberPath(me()))
+          && request.resource.data.memberCount == resource.data.memberCount - 1)
+      );
+      allow delete: if signedIn() && resource.data.ownerUid == me();
+
+      match /members/{uid} {
+        allow read: if isMember();
+        // the owner adds themself on create, anyone else joins with the live code of the room
+        allow create: if signedIn() && uid == me() && (
+          getAfter(roomPath(roomId)).data.ownerUid == me()
+          || (request.resource.data.code == get(roomPath(roomId)).data.code
+            && get(roomPath(roomId)).data.codeExpiresAt > request.time)
+        );
+        // own profile, the joined-with code stays
+        allow update: if signedIn() && uid == me()
+          && request.resource.data.get('code', null) == resource.data.get('code', null);
+        // leave yourself, or the owner removes a member
+        allow delete: if signedIn() && (uid == me() || isOwner());
+      }
+
+      match /notes/{key} {
+        function authorAllowsEdits() {
+          let author = memberPath(resource.data.authorUid);
+          return exists(author) && get(author).data.get('allowEdits', false) == true;
+        }
+
+        allow read: if isMember();
+        allow create: if isMember() && request.resource.data.authorUid == me();
+        // the author edits, others only with the author's permission, nobody changes the author
+        allow update: if isMember()
+          && request.resource.data.authorUid == resource.data.authorUid
+          && (resource.data.authorUid == me() || authorAllowsEdits());
+        // the author deletes, the owner deletes too (the notes of a member who left)
+        allow delete: if isMember() && (resource.data.authorUid == me() || isOwner());
+      }
+
+      match /{kind}/{key} {
+        allow read, write: if kind != 'members' && kind != 'notes' && isMember();
+      }
+    }
+  }
+}

@@ -8,6 +8,7 @@ import com.lyrismet.incadent.core.appinfo.AppVersionReader
 import com.lyrismet.incadent.core.errors.AppErrors
 import com.lyrismet.incadent.core.file.FileStorage
 import com.lyrismet.incadent.core.preferences.SettingsFactory
+import com.lyrismet.incadent.feature.campaign.data.remote.RemoteFactory
 import com.lyrismet.incadent.persistence.DatabaseDriverFactory
 import dev.zacsweers.metro.createGraphFactory
 
@@ -18,6 +19,7 @@ fun createAppGraph(
     settingsFactory: SettingsFactory,
     fileStorage: FileStorage,
     appVersionReader: AppVersionReader,
+    remoteFactory: RemoteFactory,
     analytics: AnalyticsTracker = NoOpAnalyticsTracker,
     crashReporter: CrashReporter = NoOpCrashReporter,
 ): AppGraph {
@@ -29,5 +31,6 @@ fun createAppGraph(
             fileStorage,
             appVersionReader.read(),
             analytics,
+            remoteFactory,
         )
 }

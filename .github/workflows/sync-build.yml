@@ -62,8 +62,23 @@ jobs:
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/distribution-key.json
           FIREBASE_SYNC_APP_ID: ${{ secrets.FIREBASE_SYNC_APP_ID }}
+          BEFORE: ${{ github.event.before }}
+        # testers get the email only when versionName changed, other builds are uploaded to the console silently
         run: |
+          version_of() { sed -n 's/.*versionName = "\(.*\)".*/\1/p' | head -1; }
+          current=$(version_of < androidApp/build.gradle.kts)
+          previous=""
+          if [ -n "$BEFORE" ] && git fetch --depth=1 origin "$BEFORE" 2>/dev/null; then
+            previous=$(git show "$BEFORE:androidApp/build.gradle.kts" | version_of)
+          fi
+          groups=()
+          if [ "$current" != "$previous" ]; then
+            groups=(--groups "party")
+            echo "versionName $previous -> $current, sending to testers"
+          else
+            echo "versionName $current unchanged, uploading without notifying testers"
+          fi
           npx --yes firebase-tools appdistribution:distribute androidApp/build/outputs/apk/release/*.apk \
             --app "$FIREBASE_SYNC_APP_ID" \
-            --groups "party" \
+            "${groups[@]}" \
             --release-notes "$(git log -1 --pretty=%s)"

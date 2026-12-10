@@ -716,6 +716,19 @@ Inter.
 - [x] Android: Firebase Analytics и Crashlytics (необработанные сбои собирает платформа, пойманные ошибки через
   `CrashReporter.recordNonFatal`). iOS: заглушки без отправки (`NoOpCrashReporter`)
 
+## 21. Аккаунт и доступ (ветка `sync`, v9.5)
+
+- [x] "ИГРАТЬ ВМЕСТЕ" первой группой настроек: без входа строка "Войти через Google" (шит входа с "Входим..." и строкой
+  ошибки), после входа строка "Аккаунт" (почта) и шит аккаунта с "Выйти из аккаунта". Где входа нет (iOS, сборка без
+  конфига Firebase), группа скрыта
+- [x] Вход только Google: Credential Manager и Firebase Auth, нативный Android SDK в `feature/campaign/data/remote`
+  (`androidMain`), на iOS заглушка `UnavailableAuthRepository`
+- [x] Право `sync` читается из `entitlements/{uid}` (`EntitlementRepository`), ставится вручную в консоли, клиент его не
+  пишет. Правила Firestore (`firebase/firestore.rules`): комнаты, коды, заметки, `users/{uid}` только владельцу, тесты на
+  эмуляторе (`firebase/test`, задача CI `firestore-rules`)
+- [x] App Check: release ставит Play Integrity, debug ставит debug-провайдер (токен в logcat). Принуждение в консоли
+  включается после выхода в Google Play, APK из релизов GitHub тогда остаётся без синхронизации
+
 ## Впереди и бэклог
 
 Несделанное и отложенное лежит в `docs/backlog/README.md`.
