@@ -68,10 +68,8 @@ class SettingsScreenshotTest {
         ).forEach { (tag, sheet) ->
             captureRoboImage("settings/sign_in_$tag.png") { SheetBody { SignInContent(sheet, onEvent = {}) } }
         }
-        listOf(true, false).forEach { rights ->
-            captureRoboImage("settings/account_rights_$rights.png") {
-                SheetBody { AccountContent(AccountState.SignedIn(TestAccount, rights), onEvent = {}) }
-            }
+        captureRoboImage("settings/account.png") {
+            SheetBody { AccountContent(AccountState.SignedIn(TestAccount, canCreateRooms = true), onEvent = {}) }
         }
     }
 

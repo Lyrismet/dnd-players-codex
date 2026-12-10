@@ -2301,7 +2301,6 @@
     <string name="auth_sign_in_busy">Logowanie…</string>
     <string name="auth_sign_in_failed">Nie udało się zalogować. Sprawdź połączenie i spróbuj ponownie</string>
     <string name="auth_sign_in_footnote">Zwykłe kampanie działają bez konta jak dotąd</string>
-    <string name="auth_account_info">Z kontem: pokoje drużyny i osobista synchronizacja — twoje kampanie i karta na wszystkich urządzeniach.</string>
-    <string name="auth_account_info_rooms">Z kontem: pokoje drużyny z kodem zaproszenia.</string>
+    <string name="auth_signed_out">Wylogowano</string>
     <string name="auth_sign_out">Wyloguj się</string>
 </resources>

@@ -2211,7 +2211,6 @@
     <string name="auth_sign_in_busy">Iniciando sesión…</string>
     <string name="auth_sign_in_failed">No se pudo iniciar sesión. Revisa la conexión e inténtalo de nuevo</string>
     <string name="auth_sign_in_footnote">Las campañas normales funcionan sin cuenta como antes</string>
-    <string name="auth_account_info">Con cuenta: salas del grupo y sincronización personal — tus campañas y tu hoja en todos tus dispositivos.</string>
-    <string name="auth_account_info_rooms">Con cuenta: salas del grupo con un código de invitación.</string>
+    <string name="auth_signed_out">Has cerrado sesión</string>
     <string name="auth_sign_out">Cerrar sesión</string>
 </resources>

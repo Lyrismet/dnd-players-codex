@@ -2211,7 +2211,6 @@
     <string name="auth_sign_in_busy">Entrando…</string>
     <string name="auth_sign_in_failed">Não foi possível entrar. Verifique a conexão e tente de novo</string>
     <string name="auth_sign_in_footnote">Campanhas comuns funcionam sem conta como antes</string>
-    <string name="auth_account_info">Com conta: salas do grupo e sincronização pessoal — suas campanhas e ficha em todos os seus dispositivos.</string>
-    <string name="auth_account_info_rooms">Com conta: salas do grupo com um código de convite.</string>
+    <string name="auth_signed_out">Você saiu da conta</string>
     <string name="auth_sign_out">Sair da conta</string>
 </resources>

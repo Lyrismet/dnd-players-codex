@@ -2211,7 +2211,6 @@
     <string name="auth_sign_in_busy">Anmeldung…</string>
     <string name="auth_sign_in_failed">Anmeldung fehlgeschlagen. Prüfe die Verbindung und versuche es erneut</string>
     <string name="auth_sign_in_footnote">Normale Kampagnen funktionieren wie bisher ohne Konto</string>
-    <string name="auth_account_info">Mit Konto: Gruppenräume und persönliche Synchronisierung — deine Kampagnen und dein Bogen auf allen Geräten.</string>
-    <string name="auth_account_info_rooms">Mit Konto: Gruppenräume mit einem Einladungscode.</string>
+    <string name="auth_signed_out">Abgemeldet</string>
     <string name="auth_sign_out">Abmelden</string>
 </resources>

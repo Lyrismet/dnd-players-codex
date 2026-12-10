@@ -65,6 +65,7 @@ fun rememberAccountState(
 /** the account sheets and their sign-in and sign-out calls */
 class AccountController(
     private val auth: AuthRepository,
+    private val onSignedOut: () -> Unit = {},
 ) {
     var sheet by mutableStateOf<AccountSheet?>(null)
         private set
@@ -88,7 +89,10 @@ class AccountController(
             AccountEvent.SignInClicked -> signIn(scope)
             AccountEvent.SignOutClicked -> {
                 sheet = null
-                scope.launch { auth.signOut() }
+                scope.launch {
+                    auth.signOut()
+                    onSignedOut()
+                }
             }
             AccountEvent.Dismissed -> sheet = null
         }

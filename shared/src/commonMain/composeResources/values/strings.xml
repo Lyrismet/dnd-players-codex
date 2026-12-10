@@ -2301,7 +2301,6 @@
     <string name="auth_sign_in_busy">Входим…</string>
     <string name="auth_sign_in_failed">Вход не удался. Проверьте сеть и попробуйте ещё раз</string>
     <string name="auth_sign_in_footnote">Обычные кампании без аккаунта работают как раньше</string>
-    <string name="auth_account_info">С аккаунтом: комнаты отряда и личная синхронизация — свои кампании и лист на всех ваших устройствах.</string>
-    <string name="auth_account_info_rooms">С аккаунтом: комнаты отряда по коду приглашения.</string>
+    <string name="auth_signed_out">Вы вышли из аккаунта</string>
     <string name="auth_sign_out">Выйти из аккаунта</string>
 </resources>

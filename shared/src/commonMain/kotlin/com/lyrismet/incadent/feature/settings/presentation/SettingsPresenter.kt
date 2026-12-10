@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import com.lyrismet.incadent.core.analytics.LocalAnalyticsTracker
 import com.lyrismet.incadent.core.analytics.action
@@ -44,6 +45,7 @@ import com.lyrismet.incadent.feature.phrases.presentation.sheetState
 import com.lyrismet.incadent.feature.session.domain.repository.SessionEntryRepository
 import com.slack.circuit.runtime.presenter.Presenter
 import incadent.shared.generated.resources.Res
+import incadent.shared.generated.resources.auth_signed_out
 import incadent.shared.generated.resources.error_action_failed
 import incadent.shared.generated.resources.settings_data_undo_import_done
 import kotlinx.coroutines.flow.flowOf
@@ -105,7 +107,8 @@ class SettingsPresenter(
         var undoPrompt by remember { mutableStateOf(false) }
         val undoneText = stringResource(Res.string.settings_data_undo_import_done)
         val account = rememberAccountState(authRepository, entitlementRepository)
-        val accountController = remember { AccountController(authRepository) }
+        val signedOutText by rememberUpdatedState(stringResource(Res.string.auth_signed_out))
+        val accountController = remember { AccountController(authRepository) { toast.value = signedOutText } }
 
         return SettingsState(
             language = language,

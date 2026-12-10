@@ -2211,7 +2211,6 @@
     <string name="auth_sign_in_busy">Signing in…</string>
     <string name="auth_sign_in_failed">Sign-in failed. Check your connection and try again</string>
     <string name="auth_sign_in_footnote">Regular campaigns work without an account as before</string>
-    <string name="auth_account_info">With an account: party rooms and personal sync — your campaigns and sheet on all your devices.</string>
-    <string name="auth_account_info_rooms">With an account: party rooms with an invite code.</string>
+    <string name="auth_signed_out">Signed out</string>
     <string name="auth_sign_out">Sign out</string>
 </resources>

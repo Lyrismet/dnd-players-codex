@@ -25,8 +25,6 @@ import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
 import com.lyrismet.incadent.core.designsystem.component.parchmentStrokeIcon
 import com.lyrismet.incadent.feature.campaign.domain.model.Account
 import incadent.shared.generated.resources.Res
-import incadent.shared.generated.resources.auth_account_info
-import incadent.shared.generated.resources.auth_account_info_rooms
 import incadent.shared.generated.resources.auth_account_provider
 import incadent.shared.generated.resources.auth_account_title
 import incadent.shared.generated.resources.auth_play_together
@@ -124,13 +122,6 @@ fun AccountContent(
                 onClick = null,
             )
         }
-        Text(
-            stringResource(
-                if (state.canCreateRooms) Res.string.auth_account_info else Res.string.auth_account_info_rooms,
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            color = AppPalette.TextMuted,
-        )
         AppButton(
             text = stringResource(Res.string.auth_sign_out),
             onClick = { onEvent(AccountEvent.SignOutClicked) },

@@ -16,12 +16,25 @@ name: v9.5 шаг 1. Удаление и Undo в кодексе
 - tapOn: "Поиск по названию|Search by name"
 - inputText: "MaestroShade"
 - hideKeyboard
-- tapOn: "MaestroShade"
+# тот же текст стоит в поле поиска, карточка вторая по порядку
+- tapOn:
+    text: "MaestroShade"
+    index: 1
+- scrollUntilVisible:
+    element: "Удалить запись|Delete entry"
 - tapOn: "Удалить запись|Delete entry"
-- assertNotVisible: "MaestroShade"
+# плашка "Отменить" живёт 5 секунд, проверка пропажи записи до неё не успевает
 - tapOn: "Отменить|Undo"
-- assertVisible: "MaestroShade"
+- assertVisible:
+    text: "MaestroShade"
+    index: 1
 # уборка, запись остаётся в базе надгробием и в списках не видна
-- tapOn: "MaestroShade"
+- tapOn:
+    text: "MaestroShade"
+    index: 1
+- scrollUntilVisible:
+    element: "Удалить запись|Delete entry"
 - tapOn: "Удалить запись|Delete entry"
-- assertNotVisible: "MaestroShade"
+- assertNotVisible:
+    text: "MaestroShade"
+    index: 1

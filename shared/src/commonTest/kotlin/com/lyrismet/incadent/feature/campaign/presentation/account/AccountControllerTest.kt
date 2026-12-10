@@ -16,7 +16,8 @@ import kotlin.test.assertNull
 
 class AccountControllerTest {
     private val auth = FakeAuthRepository()
-    private val controller = AccountController(auth)
+    private var signedOutToasts = 0
+    private val controller = AccountController(auth) { signedOutToasts++ }
 
     private fun TestScope.send(
         event: AccountEvent,
@@ -107,7 +108,7 @@ class AccountControllerTest {
         }
 
     @Test
-    fun `signing out closes the sheet and leaves the account`() =
+    fun `signing out closes the sheet and leaves the account with a toast`() =
         runTest {
             auth.account.value = TestAccount
             val signedIn = AccountState.SignedIn(TestAccount, canCreateRooms = true)
@@ -116,5 +117,6 @@ class AccountControllerTest {
             assertNull(controller.sheet)
             assertNull(auth.account.value)
             assertEquals(1, auth.signOuts)
+            assertEquals(1, signedOutToasts)
         }
 }
