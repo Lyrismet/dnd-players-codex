@@ -151,7 +151,7 @@
 
 - Firebase через KMP SDK (кандидат GitLive `firebase-kotlin-sdk`) или нативные SDK за `expect`/`actual`. Решение
   принимает шаг 2 после проверки сборки на Android и iOS с текущими версиями Kotlin, Compose Multiplatform, Metro (см.
-  `CLAUDE.md`, "Planned: Firebase sharing"). Всё Firebase живёт только в `feature/<f>/data/remote`, в `domain`,
+  `CLAUDE.md`, "Firebase sharing (v9.5)"). Всё Firebase живёт только в `feature/<f>/data/remote`, в `domain`,
   `presentation` и `core` типов Firebase нет.
 - Распространение пока только Google Play. Если iOS-часть упирается в SDK, общие кнопки на iOS скрыты, сборка зелёная.
   Это решение фиксируется в отчёте шага 2.
