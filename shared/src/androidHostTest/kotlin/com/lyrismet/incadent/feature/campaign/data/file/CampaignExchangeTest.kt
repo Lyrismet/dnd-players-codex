@@ -34,6 +34,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -239,7 +240,20 @@ class CampaignExchangeTest {
                 .options.npcs
                 .map { it.name },
         )
-        val target = importNew(export(allOf())).campaignId
+        val file = export(allOf())
+        // the sync columns belong to a room, a campaign file never carries them
+        listOf(
+            "ghost-origin",
+            "gone-origin",
+            "updatedAt",
+            "updated_at",
+            "authorUid",
+            "author_uid",
+            "editedBy",
+            "edited_by",
+        ).plus(listOf("previousBody", "previous_body", "previousFields", "previous_fields"))
+            .forEach { assertFalse(it in file.text, it) }
+        val target = importNew(file).campaignId
 
         assertEquals(
             listOf("Bob"),

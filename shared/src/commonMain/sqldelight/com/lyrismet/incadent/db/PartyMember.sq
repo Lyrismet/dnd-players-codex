@@ -128,7 +128,7 @@ setVulnerabilities:
 UPDATE party_member SET vulnerabilities = ? WHERE id = ?;
 
 clearOtherPlayerCharacters:
-UPDATE party_member SET is_player_character = 0, player_name = '' WHERE is_player_character = 1 AND id != ? AND campaign_id = ?;
+UPDATE party_member SET is_player_character = 0, player_name = '' WHERE is_player_character = 1 AND id != ? AND campaign_id = ? AND deleted = 0;
 
 deleteById:
 DELETE FROM party_member WHERE id = ?;

@@ -1,15 +1,27 @@
 package com.lyrismet.incadent.persistence
 
 import app.cash.sqldelight.db.QueryResult
+import com.lyrismet.incadent.feature.codex.data.CharacterFeatRepositoryImpl
+import com.lyrismet.incadent.feature.codex.data.CharacterResourceRepositoryImpl
+import com.lyrismet.incadent.feature.codex.data.CharacterSheetRepositoryImpl
+import com.lyrismet.incadent.feature.codex.data.CharacterSpellRepositoryImpl
 import com.lyrismet.incadent.feature.codex.data.LocationRepositoryImpl
 import com.lyrismet.incadent.feature.codex.data.NpcRepositoryImpl
+import com.lyrismet.incadent.feature.codex.data.PartyRepositoryImpl
+import com.lyrismet.incadent.feature.codex.data.PartySheetBackupImpl
 import com.lyrismet.incadent.feature.codex.data.QuestRepositoryImpl
+import com.lyrismet.incadent.feature.codex.data.SpeciesRepositoryImpl
+import com.lyrismet.incadent.feature.codex.domain.model.CharacterResource
+import com.lyrismet.incadent.feature.codex.domain.model.CreatureType
 import com.lyrismet.incadent.feature.codex.domain.model.Location
 import com.lyrismet.incadent.feature.codex.domain.model.Npc
 import com.lyrismet.incadent.feature.codex.domain.model.NpcLifeState
 import com.lyrismet.incadent.feature.codex.domain.model.NpcStatus
+import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
+import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
 import com.lyrismet.incadent.feature.codex.domain.model.Quest
 import com.lyrismet.incadent.feature.codex.domain.model.QuestStatus
+import com.lyrismet.incadent.feature.codex.domain.model.Species
 import com.lyrismet.incadent.feature.session.data.SessionEntryRepositoryImpl
 import com.lyrismet.incadent.feature.session.data.SessionNoteRepositoryImpl
 import com.lyrismet.incadent.feature.session.domain.model.SessionNote
@@ -29,6 +41,16 @@ class SoftDeleteTest {
     private val places = LocationRepositoryImpl(db.database, db.current)
     private val notes = SessionNoteRepositoryImpl(db.database, db.current)
     private val entries = SessionEntryRepositoryImpl(db.database, db.current)
+    private val species = SpeciesRepositoryImpl(db.database, db.current)
+    private val party = PartyRepositoryImpl(db.database, db.current)
+    private val resources = CharacterResourceRepositoryImpl(db.database, db.current)
+    private val backup =
+        PartySheetBackupImpl(
+            CharacterSheetRepositoryImpl(db.database, db.current),
+            resources,
+            CharacterSpellRepositoryImpl(db.database, db.current),
+            CharacterFeatRepositoryImpl(db.database, db.current),
+        )
 
     private fun npc(
         name: String,
@@ -125,5 +147,49 @@ class SoftDeleteTest {
 
             assertTrue(count("SELECT updated_at FROM location WHERE id = $placeId") > 1L)
             assertEquals(1L, count("SELECT COUNT(*) FROM location WHERE origin_id != ''"))
+        }
+
+    @Test
+    fun `a deleted place species and member unlink what pointed at them and the member comes back with the sheet`() =
+        runTest {
+            val town = places.upsert(Location(0, "Town", ""))
+            val inn = places.upsert(Location(0, "Inn", "", parentId = town))
+            val questId = quests.upsert(Quest(0, "Find", QuestStatus.ACTIVE, "", null, town, ""))
+            val wolf = species.upsert(Species(0, "Wolf", CreatureType.BEAST))
+            val npcId = npcs.upsert(npc("Bob").copy(speciesId = wolf))
+            val lira =
+                party.upsert(
+                    PartyMember(
+                        id = 0,
+                        name = "Lira",
+                        characterClass = "Wizard",
+                        race = "",
+                        level = 5,
+                        playerName = "",
+                        isPlayerCharacter = true,
+                        presence = PartyPresence.IN,
+                        hpMax = 28,
+                        hpCurrent = 22,
+                        description = "",
+                    ),
+                )
+            resources.upsert(lira, CharacterResource(0, "Rage", max = 2, current = 2))
+            val stored = party.getById(lira) ?: error("stored")
+            val sheet = backup.capture(lira)
+
+            places.delete(town)
+            species.delete(wolf)
+            party.delete(lira)
+
+            assertNull(places.getById(inn)?.parentId)
+            assertNull(quests.getById(questId)?.locationId)
+            assertNull(npcs.getById(npcId)?.speciesId)
+            assertTrue(party.observeAll().first().isEmpty())
+            assertEquals(0L, count("SELECT COUNT(*) FROM character_resource"))
+
+            val restored = party.upsert(stored)
+            backup.restore(restored, sheet)
+            assertEquals(lira, restored)
+            assertEquals(listOf("Rage"), resources.observe(lira).first().map { it.name })
         }
 }

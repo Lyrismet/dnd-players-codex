@@ -79,7 +79,7 @@ UPDATE session_note SET ended_at = NULL WHERE id = ?;
 endOtherLive:
 UPDATE session_note
 SET ended_at = ?
-WHERE ended_at IS NULL AND id != ? AND campaign_id = ?;
+WHERE ended_at IS NULL AND id != ? AND campaign_id = ? AND deleted = 0;
 
 lastInsertRowId:
 SELECT last_insert_rowid();
