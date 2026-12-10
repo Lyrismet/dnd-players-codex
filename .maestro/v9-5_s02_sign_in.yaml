@@ -4,6 +4,8 @@ appId: com.lyrismet.incadent
 name: v9.5 шаг 2. Шит входа в настройках
 ---
 - launchApp
+# the previous flow's screen is still on display for a moment after the restart
+- waitForAnimationToEnd
 - tapOn: "Настройки|Settings"
 - assertVisible: "ИГРАТЬ ВМЕСТЕ|PLAY TOGETHER"
 - tapOn: "Комнаты отряда и свои кампании.*|Party rooms and your campaigns.*"

@@ -4,6 +4,8 @@ appId: com.lyrismet.incadent
 name: v9.3 шаг 6. Версия 0.9.3
 ---
 - launchApp
+# the previous flow's screen is still on display for a moment after the restart
+- waitForAnimationToEnd
 - tapOn: "Настройки|Settings"
 - scrollUntilVisible:
     element: ".*0\\.9\\.3\\.0.*"

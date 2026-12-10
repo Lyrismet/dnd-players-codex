@@ -4,6 +4,8 @@ appId: com.lyrismet.incadent
 name: v9.3 шаг 5. Новые языки
 ---
 - launchApp
+# the previous flow's screen is still on display for a moment after the restart
+- waitForAnimationToEnd
 - tapOn: "Настройки|Settings|Ajustes|Einstellungen|Ustawienia"
 # стартовый язык читается из значения строки языка в настройках
 - evalScript: ${output.startLanguage = 'Русский'}

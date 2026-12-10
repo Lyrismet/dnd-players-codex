@@ -4,6 +4,8 @@ appId: com.lyrismet.incadent
 name: v9.3 шаг 4. Цвет магии
 ---
 - launchApp
+# the previous flow's screen is still on display for a moment after the restart
+- waitForAnimationToEnd
 - tapOn: "Настройки|Settings"
 - scrollUntilVisible:
     element: "Цвет магии|Magic color"
