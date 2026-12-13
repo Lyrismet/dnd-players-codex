@@ -218,11 +218,13 @@ internal class FirestoreRoomSource(
                 .runTransaction { transaction ->
                     val old = transaction.get(room(roomId)).getString("code").orEmpty()
                     val taken = transaction.get(code(code))
+                    // an expired code may belong to another room by now, the rules refuse to delete theirs
+                    val ownsOld = old.isNotEmpty() && transaction.get(code(old)).getString("roomId") == roomId
                     if (taken.exists() && taken.isLive()) return@runTransaction RoomWrite.DENIED
                     val expires = Timestamp(Date(expiresAt))
                     transaction.update(room(roomId), "code", code, "codeExpiresAt", expires)
                     transaction.set(code(code), mapOf("roomId" to roomId, EXPIRES_AT to expires))
-                    if (old.isNotEmpty() && old != code) transaction.delete(code(old))
+                    if (ownsOld && old != code) transaction.delete(code(old))
                     RoomWrite.DONE
                 }.awaitServer()
         }
@@ -257,8 +259,9 @@ internal class FirestoreRoomSource(
             val code = snapshot.getString("code")
             firestore
                 .runTransaction { transaction ->
+                    val ownsCode = !code.isNullOrEmpty() && transaction.get(code(code)).getString("roomId") == roomId
                     members.forEach { transaction.delete(it.reference) }
-                    if (!code.isNullOrEmpty()) transaction.delete(code(code))
+                    if (ownsCode) transaction.delete(code(code))
                     transaction.delete(room(roomId))
                     null
                 }.awaitServer()

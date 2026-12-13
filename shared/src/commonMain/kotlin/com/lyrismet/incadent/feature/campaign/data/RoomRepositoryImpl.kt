@@ -237,9 +237,8 @@ class RoomRepositoryImpl(
         uid: String,
     ): RoomActionResult {
         val removed = onRoom(campaignId) { remote.remove(it, uid) }
-        // the old code would let them straight back in
-        if (removed == RoomActionResult.DONE) resetCode(campaignId)
-        return removed
+        // the old code would let them straight back in, a failed swap is reported so it can be reset by hand
+        return if (removed == RoomActionResult.DONE) resetCode(campaignId) else removed
     }
 
     override suspend fun leave(campaignId: String): RoomActionResult {

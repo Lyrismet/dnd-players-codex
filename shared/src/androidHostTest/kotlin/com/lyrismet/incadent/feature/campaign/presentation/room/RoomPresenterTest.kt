@@ -166,6 +166,62 @@ class RoomPresenterTest {
         }
 
     @Test
+    fun `the members carry who is me who owns and who left`() =
+        runTest {
+            val inside = room()
+            val gone = RoomParticipant("gone", "Оля", left = true)
+            rooms.room.value = inside.copy(members = inside.members + gone)
+            presenter().test {
+                val view = awaitUntil { it.room != null }.room
+                assertEquals(listOf(true, false, false), view?.members?.map { it.isMe })
+                assertEquals(listOf(true, false, false), view?.members?.map { it.isOwner })
+                assertEquals(listOf(false, false, true), view?.members?.map { it.left })
+                assertEquals(2, view?.memberCount)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `my switches show what the room holds`() =
+        runTest {
+            val me = RoomParticipant("me", "Аня", isMe = true, allowEdits = false, signByCharacter = true)
+            rooms.room.value = room().copy(members = listOf(me))
+            presenter().test {
+                val settings = awaitUntil { it.room?.settings != null }.room?.settings
+                assertEquals(MyRoomSettings(true, false, true, "Аня", null), settings)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `an expired code is not offered and a new one can be asked for`() =
+        runTest {
+            rooms.room.value = room().copy(invite = RoomInvite("H7QM2P", 0))
+            presenter().test {
+                val expired = awaitUntil { it.room != null }
+                assertEquals(InviteView.Expired("H7QM2P"), expired.room?.invite)
+                expired.eventSink(RoomSheetEvent.NewCodeClicked)
+                cancelAndIgnoreRemainingEvents()
+            }
+            assertEquals(listOf("reset"), rooms.actions)
+        }
+
+    @Test
+    fun `a live code is reset only after the confirmation`() =
+        runTest {
+            rooms.room.value = room()
+            presenter().test {
+                awaitUntil { it.room != null }.eventSink(RoomSheetEvent.ResetClicked)
+                val asked = awaitUntil { it.dialog is RoomDialog.ResetCode }
+                assertTrue(rooms.actions.isEmpty())
+                asked.eventSink(RoomSheetEvent.Confirmed)
+                awaitUntil { !it.busy && it.dialog == null }
+                assertEquals(listOf("reset"), rooms.actions)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
     fun `a switch is written at once`() =
         runTest {
             rooms.room.value = room()
