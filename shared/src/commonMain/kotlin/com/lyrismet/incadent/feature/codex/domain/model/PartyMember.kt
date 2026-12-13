@@ -30,6 +30,8 @@ data class PartyMember(
     val lastLevelGain: Int? = null,
     // two or more classes with a level each, empty while the character has one class (the summary fields then hold it)
     val classes: List<PartyClass> = emptyList(),
+    // the player's name when they keep this character to themselves in a room, never stored
+    val hiddenPlayer: String? = null,
 )
 
 /** one class of a character that has several, the subclass may be empty */

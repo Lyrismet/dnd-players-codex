@@ -56,9 +56,8 @@ import com.lyrismet.incadent.core.designsystem.component.SectionOverline
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.component.floatingBarAnchor
 import com.lyrismet.incadent.core.designsystem.component.liftsFloatingBar
-import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetEvent
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignHeaderPills
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheets
-import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSwitcherPill
 import com.lyrismet.incadent.feature.combat.domain.model.CombatMode
 import com.lyrismet.incadent.feature.combat.presentation.summary.CombatModeBadge
 import com.lyrismet.incadent.feature.combat.presentation.summary.OutcomeBadge
@@ -135,10 +134,11 @@ private fun CombatListHeader(state: CombatListState) {
             overline = state.campaignName,
             title = stringResource(Res.string.combat_list_title),
             overlineContent = {
-                CampaignSwitcherPill(
-                    text = state.campaignName,
+                CampaignHeaderPills(
+                    name = state.campaignName,
                     contentDescription = stringResource(Res.string.campaign_switcher_description),
-                    onClick = { state.eventSink(CombatListEvent.CampaignSheet(CampaignSheetEvent.LibraryOpened)) },
+                    roomMembers = state.roomMembers,
+                    onEvent = { state.eventSink(CombatListEvent.CampaignSheet(it)) },
                     muted = state.campaignArchived,
                 )
             },

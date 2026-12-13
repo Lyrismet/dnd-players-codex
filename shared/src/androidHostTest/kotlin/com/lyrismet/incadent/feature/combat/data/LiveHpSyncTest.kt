@@ -4,6 +4,7 @@ import com.lyrismet.incadent.feature.codex.data.CharacterSheetRepositoryImpl
 import com.lyrismet.incadent.feature.codex.data.PartyRepositoryImpl
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
+import com.lyrismet.incadent.feature.codex.domain.repository.HiddenCharacters
 import com.lyrismet.incadent.feature.combat.domain.model.CombatSide
 import com.lyrismet.incadent.feature.combat.domain.model.CombatState
 import com.lyrismet.incadent.feature.combat.domain.model.Combatant
@@ -17,7 +18,7 @@ import kotlin.test.assertEquals
 class LiveHpSyncTest {
     private val db = TestDatabase()
     private val combats = CombatRepositoryImpl(db.database, db.current)
-    private val party = PartyRepositoryImpl(db.database, db.current)
+    private val party = PartyRepositoryImpl(db.database, db.current, HiddenCharacters.None)
     private val sheets = CharacterSheetRepositoryImpl(db.database, db.current)
     private val startedAt = LocalDateTime.parse("2026-10-22T20:15")
 

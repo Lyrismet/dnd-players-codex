@@ -87,6 +87,10 @@ private fun PartyBody(
         strikeThrough = fall != null,
         quick = actions.quickEdit,
     )
+    if (party.hidden) {
+        EntityRelatedNotesSection(party.name, party.relatedNotes, actions.onRelatedNoteClick)
+        return
+    }
     if (party.viewOnly) {
         ViewOnlyRow(onOpenSheet)
     }

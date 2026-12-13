@@ -91,7 +91,7 @@ private fun CombatRoundPresenter.rememberData(): RoundData {
     val sessions by sessionNoteRepository.observeAll().collectAsState(initial = emptyList())
     val loadedNpcs by codexRepositories.npcRepository.observeAll().collectAsState(initial = null)
     val loadedSpecies by codexRepositories.speciesRepository.observeAll().collectAsState(initial = null)
-    val loadedParty by codexRepositories.partyRepository.observeAll().collectAsState(initial = null)
+    val loadedParty by remember { codexRepositories.partyRepository.observeAll() }.collectAsState(initial = null)
     val live = sessions.firstOrNull { it.isLive }
     val entries by remember(live?.id) {
         live?.let { sessionEntryRepository.observeForSession(it.id) } ?: flowOf(emptyList())

@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -202,28 +203,42 @@ private fun InviteCode(sheet: RoomSheet.Created) {
             color = AppPalette.TextSecondary,
             fontSize = AppFontSize.Caption,
         )
-        Text(
-            text = sheet.code.chunked(CODE_HALF).joinToString(" "),
-            style =
-                TextStyle(
-                    fontFamily = interFontFamily(),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 28.sp,
-                    letterSpacing = 0.12.em,
-                ),
-            color = AppPalette.TextHeading,
-        )
-        Text(
-            text = pluralStringResource(Res.plurals.room_code_days, sheet.daysLeft, sheet.daysLeft),
-            style = MaterialTheme.typography.bodySmall,
-            color = AppPalette.TextSecondary,
-        )
+        CodeText(sheet.code)
+        CodeDays(sheet.daysLeft)
     }
+}
+
+@Composable
+internal fun CodeText(
+    code: String,
+    struck: Boolean = false,
+) {
+    Text(
+        text = code.chunked(CODE_HALF).joinToString(" "),
+        style =
+            TextStyle(
+                fontFamily = interFontFamily(),
+                fontWeight = FontWeight.Bold,
+                fontSize = 28.sp,
+                letterSpacing = 0.12.em,
+                textDecoration = if (struck) TextDecoration.LineThrough else null,
+            ),
+        color = if (struck) AppPalette.TextSecondary else AppPalette.TextHeading,
+    )
+}
+
+@Composable
+internal fun CodeDays(days: Int) {
+    Text(
+        text = pluralStringResource(Res.plurals.room_code_days, days, days),
+        style = MaterialTheme.typography.bodySmall,
+        color = AppPalette.TextSecondary,
+    )
 }
 
 // the label turns to "Скопировано" for a moment, a toast would fall behind the sheet
 @Composable
-private fun CopyCodeButton(
+internal fun CopyCodeButton(
     copy: () -> Unit,
     modifier: Modifier = Modifier,
 ) {

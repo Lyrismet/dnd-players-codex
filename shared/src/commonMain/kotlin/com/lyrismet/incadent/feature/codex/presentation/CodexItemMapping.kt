@@ -44,6 +44,7 @@ internal fun List<PartyMember>.toPartyCodexItems(
     fellIn: Map<Long, String> = emptyMap(),
 ): List<PartyCodexItem> =
     sortedBy { it.fallen }.map { member ->
+        if (member.hiddenPlayer != null) return@map member.toHiddenCodexItem(member.hiddenPlayer, labels)
         PartyCodexItem(
             id = member.id,
             name = member.name,
@@ -63,6 +64,24 @@ internal fun List<PartyMember>.toPartyCodexItems(
             viewOnly = member.isPlayerCharacter,
         )
     }
+
+// a character kept from the party shows its player and nothing of the sheet
+private fun PartyMember.toHiddenCodexItem(
+    player: String,
+    labels: PartyCardLabels,
+) = PartyCodexItem(
+    id = id,
+    name = player,
+    initial = player.take(1).uppercase(),
+    portrait = null,
+    color = PartyMemberColor,
+    presenceLabel = labels.presence.getValue(presence),
+    presenceColor = presence.toStatusColor(),
+    subtitle = "",
+    meta = labels.hidden,
+    fallen = false,
+    viewOnly = true,
+)
 
 // an unset max shows a dash alone, an unset current falls back to the max
 private fun PartyMember.hpLine(): String =

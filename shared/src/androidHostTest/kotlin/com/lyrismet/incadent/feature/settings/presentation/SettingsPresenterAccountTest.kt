@@ -9,6 +9,7 @@ import com.lyrismet.incadent.feature.campaign.domain.model.SignInResult
 import com.lyrismet.incadent.feature.campaign.presentation.account.AccountEvent
 import com.lyrismet.incadent.feature.campaign.presentation.account.AccountSheet
 import com.lyrismet.incadent.feature.campaign.presentation.account.AccountState
+import com.lyrismet.incadent.testing.awaitUntil
 import com.lyrismet.incadent.testing.withAndroidLocals
 import com.slack.circuit.test.test
 import kotlinx.coroutines.test.runTest

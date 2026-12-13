@@ -1,5 +1,6 @@
 package com.lyrismet.incadent.feature.campaign.data.remote
 
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomSetting
 import kotlinx.coroutines.flow.Flow
 
 /** what a new room starts with - the owner is its first member, [sourceKey] is the key of the campaign it copies */
@@ -31,9 +32,22 @@ sealed interface CodeLookup {
 data class RoomMember(
     val uid: String,
     val name: String,
+    val characterKey: String = "",
+    val showCharacter: Boolean = true,
+    val allowEdits: Boolean = true,
+    val signByCharacter: Boolean = false,
 )
 
-/** the room documents `rooms/{roomId}`, its members and `codes/{code}` (see firebase/firestore.rules) */
+/** the room document with its members and the ones who left, [codeExpiresAt] in epoch milliseconds */
+data class RemoteRoom(
+    val ownerUid: String,
+    val code: String,
+    val codeExpiresAt: Long,
+    val members: List<RoomMember>,
+    val former: List<RoomMember>,
+)
+
+/** `rooms/{roomId}` with its members and those who left, and `codes/{code}` (see firebase/firestore.rules) */
 interface RemoteRoomSource {
     /** the room, its owner as a member and its code in one batch */
     suspend fun create(room: NewRoom): RoomWrite
@@ -53,9 +67,40 @@ interface RemoteRoomSource {
 
     fun observeMemberCount(roomId: String): Flow<Int?>
 
-    suspend fun setShowCharacter(
+    /** the room as it is now and on every change, null when this account cannot read it */
+    fun observe(roomId: String): Flow<RemoteRoom?>
+
+    /** one of [uid]'s own switches, queued while offline */
+    suspend fun setSetting(
         roomId: String,
         uid: String,
-        show: Boolean,
+        setting: RoomSetting,
+        on: Boolean,
     )
+
+    /** the key of [uid]'s own party record, queued while offline */
+    suspend fun setCharacterKey(
+        roomId: String,
+        uid: String,
+        key: String,
+    )
+
+    /** takes [uid] out of the room and keeps them in the list of those who left, never queued while offline */
+    suspend fun remove(
+        roomId: String,
+        uid: String,
+    ): RoomWrite
+
+    /** swaps the room's code, [RoomWrite.DENIED] when [code] is taken by another room */
+    suspend fun resetCode(
+        roomId: String,
+        code: String,
+        expiresAt: Long,
+    ): RoomWrite
+
+    /** deletes the room, its code, members, the ones who left and [collections], never queued while offline */
+    suspend fun delete(
+        roomId: String,
+        collections: List<String>,
+    ): RoomWrite
 }

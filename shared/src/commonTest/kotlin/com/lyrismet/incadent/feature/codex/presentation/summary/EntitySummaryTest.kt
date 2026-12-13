@@ -125,6 +125,7 @@ private fun lookup(
         parties = parties,
         partyPresenceLabels = partyPresenceLabels,
         partyYouLabel = "Вы",
+        partyHiddenLabel = "",
         sessionNotes = listOf(mentioningNote, unrelatedNote),
         sessionEntries = listOf(mentioningEntry, unrelatedEntry),
         mentionIndex = candidates,

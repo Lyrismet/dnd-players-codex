@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.codex.data
 
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
+import com.lyrismet.incadent.feature.codex.domain.repository.HiddenCharacters
 import com.lyrismet.incadent.persistence.TestDatabase
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -11,7 +12,7 @@ import kotlin.test.assertTrue
 
 class PartyHpMaxApproxTest {
     private val db = TestDatabase()
-    private val party = PartyRepositoryImpl(db.database, db.current)
+    private val party = PartyRepositoryImpl(db.database, db.current, HiddenCharacters.None)
 
     private suspend fun tarn(): PartyMember {
         val id =

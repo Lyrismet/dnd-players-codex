@@ -93,7 +93,7 @@ class CombatListPresenter(
         val loadedCombats by combatRepository.observeAll().collectAsState(initial = null)
         val combats = loadedCombats.orEmpty()
         val sessions by sessionNoteRepository.observeAll().collectAsState(initial = emptyList())
-        val party by codexRepositories.partyRepository.observeAll().collectAsState(initial = emptyList())
+        val party by remember { codexRepositories.partyRepository.observeAll() }.collectAsState(initial = emptyList())
         val numbering by appPreferencesRepository
             .observeSessionNumbering()
             .collectAsState(initial = SessionNumbering.ROMAN)
@@ -130,6 +130,7 @@ class CombatListPresenter(
         return CombatListState(
             isLoading = isListLoading(loadedCombats, ongoing),
             campaignName = campaignHost.current?.name.orEmpty(),
+            roomMembers = campaignHost.roomMembers,
             campaignId = campaignHost.current?.id,
             campaignArchived = campaignArchived,
             campaignSheet = campaignHost.sheet,

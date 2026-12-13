@@ -98,6 +98,9 @@ sealed interface CampaignSheetState {
 sealed interface CampaignSheetEvent {
     data object LibraryOpened : CampaignSheetEvent
 
+    /** the room mark of a header, opens the room sheet of the open campaign */
+    data object RoomClicked : CampaignSheetEvent
+
     data object Dismissed : CampaignSheetEvent
 
     data class CampaignClicked(

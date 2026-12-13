@@ -8,6 +8,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.CoinPurse
 import com.lyrismet.incadent.feature.codex.domain.model.ItemOwner
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
+import com.lyrismet.incadent.feature.codex.domain.repository.HiddenCharacters
 import com.lyrismet.incadent.feature.session.domain.DowntimeLedger
 import com.lyrismet.incadent.feature.session.domain.model.Downtime
 import com.lyrismet.incadent.feature.session.domain.model.DowntimeItem
@@ -25,7 +26,7 @@ class DowntimeTest {
     private val db = TestDatabase()
     private val notes = SessionNoteRepositoryImpl(db.database, db.current)
     private val downtimes = DowntimeRepositoryImpl(db.database, db.current)
-    private val party = PartyRepositoryImpl(db.database, db.current)
+    private val party = PartyRepositoryImpl(db.database, db.current, HiddenCharacters.None)
     private val sheets = CharacterSheetRepositoryImpl(db.database, db.current)
     private val items = ItemRepositoryImpl(db.database, db.current)
     private val ledger = DowntimeLedger(sheets, items)

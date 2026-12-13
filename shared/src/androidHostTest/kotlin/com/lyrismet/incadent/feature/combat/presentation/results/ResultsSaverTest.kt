@@ -18,6 +18,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
 import com.lyrismet.incadent.feature.codex.domain.model.Species
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
+import com.lyrismet.incadent.feature.codex.domain.repository.HiddenCharacters
 import com.lyrismet.incadent.feature.combat.data.CombatRepositoryImpl
 import com.lyrismet.incadent.feature.combat.data.HitObservationRepositoryImpl
 import com.lyrismet.incadent.feature.combat.domain.model.CombatEvent
@@ -50,7 +51,7 @@ class ResultsSaverTest {
     private val npcs = NpcRepositoryImpl(db.database, db.current)
     private val codex =
         CodexRepositories(
-            PartyRepositoryImpl(db.database, db.current),
+            PartyRepositoryImpl(db.database, db.current, HiddenCharacters.None),
             npcs,
             QuestRepositoryImpl(db.database, db.current),
             LocationRepositoryImpl(db.database, db.current),

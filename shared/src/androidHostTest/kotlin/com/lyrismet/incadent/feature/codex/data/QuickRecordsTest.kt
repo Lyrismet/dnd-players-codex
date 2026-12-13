@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.codex.data
 
 import com.lyrismet.incadent.domain.model.EntityKind
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
+import com.lyrismet.incadent.feature.codex.domain.repository.HiddenCharacters
 import com.lyrismet.incadent.feature.codex.domain.repository.createNamed
 import com.lyrismet.incadent.feature.codex.domain.repository.deleteRecord
 import com.lyrismet.incadent.persistence.TestDatabase
@@ -15,7 +16,7 @@ class QuickRecordsTest {
     private val npcs = NpcRepositoryImpl(db.database, db.current)
     private val repositories =
         CodexRepositories(
-            PartyRepositoryImpl(db.database, db.current),
+            PartyRepositoryImpl(db.database, db.current, HiddenCharacters.None),
             npcs,
             QuestRepositoryImpl(db.database, db.current),
             LocationRepositoryImpl(db.database, db.current),
