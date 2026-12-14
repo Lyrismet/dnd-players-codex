@@ -3,6 +3,9 @@ package com.lyrismet.incadent.feature.campaign.data.remote
 import com.lyrismet.incadent.feature.campaign.domain.model.CreateRoomResult
 import com.lyrismet.incadent.feature.campaign.domain.model.JoinRoomResult
 import com.lyrismet.incadent.feature.campaign.domain.model.MyCharacter
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomActionResult
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomDetails
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomSetting
 import com.lyrismet.incadent.feature.campaign.domain.repository.RoomRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
@@ -16,7 +19,6 @@ class FakeRoomRepository : RoomRepository {
     val counts = MutableStateFlow<Map<String, Int>>(emptyMap())
     val created = mutableListOf<Pair<String, String?>>()
     val joined = mutableListOf<String>()
-    val shown = mutableListOf<Pair<String, Boolean>>()
     val characters = mutableListOf<Pair<String, MyCharacter>>()
 
     override suspend fun create(
@@ -34,11 +36,35 @@ class FakeRoomRepository : RoomRepository {
 
     override fun observeMemberCounts(): Flow<Map<String, Int>> = counts
 
-    override suspend fun setShowCharacter(
+    val room = MutableStateFlow<RoomDetails?>(null)
+    val settings = mutableListOf<Pair<RoomSetting, Boolean>>()
+    val actions = mutableListOf<String>()
+    var actionResult = RoomActionResult.DONE
+
+    override fun observeRoom(campaignId: String): Flow<RoomDetails?> = room
+
+    override suspend fun setSetting(
         campaignId: String,
-        show: Boolean,
+        setting: RoomSetting,
+        on: Boolean,
     ) {
-        shown += campaignId to show
+        settings += setting to on
+    }
+
+    override suspend fun resetCode(campaignId: String) = action("reset")
+
+    override suspend fun exclude(
+        campaignId: String,
+        uid: String,
+    ) = action("exclude $uid")
+
+    override suspend fun leave(campaignId: String) = action("leave")
+
+    override suspend fun delete(campaignId: String) = action("delete")
+
+    private fun action(name: String): RoomActionResult {
+        actions += name
+        return actionResult
     }
 
     override suspend fun addMyCharacter(

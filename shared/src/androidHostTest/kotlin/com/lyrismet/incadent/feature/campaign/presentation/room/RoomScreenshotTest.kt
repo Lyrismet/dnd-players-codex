@@ -15,6 +15,7 @@ import com.lyrismet.incadent.core.designsystem.AppTheme
 import com.lyrismet.incadent.feature.campaign.presentation.CampaignLibraryScreenState
 import com.lyrismet.incadent.feature.campaign.presentation.CampaignLibraryUi
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignCardItem
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignHeaderPills
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignLibraryState
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSections
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSourceItem
@@ -58,6 +59,52 @@ class RoomScreenshotTest {
                 RoomSheet.Character("Морской дракон", emptyList(), true, CharacterForm("Мира", "Колдунья", "", 3, 21)),
         ).forEach { (tag, sheet) ->
             captureRoboImage("room/sheet_$tag.png") { SheetBody { RoomSheetContent(sheet, onEvent = {}) } }
+        }
+    }
+
+    @Test
+    fun `the room sheet of the owner and of a player`() {
+        val members =
+            listOf(
+                RoomMemberRow("a", "Аня", 0, "Мира · тифлинг, колдунья 7 ур.", isMe = true, isOwner = true),
+                RoomMemberRow("d", "Дима", 1, "Торвальд · дварф, жрец 7 ур."),
+                RoomMemberRow("l", "Лена", 2, hidden = true),
+                RoomMemberRow("o", "Оля", 3, "Брек · полуорк, варвар 7 ур.", left = true),
+            )
+        val settings = MyRoomSettings(true, true, false, "Аня", "Мира")
+        val owner = RoomView(true, 3, InviteView.Code("H7QM2P", 5), members, settings)
+        val player = owner.copy(isOwner = false, invite = null)
+        listOf(
+            "owner" to owner,
+            "full" to owner.copy(memberCount = 8, invite = InviteView.Full),
+            "expired" to owner.copy(invite = InviteView.Expired("H7QM2P")),
+            "player" to player,
+        ).forEach { (tag, room) ->
+            captureRoboImage("room/room_$tag.png") { SheetBody { RoomContent(RoomState("Морской дракон", room)) } }
+        }
+    }
+
+    @Test
+    fun `the confirmations of the room sheet`() {
+        listOf(
+            "reset" to RoomDialog.ResetCode("H7QM2P"),
+            "delete" to RoomDialog.Delete("Морской"),
+            "leave" to RoomDialog.Leave,
+            "exclude" to RoomDialog.Exclude(RoomMemberRow("d", "Дима", 1, "Торвальд · дварф, жрец 7 ур.")),
+        ).forEach { (tag, dialog) ->
+            captureRoboImage("room/room_confirm_$tag.png") {
+                SheetBody { RoomConfirmationContent(dialog, RoomState("Морской дракон")) }
+            }
+        }
+    }
+
+    @Test
+    fun `the header of a shared campaign`() {
+        captureRoboImage("room/header.png") {
+            SheetBody {
+                CampaignHeaderPills("Морской дракон", "", roomMembers = 5, onEvent = {})
+                CampaignHeaderPills("Очень длинное название кампании про дракона", "", roomMembers = 5, onEvent = {})
+            }
         }
     }
 

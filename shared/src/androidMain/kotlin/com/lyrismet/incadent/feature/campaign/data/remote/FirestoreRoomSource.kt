@@ -8,11 +8,14 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Source
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomSetting
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeout
 import java.util.Date
@@ -101,7 +104,7 @@ internal class FirestoreRoomSource(
                     .get()
                     .awaitServer()
                     .documents
-                    .map { RoomMember(it.id, it.getString("name").orEmpty()) }
+                    .map(::toMember)
             name to members
         } catch (error: FirebaseFirestoreException) {
             if (error.code != FirebaseFirestoreException.Code.PERMISSION_DENIED) throw error
@@ -109,28 +112,166 @@ internal class FirestoreRoomSource(
         }
 
     override fun observeMemberCount(roomId: String): Flow<Int?> =
-        callbackFlow {
-            val registration =
-                room(roomId).addSnapshotListener { snapshot, error ->
-                    if (error != null) close(error) else trySend(snapshot?.getLong("memberCount")?.toInt())
-                }
-            awaitClose { registration.remove() }
+        document(roomId)
+            .map { it?.getLong("memberCount")?.toInt() }
+            .retryWithBackoff("room $roomId read") { emit(null) }
+            .distinctUntilChanged()
+
+    override fun observe(roomId: String): Flow<RemoteRoom?> =
+        combine(document(roomId), people(roomId, MEMBERS), people(roomId, FORMER)) { room, members, former ->
+            room?.let {
+                RemoteRoom(
+                    ownerUid = it.getString("ownerUid").orEmpty(),
+                    code = it.getString("code").orEmpty(),
+                    codeExpiresAt = it.getTimestamp("codeExpiresAt")?.toDate()?.time ?: 0L,
+                    members = members,
+                    former = former,
+                )
+            }
         }.retryWithBackoff("room $roomId read") { emit(null) }
             .distinctUntilChanged()
 
-    override suspend fun setShowCharacter(
+    private fun document(roomId: String): Flow<DocumentSnapshot?> =
+        callbackFlow {
+            val registration =
+                room(roomId).addSnapshotListener { snapshot, error ->
+                    if (error != null) close(error) else trySend(snapshot?.takeIf { it.exists() })
+                }
+            awaitClose { registration.remove() }
+        }
+
+    private fun people(
+        roomId: String,
+        collection: String,
+    ): Flow<List<RoomMember>> =
+        callbackFlow {
+            val registration =
+                room(roomId).collection(collection).addSnapshotListener { snapshot, error ->
+                    if (error != null) close(error) else trySend(snapshot?.documents.orEmpty().map(::toMember))
+                }
+            awaitClose { registration.remove() }
+        }
+
+    private fun toMember(document: DocumentSnapshot) =
+        RoomMember(
+            uid = document.id,
+            name = document.getString("name").orEmpty(),
+            characterKey = document.getString(CHARACTER_KEY).orEmpty(),
+            showCharacter = document.getBoolean(SHOW_CHARACTER) ?: true,
+            allowEdits = document.getBoolean(ALLOW_EDITS) ?: true,
+            signByCharacter = document.getBoolean(SIGN_BY_CHARACTER) ?: false,
+        )
+
+    // both member writes are queued while offline, the cache sends them later
+    override suspend fun setSetting(
         roomId: String,
         uid: String,
-        show: Boolean,
+        setting: RoomSetting,
+        on: Boolean,
     ) {
-        // queued while offline, the cache sends it later
-        room(roomId).collection(MEMBERS).document(uid).update(SHOW_CHARACTER, show)
+        val field =
+            when (setting) {
+                RoomSetting.SHOW_CHARACTER -> SHOW_CHARACTER
+                RoomSetting.ALLOW_EDITS -> ALLOW_EDITS
+                RoomSetting.SIGN_BY_CHARACTER -> SIGN_BY_CHARACTER
+            }
+        room(roomId).collection(MEMBERS).document(uid).update(field, on)
     }
+
+    override suspend fun setCharacterKey(
+        roomId: String,
+        uid: String,
+        key: String,
+    ) {
+        room(roomId).collection(MEMBERS).document(uid).update(CHARACTER_KEY, key)
+    }
+
+    // a transaction fails without the server, so a removal is never queued to happen later on its own
+    override suspend fun remove(
+        roomId: String,
+        uid: String,
+    ): RoomWrite =
+        write {
+            val member = room(roomId).collection(MEMBERS).document(uid)
+            firestore
+                .runTransaction { transaction ->
+                    val before = transaction.get(member)
+                    // already gone, a second removal would take the count down twice
+                    if (before.exists()) {
+                        val kept = before.data.orEmpty() - "code"
+                        transaction.set(room(roomId).collection(FORMER).document(uid), kept)
+                        transaction.delete(member)
+                        transaction.update(room(roomId), "memberCount", FieldValue.increment(-1))
+                    }
+                    null
+                }.awaitServer()
+            RoomWrite.DONE
+        }
+
+    override suspend fun resetCode(
+        roomId: String,
+        code: String,
+        expiresAt: Long,
+    ): RoomWrite =
+        write {
+            firestore
+                .runTransaction { transaction ->
+                    val old = transaction.get(room(roomId)).getString("code").orEmpty()
+                    val taken = transaction.get(code(code))
+                    // an expired code may belong to another room by now, the rules refuse to delete theirs
+                    val ownsOld = old.isNotEmpty() && transaction.get(code(old)).getString("roomId") == roomId
+                    if (taken.exists() && taken.isLive()) return@runTransaction RoomWrite.DENIED
+                    val expires = Timestamp(Date(expiresAt))
+                    transaction.update(room(roomId), "code", code, "codeExpiresAt", expires)
+                    transaction.set(code(code), mapOf("roomId" to roomId, EXPIRES_AT to expires))
+                    if (ownsOld && old != code) transaction.delete(code(old))
+                    RoomWrite.DONE
+                }.awaitServer()
+        }
+
+    override suspend fun delete(
+        roomId: String,
+        collections: List<String>,
+    ): RoomWrite =
+        write {
+            // the server read fails offline before anything is queued
+            val snapshot = room(roomId).get(Source.SERVER).awaitServer()
+            if (!snapshot.exists()) return@write RoomWrite.DONE
+            (collections + FORMER).forEach { collection ->
+                room(roomId)
+                    .collection(collection)
+                    .get(Source.SERVER)
+                    .awaitServer()
+                    .documents
+                    .chunked(BATCH_LIMIT)
+                    .forEach { chunk ->
+                        val batch = firestore.batch()
+                        chunk.forEach { batch.delete(it.reference) }
+                        batch.commit().awaitServer()
+                    }
+            }
+            val members =
+                room(roomId)
+                    .collection(MEMBERS)
+                    .get(Source.SERVER)
+                    .awaitServer()
+                    .documents
+            val code = snapshot.getString("code")
+            firestore
+                .runTransaction { transaction ->
+                    val ownsCode = !code.isNullOrEmpty() && transaction.get(code(code)).getString("roomId") == roomId
+                    members.forEach { transaction.delete(it.reference) }
+                    if (ownsCode) transaction.delete(code(code))
+                    transaction.delete(room(roomId))
+                    null
+                }.awaitServer()
+            RoomWrite.DONE
+        }
 
     private fun member(
         name: String,
         code: String,
-    ) = mapOf("name" to name, "code" to code, "allowEdits" to true, SHOW_CHARACTER to true)
+    ) = mapOf("name" to name, "code" to code, ALLOW_EDITS to true, SHOW_CHARACTER to true)
 
     private suspend fun <T> Task<T>.awaitServer(): T = withTimeout(SERVER_TIMEOUT_MS) { await() }
 
@@ -149,6 +290,13 @@ internal class FirestoreRoomSource(
         const val CODES = "codes"
         const val MEMBERS = "members"
         const val EXPIRES_AT = "expiresAt"
+        const val FORMER = "former"
+        const val CHARACTER_KEY = "characterKey"
         const val SHOW_CHARACTER = "showCharacter"
+        const val ALLOW_EDITS = "allowEdits"
+        const val SIGN_BY_CHARACTER = "signByCharacter"
+
+        // one write batch takes at most 500 operations
+        const val BATCH_LIMIT = 450
     }
 }

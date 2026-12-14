@@ -3,6 +3,7 @@ package com.lyrismet.incadent.feature.session.presentation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import com.lyrismet.incadent.feature.codex.domain.model.Item
 import com.lyrismet.incadent.feature.codex.domain.model.Location
 import com.lyrismet.incadent.feature.codex.domain.model.Npc
@@ -32,7 +33,7 @@ internal fun collectSessionCodexLists(
     val npcs by codex.npcRepository.observeAll().collectAsState(initial = emptyList())
     val locations by codex.locationRepository.observeAll().collectAsState(initial = emptyList())
     val quests by codex.questRepository.observeAll().collectAsState(initial = emptyList())
-    val parties by codex.partyRepository.observeAll().collectAsState(initial = emptyList())
+    val parties by remember { codex.partyRepository.observeAll() }.collectAsState(initial = emptyList())
     val species by codex.speciesRepository.observeAll().collectAsState(initial = emptyList())
     val items by codex.itemRepository.observeAll().collectAsState(initial = emptyList())
     val facts by combatFacts.observe().collectAsState(initial = CombatFacts.EMPTY)

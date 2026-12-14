@@ -16,6 +16,7 @@ import com.lyrismet.incadent.feature.session.domain.model.SessionEntry
 import com.lyrismet.incadent.feature.session.domain.model.SessionNote
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.class_level_template
+import incadent.shared.generated.resources.codex_party_card_hidden
 import incadent.shared.generated.resources.entity_sheet_party_you_label
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -46,6 +47,7 @@ fun entityLookupOf(
         parties = parties,
         partyPresenceLabels = partyPresenceLabels(),
         partyYouLabel = stringResource(Res.string.entity_sheet_party_you_label),
+        partyHiddenLabel = stringResource(Res.string.codex_party_card_hidden),
         sessionNotes = sessionNotes,
         sessionEntries = sessionEntries,
         mentionIndex = mentionIndex,

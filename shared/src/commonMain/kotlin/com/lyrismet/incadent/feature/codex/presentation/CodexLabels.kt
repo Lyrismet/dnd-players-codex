@@ -29,6 +29,7 @@ import incadent.shared.generated.resources.codex_group_relation
 import incadent.shared.generated.resources.codex_group_status
 import incadent.shared.generated.resources.codex_group_top_level
 import incadent.shared.generated.resources.codex_group_tree
+import incadent.shared.generated.resources.codex_party_card_hidden
 import incadent.shared.generated.resources.codex_party_card_hp
 import incadent.shared.generated.resources.codex_party_card_player_prefix
 import incadent.shared.generated.resources.codex_party_card_you
@@ -56,6 +57,7 @@ internal fun codexLabels(): CodexLabels {
                 playerPrefix = stringResource(Res.string.codex_party_card_player_prefix),
                 hpShort = stringResource(Res.string.codex_party_card_hp),
                 fallen = stringResource(Res.string.codex_party_fallen_word),
+                hidden = stringResource(Res.string.codex_party_card_hidden),
             ),
         entityType =
             mapOf(

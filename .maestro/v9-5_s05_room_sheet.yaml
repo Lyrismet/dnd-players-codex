@@ -1,0 +1,17 @@
+# v9.5 шаг 5. Значок комнаты в шапке открывает шит "Комната" с участниками и личными настройками
+# нужна sync-сборка (-PincadentSync) с входом в аккаунт и открытой кампанией-комнатой, сценарий ничего не меняет
+appId: com.lyrismet.incadent.sync
+name: v9.5 шаг 5. Шит комнаты
+---
+- launchApp
+# the previous flow's screen is still on display for a moment after the restart
+- waitForAnimationToEnd
+- tapOn: "Участников: .*|Members: .*"
+- assertVisible: "ОБЩАЯ КОМНАТА.*|SHARED ROOM.*"
+- assertVisible: "УЧАСТНИКИ|MEMBERS"
+- scrollUntilVisible:
+    element: "Удалить комнату|Delete the room|Выйти из комнаты|Leave the room"
+    direction: DOWN
+- assertVisible: "МОИ НАСТРОЙКИ В КОМНАТЕ|MY SETTINGS IN THE ROOM|Подпись под заметками|Signature under notes"
+- back
+- assertNotVisible: "УЧАСТНИКИ|MEMBERS"

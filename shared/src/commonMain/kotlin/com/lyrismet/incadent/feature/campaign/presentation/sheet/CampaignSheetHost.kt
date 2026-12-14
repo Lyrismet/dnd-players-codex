@@ -19,13 +19,13 @@ import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignReposito
 import com.lyrismet.incadent.feature.campaign.presentation.account.rememberAccountState
 import com.lyrismet.incadent.feature.campaign.presentation.exchange.ExportScreen
 import com.lyrismet.incadent.feature.campaign.presentation.room.RoomFlow
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomScreen
 import com.lyrismet.incadent.feature.campaign.presentation.room.RoomServices
 import com.slack.circuit.runtime.GoToNavigator
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.campaign_items_tab_format
 import incadent.shared.generated.resources.campaign_last_new
 import incadent.shared.generated.resources.campaign_player_format
-import incadent.shared.generated.resources.campaign_player_level_format
 import incadent.shared.generated.resources.campaign_sessions_count
 import incadent.shared.generated.resources.campaign_tab_npcs
 import incadent.shared.generated.resources.campaign_tab_places
@@ -51,6 +51,8 @@ class CampaignSheetHost(
     val current: Campaign?,
     val sheet: CampaignSheetState,
     val onEvent: (CampaignSheetEvent) -> Unit,
+    // the member count of the open campaign's room, null while it is not a room
+    val roomMembers: Int? = null,
 )
 
 private sealed interface HostDialog {
@@ -114,7 +116,7 @@ fun rememberCampaignSheetHost(
                 campaigns.map {
                     it
                         .toCard(current?.id, sessionWords.getValue(it.id), lastNew, suffixes.getValue(it.id), language)
-                        .copy(roomMembers = it.room?.let { _ -> memberCounts[it.id] ?: 0 })
+                        .copy(roomMembers = it.roomMembers(memberCounts))
                 }
             CampaignLibraryState(
                 live = cards.filterNot { it.isArchived },
@@ -148,7 +150,7 @@ fun rememberCampaignSheetHost(
             }
         if (next != null) dialog = next
     }
-    return CampaignSheetHost(library, current, sheet, onEvent)
+    return CampaignSheetHost(library, current, sheet, onEvent, current?.roomMembers(memberCounts))
 }
 
 @Suppress("LongParameterList")
@@ -188,6 +190,10 @@ private fun reduce(
     val draft = (dialog as? HostDialog.Create)?.draft
     return when (event) {
         CampaignSheetEvent.LibraryOpened -> HostDialog.Library
+        CampaignSheetEvent.RoomClicked -> {
+            current?.let { overlay.goTo(RoomScreen(it.id)) }
+            null
+        }
         CampaignSheetEvent.Dismissed -> HostDialog.Hidden
         is CampaignSheetEvent.CampaignClicked -> {
             scope.launch { repository.open(event.id) }
@@ -384,8 +390,7 @@ private fun campaignSessionLabels(campaigns: List<Campaign>): Map<String, String
 @Composable
 private fun playerSuffix(campaign: Campaign): String {
     val player = campaign.player ?: return ""
-    val level = player.level?.let { stringResource(Res.string.campaign_player_level_format, it) }
-    val detail = listOfNotNull(player.characterClass.lowercase().takeIf { it.isNotBlank() }, level).joinToString(" ")
+    val detail = classAndLevel(player.characterClass, player.level)
     val text =
         if (detail.isEmpty()) player.name else stringResource(Res.string.campaign_player_format, player.name, detail)
     return " · $text"

@@ -125,6 +125,7 @@ private fun lookup(
         parties = parties,
         partyPresenceLabels = partyPresenceLabels,
         partyYouLabel = "Вы",
+        partyHiddenLabel = "",
         sessionNotes = listOf(mentioningNote, unrelatedNote),
         sessionEntries = listOf(mentioningEntry, unrelatedEntry),
         mentionIndex = candidates,
@@ -318,5 +319,14 @@ class EntitySummaryTest {
     fun `buildEntitySummary for a living party member has no fall`() {
         val summary = buildEntitySummary(EntityRef.Party(7), lookup()) as EntitySummaryItem.PartySummary
         assertNull(summary.fall)
+    }
+
+    @Test
+    fun `a hidden character shows the player and nothing of the record`() {
+        val summary = buildEntitySummary(EntityRef.Party(7), lookup(parties = listOf(lira.copy(hiddenPlayer = "Лена"))))
+        val card = assertNotNull(summary as? EntitySummaryItem.PartySummary)
+        assertTrue(card.hidden)
+        assertEquals("Лена", card.name)
+        assertTrue(card.facts.isEmpty() && card.description.isEmpty() && card.overlineValue.isEmpty())
     }
 }

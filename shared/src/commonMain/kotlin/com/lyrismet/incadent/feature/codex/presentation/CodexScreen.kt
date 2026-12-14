@@ -95,6 +95,7 @@ data class PartyCardLabels(
     val playerPrefix: String,
     val hpShort: String,
     val fallen: String,
+    val hidden: String,
 )
 
 data class PartyCodexItem(

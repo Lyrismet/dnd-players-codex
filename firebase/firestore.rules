@@ -5,6 +5,7 @@ rules_version = '2';
 //
 // rooms/{roomId}                 ownerUid, code, codeExpiresAt, memberCount, plus the room's own fields
 // rooms/{roomId}/members/{uid}   name, code (the code joined with), allowEdits (others may edit my notes)
+// rooms/{roomId}/former/{uid}    who left or was removed, kept for the "не в комнате" rows (any-kind rule below)
 // rooms/{roomId}/notes/{key}     authorUid plus the note, key is the global key of the record
 // rooms/{roomId}/{kind}/{key}    every other shared record kind (codex, sessions, fights), any member writes
 // codes/{code}                   roomId, expiresAt - the lookup of a room by its 6 character code

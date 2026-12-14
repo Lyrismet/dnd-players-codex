@@ -18,12 +18,14 @@ import com.lyrismet.incadent.feature.codex.domain.model.DamageState
 import com.lyrismet.incadent.feature.codex.domain.model.DamageType
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
+import com.lyrismet.incadent.feature.codex.domain.repository.HiddenCharacters
 import com.lyrismet.incadent.feature.codex.domain.repository.PartyRepository
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.withContext
 
 @Inject
@@ -32,12 +34,18 @@ import kotlinx.coroutines.withContext
 class PartyRepositoryImpl(
     private val database: AppDatabase,
     private val current: CurrentCampaign,
+    private val hidden: HiddenCharacters,
 ) : PartyRepository {
     private val queries = database.partyMemberQueries
 
     override fun observeAll(): Flow<List<PartyMember>> =
         current.observe { campaignId ->
-            queries.selectAll(campaignId, ::toDomain).asFlow().mapToList(DatabaseDispatcher)
+            combine(
+                queries.selectAll(campaignId, ::toDomain).asFlow().mapToList(DatabaseDispatcher),
+                hidden.observeHidden(),
+            ) { members, hiddenPlayers ->
+                members.map { it.copy(hiddenPlayer = hiddenPlayers[it.originId]) }
+            }
         }
 
     override suspend fun getById(id: Long): PartyMember? =

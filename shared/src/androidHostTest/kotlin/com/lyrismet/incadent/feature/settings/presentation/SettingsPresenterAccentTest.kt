@@ -1,6 +1,5 @@
 package com.lyrismet.incadent.feature.settings.presentation
 
-import app.cash.turbine.ReceiveTurbine
 import com.lyrismet.incadent.core.appinfo.LatestVersionSource
 import com.lyrismet.incadent.core.appinfo.UpdatePolicy
 import com.lyrismet.incadent.core.appinfo.VersionNumber
@@ -33,6 +32,7 @@ import com.lyrismet.incadent.feature.campaign.domain.repository.EntitlementRepos
 import com.lyrismet.incadent.feature.campaign.presentation.room.RoomServices
 import com.lyrismet.incadent.feature.phrases.domain.repository.PhraseSnippetRepository
 import com.lyrismet.incadent.feature.session.presentation.detail.FakeSessionEntryRepository
+import com.lyrismet.incadent.testing.awaitUntil
 import com.lyrismet.incadent.testing.withAndroidLocals
 import com.russhwolf.settings.MapSettings
 import com.slack.circuit.test.test
@@ -216,11 +216,4 @@ private object NoExchange : CampaignExchangeRepository {
     override fun observeCanUndoLastImport(campaignId: String): Flow<Boolean> = flowOf(false)
 
     override suspend fun undoLastImport(campaignId: String) = Unit
-}
-
-internal suspend fun ReceiveTurbine<SettingsState>.awaitUntil(check: (SettingsState) -> Boolean): SettingsState {
-    while (true) {
-        val state = awaitItem()
-        if (check(state)) return state
-    }
 }

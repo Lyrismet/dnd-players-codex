@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.campaign.data
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
+import app.cash.sqldelight.coroutines.mapToOneOrNull
 import co.touchlab.kermit.Logger
 import com.lyrismet.incadent.core.campaign.CurrentCampaign
 import com.lyrismet.incadent.core.coroutines.DatabaseDispatcher
@@ -14,11 +15,15 @@ import com.lyrismet.incadent.feature.campaign.data.remote.CodeLookup
 import com.lyrismet.incadent.feature.campaign.data.remote.NewRoom
 import com.lyrismet.incadent.feature.campaign.data.remote.RemoteRoomSource
 import com.lyrismet.incadent.feature.campaign.data.remote.RoomWrite
+import com.lyrismet.incadent.feature.campaign.data.remote.sync.SYNC_TABLES
 import com.lyrismet.incadent.feature.campaign.domain.model.Account
 import com.lyrismet.incadent.feature.campaign.domain.model.CreateRoomResult
 import com.lyrismet.incadent.feature.campaign.domain.model.JoinRoomResult
 import com.lyrismet.incadent.feature.campaign.domain.model.MyCharacter
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomActionResult
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomDetails
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomInvite
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomSetting
 import com.lyrismet.incadent.feature.campaign.domain.repository.AuthRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.RoomRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.SyncRepository
@@ -31,14 +36,17 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
@@ -77,7 +85,7 @@ class RoomRepositoryImpl(
                     DatabaseDispatcher,
                 ) { queries.selectOriginId(it).executeAsOneOrNull() }
             }
-        val expiresAt = Clock.System.now().toEpochMilliseconds() + ROOM_CODE_LIFETIME_MILLIS - CLOCK_MARGIN_MILLIS
+        val expiresAt = newExpiry()
         // the campaign is made first and taken away again when the room is not, so a room never lives without one
         val campaignId =
             withContext(DatabaseDispatcher) {
@@ -86,7 +94,12 @@ class RoomRepositoryImpl(
             }
         var published = RoomWrite.OFFLINE to ""
         try {
-            published = publish { NewRoom(roomId, account.uid, account.name, name, it, expiresAt, sourceKey.orEmpty()) }
+            published =
+                withFreshCode {
+                    remote.create(
+                        NewRoom(roomId, account.uid, account.name, name, it, expiresAt, sourceKey.orEmpty()),
+                    )
+                }
         } finally {
             withContext(NonCancellable + DatabaseDispatcher) {
                 if (published.first == RoomWrite.DONE) {
@@ -104,15 +117,18 @@ class RoomRepositoryImpl(
         }
     }
 
-    // a taken code is the one reason the server turns a new room down, so a fresh code is tried a few times
-    private suspend fun publish(room: (String) -> NewRoom): Pair<RoomWrite, String> {
+    // a taken code is the one reason the server turns a new code down, so a fresh one is tried a few times
+    private suspend fun withFreshCode(write: suspend (String) -> RoomWrite): Pair<RoomWrite, String> {
         repeat(CODE_ATTEMPTS) {
             val code = newRoomCode()
-            val written = remote.create(room(code))
+            val written = write(code)
             if (written != RoomWrite.DENIED) return written to code
         }
         return RoomWrite.DENIED to ""
     }
+
+    private fun newExpiry(): Long =
+        Clock.System.now().toEpochMilliseconds() + ROOM_CODE_LIFETIME_MILLIS - CLOCK_MARGIN_MILLIS
 
     override suspend fun join(code: String): JoinRoomResult {
         val account = auth.observeAccount().first() ?: return JoinRoomResult.Offline
@@ -175,13 +191,80 @@ class RoomRepositoryImpl(
                 }
             }
 
-    override suspend fun setShowCharacter(
+    override fun observeRoom(campaignId: String): Flow<RoomDetails?> =
+        observeSeat(campaignId).flatMapLatest { seat ->
+            if (seat == null) {
+                flowOf(null)
+            } else {
+                val (roomId, uid) = seat
+                remote.observe(roomId).map { it?.toDetails(uid) }
+            }
+        }
+
+    // the room of a campaign and the account in it, null while either is missing
+    private fun observeSeat(campaignId: String): Flow<Pair<String, String>?> {
+        val roomIds =
+            queries
+                .selectRoomId(campaignId)
+                .asFlow()
+                .mapToOneOrNull(DatabaseDispatcher)
+                .map { it?.room_id }
+        return combine(roomIds, observeUid()) { roomId, uid ->
+            if (roomId == null || uid == null) null else roomId to uid
+        }.distinctUntilChanged()
+    }
+
+    private fun observeUid(): Flow<String?> = auth.observeAccount().map { it?.uid }.distinctUntilChanged()
+
+    override suspend fun setSetting(
         campaignId: String,
-        show: Boolean,
+        setting: RoomSetting,
+        on: Boolean,
     ) {
-        val uid = auth.observeAccount().first()?.uid ?: return
+        val uid = observeUid().first() ?: return
         val roomId = withContext(DatabaseDispatcher) { roomOf(campaignId) } ?: return
-        remote.setShowCharacter(roomId, uid, show)
+        remote.setSetting(roomId, uid, setting, on)
+    }
+
+    override suspend fun resetCode(campaignId: String): RoomActionResult =
+        onRoom(campaignId) { roomId ->
+            val expiresAt = newExpiry()
+            withFreshCode { remote.resetCode(roomId, it, expiresAt) }.first
+        }
+
+    override suspend fun exclude(
+        campaignId: String,
+        uid: String,
+    ): RoomActionResult {
+        val removed = onRoom(campaignId) { remote.remove(it, uid) }
+        // the old code would let them straight back in, a failed swap is reported so it can be reset by hand
+        return if (removed == RoomActionResult.DONE) resetCode(campaignId) else removed
+    }
+
+    override suspend fun leave(campaignId: String): RoomActionResult {
+        val uid = observeUid().first() ?: return RoomActionResult.FAILED
+        return onRoom(campaignId) { remote.remove(it, uid) }
+    }
+
+    override suspend fun delete(campaignId: String): RoomActionResult =
+        onRoom(campaignId) { roomId ->
+            remote.delete(roomId, SYNC_TABLES.map { it.collection }).also {
+                if (it == RoomWrite.DONE) {
+                    withContext(DatabaseDispatcher) { queries.setRoom(null, false, campaignId) }
+                }
+            }
+        }
+
+    private suspend fun onRoom(
+        campaignId: String,
+        change: suspend (String) -> RoomWrite,
+    ): RoomActionResult {
+        val roomId = withContext(DatabaseDispatcher) { roomOf(campaignId) } ?: return RoomActionResult.FAILED
+        return when (change(roomId)) {
+            RoomWrite.DONE -> RoomActionResult.DONE
+            RoomWrite.DENIED -> RoomActionResult.FAILED
+            RoomWrite.OFFLINE -> RoomActionResult.OFFLINE
+        }
     }
 
     override suspend fun addMyCharacter(
@@ -232,11 +315,15 @@ class RoomRepositoryImpl(
     }
 
     override suspend fun syncOpenRoom() {
-        combine(current.id, auth.observeAccount().map { it?.uid }) { id, uid -> id.takeIf { uid != null } }
-            .distinctUntilChanged()
-            .collectLatest { campaignId ->
-                val roomId = campaignId?.let { withContext(DatabaseDispatcher) { roomOf(it) } }
-                if (campaignId != null && roomId != null) {
+        current.id
+            .flatMapLatest { id ->
+                if (id == null) flowOf(null) else observeSeat(id).map { seat -> seat?.let { id to it } }
+            }.distinctUntilChanged()
+            .collectLatest { open ->
+                val (campaignId, seat) = open ?: return@collectLatest
+                val (roomId, uid) = seat
+                coroutineScope {
+                    launch { publishCharacter(campaignId, uid, roomId) }
                     // a failed sync waits for the next open or sign-in instead of taking the app down
                     try {
                         sync.syncRoom(campaignId, roomId)
@@ -249,6 +336,21 @@ class RoomRepositoryImpl(
                     }
                 }
             }
+    }
+
+    // the party sees which record is this member's, a device that has not marked "я" leaves the last word as it is
+    private suspend fun publishCharacter(
+        campaignId: String,
+        uid: String,
+        roomId: String,
+    ) {
+        database.partyMemberQueries
+            .selectMyKey(campaignId)
+            .asFlow()
+            .mapToOneOrNull(DatabaseDispatcher)
+            .filterNotNull()
+            .distinctUntilChanged()
+            .collect { remote.setCharacterKey(roomId, uid, it) }
     }
 
     private fun roomOf(campaignId: String): String? = queries.selectRoomId(campaignId).executeAsOneOrNull()?.room_id

@@ -250,7 +250,7 @@ private fun CampaignTitle(
 }
 
 @Composable
-private fun CampaignSectionOverline(
+internal fun CampaignSectionOverline(
     text: String,
     color: Color,
     topPadding: Dp,

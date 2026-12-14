@@ -10,6 +10,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.Item
 import com.lyrismet.incadent.feature.codex.domain.model.ItemOwner
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
+import com.lyrismet.incadent.feature.codex.domain.repository.HiddenCharacters
 import com.lyrismet.incadent.persistence.TestDatabase
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -21,7 +22,7 @@ import kotlin.test.assertTrue
 
 class SheetMeRecordsTest {
     private val db = TestDatabase()
-    private val party = PartyRepositoryImpl(db.database, db.current)
+    private val party = PartyRepositoryImpl(db.database, db.current, HiddenCharacters.None)
     private val items = ItemRepositoryImpl(db.database, db.current)
     private val feats = CharacterFeatRepositoryImpl(db.database, db.current)
 

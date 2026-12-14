@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import com.lyrismet.incadent.feature.campaign.domain.model.CreateRoomResult
 import com.lyrismet.incadent.feature.campaign.domain.model.JoinRoomResult
 import com.lyrismet.incadent.feature.campaign.domain.model.MyCharacter
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomSetting
 import com.lyrismet.incadent.feature.campaign.domain.model.SignInResult
 import com.lyrismet.incadent.feature.campaign.domain.repository.AuthRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.RoomRepository
@@ -280,7 +281,7 @@ class RoomFlow(
                 else -> return
             }
         val id = campaignId ?: return
-        scope.launch { rooms.setShowCharacter(id, show) }
+        scope.launch { rooms.setSetting(id, RoomSetting.SHOW_CHARACTER, show) }
     }
 
     private fun saveCharacter(

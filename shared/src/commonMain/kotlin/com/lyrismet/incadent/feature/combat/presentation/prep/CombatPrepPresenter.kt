@@ -69,7 +69,9 @@ class CombatPrepPresenter(
         val sessions by sessionNoteRepository.observeAll().collectAsState(initial = emptyList())
         val npcs by codexRepositories.npcRepository.observeAll().collectAsState(initial = emptyList())
         val species by codexRepositories.speciesRepository.observeAll().collectAsState(initial = emptyList())
-        val everyone by codexRepositories.partyRepository.observeAll().collectAsState(initial = emptyList())
+        val everyone by remember { codexRepositories.partyRepository.observeAll() }.collectAsState(
+            initial = emptyList(),
+        )
         // a character who fell is out of the party until brought back
         val party = everyone.filterNot { it.fallen }
         val numbering by appPreferencesRepository

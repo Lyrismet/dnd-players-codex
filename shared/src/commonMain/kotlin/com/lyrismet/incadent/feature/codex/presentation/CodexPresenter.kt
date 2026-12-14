@@ -177,7 +177,7 @@ class CodexPresenter(
     @Suppress("LongMethod")
     @Composable
     override fun present(): CodexState {
-        val loadedParties by partyRepository.observeAll().collectAsState(initial = null)
+        val loadedParties by remember { partyRepository.observeAll() }.collectAsState(initial = null)
         val loadedNpcs by npcRepository.observeAll().collectAsState(initial = null)
         val parties = loadedParties.orEmpty()
         val npcs = loadedNpcs.orEmpty()

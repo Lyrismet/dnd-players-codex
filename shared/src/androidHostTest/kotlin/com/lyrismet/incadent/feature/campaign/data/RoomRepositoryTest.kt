@@ -4,21 +4,33 @@ import com.lyrismet.incadent.core.portrait.ImageCompressor
 import com.lyrismet.incadent.feature.campaign.data.remote.CodeLookup
 import com.lyrismet.incadent.feature.campaign.data.remote.FakeAuthRepository
 import com.lyrismet.incadent.feature.campaign.data.remote.NewRoom
+import com.lyrismet.incadent.feature.campaign.data.remote.RemoteRoom
 import com.lyrismet.incadent.feature.campaign.data.remote.RemoteRoomSource
 import com.lyrismet.incadent.feature.campaign.data.remote.RoomMember
 import com.lyrismet.incadent.feature.campaign.data.remote.RoomWrite
 import com.lyrismet.incadent.feature.campaign.data.remote.TestAccount
 import com.lyrismet.incadent.feature.campaign.domain.model.CreateRoomResult
 import com.lyrismet.incadent.feature.campaign.domain.model.MyCharacter
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomActionResult
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomSetting
 import com.lyrismet.incadent.feature.campaign.domain.repository.SyncRepository
+import com.lyrismet.incadent.feature.codex.data.PartyRepositoryImpl
+import com.lyrismet.incadent.feature.codex.domain.repository.HiddenCharacters
 import com.lyrismet.incadent.persistence.TestDatabase
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 // a room and its campaign on this device come and go together, and a campaign keeps one "я"
 class RoomRepositoryTest {
@@ -64,6 +76,134 @@ class RoomRepositoryTest {
             assertEquals(remote.created.single().roomId, room)
         }
 
+    private suspend fun madeRoom(): String = assertIs<CreateRoomResult.Created>(repository.create("Пепел")).campaignId
+
+    @Test
+    fun `a deleted room leaves its campaign on the device as a local one`() =
+        runTest {
+            val campaign = madeRoom()
+            remote.answer = { RoomWrite.OFFLINE }
+            assertEquals(RoomActionResult.OFFLINE, repository.delete(campaign))
+            assertNotNull(roomOf(campaign))
+
+            remote.answer = { RoomWrite.DONE }
+            assertEquals(RoomActionResult.DONE, repository.delete(campaign))
+            assertNull(roomOf(campaign))
+        }
+
+    private fun roomOf(campaignId: String) =
+        db.database.campaignQueries
+            .selectRoomId(campaignId)
+            .executeAsOne()
+            .room_id
+
+    @Test
+    fun `an excluded member cannot come back with the old code`() =
+        runTest {
+            val campaign = madeRoom()
+            assertEquals(RoomActionResult.DONE, repository.exclude(campaign, "lena"))
+            assertEquals(1, remote.resets)
+            assertEquals(listOf("lena"), remote.removed)
+        }
+
+    @Test
+    fun `a code that could not be swapped after an exclusion is reported`() =
+        runTest {
+            val campaign = madeRoom()
+            remote.resetAnswer = RoomWrite.OFFLINE
+            assertEquals(RoomActionResult.OFFLINE, repository.exclude(campaign, "lena"))
+        }
+
+    @Test
+    fun `leaving takes this account out of the room`() =
+        runTest {
+            assertEquals(RoomActionResult.DONE, repository.leave(madeRoom()))
+            assertEquals(listOf(TestAccount.uid), remote.removed)
+        }
+
+    @Test
+    fun `the open room is told which record is my character`() =
+        runTest {
+            val campaign = madeRoom()
+            db.current.open(campaign)
+            repository.addMyCharacter(campaign, MyCharacter("Мира", "", "", 3, 21))
+            val sync = backgroundScope.launch { repository.syncOpenRoom() }
+            val sent = remote.keys.first { it.isNotEmpty() }.single()
+            sync.cancel()
+            val mine =
+                db.database.partyMemberQueries
+                    .selectAll(campaign)
+                    .executeAsList()
+                    .single()
+            assertEquals(mine.origin_id, sent)
+        }
+
+    @Test
+    fun `the room lists the owner first and those who left last`() =
+        runTest {
+            val campaign = madeRoom()
+            remote.room.value =
+                RemoteRoom(
+                    ownerUid = "boss",
+                    code = "ABC234",
+                    codeExpiresAt = 1,
+                    members = listOf(RoomMember(TestAccount.uid, "Я"), RoomMember("boss", "Аня")),
+                    // someone who left and came back is listed once
+                    former = listOf(RoomMember("boss", "Аня"), RoomMember("gone", "Оля")),
+                )
+
+            val room = assertNotNull(repository.observeRoom(campaign).first())
+
+            assertEquals(listOf("boss", TestAccount.uid, "gone"), room.members.map { it.uid })
+            assertEquals(2, room.memberCount)
+            assertFalse(room.isOwner)
+        }
+
+    @Test
+    fun `only the hidden characters of others are reported`() =
+        runTest {
+            db.current.open(madeRoom())
+            remote.room.value =
+                RemoteRoom(
+                    ownerUid = TestAccount.uid,
+                    code = "ABC234",
+                    codeExpiresAt = 1,
+                    members =
+                        listOf(
+                            RoomMember(TestAccount.uid, "Я", characterKey = "mine", showCharacter = false),
+                            RoomMember("lena", "Лена", characterKey = "lenas", showCharacter = false),
+                            RoomMember("dima", "Дима", characterKey = "dimas"),
+                        ),
+                    former = emptyList(),
+                )
+
+            val hidden = HiddenCharactersImpl(repository, db.current).observeHidden().first { it.isNotEmpty() }
+
+            assertEquals(mapOf("lenas" to "Лена"), hidden)
+        }
+
+    @Test
+    fun `the party list marks a hidden character with its player`() =
+        runTest {
+            val campaign = TestDatabase.FIRST_CAMPAIGN
+            db.current.open(campaign)
+            repository.addMyCharacter(campaign, MyCharacter("Мира", "", "", 3, 21))
+            val key =
+                db.database.partyMemberQueries
+                    .selectAll(campaign)
+                    .executeAsList()
+                    .single()
+                    .origin_id
+            val hidden =
+                object : HiddenCharacters {
+                    override fun observeHidden() = flowOf(mapOf(key to "Лена"))
+                }
+
+            val party = PartyRepositoryImpl(db.database, db.current, hidden).observeAll().first()
+
+            assertEquals("Лена", party.single().hiddenPlayer)
+        }
+
     @Test
     fun `a second hero of mine takes the mark from the first`() =
         runTest {
@@ -105,9 +245,42 @@ private class ScriptedRoomSource : RemoteRoomSource {
 
     override fun observeMemberCount(roomId: String): Flow<Int?> = emptyFlow()
 
-    override suspend fun setShowCharacter(
+    val room = MutableStateFlow<RemoteRoom?>(null)
+    var resets = 0
+    var resetAnswer: RoomWrite? = null
+    val removed = mutableListOf<String>()
+    val keys = MutableStateFlow(emptyList<String>())
+
+    override fun observe(roomId: String): Flow<RemoteRoom?> = room
+
+    override suspend fun setSetting(
         roomId: String,
         uid: String,
-        show: Boolean,
+        setting: RoomSetting,
+        on: Boolean,
     ) = Unit
+
+    override suspend fun setCharacterKey(
+        roomId: String,
+        uid: String,
+        key: String,
+    ) {
+        keys.value += key
+    }
+
+    override suspend fun remove(
+        roomId: String,
+        uid: String,
+    ): RoomWrite = answer().also { removed += uid }
+
+    override suspend fun resetCode(
+        roomId: String,
+        code: String,
+        expiresAt: Long,
+    ): RoomWrite = (resetAnswer ?: answer()).also { resets++ }
+
+    override suspend fun delete(
+        roomId: String,
+        collections: List<String>,
+    ): RoomWrite = answer()
 }

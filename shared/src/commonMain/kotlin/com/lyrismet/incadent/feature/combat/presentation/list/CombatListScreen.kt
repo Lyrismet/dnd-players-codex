@@ -17,6 +17,8 @@ data class CombatListState(
     // the fights have not arrived yet, or one is on and the tab is about to open it
     val isLoading: Boolean = true,
     val campaignName: String = "",
+    // the member count of a shared campaign, null for a campaign of this device only
+    val roomMembers: Int? = null,
     val campaignId: String? = null,
     // a finished campaign is read-only - no new combat, and the banner offers to resume it
     val campaignArchived: Boolean = false,

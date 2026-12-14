@@ -98,7 +98,7 @@ class SimpleCombatPresenter(
     override fun present(): SimpleCombatState {
         val analytics = LocalAnalyticsTracker.current
         val combat by combatRepository.observe(combatId).collectAsState(initial = null)
-        val party by codexRepositories.partyRepository.observeAll().collectAsState(initial = null)
+        val party by remember { codexRepositories.partyRepository.observeAll() }.collectAsState(initial = null)
         val customs by combatRepository.observeCustomConditions().collectAsState(initial = emptyList())
         val spellsOpen by appPreferencesRepository.observeFightSpellsOpen().collectAsState(initial = false)
         val member = combat?.combatants?.firstOrNull()

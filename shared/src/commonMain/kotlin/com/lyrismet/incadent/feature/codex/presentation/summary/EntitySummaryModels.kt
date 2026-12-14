@@ -244,6 +244,8 @@ sealed interface EntitySummaryItem {
         val vulnerabilities: NpcVulnerabilities = NpcVulnerabilities(),
         // the player's own character, shown here and edited in the "me" sheet
         val viewOnly: Boolean = false,
+        // kept from the party by its player, only the player's name and the notes are shown
+        val hidden: Boolean = false,
     ) : EntitySummaryItem
 }
 
@@ -268,6 +270,7 @@ data class EntityLookup(
     val parties: List<PartyMember>,
     val partyPresenceLabels: Map<PartyPresence, String>,
     val partyYouLabel: String,
+    val partyHiddenLabel: String,
     val sessionNotes: List<SessionNote>,
     val sessionEntries: List<SessionEntry>,
     val mentionIndex: MentionIndex,

@@ -184,6 +184,54 @@ describe('room access', () => {
     await assertSucceeds(deleteDoc(doc(db('owner'), 'rooms', ROOM)));
   });
 
+  // the batches the app commits from the room sheet
+  test('leaving keeps the member in the list of those who left', async () => {
+    await seed({ members });
+    const store = db('bob');
+    const batch = writeBatch(store);
+    batch.set(doc(store, 'rooms', ROOM, 'former', 'bob'), { name: 'B' });
+    batch.delete(doc(store, 'rooms', ROOM, 'members', 'bob'));
+    batch.update(doc(store, 'rooms', ROOM), { memberCount: 1 });
+    await assertSucceeds(batch.commit());
+    await assertFails(setDoc(doc(db('bob'), 'rooms', ROOM, 'former', 'bob'), { name: 'back' }));
+  });
+
+  test('the owner swaps the code and the old one is gone', async () => {
+    await seed({ members });
+    const store = db('owner');
+    const batch = writeBatch(store);
+    batch.update(doc(store, 'rooms', ROOM), { code: 'NEW333', codeExpiresAt: inDays(7) });
+    batch.set(doc(store, 'codes', 'NEW333'), { roomId: ROOM, expiresAt: inDays(7) });
+    batch.delete(doc(store, 'codes', CODE));
+    await assertSucceeds(batch.commit());
+  });
+
+  test('the owner deletes the room with its records members and code', async () => {
+    await seed({ members, notes: { n1: { authorUid: 'bob', text: 'b' } } });
+    const store = db('owner');
+    const records = writeBatch(store);
+    await setDoc(doc(store, 'rooms', ROOM, 'former', 'cat'), { name: 'C' });
+    records.delete(doc(store, 'rooms', ROOM, 'notes', 'n1'));
+    records.delete(doc(store, 'rooms', ROOM, 'former', 'cat'));
+    await assertSucceeds(records.commit());
+    const batch = writeBatch(store);
+    for (const uid of ['owner', 'bob']) batch.delete(doc(store, 'rooms', ROOM, 'members', uid));
+    batch.delete(doc(store, 'codes', CODE));
+    batch.delete(doc(store, 'rooms', ROOM));
+    await assertSucceeds(batch.commit());
+  });
+
+  // why the app checks the room of a code before it deletes it
+  test('a code another room has taken cannot be deleted', async () => {
+    await seed({ members });
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const admin = ctx.firestore();
+      await setDoc(doc(admin, 'rooms', 'other'), { ownerUid: 'eve', code: CODE, codeExpiresAt: inDays(7), memberCount: 1 });
+      await setDoc(doc(admin, 'codes', CODE), { roomId: 'other', expiresAt: inDays(7) });
+    });
+    await assertFails(deleteDoc(doc(db('owner'), 'codes', CODE)));
+  });
+
   test('the owner cannot hand the room over', async () => {
     await seed({ members });
     await assertFails(updateDoc(doc(db('owner'), 'rooms', ROOM), { ownerUid: 'bob' }));

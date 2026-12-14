@@ -22,6 +22,8 @@ data object SessionListScreen : Screen
 
 data class SessionListState(
     val campaignName: String = "",
+    // the member count of a shared campaign, null for a campaign of this device only
+    val roomMembers: Int? = null,
     // a finished campaign is read-only - no new session, no delete, and the banner offers to resume it
     val campaignArchived: Boolean = false,
     val campaignId: String? = null,

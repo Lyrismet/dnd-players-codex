@@ -170,3 +170,6 @@ setVitals:
 UPDATE party_member
 SET hp_current = ?, temp_hp = ?, armor_class = ?, armor_class_from = ?, death_saves_success = ?, death_saves_failure = ?
 WHERE id = ?;
+
+selectMyKey:
+SELECT origin_id FROM party_member WHERE campaign_id = ? AND is_player_character = 1 AND deleted = 0 LIMIT 1;

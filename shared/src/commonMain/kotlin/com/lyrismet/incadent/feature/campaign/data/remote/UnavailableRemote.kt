@@ -1,6 +1,7 @@
 package com.lyrismet.incadent.feature.campaign.data.remote
 
 import com.lyrismet.incadent.feature.campaign.domain.model.Account
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomSetting
 import com.lyrismet.incadent.feature.campaign.domain.model.SignInResult
 import com.lyrismet.incadent.feature.campaign.domain.repository.AuthRepository
 import kotlinx.coroutines.flow.Flow
@@ -52,9 +53,34 @@ object UnavailableRoomSource : RemoteRoomSource {
 
     override fun observeMemberCount(roomId: String): Flow<Int?> = flowOf(null)
 
-    override suspend fun setShowCharacter(
+    override fun observe(roomId: String): Flow<RemoteRoom?> = flowOf(null)
+
+    override suspend fun setSetting(
         roomId: String,
         uid: String,
-        show: Boolean,
+        setting: RoomSetting,
+        on: Boolean,
     ) = Unit
+
+    override suspend fun setCharacterKey(
+        roomId: String,
+        uid: String,
+        key: String,
+    ) = Unit
+
+    override suspend fun remove(
+        roomId: String,
+        uid: String,
+    ): RoomWrite = RoomWrite.OFFLINE
+
+    override suspend fun resetCode(
+        roomId: String,
+        code: String,
+        expiresAt: Long,
+    ): RoomWrite = RoomWrite.OFFLINE
+
+    override suspend fun delete(
+        roomId: String,
+        collections: List<String>,
+    ): RoomWrite = RoomWrite.OFFLINE
 }

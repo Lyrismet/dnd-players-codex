@@ -22,6 +22,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
 import com.lyrismet.incadent.feature.codex.domain.model.Quest
 import com.lyrismet.incadent.feature.codex.domain.model.QuestStatus
 import com.lyrismet.incadent.feature.codex.domain.model.Species
+import com.lyrismet.incadent.feature.codex.domain.repository.HiddenCharacters
 import com.lyrismet.incadent.feature.session.data.SessionEntryRepositoryImpl
 import com.lyrismet.incadent.feature.session.data.SessionNoteRepositoryImpl
 import com.lyrismet.incadent.feature.session.domain.model.SessionNote
@@ -42,7 +43,7 @@ class SoftDeleteTest {
     private val notes = SessionNoteRepositoryImpl(db.database, db.current)
     private val entries = SessionEntryRepositoryImpl(db.database, db.current)
     private val species = SpeciesRepositoryImpl(db.database, db.current)
-    private val party = PartyRepositoryImpl(db.database, db.current)
+    private val party = PartyRepositoryImpl(db.database, db.current, HiddenCharacters.None)
     private val resources = CharacterResourceRepositoryImpl(db.database, db.current)
     private val backup =
         PartySheetBackupImpl(

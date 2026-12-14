@@ -3,6 +3,7 @@ package com.lyrismet.incadent.feature.campaign.data.file
 import com.lyrismet.incadent.feature.codex.data.PartyRepositoryImpl
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
+import com.lyrismet.incadent.feature.codex.domain.repository.HiddenCharacters
 import com.lyrismet.incadent.persistence.TestDatabase
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -11,7 +12,7 @@ import kotlin.test.assertTrue
 
 class SheetTransferSpellTest {
     private val db = TestDatabase()
-    private val party = PartyRepositoryImpl(db.database, db.current)
+    private val party = PartyRepositoryImpl(db.database, db.current, HiddenCharacters.None)
 
     private suspend fun member(): Long =
         party.upsert(

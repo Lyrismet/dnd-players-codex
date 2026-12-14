@@ -37,9 +37,9 @@ import com.lyrismet.incadent.core.designsystem.component.floatingBarAnchor
 import com.lyrismet.incadent.core.designsystem.component.rememberSwipeHintPlayback
 import com.lyrismet.incadent.core.designsystem.component.scrollEdgeFade
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.AppArchiveBanner
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignHeaderPills
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetEvent
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheets
-import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSwitcherPill
 import com.lyrismet.incadent.feature.codex.presentation.quickedit.EntityCardSheet
 import com.lyrismet.incadent.feature.codex.presentation.quickedit.QuickEditUiEvent
 import com.lyrismet.incadent.feature.codex.presentation.quickedit.asSheet
@@ -131,10 +131,11 @@ private fun SessionListBody(
             overline = state.campaignName,
             title = stringResource(Res.string.session_list_title),
             overlineContent = {
-                CampaignSwitcherPill(
-                    text = state.campaignName,
+                CampaignHeaderPills(
+                    name = state.campaignName,
                     contentDescription = stringResource(Res.string.campaign_switcher_description),
-                    onClick = { state.eventSink(SessionListEvent.CampaignSheet(CampaignSheetEvent.LibraryOpened)) },
+                    roomMembers = state.roomMembers,
+                    onEvent = { state.eventSink(SessionListEvent.CampaignSheet(it)) },
                     muted = state.campaignArchived,
                 )
             },

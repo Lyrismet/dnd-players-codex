@@ -3,6 +3,9 @@ package com.lyrismet.incadent.feature.campaign.domain.repository
 import com.lyrismet.incadent.feature.campaign.domain.model.CreateRoomResult
 import com.lyrismet.incadent.feature.campaign.domain.model.JoinRoomResult
 import com.lyrismet.incadent.feature.campaign.domain.model.MyCharacter
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomActionResult
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomDetails
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomSetting
 import kotlinx.coroutines.flow.Flow
 
 /** the rooms of the signed-in account - each one is a campaign of this device shared through the server */
@@ -19,11 +22,30 @@ interface RoomRepository {
     /** the member count of every room campaign by campaign id, a room not heard from yet is left out */
     fun observeMemberCounts(): Flow<Map<String, Int>>
 
-    /** whether the party sees this account's character card in the room of [campaignId] */
-    suspend fun setShowCharacter(
+    /** the room of [campaignId], null for a campaign of this device only or while nothing is known of the room */
+    fun observeRoom(campaignId: String): Flow<RoomDetails?>
+
+    /** one of this account's own switches in the room of [campaignId] */
+    suspend fun setSetting(
         campaignId: String,
-        show: Boolean,
+        setting: RoomSetting,
+        on: Boolean,
     )
+
+    /** a new code for the room of [campaignId], the old one stops working */
+    suspend fun resetCode(campaignId: String): RoomActionResult
+
+    /** the owner takes [uid] out and the code changes, their notes and character record stay in the room */
+    suspend fun exclude(
+        campaignId: String,
+        uid: String,
+    ): RoomActionResult
+
+    /** this account leaves the room, the local campaign is the caller's to remove */
+    suspend fun leave(campaignId: String): RoomActionResult
+
+    /** the owner removes the room with everything in it, their campaign stays on the device as a local one */
+    suspend fun delete(campaignId: String): RoomActionResult
 
     /** adds the player character of this account to [campaignId], the "я" of the party */
     suspend fun addMyCharacter(

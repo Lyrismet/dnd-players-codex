@@ -212,6 +212,7 @@ private fun buildPartySummary(
     member: PartyMember,
     lookup: EntityLookup,
 ): EntitySummaryItem.PartySummary {
+    member.hiddenPlayer?.let { return buildHiddenPartySummary(member, it, lookup) }
     val ownerLabel = if (member.isPlayerCharacter) lookup.partyYouLabel else member.playerName
     return EntitySummaryItem.PartySummary(
         ref = EntityRef.Party(member.id),

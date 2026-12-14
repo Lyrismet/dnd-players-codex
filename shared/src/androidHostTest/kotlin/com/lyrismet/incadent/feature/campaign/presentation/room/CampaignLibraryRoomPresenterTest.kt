@@ -1,6 +1,5 @@
 package com.lyrismet.incadent.feature.campaign.presentation.room
 
-import app.cash.turbine.ReceiveTurbine
 import com.lyrismet.incadent.core.file.ImportSource
 import com.lyrismet.incadent.feature.campaign.data.remote.FakeAuthRepository
 import com.lyrismet.incadent.feature.campaign.data.remote.FakeRoomRepository
@@ -9,12 +8,12 @@ import com.lyrismet.incadent.feature.campaign.domain.model.CreateRoomResult
 import com.lyrismet.incadent.feature.campaign.domain.repository.EntitlementRepository
 import com.lyrismet.incadent.feature.campaign.presentation.CampaignLibraryEvent
 import com.lyrismet.incadent.feature.campaign.presentation.CampaignLibraryPresenter
-import com.lyrismet.incadent.feature.campaign.presentation.CampaignLibraryScreenState
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetEvent
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetState
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.PlayTogether
 import com.lyrismet.incadent.feature.settings.presentation.NoCampaigns
 import com.lyrismet.incadent.feature.settings.presentation.RussianOnly
+import com.lyrismet.incadent.testing.awaitUntil
 import com.lyrismet.incadent.testing.withAndroidLocals
 import com.slack.circuit.test.test
 import kotlinx.coroutines.flow.Flow
@@ -104,13 +103,4 @@ class CampaignLibraryRoomPresenterTest {
                 cancelAndIgnoreRemainingEvents()
             }
         }
-}
-
-private suspend fun ReceiveTurbine<CampaignLibraryScreenState>.awaitUntil(
-    check: (CampaignLibraryScreenState) -> Boolean,
-): CampaignLibraryScreenState {
-    while (true) {
-        val state = awaitItem()
-        if (check(state)) return state
-    }
 }

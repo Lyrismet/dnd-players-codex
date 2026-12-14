@@ -26,6 +26,7 @@ private val partyCardLabels =
         playerPrefix = "Игрок:",
         hpShort = "HP",
         fallen = "Пал",
+        hidden = "персонаж скрыт",
     )
 
 private val lira =
@@ -255,5 +256,18 @@ class CodexItemMappingTest {
             ).toPartyCodexItems(partyCardLabels, mapOf(7L to "Сессия XIII")).single()
         assertEquals("Пал", item.presenceLabel)
         assertEquals("Пал · Сессия XIII", item.meta)
+    }
+
+    @Test
+    fun `a character kept from the party shows only its player`() {
+        val card =
+            listOf(
+                lira.copy(isPlayerCharacter = false, hiddenPlayer = "Лена"),
+            ).toPartyCodexItems(partyCardLabels)
+
+        assertEquals("Лена", card.single().name)
+        assertEquals("персонаж скрыт", card.single().meta)
+        assertEquals("", card.single().subtitle)
+        assertTrue(card.single().viewOnly)
     }
 }

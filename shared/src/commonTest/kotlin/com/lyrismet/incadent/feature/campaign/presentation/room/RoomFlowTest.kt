@@ -7,6 +7,7 @@ import com.lyrismet.incadent.feature.campaign.domain.model.CreateRoomResult
 import com.lyrismet.incadent.feature.campaign.domain.model.JoinRoomResult
 import com.lyrismet.incadent.feature.campaign.domain.model.MyCharacter
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomInvite
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomSetting
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSourceItem
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.TestScope
@@ -87,7 +88,7 @@ class RoomFlowTest {
             assertEquals(RoomSheet.Joined("Морской дракон", listOf("Дима"), showCharacter = true), flow.sheet)
 
             send(RoomEvent.ShowCharacterToggled)
-            assertEquals(listOf("room-campaign" to false), rooms.shown)
+            assertEquals(listOf(RoomSetting.SHOW_CHARACTER to false), rooms.settings)
             send(RoomEvent.OpenJoinedClicked)
             assertEquals(RoomSheet.Character("Морской дракон", listOf("Дима"), showCharacter = false), flow.sheet)
 
