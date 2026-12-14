@@ -30,6 +30,7 @@ import com.lyrismet.incadent.core.preferences.MentionStyle
 import com.lyrismet.incadent.di.AppGraph
 import com.lyrismet.incadent.feature.campaign.presentation.CampaignLibraryScreen
 import com.lyrismet.incadent.feature.campaign.presentation.exchange.ImportScreen
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomLostScreen
 import com.lyrismet.incadent.feature.combat.domain.model.CombatPhase
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatRepository
 import com.lyrismet.incadent.feature.mention.presentation.LocalMentionStyle
@@ -105,7 +106,7 @@ fun App(
                                     )
                                 campaigns != null -> CircuitContent(CampaignLibraryScreen)
                             }
-                            ExchangeOverlay(overlay, graph.importSource)
+                            AppOverlays(overlay, graph.importSource, currentCampaignId != null)
                             if (splashPhase != SplashPhase.GONE) {
                                 val splashAlpha by animateFloatAsState(
                                     targetValue = if (splashPhase == SplashPhase.VISIBLE) 1f else 0f,
@@ -121,12 +122,14 @@ fun App(
     }
 }
 
-/** the screens opened over the app, and the import sheet for a file that arrives from outside or from a picker */
+/** the screens opened over the app, the import sheet for a file that arrives from outside and the lost room notice */
 @Composable
-private fun ExchangeOverlay(
+private fun AppOverlays(
     overlay: OverlayNavigator,
     importSource: ImportSource,
+    hasCampaign: Boolean,
 ) {
+    if (hasCampaign) CircuitContent(RoomLostScreen)
     val file by importSource.file.collectAsState()
     LaunchedEffect(file) {
         if (file != null && overlay.top != ImportScreen) overlay.goTo(ImportScreen)

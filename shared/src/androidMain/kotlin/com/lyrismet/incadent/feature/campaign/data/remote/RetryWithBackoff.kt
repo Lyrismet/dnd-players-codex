@@ -9,11 +9,11 @@ import kotlinx.coroutines.flow.retryWhen
 /** reopens a Firestore listener that failed, waiting longer after each failure in a row */
 internal fun <T> Flow<T>.retryWithBackoff(
     what: String,
-    onError: suspend FlowCollector<T>.() -> Unit = {},
+    onError: suspend FlowCollector<T>.(Throwable) -> Unit = {},
 ): Flow<T> =
     retryWhen { error, attempt ->
         Logger.w(error) { "$what failed" }
-        onError()
+        onError(error)
         delay(RETRY_BASE_MS shl attempt.coerceAtMost(MAX_BACKOFF_SHIFT).toInt())
         true
     }

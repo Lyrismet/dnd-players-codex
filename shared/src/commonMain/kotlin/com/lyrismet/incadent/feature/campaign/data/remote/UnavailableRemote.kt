@@ -1,7 +1,9 @@
 package com.lyrismet.incadent.feature.campaign.data.remote
 
 import com.lyrismet.incadent.feature.campaign.domain.model.Account
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomLink
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomSetting
+import com.lyrismet.incadent.feature.campaign.domain.model.SendState
 import com.lyrismet.incadent.feature.campaign.domain.model.SignInResult
 import com.lyrismet.incadent.feature.campaign.domain.repository.AuthRepository
 import kotlinx.coroutines.flow.Flow
@@ -35,8 +37,14 @@ object UnavailableRecordStore : RemoteRecordStore {
         path: String,
         writes: List<RecordWrite>,
     ) = Unit
+
+    override fun observeSending(root: String): Flow<SendState> = flowOf(SendState())
+
+    override fun forgetRefused(root: String) = Unit
 }
 
+// one stub per operation of the interface it implements
+@Suppress("TooManyFunctions")
 object UnavailableRoomSource : RemoteRoomSource {
     override suspend fun create(room: NewRoom): RoomWrite = RoomWrite.OFFLINE
 
@@ -54,6 +62,8 @@ object UnavailableRoomSource : RemoteRoomSource {
     override fun observeMemberCount(roomId: String): Flow<Int?> = flowOf(null)
 
     override fun observe(roomId: String): Flow<RemoteRoom?> = flowOf(null)
+
+    override fun observeLink(roomId: String): Flow<RoomLink> = emptyFlow()
 
     override suspend fun setSetting(
         roomId: String,

@@ -2311,4 +2311,21 @@
     <string name="room_exclude_body">Their notes and character card stay in the room. The invite code changes, they can only come back with the new one.</string>
     <string name="room_exclude_confirm">Remove</string>
     <string name="codex_party_card_hidden">character hidden</string>
+    <string name="sync_synced_title">Everything is synced</string>
+    <string name="sync_synced_text">The party\'s changes arrive on their own</string>
+    <string name="sync_syncing_title">Syncing</string>
+    <string name="sync_syncing_text">No need to wait, keep playing</string>
+    <string name="sync_offline_title">No connection</string>
+    <string name="sync_offline_text">You can keep playing. Your changes go out once the connection is back</string>
+    <string name="sync_failed_title">Could not send</string>
+    <string name="sync_failed_text">The server did not answer. Your changes are saved on the phone</string>
+    <string name="sync_unavailable_title">Room unavailable</string>
+    <string name="sync_unavailable_text">The room was deleted or you were removed. The game and its records are still on this phone.</string>
+    <string name="sync_pending_text">They go out on their own once there is a connection</string>
+    <string name="sync_retry">Retry</string>
+    <string name="sync_close">Close</string>
+    <plurals name="sync_pending_title">
+        <item quantity="one">%1$d change is waiting to be sent</item>
+        <item quantity="other">%1$d changes are waiting to be sent</item>
+    </plurals>
 </resources>

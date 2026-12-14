@@ -3,6 +3,7 @@ package com.lyrismet.incadent.feature.campaign.presentation.room
 import com.lyrismet.incadent.core.file.ImportSource
 import com.lyrismet.incadent.feature.campaign.data.remote.FakeAuthRepository
 import com.lyrismet.incadent.feature.campaign.data.remote.FakeRoomRepository
+import com.lyrismet.incadent.feature.campaign.data.remote.FakeSyncRepository
 import com.lyrismet.incadent.feature.campaign.data.remote.TestAccount
 import com.lyrismet.incadent.feature.campaign.domain.model.CreateRoomResult
 import com.lyrismet.incadent.feature.campaign.domain.repository.EntitlementRepository
@@ -39,7 +40,7 @@ class CampaignLibraryRoomPresenterTest {
             NoCampaigns,
             RussianOnly,
             ImportSource(),
-            RoomServices(auth, entitlements, rooms),
+            RoomServices(auth, entitlements, rooms, FakeSyncRepository()),
         )
 
     private fun join() = CampaignLibraryEvent.CampaignSheet(CampaignSheetEvent.Room(RoomEvent.JoinClicked))
@@ -96,7 +97,12 @@ class CampaignLibraryRoomPresenterTest {
                     NoCampaigns,
                     RussianOnly,
                     ImportSource(),
-                    RoomServices(FakeAuthRepository(isAvailable = false), entitlements, FakeRoomRepository()),
+                    RoomServices(
+                        FakeAuthRepository(isAvailable = false),
+                        entitlements,
+                        FakeRoomRepository(),
+                        FakeSyncRepository(),
+                    ),
                 )
             hidden.withAndroidLocals().test {
                 awaitUntil { it.library.playTogether == PlayTogether.HIDDEN }

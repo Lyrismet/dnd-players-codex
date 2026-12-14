@@ -7,7 +7,9 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.Source
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomLink
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomSetting
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.channels.awaitClose
@@ -24,6 +26,7 @@ import java.util.Date
 private const val SERVER_TIMEOUT_MS = 15_000L
 
 /** the rooms, members and codes in Firestore, every check that decides what the person sees asks the server */
+@Suppress("TooManyFunctions") // one function per operation of the interface it implements
 internal class FirestoreRoomSource(
     private val firestore: FirebaseFirestore,
 ) : RemoteRoomSource {
@@ -130,6 +133,25 @@ internal class FirestoreRoomSource(
             }
         }.retryWithBackoff("room $roomId read") { emit(null) }
             .distinctUntilChanged()
+
+    // the server's "no" on the room itself is how a deleted room and an exclusion are told
+    override fun observeLink(roomId: String): Flow<RoomLink> =
+        callbackFlow {
+            val registration =
+                room(roomId).addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
+                    when {
+                        error != null -> close(error)
+                        snapshot == null -> Unit
+                        snapshot.metadata.isFromCache -> trySend(RoomLink.OFFLINE)
+                        else -> trySend(if (snapshot.exists()) RoomLink.ONLINE else RoomLink.LOST)
+                    }
+                }
+            awaitClose { registration.remove() }
+        }.retryWithBackoff("room $roomId link") { error ->
+            val denied =
+                (error as? FirebaseFirestoreException)?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED
+            emit(if (denied) RoomLink.LOST else RoomLink.OFFLINE)
+        }.distinctUntilChanged()
 
     private fun document(roomId: String): Flow<DocumentSnapshot?> =
         callbackFlow {

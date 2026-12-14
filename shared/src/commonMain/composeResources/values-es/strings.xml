@@ -2311,4 +2311,22 @@
     <string name="room_exclude_body">Sus notas y la ficha del personaje se quedan en la sala. El código cambia y solo se puede volver con el nuevo.</string>
     <string name="room_exclude_confirm">Expulsar</string>
     <string name="codex_party_card_hidden">personaje oculto</string>
+    <string name="sync_synced_title">Todo está sincronizado</string>
+    <string name="sync_synced_text">Los cambios del grupo llegan solos</string>
+    <string name="sync_syncing_title">Sincronizando</string>
+    <string name="sync_syncing_text">No hace falta esperar, seguid jugando</string>
+    <string name="sync_offline_title">Sin conexión</string>
+    <string name="sync_offline_text">Puedes seguir jugando. Tus cambios saldrán cuando vuelva la conexión</string>
+    <string name="sync_failed_title">No se pudo enviar</string>
+    <string name="sync_failed_text">El servidor no respondió. Tus cambios están guardados en el teléfono</string>
+    <string name="sync_unavailable_title">Sala no disponible</string>
+    <string name="sync_unavailable_text">La sala se eliminó o te expulsaron. La partida y sus registros siguen en este teléfono.</string>
+    <string name="sync_pending_text">Saldrán solos en cuanto haya conexión</string>
+    <string name="sync_retry">Reintentar</string>
+    <string name="sync_close">Cerrar</string>
+    <plurals name="sync_pending_title">
+        <item quantity="one">%1$d cambio pendiente de envío</item>
+        <item quantity="many">%1$d cambios pendientes de envío</item>
+        <item quantity="other">%1$d cambios pendientes de envío</item>
+    </plurals>
 </resources>

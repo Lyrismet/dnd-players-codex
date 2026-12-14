@@ -3,6 +3,7 @@ package com.lyrismet.incadent.feature.campaign.data
 import com.lyrismet.incadent.core.portrait.ImageCompressor
 import com.lyrismet.incadent.feature.campaign.data.remote.CodeLookup
 import com.lyrismet.incadent.feature.campaign.data.remote.FakeAuthRepository
+import com.lyrismet.incadent.feature.campaign.data.remote.FakeSyncRepository
 import com.lyrismet.incadent.feature.campaign.data.remote.NewRoom
 import com.lyrismet.incadent.feature.campaign.data.remote.RemoteRoom
 import com.lyrismet.incadent.feature.campaign.data.remote.RemoteRoomSource
@@ -12,8 +13,8 @@ import com.lyrismet.incadent.feature.campaign.data.remote.TestAccount
 import com.lyrismet.incadent.feature.campaign.domain.model.CreateRoomResult
 import com.lyrismet.incadent.feature.campaign.domain.model.MyCharacter
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomActionResult
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomLink
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomSetting
-import com.lyrismet.incadent.feature.campaign.domain.repository.SyncRepository
 import com.lyrismet.incadent.feature.codex.data.PartyRepositoryImpl
 import com.lyrismet.incadent.feature.codex.domain.repository.HiddenCharacters
 import com.lyrismet.incadent.persistence.TestDatabase
@@ -36,12 +37,13 @@ import kotlin.test.assertNull
 class RoomRepositoryTest {
     private val db = TestDatabase()
     private val remote = ScriptedRoomSource()
+    private val sync = FakeSyncRepository()
     private val repository =
         RoomRepositoryImpl(
             db.database,
             FakeAuthRepository().also { it.account.value = TestAccount },
             remote,
-            NoSync,
+            sync,
             db.current,
             ImageCompressor(),
         )
@@ -219,13 +221,6 @@ class RoomRepositoryTest {
         }
 }
 
-private object NoSync : SyncRepository {
-    override suspend fun syncRoom(
-        campaignId: String,
-        roomId: String,
-    ) = Unit
-}
-
 private class ScriptedRoomSource : RemoteRoomSource {
     var answer: () -> RoomWrite = { RoomWrite.DONE }
     val created = mutableListOf<NewRoom>()
@@ -252,6 +247,8 @@ private class ScriptedRoomSource : RemoteRoomSource {
     val keys = MutableStateFlow(emptyList<String>())
 
     override fun observe(roomId: String): Flow<RemoteRoom?> = room
+
+    override fun observeLink(roomId: String): Flow<RoomLink> = emptyFlow()
 
     override suspend fun setSetting(
         roomId: String,

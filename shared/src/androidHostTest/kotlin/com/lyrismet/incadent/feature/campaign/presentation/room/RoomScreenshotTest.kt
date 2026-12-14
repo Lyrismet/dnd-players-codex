@@ -7,11 +7,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppTheme
+import com.lyrismet.incadent.core.designsystem.component.LocalReduceMotion
+import com.lyrismet.incadent.feature.campaign.domain.model.SyncStatus
 import com.lyrismet.incadent.feature.campaign.presentation.CampaignLibraryScreenState
 import com.lyrismet.incadent.feature.campaign.presentation.CampaignLibraryUi
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignCardItem
@@ -21,6 +24,13 @@ import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSection
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSourceItem
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.PlayTogether
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.PlayTogetherSection
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.RoomMark
+import com.lyrismet.incadent.feature.codex.presentation.CodexState
+import com.lyrismet.incadent.feature.codex.presentation.CodexUi
+import com.lyrismet.incadent.feature.combat.presentation.round.RoundHeader
+import com.slack.circuit.foundation.Circuit
+import com.slack.circuit.foundation.CircuitCompositionLocals
+import com.slack.circuit.runtime.presenter.Presenter
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -102,11 +112,67 @@ class RoomScreenshotTest {
     fun `the header of a shared campaign`() {
         captureRoboImage("room/header.png") {
             SheetBody {
-                CampaignHeaderPills("Морской дракон", "", roomMembers = 5, onEvent = {})
-                CampaignHeaderPills("Очень длинное название кампании про дракона", "", roomMembers = 5, onEvent = {})
+                CampaignHeaderPills("Морской дракон", "", roomMark = RoomMark(5), onEvent = {})
+                CampaignHeaderPills(
+                    "Очень длинное название кампании про дракона",
+                    "",
+                    roomMark = RoomMark(5, SyncStatus.Pending(12)),
+                    onEvent = {},
+                )
+                statuses.forEach { CampaignHeaderPills("Морской дракон", "", RoomMark(5, it), onEvent = {}) }
             }
         }
     }
+
+    // the overline takes the whole width, a mark placed after it would be measured to nothing
+    @Test
+    fun `the room mark stays visible in the codex and fight headers`() {
+        val circuit =
+            Circuit
+                .Builder()
+                .addPresenter<RoomMarkScreen, RoomMarkState> { _, _, _ ->
+                    object : Presenter<RoomMarkState> {
+                        @Composable
+                        override fun present() = RoomMarkState(RoomMark(5, SyncStatus.Offline))
+                    }
+                }.addUi<RoomMarkScreen, RoomMarkState> { state, modifier -> RoomMarkUi(state, modifier) }
+                .build()
+        captureRoboImage("room/header_codex.png") {
+            AppTheme { CodexUi(CodexState(roomMark = RoomMark(5, SyncStatus.Synced), isLoading = false)) }
+        }
+        captureRoboImage("room/header_fight.png") {
+            CircuitCompositionLocals(circuit) { SheetBody { RoundHeader(round = 3, onEnd = {}) } }
+        }
+    }
+
+    @Test
+    fun `the status line of the room sheet`() {
+        statuses.forEach { status ->
+            val tag = status::class.simpleName.orEmpty().lowercase()
+            captureRoboImage("room/room_sync_$tag.png") {
+                SheetBody { RoomContent(RoomState("Морской дракон", playerRoom(), sync = status)) }
+            }
+        }
+    }
+
+    @Test
+    fun `the sheet of a lost room`() {
+        captureRoboImage("room/room_lost.png") {
+            SheetBody { RoomLostContent(RoomLostState("Морской дракон")) }
+        }
+    }
+
+    private val statuses =
+        listOf(
+            SyncStatus.Synced,
+            SyncStatus.Syncing,
+            SyncStatus.Offline,
+            SyncStatus.Pending(3),
+            SyncStatus.Failed,
+            SyncStatus.Unavailable,
+        )
+
+    private fun playerRoom() = RoomView(false, 3, null, listOf(RoomMemberRow("a", "Аня", 0, isMe = true)), null)
 
     // a code a friend sent is on the clipboard, the empty join sheet takes it at once
     @Test
@@ -166,11 +232,14 @@ class RoomScreenshotTest {
 
     @Composable
     private fun SheetBody(content: @Composable () -> Unit) {
-        AppTheme {
-            Column(
-                Modifier.background(AppPalette.Surface).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) { content() }
+        // the syncing arc turns forever, a capture would wait for it to stop
+        CompositionLocalProvider(LocalReduceMotion provides true) {
+            AppTheme {
+                Column(
+                    Modifier.background(AppPalette.Surface).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) { content() }
+            }
         }
     }
 }

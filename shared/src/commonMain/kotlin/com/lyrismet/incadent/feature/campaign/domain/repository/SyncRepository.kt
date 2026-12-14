@@ -1,5 +1,8 @@
 package com.lyrismet.incadent.feature.campaign.domain.repository
 
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomSync
+import kotlinx.coroutines.flow.Flow
+
 /** keeps a shared campaign and its remote copy in step, the database stays the only thing screens read */
 interface SyncRepository {
     /** syncs [campaignId] with room [roomId] until the caller is cancelled, nothing happens while signed out */
@@ -7,4 +10,10 @@ interface SyncRepository {
         campaignId: String,
         roomId: String,
     )
+
+    /** where the room being synced stands, null while none is */
+    fun observeStatus(): Flow<RoomSync?>
+
+    /** starts the running sync over, what the server refused goes out again */
+    fun retry()
 }

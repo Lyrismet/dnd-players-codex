@@ -1,5 +1,6 @@
 package com.lyrismet.incadent.feature.campaign.data.remote
 
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomLink
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomSetting
 import kotlinx.coroutines.flow.Flow
 
@@ -69,6 +70,9 @@ interface RemoteRoomSource {
 
     /** the room as it is now and on every change, null when this account cannot read it */
     fun observe(roomId: String): Flow<RemoteRoom?>
+
+    /** whether the server is reached and still lets this account into the room */
+    fun observeLink(roomId: String): Flow<RoomLink>
 
     /** one of [uid]'s own switches, queued while offline */
     suspend fun setSetting(

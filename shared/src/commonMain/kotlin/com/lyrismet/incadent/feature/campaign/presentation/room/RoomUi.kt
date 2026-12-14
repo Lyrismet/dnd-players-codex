@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
@@ -42,7 +43,11 @@ import com.lyrismet.incadent.core.file.rememberTextSharing
 import com.lyrismet.incadent.feature.campaign.domain.model.ROOM_MAX_MEMBERS
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomActionResult
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomSetting
+import com.lyrismet.incadent.feature.campaign.domain.model.SyncStatus
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSectionOverline
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.SyncSign
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.alarmColor
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.syncTitle
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.error_action_failed
 import incadent.shared.generated.resources.room_allow_edits
@@ -67,6 +72,13 @@ import incadent.shared.generated.resources.room_signature_character
 import incadent.shared.generated.resources.room_signature_character_none
 import incadent.shared.generated.resources.room_signature_label
 import incadent.shared.generated.resources.room_signature_player
+import incadent.shared.generated.resources.sync_failed_text
+import incadent.shared.generated.resources.sync_offline_text
+import incadent.shared.generated.resources.sync_pending_text
+import incadent.shared.generated.resources.sync_retry
+import incadent.shared.generated.resources.sync_synced_text
+import incadent.shared.generated.resources.sync_syncing_text
+import incadent.shared.generated.resources.sync_unavailable_text
 import org.jetbrains.compose.resources.stringResource
 
 /** the room sheet with its confirmation over it */
@@ -99,14 +111,55 @@ fun RoomContent(
             onClose = { state.eventSink(RoomSheetEvent.Closed) },
         )
     }) {
+        state.sync?.let { SyncLine(it, onRetry = { state.eventSink(RoomSheetEvent.RetryClicked) }) }
         state.error?.let {
             val text = if (it == RoomActionResult.OFFLINE) Res.string.room_offline else Res.string.error_action_failed
             ErrorLine(stringResource(text))
         }
-        if (room == null) {
-            Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { AppLoader() }
-        } else {
-            RoomBody(room, state)
+        // a lost room will never load, so it gets no loader
+        when {
+            room != null -> RoomBody(room, state)
+            state.sync != SyncStatus.Unavailable ->
+                Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { AppLoader() }
+        }
+    }
+}
+
+// what the sign on the room mark means, only a failure has something to press
+@Composable
+private fun SyncLine(
+    status: SyncStatus,
+    onRetry: () -> Unit,
+) {
+    val alarm = status.alarmColor
+    val text =
+        stringResource(
+            when (status) {
+                SyncStatus.Synced -> Res.string.sync_synced_text
+                SyncStatus.Syncing -> Res.string.sync_syncing_text
+                SyncStatus.Offline -> Res.string.sync_offline_text
+                is SyncStatus.Pending -> Res.string.sync_pending_text
+                SyncStatus.Failed -> Res.string.sync_failed_text
+                SyncStatus.Unavailable -> Res.string.sync_unavailable_text
+            },
+        )
+    // a status with nothing to worry about stays a quiet card
+    AppNoticeBar(
+        tint = alarm ?: AppPalette.TextSecondary,
+        fillAlpha = if (alarm == null) 0.04f else 0.08f,
+        borderAlpha = if (alarm == null) 0.2f else 0.35f,
+    ) {
+        SyncSign(status)
+        Column(Modifier.weight(1f)) {
+            Text(syncTitle(status), color = AppPalette.TextHeading, style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = text,
+                color = AppPalette.TextSecondary,
+                style = MaterialTheme.typography.bodySmall.copy(lineHeight = 17.sp),
+            )
+        }
+        if (status == SyncStatus.Failed) {
+            AppButton(text = stringResource(Res.string.sync_retry), onClick = onRetry, variant = ButtonVariant.Ghost)
         }
     }
 }

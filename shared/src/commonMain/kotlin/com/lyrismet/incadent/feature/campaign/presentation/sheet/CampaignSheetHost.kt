@@ -51,8 +51,8 @@ class CampaignSheetHost(
     val current: Campaign?,
     val sheet: CampaignSheetState,
     val onEvent: (CampaignSheetEvent) -> Unit,
-    // the member count of the open campaign's room, null while it is not a room
-    val roomMembers: Int? = null,
+    // the open campaign's room, null while it is not a room
+    val roomMark: RoomMark? = null,
 )
 
 private sealed interface HostDialog {
@@ -150,7 +150,7 @@ fun rememberCampaignSheetHost(
             }
         if (next != null) dialog = next
     }
-    return CampaignSheetHost(library, current, sheet, onEvent, current?.roomMembers(memberCounts))
+    return CampaignSheetHost(library, current, sheet, onEvent, rememberRoomMark(current, room, memberCounts))
 }
 
 @Suppress("LongParameterList")

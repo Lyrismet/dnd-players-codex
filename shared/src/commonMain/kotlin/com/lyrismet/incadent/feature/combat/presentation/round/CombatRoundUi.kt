@@ -57,12 +57,14 @@ import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
 import com.lyrismet.incadent.core.designsystem.component.SectionOverline
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.component.floatingBarAnchor
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomMarkScreen
 import com.lyrismet.incadent.feature.codex.presentation.form.ClassSelectSheet
 import com.lyrismet.incadent.feature.codex.presentation.form.CodexEntryFormSheet
 import com.lyrismet.incadent.feature.codex.presentation.form.FormDensity
 import com.lyrismet.incadent.feature.combat.domain.round.gameTime
 import com.lyrismet.incadent.feature.combat.presentation.prep.CombatPrepEvent
 import com.lyrismet.incadent.feature.combat.presentation.prep.FoeSearchSheet
+import com.slack.circuit.foundation.CircuitContent
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.combat_round_all_clear
 import incadent.shared.generated.resources.combat_round_current
@@ -162,6 +164,8 @@ private fun RoundTimer(
                     title = stringResource(Res.string.combat_time_hint_title),
                     body = stringResource(Res.string.combat_time_hint_body),
                 )
+                // inside the overline, anything placed after it would get no width
+                CircuitContent(RoomMarkScreen, Modifier.padding(start = 8.dp))
             },
         )
     }

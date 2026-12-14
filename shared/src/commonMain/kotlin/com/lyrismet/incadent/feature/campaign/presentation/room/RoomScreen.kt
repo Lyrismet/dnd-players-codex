@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.campaign.presentation.room
 
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomActionResult
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomSetting
+import com.lyrismet.incadent.feature.campaign.domain.model.SyncStatus
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.screen.Screen
@@ -83,6 +84,8 @@ data class RoomState(
     val busy: Boolean = false,
     // why the last change did not happen, never [RoomActionResult.DONE]
     val error: RoomActionResult? = null,
+    // null while this campaign is not being synced
+    val sync: SyncStatus? = null,
     val eventSink: (RoomSheetEvent) -> Unit = {},
 ) : CircuitUiState {
     val canDelete: Boolean
@@ -114,6 +117,8 @@ sealed interface RoomSheetEvent : CircuitUiEvent {
     data class TypedChanged(
         val value: String,
     ) : RoomSheetEvent
+
+    data object RetryClicked : RoomSheetEvent
 
     data object Confirmed : RoomSheetEvent
 

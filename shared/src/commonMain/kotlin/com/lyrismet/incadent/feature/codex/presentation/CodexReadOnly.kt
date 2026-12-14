@@ -15,6 +15,7 @@ internal fun CodexEvent.writesCampaignData(): Boolean =
         CodexEvent.PlayerBannerPickClicked,
         CodexEvent.PlayerBannerHidden,
         CodexEvent.PlayerPickDismissed,
+        CodexEvent.RoomClicked,
         CodexEvent.EntityDeleteCancelled,
         -> false
         is CodexEvent.PlayerPicked,

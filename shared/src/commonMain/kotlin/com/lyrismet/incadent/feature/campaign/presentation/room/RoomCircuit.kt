@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.campaign.presentation.room
 
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.RoomRepository
+import com.lyrismet.incadent.feature.campaign.domain.repository.SyncRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.PartyRepository
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
@@ -24,6 +25,8 @@ class RoomPresenterFactory(
     private val rooms: RoomRepository,
     private val campaigns: CampaignRepository,
     private val partyRepository: PartyRepository,
+    private val sync: SyncRepository,
+    private val services: RoomServices,
 ) : Presenter.Factory {
     override fun create(
         screen: Screen,
@@ -31,7 +34,9 @@ class RoomPresenterFactory(
         context: CircuitContext,
     ): Presenter<*>? =
         when (screen) {
-            is RoomScreen -> RoomPresenter(screen, rooms, campaigns, partyRepository, navigator)
+            is RoomScreen -> RoomPresenter(screen, rooms, campaigns, partyRepository, sync, navigator)
+            RoomLostScreen -> RoomLostPresenter(campaigns, sync)
+            RoomMarkScreen -> RoomMarkPresenter(campaigns, services)
             else -> null
         }
 }
@@ -45,6 +50,8 @@ class RoomUiFactory : Ui.Factory {
     ): Ui<*>? =
         when (screen) {
             is RoomScreen -> ui<RoomState> { state, modifier -> RoomUi(state, modifier) }
+            RoomLostScreen -> ui<RoomLostState> { state, modifier -> RoomLostUi(state, modifier) }
+            RoomMarkScreen -> ui<RoomMarkState> { state, modifier -> RoomMarkUi(state, modifier) }
             else -> null
         }
 }
@@ -55,5 +62,9 @@ object RoomScreenBindings {
     @Provides
     @IntoSet
     fun provideRoomScreenRegistration(): CircuitSerializerRegistration =
-        CircuitSerializerRegistration { it.subclass(RoomScreen::class, RoomScreen.serializer()) }
+        CircuitSerializerRegistration {
+            it.subclass(RoomScreen::class, RoomScreen.serializer())
+            it.subclass(RoomLostScreen::class, RoomLostScreen.serializer())
+            it.subclass(RoomMarkScreen::class, RoomMarkScreen.serializer())
+        }
 }

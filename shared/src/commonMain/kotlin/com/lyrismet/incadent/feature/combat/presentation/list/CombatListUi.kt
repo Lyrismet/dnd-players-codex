@@ -137,7 +137,7 @@ private fun CombatListHeader(state: CombatListState) {
                 CampaignHeaderPills(
                     name = state.campaignName,
                     contentDescription = stringResource(Res.string.campaign_switcher_description),
-                    roomMembers = state.roomMembers,
+                    roomMark = state.roomMark,
                     onEvent = { state.eventSink(CombatListEvent.CampaignSheet(it)) },
                     muted = state.campaignArchived,
                 )

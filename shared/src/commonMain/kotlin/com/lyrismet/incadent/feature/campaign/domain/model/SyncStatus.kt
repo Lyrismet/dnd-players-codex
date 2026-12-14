@@ -1,0 +1,36 @@
+package com.lyrismet.incadent.feature.campaign.domain.model
+
+/** where the open room campaign stands with its server */
+sealed interface SyncStatus {
+    data object Synced : SyncStatus
+
+    data object Syncing : SyncStatus
+
+    data object Offline : SyncStatus
+
+    /** the network is there but [count] changes of this device are still not taken */
+    data class Pending(
+        val count: Int,
+    ) : SyncStatus
+
+    /** the server refused a change or the sync broke, it can be retried */
+    data object Failed : SyncStatus
+
+    /** the room was deleted or this account is no longer in it */
+    data object Unavailable : SyncStatus
+}
+
+/** the status of the room campaign being synced */
+data class RoomSync(
+    val campaignId: String,
+    val status: SyncStatus,
+)
+
+/** what the server last said of the room, [LOST] once this account can no longer read it */
+enum class RoomLink { CONNECTING, ONLINE, OFFLINE, LOST }
+
+/** this device's own writes the server has not taken yet, and whether it refused one */
+data class SendState(
+    val waiting: Int = 0,
+    val refused: Boolean = false,
+)

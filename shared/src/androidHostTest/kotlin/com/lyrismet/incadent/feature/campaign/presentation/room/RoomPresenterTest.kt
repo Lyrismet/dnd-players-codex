@@ -1,6 +1,7 @@
 package com.lyrismet.incadent.feature.campaign.presentation.room
 
 import com.lyrismet.incadent.feature.campaign.data.remote.FakeRoomRepository
+import com.lyrismet.incadent.feature.campaign.data.remote.FakeSyncRepository
 import com.lyrismet.incadent.feature.campaign.domain.model.Campaign
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomActionResult
@@ -8,6 +9,8 @@ import com.lyrismet.incadent.feature.campaign.domain.model.RoomDetails
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomInvite
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomParticipant
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomSetting
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomSync
+import com.lyrismet.incadent.feature.campaign.domain.model.SyncStatus
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
@@ -32,6 +35,7 @@ import kotlin.test.assertTrue
 @Config(qualifiers = "ru")
 class RoomPresenterTest {
     private val rooms = FakeRoomRepository()
+    private val sync = FakeSyncRepository()
     private val deleted = mutableListOf<String>()
     private val campaigns =
         object : CampaignRepository by NoCampaigns {
@@ -64,6 +68,7 @@ class RoomPresenterTest {
             rooms,
             campaigns,
             FakePartyRepository(member(1, "Мира", "mira"), member(2, "Сэлвин", "sel")),
+            sync,
             navigator,
         ).withAndroidLocals()
 
@@ -231,5 +236,18 @@ class RoomPresenterTest {
                 cancelAndIgnoreRemainingEvents()
             }
             assertEquals(listOf(RoomSetting.ALLOW_EDITS to false), rooms.settings)
+        }
+
+    @Test
+    fun `the sheet shows the status of its own room and retries a failed send`() =
+        runTest {
+            sync.status.value = RoomSync("other", SyncStatus.Offline)
+            presenter().test {
+                assertNull(awaitUntil { it.campaignName.isNotEmpty() }.sync)
+                sync.status.value = RoomSync("c1", SyncStatus.Failed)
+                awaitUntil { it.sync == SyncStatus.Failed }.eventSink(RoomSheetEvent.RetryClicked)
+                assertEquals(1, sync.retries)
+                cancelAndIgnoreRemainingEvents()
+            }
         }
 }

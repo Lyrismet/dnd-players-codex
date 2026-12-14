@@ -4,6 +4,7 @@ import com.lyrismet.incadent.core.swipehint.SwipeHintTarget
 import com.lyrismet.incadent.core.toast.ToastMessage
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetEvent
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetState
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.RoomMark
 import com.lyrismet.incadent.feature.codex.presentation.quickedit.QuickEditState
 import com.lyrismet.incadent.feature.codex.presentation.quickedit.QuickEditUiEvent
 import com.lyrismet.incadent.feature.codex.presentation.summary.EntitySheetEvent
@@ -22,8 +23,8 @@ data object SessionListScreen : Screen
 
 data class SessionListState(
     val campaignName: String = "",
-    // the member count of a shared campaign, null for a campaign of this device only
-    val roomMembers: Int? = null,
+    // the mark of a shared campaign, null for a campaign of this device only
+    val roomMark: RoomMark? = null,
     // a finished campaign is read-only - no new session, no delete, and the banner offers to resume it
     val campaignArchived: Boolean = false,
     val campaignId: String? = null,

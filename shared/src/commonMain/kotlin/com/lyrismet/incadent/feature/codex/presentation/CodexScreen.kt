@@ -5,6 +5,7 @@ import com.lyrismet.incadent.core.swipehint.SwipeHintTarget
 import com.lyrismet.incadent.core.toast.ToastMessage
 import com.lyrismet.incadent.domain.model.EntityKind
 import com.lyrismet.incadent.domain.model.Photo
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.RoomMark
 import com.lyrismet.incadent.feature.codex.domain.grouping.CodexGroup
 import com.lyrismet.incadent.feature.codex.domain.grouping.CodexGroupBy
 import com.lyrismet.incadent.feature.codex.domain.model.DamageState
@@ -197,6 +198,8 @@ sealed interface CodexEmptyState {
 data class CodexState(
     // a finished campaign is read-only, so nothing in the header offers a new record
     val readOnly: Boolean = false,
+    // the open campaign's room, null while it is not a room
+    val roomMark: RoomMark? = null,
     val activeTab: CodexTab = CodexTab.PARTY,
     val searchQuery: String = "",
     val tabCounts: CodexTabCounts = CodexTabCounts(),
@@ -240,6 +243,8 @@ data class CodexDeleteWarning(
 )
 
 sealed interface CodexEvent : CircuitUiEvent {
+    data object RoomClicked : CodexEvent
+
     data class TabSelected(
         val tab: CodexTab,
     ) : CodexEvent

@@ -1,17 +1,33 @@
 package com.lyrismet.incadent.feature.campaign.data.remote
 
 import app.cash.sqldelight.db.SqlDriver
+import co.touchlab.kermit.Logger
 import com.lyrismet.incadent.core.coroutines.DatabaseDispatcher
 import com.lyrismet.incadent.db.AppDatabase
 import com.lyrismet.incadent.feature.campaign.data.remote.sync.SyncEngine
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomLink
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomSync
 import com.lyrismet.incadent.feature.campaign.domain.repository.AuthRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.SyncRepository
+import com.lyrismet.incadent.feature.campaign.domain.room.syncStatuses
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.cancellation.CancellationException
 
 @Inject
 @SingleIn(AppScope::class)
@@ -20,15 +36,63 @@ class SyncRepositoryImpl(
     private val database: AppDatabase,
     private val driver: SqlDriver,
     private val store: RemoteRecordStore,
+    private val rooms: RemoteRoomSource,
     private val auth: AuthRepository,
 ) : SyncRepository {
+    private val status = MutableStateFlow<RoomSync?>(null)
+    private val retries = MutableStateFlow(0)
+
+    override fun observeStatus(): Flow<RoomSync?> = status
+
+    override fun retry() {
+        retries.update { it + 1 }
+    }
+
     override suspend fun syncRoom(
         campaignId: String,
         roomId: String,
     ) {
         val uid = auth.observeAccount().first()?.uid ?: return
-        withContext(DatabaseDispatcher) {
-            SyncEngine(database, driver, store, "rooms/$roomId", campaignId, uid).run()
+        val root = "rooms/$roomId"
+        try {
+            retries.collectLatest {
+                store.forgetRefused(root)
+                watch(campaignId, roomId, root) { broken ->
+                    try {
+                        withContext(DatabaseDispatcher) {
+                            SyncEngine(database, driver, store, root, campaignId, uid).run()
+                        }
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (
+                        @Suppress("TooGenericExceptionCaught") error: Exception,
+                    ) {
+                        Logger.w(error) { "room sync stopped" }
+                        broken.value = true
+                    }
+                }
+            }
+        } finally {
+            status.value = null
+        }
+    }
+
+    // publishes the status of the room while [engine] runs, a room that is gone is not synced
+    private suspend fun watch(
+        campaignId: String,
+        roomId: String,
+        root: String,
+        engine: suspend (broken: MutableStateFlow<Boolean>) -> Unit,
+    ) = coroutineScope {
+        val broken = MutableStateFlow(false)
+        val link = rooms.observeLink(roomId).stateIn(this, SharingStarted.Eagerly, RoomLink.CONNECTING)
+        val sends =
+            combine(store.observeSending(root), broken) { send, failed ->
+                send.copy(refused = send.refused || failed)
+            }
+        launch { syncStatuses(link, sends).collect { status.value = RoomSync(campaignId, it) } }
+        link.map { it == RoomLink.LOST }.distinctUntilChanged().collectLatest { lost ->
+            if (!lost) engine(broken)
         }
     }
 }

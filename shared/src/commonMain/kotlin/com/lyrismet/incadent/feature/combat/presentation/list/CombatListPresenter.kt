@@ -130,7 +130,7 @@ class CombatListPresenter(
         return CombatListState(
             isLoading = isListLoading(loadedCombats, ongoing),
             campaignName = campaignHost.current?.name.orEmpty(),
-            roomMembers = campaignHost.roomMembers,
+            roomMark = campaignHost.roomMark,
             campaignId = campaignHost.current?.id,
             campaignArchived = campaignArchived,
             campaignSheet = campaignHost.sheet,

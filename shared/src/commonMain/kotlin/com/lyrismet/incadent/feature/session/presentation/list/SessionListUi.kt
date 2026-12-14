@@ -134,7 +134,7 @@ private fun SessionListBody(
                 CampaignHeaderPills(
                     name = state.campaignName,
                     contentDescription = stringResource(Res.string.campaign_switcher_description),
-                    roomMembers = state.roomMembers,
+                    roomMark = state.roomMark,
                     onEvent = { state.eventSink(SessionListEvent.CampaignSheet(it)) },
                     muted = state.campaignArchived,
                 )

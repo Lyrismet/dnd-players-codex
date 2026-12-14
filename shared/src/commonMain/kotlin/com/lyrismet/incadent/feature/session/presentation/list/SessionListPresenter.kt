@@ -243,7 +243,7 @@ class SessionListPresenter(
         return SessionListState(
             isLoading = loadedSessions == null,
             campaignName = campaignHost.current?.name.orEmpty(),
-            roomMembers = campaignHost.roomMembers,
+            roomMark = campaignHost.roomMark,
             campaignArchived = campaignArchived,
             campaignId = campaignHost.current?.id,
             campaignSheet = campaignHost.sheet,

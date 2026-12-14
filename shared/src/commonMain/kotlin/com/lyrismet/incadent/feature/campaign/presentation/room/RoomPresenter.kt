@@ -15,6 +15,7 @@ import com.lyrismet.incadent.feature.campaign.domain.model.RoomInvite
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomParticipant
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.RoomRepository
+import com.lyrismet.incadent.feature.campaign.domain.repository.SyncRepository
 import com.lyrismet.incadent.feature.campaign.domain.room.roomCodeDaysLeft
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.classAndLevel
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
@@ -33,6 +34,7 @@ class RoomPresenter(
     private val rooms: RoomRepository,
     private val campaigns: CampaignRepository,
     private val partyRepository: PartyRepository,
+    private val sync: SyncRepository,
     private val navigator: Navigator,
 ) : Presenter<RoomState> {
     @Composable
@@ -42,6 +44,7 @@ class RoomPresenter(
         }.collectAsState(initial = "")
         val room by remember { rooms.observeRoom(screen.campaignId) }.collectAsState(initial = null)
         val party by remember { partyRepository.observeAll() }.collectAsState(initial = emptyList())
+        val synced by remember { sync.observeStatus() }.collectAsState(initial = null)
 
         val ui = remember { RoomSheetUiState() }
         val scope = rememberGuardedScope { ui.fail() }
@@ -54,11 +57,13 @@ class RoomPresenter(
             dialog = ui.dialog,
             busy = ui.busy,
             error = ui.error,
+            sync = synced?.takeIf { it.campaignId == screen.campaignId }?.status,
         ) { event ->
             when (event) {
                 RoomSheetEvent.Closed -> if (!ui.busy) navigator.pop()
                 is RoomSheetEvent.SettingChanged ->
                     scope.launch { rooms.setSetting(screen.campaignId, event.setting, event.on) }
+                RoomSheetEvent.RetryClicked -> sync.retry()
                 RoomSheetEvent.NewCodeClicked -> ui.run(scope, { rooms.resetCode(screen.campaignId) })
                 RoomSheetEvent.Confirmed -> confirm(ui, campaignName, scope)
                 else -> ui.onEvent(event, view)
@@ -177,6 +182,7 @@ private class RoomSheetUiState {
             RoomSheetEvent.DialogDismissed -> dialog = null
             // the presenter carries these out
             RoomSheetEvent.Closed,
+            RoomSheetEvent.RetryClicked,
             RoomSheetEvent.Confirmed,
             RoomSheetEvent.NewCodeClicked,
             is RoomSheetEvent.SettingChanged,

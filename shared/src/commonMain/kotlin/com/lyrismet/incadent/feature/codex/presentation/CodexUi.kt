@@ -21,10 +21,13 @@ import com.lyrismet.incadent.core.designsystem.component.AppSearchField
 import com.lyrismet.incadent.core.designsystem.component.AppSegmentedTabs
 import com.lyrismet.incadent.core.designsystem.component.ConfirmationDialog
 import com.lyrismet.incadent.core.designsystem.component.ScreenHeader
+import com.lyrismet.incadent.core.designsystem.component.SectionOverline
 import com.lyrismet.incadent.core.designsystem.component.SegmentedTab
 import com.lyrismet.incadent.core.designsystem.component.SwipeHintBanner
 import com.lyrismet.incadent.core.designsystem.component.floatingBarAnchor
 import com.lyrismet.incadent.core.designsystem.component.rememberSwipeHintPlayback
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.RoomMark
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.RoomPill
 import com.lyrismet.incadent.feature.codex.presentation.form.CodexEntryFormSheet
 import com.lyrismet.incadent.feature.codex.presentation.item.ItemEvent
 import com.lyrismet.incadent.feature.codex.presentation.party.PlayerCharacterPickSheet
@@ -73,6 +76,8 @@ fun CodexUi(
                 ScreenHeader(
                     overline = stringResource(Res.string.codex_overline),
                     title = stringResource(Res.string.codex_title),
+                    // a shared campaign has its room mark after the overline
+                    overlineContent = state.roomMark?.let { { CodexOverline(it, state.eventSink) } },
                     overlineTrailingContent = {
                         if (!state.readOnly) {
                             AppButton(
@@ -119,6 +124,20 @@ fun CodexUi(
 
     CodexActiveSheet(state)
     CodexItemSheets(state)
+}
+
+// inside the overline, anything placed after it would get no width
+@Composable
+private fun CodexOverline(
+    mark: RoomMark,
+    onEvent: (CodexEvent) -> Unit,
+) {
+    SectionOverline(
+        text = stringResource(Res.string.codex_overline),
+        inlineContent = {
+            RoomPill(mark, { onEvent(CodexEvent.RoomClicked) }, Modifier.padding(start = 8.dp))
+        },
+    )
 }
 
 @Composable

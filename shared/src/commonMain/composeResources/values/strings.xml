@@ -2403,4 +2403,23 @@
     <string name="room_exclude_body">Заметки и карточка персонажа останутся в комнате. Код приглашения сменится, вернуться можно только по новому.</string>
     <string name="room_exclude_confirm">Исключить</string>
     <string name="codex_party_card_hidden">персонаж скрыт</string>
+    <string name="sync_synced_title">Всё синхронизировано</string>
+    <string name="sync_synced_text">Изменения отряда приходят сами</string>
+    <string name="sync_syncing_title">Идёт синхронизация</string>
+    <string name="sync_syncing_text">Ждать не нужно, играйте дальше</string>
+    <string name="sync_offline_title">Нет сети</string>
+    <string name="sync_offline_text">Играть можно. Ваши изменения уйдут, когда сеть вернётся</string>
+    <string name="sync_failed_title">Не удалось отправить</string>
+    <string name="sync_failed_text">Сервер не ответил. Ваши изменения сохранены на телефоне</string>
+    <string name="sync_unavailable_title">Комната недоступна</string>
+    <string name="sync_unavailable_text">Комнату удалили или вас исключили. Игра и записи остались на этом телефоне.</string>
+    <string name="sync_pending_text">Отправятся сами, как только будет связь</string>
+    <string name="sync_retry">Повторить</string>
+    <string name="sync_close">Закрыть</string>
+    <plurals name="sync_pending_title">
+        <item quantity="one">%1$d изменение ждёт отправки</item>
+        <item quantity="few">%1$d изменения ждут отправки</item>
+        <item quantity="many">%1$d изменений ждут отправки</item>
+        <item quantity="other">%1$d изменения ждут отправки</item>
+    </plurals>
 </resources>
