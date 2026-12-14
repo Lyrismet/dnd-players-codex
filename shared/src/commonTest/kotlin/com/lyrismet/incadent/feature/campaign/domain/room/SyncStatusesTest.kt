@@ -68,6 +68,17 @@ class SyncStatusesTest {
         }
 
     @Test
+    fun `without a network the unsent changes are not counted`() =
+        runTest {
+            watch()
+            link.value = RoomLink.OFFLINE
+            send.value = SendState(waiting = 2)
+            wait(6)
+
+            assertEquals(SyncStatus.Offline, seen.last())
+        }
+
+    @Test
     fun `a short lost answer is not told`() =
         runTest {
             watch()

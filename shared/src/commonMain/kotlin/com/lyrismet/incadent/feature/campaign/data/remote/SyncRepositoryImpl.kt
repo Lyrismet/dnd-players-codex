@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.runningReduce
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -85,7 +86,12 @@ class SyncRepositoryImpl(
         engine: suspend (broken: MutableStateFlow<Boolean>) -> Unit,
     ) = coroutineScope {
         val broken = MutableStateFlow(false)
-        val link = rooms.observeLink(roomId).stateIn(this, SharingStarted.Eagerly, RoomLink.CONNECTING)
+        // a reopened listener answers from the cache first, that says nothing about a room the server refused
+        val link =
+            rooms
+                .observeLink(roomId)
+                .runningReduce { last, next -> if (last == RoomLink.LOST && next == RoomLink.OFFLINE) last else next }
+                .stateIn(this, SharingStarted.Eagerly, RoomLink.CONNECTING)
         val sends =
             combine(store.observeSending(root), broken) { send, failed ->
                 send.copy(refused = send.refused || failed)

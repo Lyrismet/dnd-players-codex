@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -164,8 +165,6 @@ private fun RoundTimer(
                     title = stringResource(Res.string.combat_time_hint_title),
                     body = stringResource(Res.string.combat_time_hint_body),
                 )
-                // inside the overline, anything placed after it would get no width
-                CircuitContent(RoomMarkScreen, Modifier.padding(start = 8.dp))
             },
         )
     }
@@ -201,11 +200,19 @@ internal fun RoundHeader(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = stringResource(Res.string.combat_round_title, round),
-                style = MaterialTheme.typography.displayLarge,
-                color = AppPalette.TextHeading,
-            )
+            // the timer row has no room for the mark on a narrow phone, here it wraps under a long title
+            FlowRow(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(Res.string.combat_round_title, round),
+                    style = MaterialTheme.typography.displayLarge,
+                    color = AppPalette.TextHeading,
+                )
+                CircuitContent(RoomMarkScreen)
+            }
             trailing?.invoke()
         }
         below()

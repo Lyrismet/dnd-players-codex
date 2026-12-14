@@ -1,5 +1,6 @@
 package com.lyrismet.incadent.feature.campaign.presentation.room
 
+import com.lyrismet.incadent.core.navigation.OverlayNavigator
 import com.lyrismet.incadent.feature.campaign.data.remote.FakeAuthRepository
 import com.lyrismet.incadent.feature.campaign.data.remote.FakeRoomRepository
 import com.lyrismet.incadent.feature.campaign.data.remote.FakeSyncRepository
@@ -21,6 +22,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
 class RoomMarkPresenterTest {
@@ -35,14 +37,16 @@ class RoomMarkPresenterTest {
         }
 
     @Test
-    fun `the mark counts the members and follows the status of its room`() =
+    fun `the mark follows its room and a tap on it opens the sheet`() =
         runTest {
             rooms.counts.value = mapOf("c1" to 4)
             val services = RoomServices(FakeAuthRepository(), NoRights, rooms, sync)
-            RoomMarkPresenter(campaigns, services).withAndroidLocals().test {
+            val overlay = OverlayNavigator()
+            RoomMarkPresenter(campaigns, services).withAndroidLocals(overlay).test {
                 awaitUntil { it.mark == RoomMark(4) }
                 sync.status.value = RoomSync("c1", SyncStatus.Offline)
-                awaitUntil { it.mark == RoomMark(4, SyncStatus.Offline) }
+                awaitUntil { it.mark == RoomMark(4, SyncStatus.Offline) }.eventSink(RoomMarkEvent.Clicked)
+                assertEquals(RoomScreen("c1"), overlay.top)
                 cancelAndIgnoreRemainingEvents()
             }
         }

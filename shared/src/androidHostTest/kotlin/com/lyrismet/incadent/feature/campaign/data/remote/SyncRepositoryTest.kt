@@ -7,13 +7,16 @@ import com.lyrismet.incadent.feature.campaign.domain.model.SendState
 import com.lyrismet.incadent.feature.campaign.domain.model.SyncStatus
 import com.lyrismet.incadent.persistence.TestDatabase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SyncRepositoryTest {
@@ -47,9 +50,36 @@ class SyncRepositoryTest {
 
             link.value = RoomLink.LOST
             status.first { it?.status == SyncStatus.Unavailable }
+            // the cached copy a reopened listener gives must not bring the room back
+            link.value = RoomLink.OFFLINE
+            delay(1.seconds)
+            assertEquals(SyncStatus.Unavailable, status.first()?.status)
             running.cancel()
             running.join()
 
             assertNull(status.first())
+        }
+
+    @Test
+    fun `a broken sync is an error and a retry starts the engine again`() =
+        runTest {
+            var fails = true
+            val store =
+                object : RemoteRecordStore by device {
+                    override suspend fun cached(path: String): List<RemoteRecord> {
+                        check(!fails) { "broken cache" }
+                        return device.cached(path)
+                    }
+                }
+            val account = FakeAuthRepository().also { it.account.value = TestAccount }
+            val repository = SyncRepositoryImpl(db.database, db.driver, store, rooms, account)
+            val running = launch { repository.syncRoom(TestDatabase.FIRST_CAMPAIGN, "r1") }
+            val status = repository.observeStatus()
+            status.first { it?.status == SyncStatus.Failed }
+
+            fails = false
+            repository.retry()
+            status.first { it?.status == SyncStatus.Synced }
+            running.cancel()
         }
 }

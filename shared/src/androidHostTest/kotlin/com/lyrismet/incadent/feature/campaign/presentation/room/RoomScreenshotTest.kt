@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppTheme
+import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.LocalReduceMotion
 import com.lyrismet.incadent.feature.campaign.domain.model.SyncStatus
 import com.lyrismet.incadent.feature.campaign.presentation.CampaignLibraryScreenState
@@ -127,23 +128,43 @@ class RoomScreenshotTest {
     // the overline takes the whole width, a mark placed after it would be measured to nothing
     @Test
     fun `the room mark stays visible in the codex and fight headers`() {
-        val circuit =
-            Circuit
-                .Builder()
-                .addPresenter<RoomMarkScreen, RoomMarkState> { _, _, _ ->
-                    object : Presenter<RoomMarkState> {
-                        @Composable
-                        override fun present() = RoomMarkState(RoomMark(5, SyncStatus.Offline))
-                    }
-                }.addUi<RoomMarkScreen, RoomMarkState> { state, modifier -> RoomMarkUi(state, modifier) }
-                .build()
         captureRoboImage("room/header_codex.png") {
             AppTheme { CodexUi(CodexState(roomMark = RoomMark(5, SyncStatus.Synced), isLoading = false)) }
         }
         captureRoboImage("room/header_fight.png") {
-            CircuitCompositionLocals(circuit) { SheetBody { RoundHeader(round = 3, onEnd = {}) } }
+            CircuitCompositionLocals(
+                markCircuit(SyncStatus.Offline),
+            ) { SheetBody { RoundHeader(round = 3, onEnd = {}) } }
         }
     }
+
+    @Config(qualifiers = "ru-w360dp-h800dp-xhdpi")
+    @Test
+    fun `the fight header keeps the time and the mark on a narrow phone`() {
+        captureRoboImage("room/header_fight_narrow.png") {
+            CircuitCompositionLocals(markCircuit(SyncStatus.Pending(12))) {
+                SheetBody {
+                    RoundHeader(
+                        round = 26,
+                        onEnd = {},
+                        menu = { AppButton(text = "•••", onClick = {}, height = 36.dp) },
+                        trailing = { AppButton(text = "Итоги · 128", onClick = {}, height = 36.dp) },
+                    )
+                }
+            }
+        }
+    }
+
+    private fun markCircuit(status: SyncStatus): Circuit =
+        Circuit
+            .Builder()
+            .addPresenter<RoomMarkScreen, RoomMarkState> { _, _, _ ->
+                object : Presenter<RoomMarkState> {
+                    @Composable
+                    override fun present() = RoomMarkState(RoomMark(5, status))
+                }
+            }.addUi<RoomMarkScreen, RoomMarkState> { state, modifier -> RoomMarkUi(state, modifier) }
+            .build()
 
     @Test
     fun `the status line of the room sheet`() {

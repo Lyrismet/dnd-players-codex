@@ -2,7 +2,6 @@ package com.lyrismet.incadent.feature.campaign.presentation.room
 
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.RoomRepository
-import com.lyrismet.incadent.feature.campaign.domain.repository.SyncRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.PartyRepository
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
@@ -25,7 +24,6 @@ class RoomPresenterFactory(
     private val rooms: RoomRepository,
     private val campaigns: CampaignRepository,
     private val partyRepository: PartyRepository,
-    private val sync: SyncRepository,
     private val services: RoomServices,
 ) : Presenter.Factory {
     override fun create(
@@ -34,8 +32,8 @@ class RoomPresenterFactory(
         context: CircuitContext,
     ): Presenter<*>? =
         when (screen) {
-            is RoomScreen -> RoomPresenter(screen, rooms, campaigns, partyRepository, sync, navigator)
-            RoomLostScreen -> RoomLostPresenter(campaigns, sync)
+            is RoomScreen -> RoomPresenter(screen, rooms, campaigns, partyRepository, services.sync, navigator)
+            RoomLostScreen -> RoomLostPresenter(campaigns, services.sync)
             RoomMarkScreen -> RoomMarkPresenter(campaigns, services)
             else -> null
         }
