@@ -2318,7 +2318,9 @@
     <string name="sync_offline_title">Sem conexão</string>
     <string name="sync_offline_text">Dá para continuar jogando. Suas alterações serão enviadas quando a conexão voltar</string>
     <string name="sync_failed_title">Não foi possível enviar</string>
-    <string name="sync_failed_text">O servidor não respondeu. Suas alterações estão salvas no telefone</string>
+    <string name="sync_failed_text">O servidor não aceitou as alterações. Elas estão salvas no telefone</string>
+    <string name="sync_broken_title">A sincronização parou</string>
+    <string name="sync_broken_text">Ocorreu um erro. Suas alterações estão salvas no telefone</string>
     <string name="sync_unavailable_title">Sala indisponível</string>
     <string name="sync_unavailable_text">A sala foi excluída ou você foi removido dela. O jogo e os registros continuam neste telefone.</string>
     <string name="sync_pending_text">Elas seguem sozinhas assim que houver conexão</string>

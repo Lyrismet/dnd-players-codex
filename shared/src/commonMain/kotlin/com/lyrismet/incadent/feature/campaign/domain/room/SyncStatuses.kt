@@ -50,7 +50,8 @@ private fun syncStatus(
 ): SyncStatus =
     when {
         link == RoomLink.LOST -> SyncStatus.Unavailable
-        send.refused -> SyncStatus.Failed
+        send.refused -> SyncStatus.Failed(refused = true)
+        send.broken -> SyncStatus.Failed(refused = false)
         link == RoomLink.OFFLINE -> SyncStatus.Offline
         link == RoomLink.CONNECTING -> SyncStatus.Syncing
         send.waiting == 0 -> SyncStatus.Synced

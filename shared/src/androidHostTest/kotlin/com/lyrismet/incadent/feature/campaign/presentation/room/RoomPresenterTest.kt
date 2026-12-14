@@ -244,8 +244,8 @@ class RoomPresenterTest {
             sync.status.value = RoomSync("other", SyncStatus.Offline)
             presenter().test {
                 assertNull(awaitUntil { it.campaignName.isNotEmpty() }.sync)
-                sync.status.value = RoomSync("c1", SyncStatus.Failed)
-                awaitUntil { it.sync == SyncStatus.Failed }.eventSink(RoomSheetEvent.RetryClicked)
+                sync.status.value = RoomSync("c1", SyncStatus.Failed(refused = true))
+                awaitUntil { it.sync == SyncStatus.Failed(refused = true) }.eventSink(RoomSheetEvent.RetryClicked)
                 assertEquals(1, sync.retries)
                 cancelAndIgnoreRemainingEvents()
             }

@@ -10,6 +10,7 @@ import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomSync
 import com.lyrismet.incadent.feature.campaign.domain.model.SyncStatus
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.domain.repository.RoomRepository
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.RoomMark
 import com.lyrismet.incadent.feature.settings.presentation.NoCampaigns
 import com.lyrismet.incadent.feature.settings.presentation.NoRights
@@ -17,6 +18,7 @@ import com.lyrismet.incadent.testing.awaitUntil
 import com.lyrismet.incadent.testing.withAndroidLocals
 import com.slack.circuit.test.test
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.runner.RunWith
@@ -34,6 +36,29 @@ class RoomMarkPresenterTest {
                 flowOf(
                     Campaign("c1", "Пепел", CampaignStatus.LIVE, 0, null, null, room = CampaignRoom("r1", false)),
                 )
+        }
+
+    @Test
+    fun `a screen opened later draws the whole mark before its counts are read again`() =
+        runTest {
+            rooms.counts.value = mapOf("c1" to 4)
+            val services = RoomServices(FakeAuthRepository(), NoRights, rooms, sync)
+            sync.status.value = RoomSync("c1", SyncStatus.Offline)
+            RoomMarkPresenter(campaigns, services).withAndroidLocals(OverlayNavigator()).test {
+                awaitUntil { it.mark != null }
+                cancelAndIgnoreRemainingEvents()
+            }
+
+            val silent =
+                object : RoomRepository by rooms {
+                    override fun observeMemberCounts(): Flow<Map<String, Int>> = emptyFlow()
+                }
+            val later = RoomServices(FakeAuthRepository(), NoRights, silent, sync)
+            later.lastMemberCounts = services.lastMemberCounts
+            RoomMarkPresenter(campaigns, later).withAndroidLocals(OverlayNavigator()).test {
+                assertEquals(RoomMark(4, SyncStatus.Offline), awaitUntil { it.mark != null }.mark)
+                cancelAndIgnoreRemainingEvents()
+            }
         }
 
     @Test

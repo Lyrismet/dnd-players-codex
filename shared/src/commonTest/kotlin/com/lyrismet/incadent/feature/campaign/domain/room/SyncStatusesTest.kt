@@ -96,7 +96,11 @@ class SyncStatusesTest {
             watch()
             send.value = SendState(refused = true)
             runCurrent()
-            assertEquals(SyncStatus.Failed, seen.last())
+            assertEquals(SyncStatus.Failed(refused = true), seen.last())
+
+            send.value = SendState(broken = true)
+            runCurrent()
+            assertEquals(SyncStatus.Failed(refused = false), seen.last())
 
             link.value = RoomLink.LOST
             wait(4)

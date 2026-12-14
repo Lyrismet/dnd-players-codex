@@ -2,8 +2,8 @@ package com.lyrismet.incadent.feature.campaign.data.remote
 
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomSync
 import com.lyrismet.incadent.feature.campaign.domain.repository.SyncRepository
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /** reports the status the test set and counts the retries, nothing is synced */
 class FakeSyncRepository : SyncRepository {
@@ -15,7 +15,7 @@ class FakeSyncRepository : SyncRepository {
         roomId: String,
     ) = Unit
 
-    override fun observeStatus(): Flow<RoomSync?> = status
+    override fun observeStatus(): StateFlow<RoomSync?> = status
 
     override fun retry() {
         retries++

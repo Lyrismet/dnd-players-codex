@@ -34,6 +34,7 @@ import com.lyrismet.incadent.core.designsystem.component.LocalReduceMotion
 import com.lyrismet.incadent.core.designsystem.component.parchmentStrokeIcon
 import com.lyrismet.incadent.feature.campaign.domain.model.SyncStatus
 import incadent.shared.generated.resources.Res
+import incadent.shared.generated.resources.sync_broken_title
 import incadent.shared.generated.resources.sync_failed_title
 import incadent.shared.generated.resources.sync_offline_title
 import incadent.shared.generated.resources.sync_pending_title
@@ -60,7 +61,8 @@ fun syncTitle(status: SyncStatus): String =
         SyncStatus.Syncing -> stringResource(Res.string.sync_syncing_title)
         SyncStatus.Offline -> stringResource(Res.string.sync_offline_title)
         is SyncStatus.Pending -> pluralStringResource(Res.plurals.sync_pending_title, status.count, status.count)
-        SyncStatus.Failed -> stringResource(Res.string.sync_failed_title)
+        is SyncStatus.Failed ->
+            stringResource(if (status.refused) Res.string.sync_failed_title else Res.string.sync_broken_title)
         SyncStatus.Unavailable -> stringResource(Res.string.sync_unavailable_title)
     }
 
@@ -69,7 +71,7 @@ val SyncStatus.alarmColor: Color?
     get() =
         when (this) {
             is SyncStatus.Pending -> AppPalette.Wound
-            SyncStatus.Failed, SyncStatus.Unavailable -> AppPalette.MaroonBright
+            is SyncStatus.Failed, SyncStatus.Unavailable -> AppPalette.MaroonBright
             SyncStatus.Synced, SyncStatus.Syncing, SyncStatus.Offline -> null
         }
 
@@ -89,7 +91,7 @@ fun SyncSign(
                 Text("↑", color = AppPalette.Wound, style = signStyle())
                 Text(status.count.toString(), color = AppPalette.Wound, style = signStyle())
             }
-        SyncStatus.Failed, SyncStatus.Unavailable ->
+        is SyncStatus.Failed, SyncStatus.Unavailable ->
             Box(modifier.size(16.dp).background(AppPalette.MaroonBright, CircleShape), Alignment.Center) {
                 Text("!", color = AppPalette.Background, style = signStyle())
             }

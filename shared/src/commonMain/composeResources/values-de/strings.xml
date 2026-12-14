@@ -2318,7 +2318,9 @@
     <string name="sync_offline_title">Keine Verbindung</string>
     <string name="sync_offline_text">Du kannst weiterspielen. Deine Änderungen werden gesendet, sobald die Verbindung zurück ist</string>
     <string name="sync_failed_title">Senden fehlgeschlagen</string>
-    <string name="sync_failed_text">Der Server hat nicht geantwortet. Deine Änderungen sind auf dem Telefon gespeichert</string>
+    <string name="sync_failed_text">Der Server hat die Änderungen nicht angenommen. Sie sind auf dem Telefon gespeichert</string>
+    <string name="sync_broken_title">Synchronisierung angehalten</string>
+    <string name="sync_broken_text">Ein Fehler ist aufgetreten. Deine Änderungen sind auf dem Telefon gespeichert</string>
     <string name="sync_unavailable_title">Raum nicht verfügbar</string>
     <string name="sync_unavailable_text">Der Raum wurde gelöscht oder du wurdest entfernt. Spiel und Einträge bleiben auf diesem Telefon.</string>
     <string name="sync_pending_text">Sie werden von selbst gesendet, sobald eine Verbindung besteht</string>

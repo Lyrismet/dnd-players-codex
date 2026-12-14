@@ -2410,7 +2410,9 @@
     <string name="sync_offline_title">Нет сети</string>
     <string name="sync_offline_text">Играть можно. Ваши изменения уйдут, когда сеть вернётся</string>
     <string name="sync_failed_title">Не удалось отправить</string>
-    <string name="sync_failed_text">Сервер не ответил. Ваши изменения сохранены на телефоне</string>
+    <string name="sync_failed_text">Сервер не принял изменения. Они сохранены на телефоне</string>
+    <string name="sync_broken_title">Синхронизация остановилась</string>
+    <string name="sync_broken_text">Произошла ошибка. Ваши изменения сохранены на телефоне</string>
     <string name="sync_unavailable_title">Комната недоступна</string>
     <string name="sync_unavailable_text">Комнату удалили или вас исключили. Игра и записи остались на этом телефоне.</string>
     <string name="sync_pending_text">Отправятся сами, как только будет связь</string>

@@ -20,7 +20,7 @@ class RoomLostPresenter(
     @Composable
     override fun present(): RoomLostState {
         val current by remember { campaigns.observeCurrent() }.collectAsState(initial = null)
-        val synced by remember { sync.observeStatus() }.collectAsState(initial = null)
+        val synced by remember { sync.observeStatus() }.collectAsState()
         var closed by rememberSaveable { mutableStateOf<String?>(null) }
 
         val lost =

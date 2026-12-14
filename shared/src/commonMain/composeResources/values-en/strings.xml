@@ -2318,7 +2318,9 @@
     <string name="sync_offline_title">No connection</string>
     <string name="sync_offline_text">You can keep playing. Your changes go out once the connection is back</string>
     <string name="sync_failed_title">Could not send</string>
-    <string name="sync_failed_text">The server did not answer. Your changes are saved on the phone</string>
+    <string name="sync_failed_text">The server did not accept the changes. They are saved on the phone</string>
+    <string name="sync_broken_title">Sync stopped</string>
+    <string name="sync_broken_text">Something went wrong. Your changes are saved on the phone</string>
     <string name="sync_unavailable_title">Room unavailable</string>
     <string name="sync_unavailable_text">The room was deleted or you were removed. The game and its records are still on this phone.</string>
     <string name="sync_pending_text">They go out on their own once there is a connection</string>

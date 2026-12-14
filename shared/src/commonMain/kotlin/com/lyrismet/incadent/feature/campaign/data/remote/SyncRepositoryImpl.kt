@@ -15,9 +15,9 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -43,7 +43,7 @@ class SyncRepositoryImpl(
     private val status = MutableStateFlow<RoomSync?>(null)
     private val retries = MutableStateFlow(0)
 
-    override fun observeStatus(): Flow<RoomSync?> = status
+    override fun observeStatus(): StateFlow<RoomSync?> = status
 
     override fun retry() {
         retries.update { it + 1 }
@@ -94,7 +94,7 @@ class SyncRepositoryImpl(
                 .stateIn(this, SharingStarted.Eagerly, RoomLink.CONNECTING)
         val sends =
             combine(store.observeSending(root), broken) { send, failed ->
-                send.copy(refused = send.refused || failed)
+                send.copy(broken = failed)
             }
         launch { syncStatuses(link, sends).collect { status.value = RoomSync(campaignId, it) } }
         link.map { it == RoomLink.LOST }.distinctUntilChanged().collectLatest { lost ->

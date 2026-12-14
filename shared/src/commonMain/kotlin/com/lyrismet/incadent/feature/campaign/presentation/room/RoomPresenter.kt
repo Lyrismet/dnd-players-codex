@@ -44,7 +44,7 @@ class RoomPresenter(
         }.collectAsState(initial = "")
         val room by remember { rooms.observeRoom(screen.campaignId) }.collectAsState(initial = null)
         val party by remember { partyRepository.observeAll() }.collectAsState(initial = emptyList())
-        val synced by remember { sync.observeStatus() }.collectAsState(initial = null)
+        val synced by remember { sync.observeStatus() }.collectAsState()
 
         val ui = remember { RoomSheetUiState() }
         val scope = rememberGuardedScope { ui.fail() }

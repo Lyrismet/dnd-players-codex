@@ -13,8 +13,10 @@ sealed interface SyncStatus {
         val count: Int,
     ) : SyncStatus
 
-    /** the server refused a change or the sync broke, it can be retried */
-    data object Failed : SyncStatus
+    /** it can be retried, [refused] tells a change the server would not take from a sync that stopped */
+    data class Failed(
+        val refused: Boolean,
+    ) : SyncStatus
 
     /** the room was deleted or this account is no longer in it */
     data object Unavailable : SyncStatus
@@ -29,8 +31,9 @@ data class RoomSync(
 /** what the server last said of the room, [LOST] once this account can no longer read it */
 enum class RoomLink { CONNECTING, ONLINE, OFFLINE, LOST }
 
-/** this device's own writes the server has not taken yet, and whether it refused one */
+/** this device's own writes not taken yet, whether one was [refused] and whether the sync itself is [broken] */
 data class SendState(
     val waiting: Int = 0,
     val refused: Boolean = false,
+    val broken: Boolean = false,
 )

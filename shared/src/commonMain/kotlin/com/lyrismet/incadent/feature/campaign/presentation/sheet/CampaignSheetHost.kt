@@ -90,7 +90,7 @@ fun rememberCampaignSheetHost(
 ): CampaignSheetHost {
     val campaigns by repository.observeAll().collectAsState(initial = emptyList())
     val account = rememberAccountState(room.auth, room.entitlements)
-    val memberCounts by remember { room.rooms.observeMemberCounts() }.collectAsState(initial = emptyMap())
+    val memberCounts = rememberMemberCounts(room)
     val roomFlow = remember { RoomFlow(room.auth, room.rooms) { repository.open(it) } }
     val playTogether = playTogetherOf(account)
     val current by repository.observeCurrent().collectAsState(initial = null)
@@ -116,7 +116,7 @@ fun rememberCampaignSheetHost(
                 campaigns.map {
                     it
                         .toCard(current?.id, sessionWords.getValue(it.id), lastNew, suffixes.getValue(it.id), language)
-                        .copy(roomMembers = it.roomMembers(memberCounts))
+                        .copy(roomMembers = it.roomMembers(memberCounts.orEmpty()))
                 }
             CampaignLibraryState(
                 live = cards.filterNot { it.isArchived },

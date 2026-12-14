@@ -189,7 +189,7 @@ class RoomScreenshotTest {
             SyncStatus.Syncing,
             SyncStatus.Offline,
             SyncStatus.Pending(3),
-            SyncStatus.Failed,
+            SyncStatus.Failed(refused = true),
             SyncStatus.Unavailable,
         )
 

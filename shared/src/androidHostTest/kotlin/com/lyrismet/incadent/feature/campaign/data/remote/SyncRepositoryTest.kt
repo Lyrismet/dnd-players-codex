@@ -44,7 +44,7 @@ class SyncRepositoryTest {
             status.first { it?.status == SyncStatus.Synced }
 
             device.sending.value = SendState(refused = true)
-            status.first { it?.status == SyncStatus.Failed }
+            status.first { it?.status == SyncStatus.Failed(refused = true) }
             repository.retry()
             status.first { it?.status == SyncStatus.Synced }
 
@@ -75,7 +75,7 @@ class SyncRepositoryTest {
             val repository = SyncRepositoryImpl(db.database, db.driver, store, rooms, account)
             val running = launch { repository.syncRoom(TestDatabase.FIRST_CAMPAIGN, "r1") }
             val status = repository.observeStatus()
-            status.first { it?.status == SyncStatus.Failed }
+            status.first { it?.status == SyncStatus.Failed(refused = false) }
 
             fails = false
             repository.retry()

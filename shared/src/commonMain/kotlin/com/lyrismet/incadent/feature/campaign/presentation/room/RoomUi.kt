@@ -72,6 +72,7 @@ import incadent.shared.generated.resources.room_signature_character
 import incadent.shared.generated.resources.room_signature_character_none
 import incadent.shared.generated.resources.room_signature_label
 import incadent.shared.generated.resources.room_signature_player
+import incadent.shared.generated.resources.sync_broken_text
 import incadent.shared.generated.resources.sync_failed_text
 import incadent.shared.generated.resources.sync_offline_text
 import incadent.shared.generated.resources.sync_pending_text
@@ -139,7 +140,7 @@ private fun SyncLine(
                 SyncStatus.Syncing -> Res.string.sync_syncing_text
                 SyncStatus.Offline -> Res.string.sync_offline_text
                 is SyncStatus.Pending -> Res.string.sync_pending_text
-                SyncStatus.Failed -> Res.string.sync_failed_text
+                is SyncStatus.Failed -> if (status.refused) Res.string.sync_failed_text else Res.string.sync_broken_text
                 SyncStatus.Unavailable -> Res.string.sync_unavailable_text
             },
         )
@@ -158,7 +159,7 @@ private fun SyncLine(
                 style = MaterialTheme.typography.bodySmall.copy(lineHeight = 17.sp),
             )
         }
-        if (status == SyncStatus.Failed) {
+        if (status is SyncStatus.Failed) {
             AppButton(text = stringResource(Res.string.sync_retry), onClick = onRetry, variant = ButtonVariant.Ghost)
         }
     }
