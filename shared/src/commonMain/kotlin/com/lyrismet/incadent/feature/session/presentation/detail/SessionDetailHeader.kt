@@ -1,5 +1,8 @@
 package com.lyrismet.incadent.feature.session.presentation.detail
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -108,7 +111,8 @@ private fun SessionDetailHeaderContent(
                 onTitleChange = { eventSink(SessionDetailEvent.TitleChanged(it)) },
                 modifier = Modifier.padding(top = 2.dp),
             )
-            if (!compact) {
+            // slides with the keyboard instead of jumping in when it is gone, the feed under it moves smoothly
+            AnimatedVisibility(!compact, enter = expandVertically(), exit = shrinkVertically()) {
                 Text(
                     header.dateLabel,
                     style = MaterialTheme.typography.bodyMedium,
@@ -117,7 +121,11 @@ private fun SessionDetailHeaderContent(
                 )
             }
         }
-        if (!compact && header.headerMentions.isNotEmpty()) {
+        AnimatedVisibility(
+            !compact && header.headerMentions.isNotEmpty(),
+            enter = expandVertically(),
+            exit = shrinkVertically(),
+        ) {
             HeaderMentionsRow(header.headerMentions, eventSink, modifier = Modifier.padding(top = 10.dp))
         }
     }
