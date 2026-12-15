@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.sp
 import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
+import com.lyrismet.incadent.core.designsystem.AppSpacing
+import com.lyrismet.incadent.core.designsystem.AppText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -140,8 +142,8 @@ fun SwipeHintBanner(
                 )
                 Text(
                     subtitle,
-                    modifier = Modifier.padding(top = 1.dp),
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = AppFontSize.Small, lineHeight = 16.sp),
+                    modifier = Modifier.padding(top = AppSpacing.TitleDescription),
+                    style = AppText.description,
                     color = AppPalette.TextSecondary,
                 )
             }

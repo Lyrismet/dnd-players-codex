@@ -309,6 +309,11 @@ sealed interface CodexEvent : CircuitUiEvent {
 
     data object PlayerPickDismissed : CodexEvent
 
+    /** a new own character named in the picker, the "me" screen opens on it */
+    data class PlayerCreated(
+        val name: String,
+    ) : CodexEvent
+
     /** a change inside the create/edit form sheet that opens over this screen */
     data class EntryForm(
         val event: CodexEntryFormEvent,

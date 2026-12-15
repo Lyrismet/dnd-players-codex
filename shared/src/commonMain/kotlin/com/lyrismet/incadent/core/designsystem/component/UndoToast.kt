@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
+import com.lyrismet.incadent.core.designsystem.AppSpacing
+import com.lyrismet.incadent.core.designsystem.AppText
 import com.lyrismet.incadent.core.designsystem.LocalAppAccent
 import com.lyrismet.incadent.core.designsystem.component.icons.AppIcons
 import com.lyrismet.incadent.core.undo.UNDO_WINDOW_MILLIS
@@ -215,7 +217,8 @@ private fun UndoRow(
             if (action.subtitle.isNotEmpty()) {
                 Text(
                     action.subtitle,
-                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = AppSpacing.TitleDescription),
+                    style = AppText.description,
                     color = AppPalette.TextMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

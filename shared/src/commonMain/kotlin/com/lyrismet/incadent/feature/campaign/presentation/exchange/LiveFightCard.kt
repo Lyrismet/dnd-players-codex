@@ -6,12 +6,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppPalette
+import com.lyrismet.incadent.core.designsystem.AppSpacing
 import com.lyrismet.incadent.core.designsystem.AppText
 import com.lyrismet.incadent.core.designsystem.component.AppLiveDot
 import com.lyrismet.incadent.core.designsystem.component.AppNoticeBar
 import com.lyrismet.incadent.core.designsystem.component.AppSwitch
+import com.lyrismet.incadent.core.designsystem.component.AppTitleDescription
 import com.lyrismet.incadent.feature.campaign.domain.model.LiveFight
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.exchange_live_fighters
@@ -41,14 +42,13 @@ fun LiveFightCard(
     val title = if (fight.ongoing) Res.string.exchange_live_title_ongoing else Res.string.exchange_live_title_prep
     AppNoticeBar(tint = AppPalette.Maroon, modifier = modifier) {
         AppLiveDot()
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = stringResource(title),
-                color = AppPalette.TextPrimary,
-                style = AppText.rowTitle,
+        Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.TitleDescription)) {
+            AppTitleDescription(
+                title = stringResource(title),
+                description = line,
+                descriptionColor = AppPalette.TextDescription,
             )
-            Text(text = line, color = AppPalette.TextDescription, style = AppText.rowSubtitle)
-            Text(text = note, color = AppPalette.TextSecondary, style = AppText.footnote)
+            Text(text = note, color = AppPalette.TextSecondary, style = AppText.description)
         }
         if (checked != null) {
             Spacer(Modifier.weight(1f))

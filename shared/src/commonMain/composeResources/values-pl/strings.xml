@@ -2338,12 +2338,7 @@
     <string name="room_join_not_found">Kod nie znaleziony lub wygasł. Poproś właściciela o nowy</string>
     <string name="room_join_full">Pokój jest pełny: jest w nim już 8 osób</string>
     <string name="room_join_retry">Spróbuj ponownie</string>
-    <string name="room_joined_overline">Jesteś w pokoju</string>
-    <string name="room_joined_members">%1$s i ty</string>
-    <string name="room_joined_alone">Na razie tylko ty</string>
-    <string name="room_show_character">Pokazuj moją postać</string>
-    <string name="room_show_character_hint">Możesz to później zmienić w ustawieniach pokoju</string>
-    <string name="room_open_campaign">Otwórz kampanię</string>
+    <string name="room_show_character">Pokazuj „%1$s” drużynie</string>
     <string name="room_character_title">Twoja postać</string>
     <string name="room_character_text_others">W drużynie są już: %1$s. Dodaj swojego bohatera: karta zostanie tylko u ciebie, drużyna zobaczy kartę postaci w kodeksie.</string>
     <string name="room_character_text_alone">Dodaj swojego bohatera: karta zostanie tylko u ciebie, drużyna zobaczy kartę postaci w kodeksie.</string>
@@ -2438,4 +2433,6 @@
     <string name="codex_edit_reverted_title">Poprzednia wersja przywrócona</string>
     <string name="session_edit_sheet_overline">Notatka · %1$s</string>
     <string name="session_edit_locked">Autor notatki zablokował edycję</string>
+    <string name="me_pick_create">Utwórz postać</string>
+    <string name="me_pick_create_named">Utwórz postać „%1$s”</string>
 </resources>

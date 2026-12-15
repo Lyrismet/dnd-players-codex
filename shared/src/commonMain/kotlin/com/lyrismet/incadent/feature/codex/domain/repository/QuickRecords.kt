@@ -32,7 +32,7 @@ fun quickSpecies(name: String) = Species(id = 0, name = name, creatureType = Cre
 private fun quickQuest(name: String) =
     Quest(id = 0, title = name, status = QuestStatus.ACTIVE, reward = "", givenByNpcId = null, locationId = null)
 
-private fun quickPartyMember(name: String) =
+fun quickPartyMember(name: String) =
     PartyMember(
         id = 0,
         name = name,

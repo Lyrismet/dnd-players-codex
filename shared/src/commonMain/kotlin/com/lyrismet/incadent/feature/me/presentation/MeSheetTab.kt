@@ -37,6 +37,7 @@ import com.lyrismet.incadent.core.designsystem.AppText
 import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.AppCopyButton
 import com.lyrismet.incadent.core.designsystem.component.AppSectionTitleHint
+import com.lyrismet.incadent.core.designsystem.component.AppTitleDescription
 import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
 import com.lyrismet.incadent.core.designsystem.component.FormFieldLabel
 import com.lyrismet.incadent.core.designsystem.component.appCard
@@ -228,14 +229,13 @@ private fun FillBanner(onClick: () -> Unit) {
                 .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                stringResource(Res.string.me_fill_banner_title),
-                style = MaterialTheme.typography.titleSmall,
-                color = AppPalette.TextHeading,
-            )
-            Text(stringResource(Res.string.me_fill_banner_text), style = AppText.footnote, color = AppPalette.TextMuted)
-        }
+        AppTitleDescription(
+            title = stringResource(Res.string.me_fill_banner_title),
+            description = stringResource(Res.string.me_fill_banner_text),
+            titleStyle = MaterialTheme.typography.titleSmall,
+            titleColor = AppPalette.TextHeading,
+            descriptionColor = AppPalette.TextMuted,
+        )
         AppButton(
             text = stringResource(Res.string.me_fill_banner_action),
             onClick = onClick,

@@ -82,6 +82,10 @@ internal class CodexEventHandler(
             CodexEvent.PlayerBannerPickClicked -> fields.playerPickOpen.value = true
             CodexEvent.PlayerBannerHidden -> playerPicker.hideBanner(campaignId)
             CodexEvent.PlayerPickDismissed -> fields.playerPickOpen.value = false
+            is CodexEvent.PlayerCreated -> {
+                fields.playerPickOpen.value = false
+                playerPicker.create(scope, event.name)
+            }
             is CodexEvent.PlayerPicked -> {
                 fields.playerPickOpen.value = false
                 playerPicker.pick(scope, records.parties, event.id)

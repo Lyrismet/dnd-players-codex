@@ -7,6 +7,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
@@ -14,6 +15,15 @@ import androidx.compose.ui.unit.sp
 object AppLineHeight {
     /** the line of a row's name and of the line under it: they sit on a 20 line so rows keep their rhythm */
     val Row = 20.sp
+
+    /** the line of a description under a title, tighter than [Row] so a wrapped description reads as one block */
+    val Description = 16.sp
+}
+
+/** the spacings the design repeats between text blocks */
+object AppSpacing {
+    /** between a title and the description under it, the same in every card, row, banner and option */
+    val TitleDescription = 4.dp
 }
 
 /**
@@ -65,6 +75,15 @@ object AppText {
     val rowSubtitle: TextStyle
         @Composable @ReadOnlyComposable
         get() = MaterialTheme.typography.bodySmall.copy(fontSize = AppFontSize.Small, lineHeight = AppLineHeight.Row)
+
+    /** the description under a title (a card, a row, a banner, an option, a toggle) - 12 on a 16 line */
+    val description: TextStyle
+        @Composable @ReadOnlyComposable
+        get() =
+            MaterialTheme.typography.bodySmall.copy(
+                fontSize = AppFontSize.Small,
+                lineHeight = AppLineHeight.Description,
+            )
 
     /** a short note in a sheet or a panel - 11.5 on a 20 line */
     val rowNote: TextStyle

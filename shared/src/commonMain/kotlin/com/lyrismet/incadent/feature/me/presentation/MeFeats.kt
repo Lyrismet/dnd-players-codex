@@ -125,7 +125,6 @@ private fun FeatRow(
         onClick = onClick,
         minHeight = 56.dp,
         titleLineHeight = 20.sp,
-        subtitleLineHeight = 16.sp,
     )
 }
 

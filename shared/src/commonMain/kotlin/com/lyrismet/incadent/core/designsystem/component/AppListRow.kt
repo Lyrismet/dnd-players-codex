@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
+import com.lyrismet.incadent.core.designsystem.AppSpacing
+import com.lyrismet.incadent.core.designsystem.AppText
 
 /** the "›" that closes a row opening something - one glyph and size everywhere */
 @Composable
@@ -66,7 +68,6 @@ fun AppListRow(
     chevron: Boolean = onClick != null,
     minHeight: Dp = if (onClick != null) 52.dp else 0.dp,
     titleLineHeight: TextUnit = TextUnit.Unspecified,
-    subtitleLineHeight: TextUnit = TextUnit.Unspecified,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
@@ -92,9 +93,8 @@ fun AppListRow(
             if (subtitle != null) {
                 Text(
                     text = subtitle,
-                    modifier = Modifier.padding(top = 2.dp),
-                    fontSize = AppFontSize.Small,
-                    lineHeight = subtitleLineHeight,
+                    modifier = Modifier.padding(top = AppSpacing.TitleDescription),
+                    style = AppText.description,
                     color = AppPalette.TextSecondary,
                 )
             }

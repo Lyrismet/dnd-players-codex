@@ -1,6 +1,7 @@
 package com.lyrismet.incadent.feature.codex.presentation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,10 +31,12 @@ import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
 import com.lyrismet.incadent.feature.campaign.presentation.room.RoomScreen
 import com.lyrismet.incadent.feature.campaign.presentation.room.RoomServices
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.LocalRoomPeople
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.rememberRoomMark
 import com.lyrismet.incadent.feature.codex.domain.grouping.CodexGroup
 import com.lyrismet.incadent.feature.codex.domain.grouping.CodexGroupingSelection
 import com.lyrismet.incadent.feature.codex.domain.grouping.CodexRegions
+import com.lyrismet.incadent.feature.codex.domain.grouping.freeToClaim
 import com.lyrismet.incadent.feature.codex.domain.grouping.needsPlayerCharacterPick
 import com.lyrismet.incadent.feature.codex.domain.model.CodexRecords
 import com.lyrismet.incadent.feature.codex.domain.model.Item
@@ -51,6 +54,7 @@ import com.lyrismet.incadent.feature.codex.domain.repository.NpcRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.PartyRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.PartySheetBackup
 import com.lyrismet.incadent.feature.codex.domain.repository.QuestRepository
+import com.lyrismet.incadent.feature.codex.domain.repository.RecordEditRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.SpeciesRepository
 import com.lyrismet.incadent.feature.codex.presentation.form.CodexEntryFormController
 import com.lyrismet.incadent.feature.codex.presentation.form.CodexEntryFormState
@@ -148,6 +152,7 @@ class CodexPresenter(
     npcMerge: NpcMergeRepository,
     sheetBackup: PartySheetBackup,
     private val roomServices: RoomServices,
+    recordEdits: RecordEditRepository,
 ) : Presenter<CodexState> {
     private val codexRepositories =
         CodexRepositories(
@@ -158,6 +163,7 @@ class CodexPresenter(
             speciesRepository,
             itemRepository,
             npcMerge,
+            recordEdits,
         )
     private val deletionPlanner =
         CodexDeletionPlanner(
@@ -564,7 +570,14 @@ class CodexPresenter(
             toast = fields.toast.value,
             deleteWarning = deleteWarning(fields.pendingDelete.value, records, labels),
             playerBannerVisible = playerBannerVisible(campaign?.id, activeTab, readOnly, records.parties),
-            playerPick = if (fields.playerPickOpen.value) playerCharacterPickState(records.parties) else null,
+            playerPick =
+                if (fields.playerPickOpen.value) {
+                    playerCharacterPickState(
+                        records.parties.freeToClaim(takenCharacters()),
+                    )
+                } else {
+                    null
+                },
             eventSink = eventSink,
         )
     }
@@ -598,6 +611,11 @@ class CodexPresenter(
             records.facts,
         ) { records.species.toCodexItems(query, typeLabels, seen, records.facts.species) }
     }
+
+    // the characters other players of the room took as their own, empty outside a room
+    @Composable
+    @ReadOnlyComposable
+    private fun takenCharacters(): Set<String> = LocalRoomPeople.current?.takenCharacterKeys.orEmpty()
 
     // the warning of a delete that notes still mention - null when nothing waits or the record is already gone
     // asks while the party has nobody marked as the player's own, a hidden banner stays hidden for the campaign

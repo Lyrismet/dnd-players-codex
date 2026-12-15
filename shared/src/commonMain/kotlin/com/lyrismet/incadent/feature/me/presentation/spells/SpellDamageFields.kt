@@ -30,6 +30,7 @@ import com.lyrismet.incadent.core.designsystem.component.AppRemoveButton
 import com.lyrismet.incadent.core.designsystem.component.AppSheetColumn
 import com.lyrismet.incadent.core.designsystem.component.AppSheetHeader
 import com.lyrismet.incadent.core.designsystem.component.AppStepper
+import com.lyrismet.incadent.core.designsystem.component.AppTitleDescription
 import com.lyrismet.incadent.core.designsystem.component.FormFieldLabel
 import com.lyrismet.incadent.core.designsystem.component.FormInlineField
 import com.lyrismet.incadent.core.designsystem.component.SectionOverline
@@ -169,18 +170,12 @@ private fun Projectiles(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                stringResource(Res.string.me_spells_projectiles),
-                style = MaterialTheme.typography.titleSmall,
-                color = AppPalette.TextPrimary,
-            )
-            Text(
-                stringResource(Res.string.me_spells_projectiles_hint),
-                style = AppText.footnote,
-                color = AppPalette.TextSecondary,
-            )
-        }
+        AppTitleDescription(
+            title = stringResource(Res.string.me_spells_projectiles),
+            description = stringResource(Res.string.me_spells_projectiles_hint),
+            modifier = Modifier.weight(1f),
+            titleStyle = MaterialTheme.typography.titleSmall,
+        )
         AppStepper(
             count = count,
             onDecrease = { onChange((count - 1).coerceAtLeast(PROJECTILES_RANGE.first)) },

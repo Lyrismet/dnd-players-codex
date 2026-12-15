@@ -2248,12 +2248,7 @@
     <string name="room_join_not_found">Código não encontrado ou expirado. Peça um novo ao dono</string>
     <string name="room_join_full">A sala está cheia: já tem 8 pessoas</string>
     <string name="room_join_retry">Tentar de novo</string>
-    <string name="room_joined_overline">Você está na sala</string>
-    <string name="room_joined_members">%1$s e você</string>
-    <string name="room_joined_alone">Por enquanto só você</string>
-    <string name="room_show_character">Mostrar meu personagem</string>
-    <string name="room_show_character_hint">Você pode mudar isso depois nas configurações da sala</string>
-    <string name="room_open_campaign">Abrir campanha</string>
+    <string name="room_show_character">Mostrar «%1$s» ao grupo</string>
     <string name="room_character_title">Seu personagem</string>
     <string name="room_character_text_others">Já no grupo: %1$s. Adicione seu herói: a ficha fica só com você, o grupo vê o cartão.</string>
     <string name="room_character_text_alone">Adicione seu herói: a ficha fica só com você, o grupo vê o cartão.</string>
@@ -2345,4 +2340,6 @@
     <string name="codex_edit_reverted_title">Versão anterior restaurada</string>
     <string name="session_edit_sheet_overline">Nota · %1$s</string>
     <string name="session_edit_locked">A edição foi fechada pelo autor da nota</string>
+    <string name="me_pick_create">Criar personagem</string>
+    <string name="me_pick_create_named">Criar o personagem «%1$s»</string>
 </resources>

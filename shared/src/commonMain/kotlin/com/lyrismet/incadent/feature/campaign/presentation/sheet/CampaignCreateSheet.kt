@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
+import com.lyrismet.incadent.core.designsystem.AppSpacing
+import com.lyrismet.incadent.core.designsystem.AppText
 import com.lyrismet.incadent.core.designsystem.component.AppBottomSheet
 import com.lyrismet.incadent.core.designsystem.component.AppCheckBox
 import com.lyrismet.incadent.core.designsystem.component.AppCheckRow
@@ -200,9 +202,10 @@ private fun CampaignSourceCard(
         )
         Text(
             text = source.subtitle,
+            modifier = Modifier.padding(top = AppSpacing.TitleDescription),
             color = AppPalette.TextSecondary,
             maxLines = 1,
-            style = MaterialTheme.typography.bodySmall,
+            style = AppText.description,
         )
     }
 }
@@ -347,10 +350,11 @@ private fun TransferRow(
             if (row.subtitle.isNotEmpty()) {
                 Text(
                     text = row.subtitle,
+                    modifier = Modifier.padding(top = AppSpacing.TitleDescription),
                     color = AppPalette.TextSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = AppText.description,
                 )
             }
         }

@@ -28,6 +28,8 @@ import androidx.compose.ui.unit.sp
 import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
+import com.lyrismet.incadent.core.designsystem.AppSpacing
+import com.lyrismet.incadent.core.designsystem.AppText
 import com.lyrismet.incadent.core.designsystem.component.AppBottomSheet
 import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.AppDivider
@@ -164,7 +166,7 @@ private fun DeletedMentionOption(
                     border = AppPalette.BorderHover,
                     onClick = onClick,
                 ).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
+        verticalArrangement = Arrangement.spacedBy(AppSpacing.TitleDescription),
     ) {
         Text(
             title,
@@ -173,7 +175,7 @@ private fun DeletedMentionOption(
         )
         Text(
             hint,
-            style = MaterialTheme.typography.bodySmall.copy(fontSize = AppFontSize.Small),
+            style = AppText.description,
             color = AppPalette.TextSecondary,
         )
     }

@@ -10,6 +10,7 @@ import com.lyrismet.incadent.core.preferences.LanguageRepository
 import com.lyrismet.incadent.core.swipehint.SwipeHintReplayController
 import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.feature.campaign.data.remote.RemoteFactory
+import com.lyrismet.incadent.feature.campaign.domain.repository.AuthRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.RoomRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.RecordEditRepository
@@ -31,6 +32,7 @@ interface AppGraph {
     val campaignRepository: CampaignRepository
     val combatRepository: CombatRepository
     val roomRepository: RoomRepository
+    val authRepository: AuthRepository
     val recordEditRepository: RecordEditRepository
     val undoController: UndoController
     val importSource: ImportSource

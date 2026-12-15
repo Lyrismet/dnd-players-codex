@@ -12,6 +12,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.NpcStatus
 import com.lyrismet.incadent.feature.codex.domain.model.Quest
 import com.lyrismet.incadent.feature.codex.domain.model.QuestStatus
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
+import com.lyrismet.incadent.feature.codex.domain.repository.NoRecordEdits
 import com.lyrismet.incadent.feature.codex.presentation.summary.EntityRef
 import com.lyrismet.incadent.feature.codex.presentation.summary.EntitySheetInteractions
 import com.lyrismet.incadent.feature.codex.presentation.summary.FakeItemRepository
@@ -213,6 +214,7 @@ class QuickEditInteractionsTest {
                 species,
                 FakeItemRepository(),
                 FakeNpcMergeRepository(),
+                NoRecordEdits,
             )
         private val entitySheet = EntitySheetInteractions(selected, repositories, { _, _ -> })
         val interactions =

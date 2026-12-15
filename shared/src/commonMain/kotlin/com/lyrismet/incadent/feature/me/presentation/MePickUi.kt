@@ -19,11 +19,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppPalette
+import com.lyrismet.incadent.core.designsystem.component.AppButton
+import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.component.icons.entity.AppEntityIcon
 import com.lyrismet.incadent.core.designsystem.component.icons.entity.EntityIcons
+import com.lyrismet.incadent.feature.codex.presentation.party.PlayerCharacterPickSheet
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.campaign_player_level_format
+import incadent.shared.generated.resources.me_pick_create
 import incadent.shared.generated.resources.me_pick_screen_text
 import incadent.shared.generated.resources.me_pick_title
 import org.jetbrains.compose.resources.stringResource
@@ -62,6 +66,22 @@ internal fun MePickUi(
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             content.options.forEach { option -> PickRow(option) { onEvent(MeEvent.Picked(option.id)) } }
         }
+        if (!content.readOnly) {
+            AppButton(
+                text = stringResource(Res.string.me_pick_create),
+                onClick = { onEvent(MeEvent.CreateClicked) },
+                modifier = Modifier.fillMaxWidth(),
+                size = ButtonSize.Large,
+            )
+        }
+    }
+    content.create?.let { sheet ->
+        PlayerCharacterPickSheet(
+            state = sheet,
+            onPick = { onEvent(MeEvent.Picked(it)) },
+            onCreate = { onEvent(MeEvent.Created(it)) },
+            onDismiss = { onEvent(MeEvent.CreateDismissed) },
+        )
     }
 }
 

@@ -18,6 +18,8 @@ import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.domain.model.Photo
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.LocalRoomPeople
+import com.lyrismet.incadent.feature.codex.domain.grouping.freeToClaim
 import com.lyrismet.incadent.feature.codex.domain.model.CharacterSheet
 import com.lyrismet.incadent.feature.codex.domain.model.CodexRecords
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
@@ -32,6 +34,7 @@ import com.lyrismet.incadent.feature.codex.domain.repository.PartyRepository
 import com.lyrismet.incadent.feature.codex.presentation.item.ItemsController
 import com.lyrismet.incadent.feature.codex.presentation.item.rememberItemsController
 import com.lyrismet.incadent.feature.codex.presentation.party.PlayerCharacterPicker
+import com.lyrismet.incadent.feature.codex.presentation.party.playerCharacterPickState
 import com.lyrismet.incadent.feature.me.domain.abilityStrips
 import com.lyrismet.incadent.feature.me.presentation.spells.SpellImportDeps
 import com.lyrismet.incadent.feature.me.presentation.spells.SpellsHandler
@@ -112,7 +115,12 @@ internal class MePresenter(
         val content =
             when {
                 list == null -> MeContent.Loading
-                member == null -> MeContent.Pick(pickOptions(list), readOnly)
+                member == null ->
+                    pickContent(
+                        list.freeToClaim(LocalRoomPeople.current?.takenCharacterKeys.orEmpty()),
+                        readOnly,
+                        ui,
+                    )
                 else -> characterContent ?: MeContent.Loading
             }
         val eventScope =
@@ -126,6 +134,13 @@ internal class MePresenter(
             )
         val latestScope by rememberUpdatedState(eventScope)
         val handler = rememberHandler(ui, actions, itemsController, { latestScope }, scope)
+        val hasCharacter = content is MeContent.Character
+        LaunchedEffect(hasCharacter, ui.fillPending) {
+            if (hasCharacter && ui.fillPending) {
+                ui.fillPending = false
+                handler.handle(MeEvent.Sheet(SheetEvent.FillRequested))
+            }
+        }
         val eventSink =
             remember(handler, analytics) {
                 { event: MeEvent ->
@@ -247,8 +262,17 @@ internal class MePresenter(
         )
     }
 
-    private fun pickOptions(party: List<PartyMember>?): List<MePickOption> =
-        party.orEmpty().filter { !it.fallen }.map { MePickOption(it.id, it.name, it.characterClass, it.level) }
+    @Composable
+    private fun pickContent(
+        free: List<PartyMember>,
+        readOnly: Boolean,
+        ui: MeUiState,
+    ): MeContent.Pick =
+        MeContent.Pick(
+            options = free.map { MePickOption(it.id, it.name, it.characterClass, it.level) },
+            readOnly = readOnly,
+            create = if (ui.createOpen) playerCharacterPickState(free) else null,
+        )
 }
 
 /** what the things tab and the rest sheet read besides the sheet itself */

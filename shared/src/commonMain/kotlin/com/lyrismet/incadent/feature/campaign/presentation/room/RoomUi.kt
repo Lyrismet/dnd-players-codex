@@ -19,7 +19,6 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
@@ -31,6 +30,7 @@ import com.lyrismet.incadent.core.designsystem.component.AppNoticeBar
 import com.lyrismet.incadent.core.designsystem.component.AppSegmentedTabs
 import com.lyrismet.incadent.core.designsystem.component.AppSheetColumn
 import com.lyrismet.incadent.core.designsystem.component.AppSheetHeader
+import com.lyrismet.incadent.core.designsystem.component.AppTitleDescription
 import com.lyrismet.incadent.core.designsystem.component.AppToggleCard
 import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.ButtonTone
@@ -151,14 +151,13 @@ private fun SyncLine(
         borderAlpha = if (alarm == null) 0.2f else 0.35f,
     ) {
         SyncSign(status)
-        Column(Modifier.weight(1f)) {
-            Text(syncTitle(status), color = AppPalette.TextHeading, style = MaterialTheme.typography.titleSmall)
-            Text(
-                text = text,
-                color = AppPalette.TextSecondary,
-                style = MaterialTheme.typography.bodySmall.copy(lineHeight = 17.sp),
-            )
-        }
+        AppTitleDescription(
+            title = syncTitle(status),
+            description = text,
+            modifier = Modifier.weight(1f),
+            titleStyle = MaterialTheme.typography.titleSmall,
+            titleColor = AppPalette.TextHeading,
+        )
         if (status is SyncStatus.Failed) {
             AppButton(text = stringResource(Res.string.sync_retry), onClick = onRetry, variant = ButtonVariant.Ghost)
         }
@@ -299,12 +298,15 @@ private fun ColumnScope.MySettings(
         on: Boolean,
     ) = onEvent(RoomSheetEvent.SettingChanged(setting, on))
     CampaignSectionOverline(stringResource(Res.string.room_my_settings), AppPalette.TextSecondary, 8.dp)
-    AppToggleCard(
-        title = stringResource(Res.string.room_show_character),
-        hint = stringResource(Res.string.room_show_character_full_hint),
-        checked = settings.showCharacter,
-        onToggle = { change(RoomSetting.SHOW_CHARACTER, !settings.showCharacter) },
-    )
+    // there is nothing to show or hide until the player has a character
+    settings.characterName?.let { name ->
+        AppToggleCard(
+            title = stringResource(Res.string.room_show_character, name),
+            hint = stringResource(Res.string.room_show_character_full_hint),
+            checked = settings.showCharacter,
+            onToggle = { change(RoomSetting.SHOW_CHARACTER, !settings.showCharacter) },
+        )
+    }
     AppToggleCard(
         title = stringResource(Res.string.room_allow_edits),
         hint = stringResource(Res.string.room_allow_edits_hint),

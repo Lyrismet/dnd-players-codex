@@ -55,7 +55,6 @@ fun RoomSheetContent(
         is RoomSheet.Create -> CreateContent(sheet, onEvent, modifier)
         is RoomSheet.Created -> CreatedContent(sheet, onEvent, modifier)
         is RoomSheet.Join -> JoinContent(sheet, onEvent, modifier)
-        is RoomSheet.Joined -> JoinedContent(sheet, onEvent, modifier)
         is RoomSheet.Character -> CharacterContent(sheet, onEvent, modifier)
     }
 }

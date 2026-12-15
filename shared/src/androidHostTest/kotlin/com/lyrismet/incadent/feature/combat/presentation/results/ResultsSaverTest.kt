@@ -19,6 +19,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
 import com.lyrismet.incadent.feature.codex.domain.model.Species
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
 import com.lyrismet.incadent.feature.codex.domain.repository.HiddenCharacters
+import com.lyrismet.incadent.feature.codex.domain.repository.NoRecordEdits
 import com.lyrismet.incadent.feature.combat.data.CombatRepositoryImpl
 import com.lyrismet.incadent.feature.combat.data.HitObservationRepositoryImpl
 import com.lyrismet.incadent.feature.combat.domain.model.CombatEvent
@@ -58,6 +59,7 @@ class ResultsSaverTest {
             SpeciesRepositoryImpl(db.database, db.current),
             ItemRepositoryImpl(db.database, db.current),
             NpcMergeRepositoryImpl(db.database, db.current, npcs),
+            NoRecordEdits,
         )
     private val sheets = CharacterSheetRepositoryImpl(db.database, db.current)
     private val saver = ResultsSaver(combats, notes, observations, codex, sheets)
