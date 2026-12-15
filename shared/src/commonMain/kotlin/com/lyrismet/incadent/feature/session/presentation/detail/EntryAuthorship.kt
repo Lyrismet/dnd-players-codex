@@ -47,6 +47,7 @@ internal fun lastEditSheet(
     entries: List<SessionEntry>,
     entryId: Long?,
     people: RoomPeople?,
+    editingId: Long? = null,
 ): LastEditSheetState? {
     val entry = entries.find { it.id == entryId }
     val previous = entry?.previousBody
@@ -60,5 +61,6 @@ internal fun lastEditSheet(
         now = diff.new,
         was = diff.old,
         canRevert = people?.canEdit(entry.authorUid) != false,
+        whileEditing = editingId == entry.id,
     )
 }

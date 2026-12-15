@@ -216,7 +216,7 @@ internal fun CodexAllList(
             CodexNpcEntry(state, it, hintPeekOffsetPx)
         }
         codexSection(speciesTitle, state.species, speciesFirst, key = { "species_${it.id}" }) { species ->
-            SpeciesRow(species, state.eventSink)
+            SpeciesRow(species, state.eventSink, EntityKind.SPECIES to species.id in state.freshRecords)
         }
         codexSection(questTitle, quests, questFirst, key = { "quest_${it.id}" }) {
             CodexQuestEntry(state, it, hintPeekOffsetPx)

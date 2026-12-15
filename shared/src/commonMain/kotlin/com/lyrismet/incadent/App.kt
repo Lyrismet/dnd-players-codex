@@ -17,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import com.lyrismet.incadent.core.analytics.LocalAnalyticsTracker
 import com.lyrismet.incadent.core.designsystem.AppTheme
+import com.lyrismet.incadent.core.designsystem.component.LocalReduceMotion
+import com.lyrismet.incadent.core.designsystem.component.systemReduceMotion
 import com.lyrismet.incadent.core.file.ImportSource
 import com.lyrismet.incadent.core.localization.AppEnvironment
 import com.lyrismet.incadent.core.localization.customAppLocale
@@ -115,6 +117,7 @@ fun App(
                     LocalAnalyticsTracker provides graph.analytics,
                     LocalRoomPeople provides roomPeople,
                     LocalRecordEdits provides recordEdits,
+                    LocalReduceMotion provides systemReduceMotion(),
                 ) {
                     AppTheme(accent, magic) {
                         Box(modifier = modifier.fillMaxSize()) {

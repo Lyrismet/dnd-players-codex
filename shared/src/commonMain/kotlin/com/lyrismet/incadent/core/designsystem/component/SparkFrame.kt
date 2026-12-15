@@ -44,7 +44,7 @@ private const val TAIL_ALPHA = 0.5f
 private val InnerInset = 4.dp
 private val InnerWidth = 1.dp
 
-/** less motion was asked for, animated decorations stand still (no platform hook sets it yet) */
+/** less motion was asked for, animated decorations stand still, the app root sets it from [systemReduceMotion] */
 val LocalReduceMotion = compositionLocalOf { false }
 
 /**

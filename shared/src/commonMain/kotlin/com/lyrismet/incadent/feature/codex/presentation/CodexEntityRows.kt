@@ -2,8 +2,12 @@ package com.lyrismet.incadent.feature.codex.presentation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.component.NoPeek
 import com.lyrismet.incadent.core.designsystem.component.SwipeToDeleteRow
+import com.lyrismet.incadent.core.designsystem.component.inkOutline
+import com.lyrismet.incadent.core.designsystem.component.rememberFreshInk
+import com.lyrismet.incadent.domain.model.EntityKind
 import com.lyrismet.incadent.feature.codex.presentation.summary.EntityRef
 import com.lyrismet.incadent.feature.codex.presentation.summary.EntitySheetEvent
 import incadent.shared.generated.resources.Res
@@ -16,11 +20,12 @@ internal fun CodexDeletableRow(
     eventSink: (CodexEvent) -> Unit,
     modifier: Modifier = Modifier,
     peekOffsetPx: () -> Float = NoPeek,
+    fresh: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     SwipeToDeleteRow(
         onDeleteRequest = { eventSink(CodexEvent.EntityDeleteRequested(ref)) },
-        modifier = modifier,
+        modifier = modifier.inkOutline(rememberFreshInk(fresh), cornerRadius = 14.dp),
         deleteContentDescription = stringResource(Res.string.codex_delete_content_description),
         peekOffsetPx = peekOffsetPx,
         content = content,
@@ -33,11 +38,13 @@ internal fun PartyRow(
     member: PartyCodexItem,
     eventSink: (CodexEvent) -> Unit,
     peekOffsetPx: () -> Float = NoPeek,
+    fresh: Boolean = false,
 ) {
     CodexDeletableRow(
         ref = EntityRef.Party(member.id),
         eventSink = eventSink,
         peekOffsetPx = peekOffsetPx,
+        fresh = fresh,
     ) {
         PartyCodexCard(item = member, onClick = {
             eventSink(CodexEvent.EntitySheet(EntitySheetEvent.EntityClicked(EntityRef.Party(member.id))))
@@ -50,11 +57,13 @@ internal fun NpcRow(
     npc: NpcCodexItem,
     eventSink: (CodexEvent) -> Unit,
     peekOffsetPx: () -> Float = NoPeek,
+    fresh: Boolean = false,
 ) {
     CodexDeletableRow(
         ref = EntityRef.Npc(npc.id),
         eventSink = eventSink,
         peekOffsetPx = peekOffsetPx,
+        fresh = fresh,
     ) {
         NpcCodexCard(item = npc, onClick = {
             eventSink(CodexEvent.EntitySheet(EntitySheetEvent.EntityClicked(EntityRef.Npc(npc.id))))
@@ -67,11 +76,13 @@ internal fun QuestRow(
     quest: QuestCodexItem,
     eventSink: (CodexEvent) -> Unit,
     peekOffsetPx: () -> Float = NoPeek,
+    fresh: Boolean = false,
 ) {
     CodexDeletableRow(
         ref = EntityRef.Quest(quest.id),
         eventSink = eventSink,
         peekOffsetPx = peekOffsetPx,
+        fresh = fresh,
     ) {
         QuestCodexCard(
             item = quest,
@@ -86,11 +97,13 @@ internal fun LocationRow(
     location: LocationCodexItem,
     eventSink: (CodexEvent) -> Unit,
     peekOffsetPx: () -> Float = NoPeek,
+    fresh: Boolean = false,
 ) {
     CodexDeletableRow(
         ref = EntityRef.Location(location.id),
         eventSink = eventSink,
         peekOffsetPx = peekOffsetPx,
+        fresh = fresh,
     ) {
         LocationCodexCard(
             item = location,
@@ -113,6 +126,7 @@ internal fun CodexPartyEntry(
     member = member,
     eventSink = state.eventSink,
     peekOffsetPx = state.peekOffsetPxFor(EntityRef.Party(member.id), hintPeekOffsetPx),
+    fresh = EntityKind.PARTY to member.id in state.freshRecords,
 )
 
 @Composable
@@ -124,6 +138,7 @@ internal fun CodexNpcEntry(
     npc = npc,
     eventSink = state.eventSink,
     peekOffsetPx = state.peekOffsetPxFor(EntityRef.Npc(npc.id), hintPeekOffsetPx),
+    fresh = EntityKind.NPC to npc.id in state.freshRecords,
 )
 
 @Composable
@@ -135,6 +150,7 @@ internal fun CodexQuestEntry(
     quest = quest,
     eventSink = state.eventSink,
     peekOffsetPx = state.peekOffsetPxFor(EntityRef.Quest(quest.id), hintPeekOffsetPx),
+    fresh = EntityKind.QUEST to quest.id in state.freshRecords,
 )
 
 @Composable
@@ -146,6 +162,7 @@ internal fun CodexLocationEntry(
     location = location,
     eventSink = state.eventSink,
     peekOffsetPx = state.peekOffsetPxFor(EntityRef.Location(location.id), hintPeekOffsetPx),
+    fresh = EntityKind.LOCATION to location.id in state.freshRecords,
 )
 
 // only the row the swipe hint targets actually peeks - every other row stays at rest

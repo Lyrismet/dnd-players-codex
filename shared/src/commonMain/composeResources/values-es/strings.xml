@@ -2346,6 +2346,10 @@
     <string name="codex_edit_reverted_title">Versión anterior recuperada</string>
     <string name="session_edit_sheet_overline">Nota · %1$s</string>
     <string name="session_edit_locked">El autor de la nota cerró la edición</string>
+    <string name="session_remote_edit_bar">Edición: %1$s</string>
+    <string name="session_remote_edit_show">Ver</string>
+    <string name="session_remote_edit_hint">Tu texto en el campo no se ha tocado. Si lo guardas, pasará a ser el actual y esta edición será la versión anterior.</string>
+    <string name="session_remote_edit_continue">Seguir escribiendo</string>
     <string name="me_pick_create">Crear un personaje</string>
     <string name="me_pick_create_named">Crear el personaje «%1$s»</string>
 </resources>

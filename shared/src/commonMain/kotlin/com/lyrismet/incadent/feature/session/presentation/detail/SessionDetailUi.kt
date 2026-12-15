@@ -2,7 +2,6 @@ package com.lyrismet.incadent.feature.session.presentation.detail
 
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,10 +14,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
@@ -29,9 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -71,7 +66,6 @@ import incadent.shared.generated.resources.combat_results_delete_text
 import incadent.shared.generated.resources.combat_results_delete_title
 import incadent.shared.generated.resources.session_detail_empty_feed
 import incadent.shared.generated.resources.session_detail_empty_feed_hint
-import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -167,6 +161,7 @@ private fun SessionFeed(
 ) {
     val listState = rememberLazyListState()
     val focusScrollOffsetPx = with(LocalDensity.current) { -FOCUS_SCROLL_OFFSET_DP.dp.roundToPx() }
+    val itemMotion = feedItemMotion()
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxWidth(),
@@ -185,11 +180,11 @@ private fun SessionFeed(
                         onDelete =
                             { eventSink(SessionDetailEvent.CombatDeleteClicked(feedItem.card.id)) }
                                 .takeUnless { state.readOnly },
-                        modifier = Modifier.animateItem(),
+                        modifier = itemMotion(),
                     )
                 }
 
-                is SessionFeedItem.Note -> NoteRow(state, eventSink, feedItem.entry, Modifier.animateItem())
+                is SessionFeedItem.Note -> NoteRow(state, eventSink, feedItem.entry, itemMotion())
             }
         }
     }
@@ -210,53 +205,9 @@ private fun SessionFeed(
             listState.animateScrollToItem(index, focusScrollOffsetPx)
         }
     }
-    // always jump to the newest entry, chat-app style - no "stay where the user scrolled" tracking
-    // also falls back here once a highlight clears without ever resolving (e.g. its entry was deleted),
-    // instead of leaving the list stuck wherever it happened to be when the highlight was requested
-    LaunchedEffect(state.items.size, state.highlightedEntryId) {
-        if (state.items.isNotEmpty() && state.highlightedEntryId == null && !focusResolved) {
-            listState.animateScrollToItem(state.items.lastIndex)
-        }
-    }
+    FollowNewest(listState, state, focusResolved)
     FollowEndOnResize(listState, state, focusResolved)
 }
-
-// the keyboard resizes the viewport, so the list is pinned to its end again instead of staying where it was
-@Composable
-private fun FollowEndOnResize(
-    listState: LazyListState,
-    state: SessionFeedState,
-    focusResolved: Boolean,
-) {
-    val followEnd by rememberUpdatedState(
-        state.highlightedEntryId == null && !focusResolved && state.selectedEntryId == null,
-    )
-    LaunchedEffect(listState) {
-        snapshotFlow { listState.layoutInfo.viewportSize.height }.collect {
-            val lastIndex = listState.layoutInfo.totalItemsCount - 1
-            if (followEnd && lastIndex >= 0) listState.scrollToItem(lastIndex)
-        }
-    }
-}
-
-// the buttons of a selected note grow it downwards, so the list follows its size until the whole note shows
-private suspend fun LazyListState.revealItem(index: Int) {
-    if (layoutInfo.visibleItemsInfo.none { it.index == index }) animateScrollToItem(index)
-    // the flow never ends on its own, so the follow is bounded and a user drag is left alone
-    withTimeoutOrNull(REVEAL_FOLLOW_MILLIS) {
-        snapshotFlow { layoutInfo.visibleItemsInfo.firstOrNull { visible -> visible.index == index }?.size }.collect {
-            val info = layoutInfo
-            val item = info.visibleItemsInfo.firstOrNull { visible -> visible.index == index }
-            if (item != null && !isScrollInProgress) {
-                val hidden = item.offset + item.size - (info.viewportEndOffset - info.afterContentPadding)
-                val room = (item.offset - info.viewportStartOffset).coerceAtLeast(0)
-                if (hidden > 0) scrollBy(hidden.coerceAtMost(room).toFloat())
-            }
-        }
-    }
-}
-
-private const val REVEAL_FOLLOW_MILLIS = 600L
 
 @Composable
 private fun NoteRow(
@@ -270,6 +221,7 @@ private fun NoteRow(
         isSelected = state.selectedEntryId == entry.id,
         isEditing = state.editingEntryId == entry.id,
         isHighlighted = state.highlightedEntryId == entry.id,
+        remote = state.remote.markOf(entry.id),
         inRoom = state.inRoom,
         onClick = { send(SessionDetailEvent.EntryClicked(entry.id)) },
         onEditClick = { send(SessionDetailEvent.EditEntryClicked(entry.id)) },

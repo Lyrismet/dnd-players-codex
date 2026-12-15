@@ -8,6 +8,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -22,13 +23,24 @@ import kotlinx.coroutines.delay
 private const val INK_IN_MS = 150
 private const val INK_HOLD_MS = 650L
 private const val INK_COOL_MS = 2000
+private const val INK_STILL_MS = 2000L
 
-/** how much fresh ink shows now, 0 at rest, 1 within 150 ms of [active] turning on, held 0.65 s, cooled in 2 s */
+/**
+ * how much fresh ink shows now, 0 at rest, 1 within 150 ms of [active] turning on, held 0.65 s, cooled in 2 s. With
+ * [LocalReduceMotion] it is on at once for 2 s and gone at once
+ */
 @Composable
 fun rememberFreshInk(active: Boolean): Float {
     val level = remember { Animatable(0f) }
+    val still = LocalReduceMotion.current
     LaunchedEffect(active) {
-        if (active) {
+        if (still) {
+            if (active) {
+                level.snapTo(1f)
+                delay(INK_STILL_MS)
+            }
+            level.snapTo(0f)
+        } else if (active) {
             level.animateTo(1f, tween(INK_IN_MS))
             delay(INK_HOLD_MS)
             level.animateTo(0f, tween(INK_COOL_MS))
@@ -66,14 +78,15 @@ fun Modifier.inkBar(
     }
 }
 
-/** the gold outline with a soft glow of a card or row that was just changed, the fill stays as it is */
+/** the gold outline with a soft glow of a card or row that was just changed, drawn over its own border and fill */
 @Composable
 fun Modifier.inkOutline(
     level: Float,
     cornerRadius: Dp = 12.dp,
 ): Modifier {
     val gold = AppPalette.GoldBright
-    return drawBehind {
+    return drawWithContent {
+        drawContent()
         if (level > 0f) {
             val radius = CornerRadius(cornerRadius.toPx())
             drawRoundRect(

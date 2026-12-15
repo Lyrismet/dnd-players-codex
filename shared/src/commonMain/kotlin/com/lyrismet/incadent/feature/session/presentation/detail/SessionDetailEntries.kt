@@ -1,13 +1,17 @@
 package com.lyrismet.incadent.feature.session.presentation.detail
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,6 +61,7 @@ import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.ButtonTone
+import com.lyrismet.incadent.core.designsystem.component.LocalReduceMotion
 import com.lyrismet.incadent.core.designsystem.component.icons.AppIcons
 import com.lyrismet.incadent.core.designsystem.component.inkBar
 import com.lyrismet.incadent.core.designsystem.component.inkTextColor
@@ -78,6 +83,17 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val ENTRY_COLLAPSE_ANIMATION_DURATION_MS = 220
 private const val ENTRY_REMOVAL_GRACE_MS = 1000L
+private const val ARRIVAL_MS = 300
+private const val REWRITE_MS = 200
+private val ArrivalEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+
+// a note of another player unfolds from the top while its text rises 8dp into place
+private fun noteArrival(rise: Int): EnterTransition {
+    val spec = tween<Float>(ARRIVAL_MS, easing = ArrivalEasing)
+    return expandVertically(tween(ARRIVAL_MS, easing = ArrivalEasing), expandFrom = Alignment.Top) +
+        fadeIn(spec) +
+        slideInVertically(tween(ARRIVAL_MS, easing = ArrivalEasing)) { rise }
+}
 
 // top and bottom edges converge on the center as the row collapses, Gmail-delete-style, not a one-sided slide
 private fun entryCollapseExit() =
@@ -94,6 +110,7 @@ internal fun SessionEntryRow(
     isSelected: Boolean,
     isEditing: Boolean,
     isHighlighted: Boolean,
+    remote: RemoteMark,
     inRoom: Boolean,
     onClick: () -> Unit,
     onEditClick: () -> Unit,
@@ -106,7 +123,13 @@ internal fun SessionEntryRow(
     val haptics = LocalHapticFeedback.current
     // collapses in place first, Gmail-style, instead of just vanishing once the entry is actually deleted
     var isRemoving by remember { mutableStateOf(false) }
-    val ink = rememberFreshInk(isHighlighted)
+    val still = LocalReduceMotion.current
+    val rise = with(LocalDensity.current) { 8.dp.roundToPx() }
+    // a note another player just added starts folded and unfolds, any other note is simply there
+    val shown = remember { MutableTransitionState(remote != RemoteMark.Arrived || still) }
+    shown.targetState = !isRemoving
+    // the ink of another player's change follows the unfolding
+    val ink = rememberFreshInk(isHighlighted || (remote != RemoteMark.None && shown.isIdle && shown.currentState))
     val currentOnDeleteClick by rememberUpdatedState(onDeleteClick)
     LaunchedEffect(isRemoving) {
         if (isRemoving) {
@@ -119,8 +142,8 @@ internal fun SessionEntryRow(
     }
 
     AnimatedVisibility(
-        visible = !isRemoving,
-        enter = EnterTransition.None,
+        visibleState = shown,
+        enter = noteArrival(rise),
         exit = entryCollapseExit(),
         modifier = modifier,
     ) {
@@ -132,23 +155,30 @@ internal fun SessionEntryRow(
             ) {
                 EntryTimeColumn(entry, inRoom)
                 Column(modifier = Modifier.weight(1f).inkBar(ink)) {
-                    SessionEntryBody(
-                        segments = entry.segments,
-                        textColor = inkTextColor(AppPalette.TextPrimary, ink),
-                        onMentionClick = onMentionClick,
-                        mentionActions = mentionActions,
-                        modifier =
-                            Modifier.selectionHighlight(isSelected, isEditing).tapOrQuickHold(
-                                onTap = onClick,
-                                // a hold only reveals the actions, a second hold on an open note keeps it open
-                                onHold = {
-                                    if (!isSelected) {
-                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        onClick()
-                                    }
-                                },
-                            ),
-                    )
+                    // the text another player rewrote fades into the new one in place, any other change is instant
+                    Crossfade(
+                        targetState = entry.segments,
+                        animationSpec = if (remote == RemoteMark.Rewritten && !still) tween(REWRITE_MS) else snap(),
+                        label = "note text",
+                    ) { segments ->
+                        SessionEntryBody(
+                            segments = segments,
+                            textColor = inkTextColor(AppPalette.TextPrimary, ink),
+                            onMentionClick = onMentionClick,
+                            mentionActions = mentionActions,
+                            modifier =
+                                Modifier.selectionHighlight(isSelected, isEditing).tapOrQuickHold(
+                                    onTap = onClick,
+                                    // a hold only reveals the actions, a second hold on an open note keeps it open
+                                    onHold = {
+                                        if (!isSelected) {
+                                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            onClick()
+                                        }
+                                    },
+                                ),
+                        )
+                    }
                     EntryEditMark(entry, inRoom, onLastEditClick)
                     if (entry.autoMatchCount > 0) {
                         AutoMentionBar(

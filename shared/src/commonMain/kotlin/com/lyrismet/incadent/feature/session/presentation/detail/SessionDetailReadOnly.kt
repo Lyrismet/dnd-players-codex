@@ -31,6 +31,7 @@ internal fun SessionDetailEvent.writesCampaignData(): Boolean =
         is SessionDetailEvent.Text,
         is SessionDetailEvent.LastEditClicked,
         SessionDetailEvent.LastEditDismissed,
+        SessionDetailEvent.RemoteEditShown,
         -> false
         is SessionDetailEvent.QuickEdit,
         is SessionDetailEvent.TitleChanged,

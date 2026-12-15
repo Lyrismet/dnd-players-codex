@@ -58,6 +58,8 @@ data class SessionDetailState(
     val entryForm: CodexEntryFormState? = null,
     // the sheet with the version a note had before the last edit
     val lastEdit: LastEditSheetState? = null,
+    // someone else saved the note being edited here, the bar over the composer names them
+    val remoteEdit: RemoteEditBar? = null,
     // the sheet that sends the session out as a text
     val textSheet: SessionTextSheetState? = null,
     val eventSink: (SessionDetailEvent) -> Unit = {},
@@ -77,6 +79,15 @@ data class LastEditSheetState(
     val was: List<DiffPart>,
     // may return the previous version, anyone who may edit the note
     val canRevert: Boolean,
+    // the note is being edited here, the sheet says what saving does instead of offering the old version
+    val whileEditing: Boolean = false,
+)
+
+/** the bar over the composer while someone else saved the note being edited here */
+@Immutable
+data class RemoteEditBar(
+    val name: String,
+    val color: Int,
 )
 
 /** what the header draws, apart from the state so a keystroke in the composer leaves it alone */
@@ -98,6 +109,8 @@ data class SessionFeedState(
     val selectedEntryId: Long? = null,
     val editingEntryId: Long? = null,
     val highlightedEntryId: Long? = null,
+    // the notes another player added or rewrote just now, they unfold or fade into their new text
+    val remote: RemoteNotes = RemoteNotes(),
     // the feed of a shared room, its time column is wider to hold the author's name
     val inRoom: Boolean = false,
     // feed position the list scrolls to while the highlight is active - null once the entry is not in the feed yet
@@ -232,6 +245,9 @@ sealed interface SessionDetailEvent : CircuitUiEvent {
     data object LastEditDismissed : SessionDetailEvent
 
     data object LastEditRevertClicked : SessionDetailEvent
+
+    /** "Показать" on the bar over the composer when someone else saved the note being edited */
+    data object RemoteEditShown : SessionDetailEvent
 
     data object CancelEditEntryClicked : SessionDetailEvent
 

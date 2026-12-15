@@ -2345,6 +2345,10 @@
     <string name="codex_edit_reverted_title">Previous version restored</string>
     <string name="session_edit_sheet_overline">Note · %1$s</string>
     <string name="session_edit_locked">Editing was closed by the note\'s author</string>
+    <string name="session_remote_edit_bar">Edit: %1$s</string>
+    <string name="session_remote_edit_show">Show</string>
+    <string name="session_remote_edit_hint">Your text in the input is untouched. If you save it, it becomes the current one and this edit becomes the previous version.</string>
+    <string name="session_remote_edit_continue">Keep writing</string>
     <string name="me_pick_create">Create a character</string>
     <string name="me_pick_create_named">Create character “%1$s”</string>
 </resources>

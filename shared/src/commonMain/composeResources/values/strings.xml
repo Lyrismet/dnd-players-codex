@@ -2439,6 +2439,10 @@
     <string name="codex_edit_reverted_title">Прежняя версия возвращена</string>
     <string name="session_edit_sheet_overline">Заметка · %1$s</string>
     <string name="session_edit_locked">Правка закрыта автором заметки</string>
+    <string name="session_remote_edit_bar">Правка: %1$s</string>
+    <string name="session_remote_edit_show">Показать</string>
+    <string name="session_remote_edit_hint">Ваш текст в поле ввода не тронут. Если сохраните его, он станет текущим, а эта правка станет прежней версией.</string>
+    <string name="session_remote_edit_continue">Продолжить писать</string>
     <string name="me_pick_create">Создать персонажа</string>
     <string name="me_pick_create_named">Создать персонажа «%1$s»</string>
 </resources>

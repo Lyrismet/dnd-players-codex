@@ -23,6 +23,7 @@ import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.AppSheetColumn
 import com.lyrismet.incadent.core.designsystem.component.AppSheetHeader
 import com.lyrismet.incadent.core.designsystem.component.ButtonSize
+import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
 import com.lyrismet.incadent.core.designsystem.component.SectionOverline
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.feature.session.domain.DiffPart
@@ -33,6 +34,8 @@ import incadent.shared.generated.resources.session_edit_revert
 import incadent.shared.generated.resources.session_edit_sheet_overline
 import incadent.shared.generated.resources.session_edit_sheet_title
 import incadent.shared.generated.resources.session_edit_was
+import incadent.shared.generated.resources.session_remote_edit_continue
+import incadent.shared.generated.resources.session_remote_edit_hint
 import org.jetbrains.compose.resources.stringResource
 
 /** the note as it is and as it was before the last edit, added words green and removed ones struck through */
@@ -68,7 +71,20 @@ internal fun LastEditSheet(
                 true,
                 false,
             )
-            if (sheet.canRevert) {
+            if (sheet.whileEditing) {
+                Text(
+                    stringResource(Res.string.session_remote_edit_hint),
+                    fontSize = AppFontSize.Small,
+                    color = AppPalette.TextSecondary,
+                )
+                AppButton(
+                    text = stringResource(Res.string.session_remote_edit_continue),
+                    onClick = dismiss,
+                    variant = ButtonVariant.Solid,
+                    size = ButtonSize.Large,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else if (sheet.canRevert) {
                 AppButton(
                     text = stringResource(Res.string.session_edit_revert),
                     onClick = { eventSink(SessionDetailEvent.LastEditRevertClicked) },

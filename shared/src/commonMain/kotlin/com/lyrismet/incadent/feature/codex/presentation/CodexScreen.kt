@@ -224,6 +224,8 @@ data class CodexState(
     val linkOffers: List<LinkOffer> = emptyList(),
     // the row the one-time swipe hint peeks on, and the direction captured when it started - see core/swipehint
     val swipeHintTarget: SwipeHintTarget<EntityRef>? = null,
+    // the records another player edited just now, their cards light up once
+    val freshRecords: Set<Pair<EntityKind, Long>> = emptySet(),
     val toast: ToastMessage? = null,
     // set while a delete waits on the "notes still mention this record" warning
     val deleteWarning: CodexDeleteWarning? = null,

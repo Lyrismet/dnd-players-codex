@@ -87,4 +87,9 @@ internal class FakeSessionEntryRepository(
     override suspend fun delete(id: Long) {
         items.value = items.value.filterNot { it.id == id }
     }
+
+    /** a note written in by the sync, the version of another device replaces the one here or joins the feed */
+    fun receive(entry: SessionEntry) {
+        items.value = items.value.filterNot { it.id == entry.id } + entry
+    }
 }

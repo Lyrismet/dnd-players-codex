@@ -21,3 +21,15 @@ data class RecordEdit(
             ?.mapValues { (_, value) -> if (value is JsonNull) null else (value as? JsonPrimitive)?.contentOrNull }
             .orEmpty()
 }
+
+/** the records someone other than [myUid] edited between two loads, nothing on the first load ([before] null) */
+fun <K> editedByOthers(
+    before: Map<K, RecordEdit>?,
+    after: Map<K, RecordEdit>,
+    myUid: String?,
+): Set<K> =
+    if (before == null || myUid.isNullOrEmpty()) {
+        emptySet()
+    } else {
+        after.filter { (key, edit) -> before[key] != edit && edit.editedBy != myUid }.keys
+    }

@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import com.lyrismet.incadent.core.analytics.LocalAnalyticsTracker
 import com.lyrismet.incadent.core.analytics.action
+import com.lyrismet.incadent.core.change.rememberFreshChange
 import com.lyrismet.incadent.core.debounce.rememberDebounced
 import com.lyrismet.incadent.core.errors.ReportFailures
 import com.lyrismet.incadent.core.errors.rememberGuardedScope
@@ -45,6 +46,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.Npc
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import com.lyrismet.incadent.feature.codex.domain.model.Quest
 import com.lyrismet.incadent.feature.codex.domain.model.Species
+import com.lyrismet.incadent.feature.codex.domain.model.editedByOthers
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
 import com.lyrismet.incadent.feature.codex.domain.repository.ItemRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.LinkSuggestionDismissalRepository
@@ -105,6 +107,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.milliseconds
 
 @Suppress("LongParameterList")
 private fun mentionIndexOf(
@@ -131,6 +134,9 @@ private class CodexListing(
     val grouped: CodexGroupedLists,
     val emptyKind: CodexEmptyKind,
 )
+
+// as long as the fresh ink of an edited card lasts, 150 ms in, 0.65 s held, 2 s to cool
+private val FRESH_RECORD_WINDOW = 2800.milliseconds
 
 @Suppress("LongParameterList")
 class CodexPresenter(
@@ -567,6 +573,7 @@ class CodexPresenter(
                     mention = context.mention,
                 ),
             swipeHintTarget = context.swipeHintTarget,
+            freshRecords = rememberFreshRecords(),
             toast = fields.toast.value,
             deleteWarning = deleteWarning(fields.pendingDelete.value, records, labels),
             playerBannerVisible = playerBannerVisible(campaign?.id, activeTab, readOnly, records.parties),
@@ -610,6 +617,16 @@ class CodexPresenter(
             seen,
             records.facts,
         ) { records.species.toCodexItems(query, typeLabels, seen, records.facts.species) }
+    }
+
+    // null until the first load, so the edits already there do not light up
+    @Composable
+    private fun rememberFreshRecords(): Set<Pair<EntityKind, Long>> {
+        val edits by remember { codexRepositories.recordEdits.observe() }.collectAsState(initial = null)
+        val myUid = LocalRoomPeople.current?.myUid
+        return rememberFreshChange(edits, emptySet(), FRESH_RECORD_WINDOW) { before, after ->
+            editedByOthers(before, after, myUid)
+        }
     }
 
     // the characters other players of the room took as their own, empty outside a room
