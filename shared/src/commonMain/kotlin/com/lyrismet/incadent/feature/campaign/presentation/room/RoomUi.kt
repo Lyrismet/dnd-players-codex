@@ -19,7 +19,6 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
@@ -31,6 +30,7 @@ import com.lyrismet.incadent.core.designsystem.component.AppNoticeBar
 import com.lyrismet.incadent.core.designsystem.component.AppSegmentedTabs
 import com.lyrismet.incadent.core.designsystem.component.AppSheetColumn
 import com.lyrismet.incadent.core.designsystem.component.AppSheetHeader
+import com.lyrismet.incadent.core.designsystem.component.AppTitleDescription
 import com.lyrismet.incadent.core.designsystem.component.AppToggleCard
 import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.ButtonTone
@@ -151,14 +151,13 @@ private fun SyncLine(
         borderAlpha = if (alarm == null) 0.2f else 0.35f,
     ) {
         SyncSign(status)
-        Column(Modifier.weight(1f)) {
-            Text(syncTitle(status), color = AppPalette.TextHeading, style = MaterialTheme.typography.titleSmall)
-            Text(
-                text = text,
-                color = AppPalette.TextSecondary,
-                style = MaterialTheme.typography.bodySmall.copy(lineHeight = 17.sp),
-            )
-        }
+        AppTitleDescription(
+            title = syncTitle(status),
+            description = text,
+            modifier = Modifier.weight(1f),
+            titleStyle = MaterialTheme.typography.titleSmall,
+            titleColor = AppPalette.TextHeading,
+        )
         if (status is SyncStatus.Failed) {
             AppButton(text = stringResource(Res.string.sync_retry), onClick = onRetry, variant = ButtonVariant.Ghost)
         }
