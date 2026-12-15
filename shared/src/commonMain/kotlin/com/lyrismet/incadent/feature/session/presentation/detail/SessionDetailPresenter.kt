@@ -364,7 +364,14 @@ class SessionDetailPresenter(
             deletedMentionSheet = fields.deleted.state(mentionData),
             mentionCreateSheet = fields.create.state(mentionData),
             entryForm = fields.formController.buildState(npcs, locations, species),
-            lastEdit = lastEditSheet(entries, fields.lastEditEntryId.value, people, editingEntryId.value),
+            // the sheet speaks of the save only when it was opened from the bar of another player's save
+            lastEdit =
+                lastEditSheet(
+                    entries,
+                    fields.lastEditEntryId.value,
+                    people,
+                    editingEntryId.value.takeIf { fields.remoteEditor.value != null },
+                ),
             remoteEdit = remoteEditBar(fields.remoteEditor.value, editingEntryId.value, people),
             textSheet = fields.text.state(textSource),
             eventSink = eventSink,

@@ -26,9 +26,12 @@ fun <T : Any, R : Any> rememberFreshChange(
     diff: (before: T?, after: T) -> R,
 ): R {
     val last = remember { LastSeen<T>() }
+    val playing = remember { LastSeen<R>() }
+    // a load that changes nothing keeps the change still playing, so an unrelated write does not cut it short
     val change =
         remember(value) {
-            if (value == null) empty else diff(last.value, value).also { last.value = value }
+            val found = if (value == null) empty else diff(last.value, value).also { last.value = value }
+            if (found == empty) playing.value ?: empty else found.also { playing.value = it }
         }
     var spent by remember { mutableStateOf<R?>(null) }
     LaunchedEffect(change) {

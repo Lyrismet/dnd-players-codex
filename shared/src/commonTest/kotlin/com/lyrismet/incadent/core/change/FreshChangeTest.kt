@@ -48,6 +48,9 @@ class FreshChangeTest {
 
                 source.value = setOf(1, 2, 3)
                 assertEquals(setOf(3), until { it.value == setOf(1, 2, 3) }.added)
+                // a load that adds nothing leaves the change playing
+                source.value = setOf(1, 3)
+                assertEquals(setOf(3), until { it.value == setOf(1, 3) }.added)
                 // the window runs out and the change is spent
                 until { it.added.isEmpty() }
                 cancelAndIgnoreRemainingEvents()

@@ -7,7 +7,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import com.lyrismet.incadent.core.designsystem.component.LocalReduceMotion
@@ -32,10 +35,14 @@ internal fun FollowNewest(
     state: SessionFeedState,
     focusResolved: Boolean,
 ) {
+    // the size before this update, its last row tells whether the list sat at its end
+    var shownSize by remember { mutableIntStateOf(0) }
     LaunchedEffect(state.items.size, state.highlightedEntryId) {
+        val newest = (state.items.lastOrNull() as? SessionFeedItem.Note)?.entry?.id
         val scrolledUp =
-            state.remote.added.isNotEmpty() &&
-                listState.layoutInfo.visibleItemsInfo.none { it.index >= state.items.lastIndex - 1 }
+            newest in state.remote.added &&
+                listState.layoutInfo.visibleItemsInfo.none { it.index >= shownSize - 1 }
+        shownSize = state.items.size
         val waiting = state.highlightedEntryId != null || focusResolved
         if (state.items.isNotEmpty() && !waiting && !scrolledUp) {
             listState.animateScrollToItem(state.items.lastIndex)
