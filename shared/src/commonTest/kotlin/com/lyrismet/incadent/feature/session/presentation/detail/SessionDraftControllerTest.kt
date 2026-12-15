@@ -27,6 +27,8 @@ private val gromm = MentionEntity.NpcMention(1, "Громм", NpcStatus.FRIEND, 
 class SessionDraftControllerTest {
     private val repository = FakeSessionEntryRepository()
 
+    private val written = mutableListOf<Long>()
+
     private fun TestScope.controller() =
         SessionDraftController(
             sessionNoteId = 3,
@@ -35,6 +37,7 @@ class SessionDraftControllerTest {
             draft = mutableStateOf(TextFieldValue("")),
             editingEntryId = mutableStateOf<Long?>(null),
             selectedEntryId = mutableStateOf<Long?>(null),
+            onWrite = { written += it },
         )
 
     private fun entry(
@@ -234,5 +237,54 @@ class SessionDraftControllerTest {
             composer.onDraftChange("@[Гоблин|s:7] и", TextRange(15))
 
             assertEquals("@[Гоблин|s:7] и", composer.draft.value.text)
+        }
+
+    @Test
+    fun `a saved edit asks for fresh ink on its note`() =
+        runTest {
+            val stored = FakeSessionEntryRepository(listOf(entry(1, "old")))
+            val composer =
+                SessionDraftController(
+                    3,
+                    stored,
+                    UndoController(backgroundScope),
+                    mutableStateOf(TextFieldValue("new")),
+                    mutableStateOf(1L),
+                    mutableStateOf<Long?>(null),
+                    onWrite = { written += it },
+                )
+
+            composer.submit(this, stored.all, MentionIndex(emptyList()))
+            testScheduler.advanceUntilIdle()
+
+            assertEquals(listOf(1L), written)
+            assertEquals("old", stored.all.single().previousBody)
+        }
+
+    @Test
+    fun `a revert brings the previous text back with fresh ink and the bar undoes it`() =
+        runTest {
+            val stored = FakeSessionEntryRepository(listOf(entry(1, "now").copy(previousBody = "was")))
+            val undo = UndoController(backgroundScope)
+            val composer =
+                SessionDraftController(
+                    3,
+                    stored,
+                    undo,
+                    mutableStateOf(TextFieldValue("")),
+                    mutableStateOf<Long?>(null),
+                    mutableStateOf<Long?>(null),
+                    onWrite = { written += it },
+                )
+
+            composer.revert(this, stored.all.single(), "returned")
+            testScheduler.advanceUntilIdle()
+            assertEquals("was", stored.all.single().body)
+            assertEquals(listOf(1L), written)
+
+            undo.current.value
+                ?.onUndo
+                ?.invoke()
+            assertEquals("now", stored.all.single().body)
         }
 }

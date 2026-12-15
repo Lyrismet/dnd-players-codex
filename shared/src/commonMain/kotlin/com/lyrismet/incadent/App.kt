@@ -31,6 +31,9 @@ import com.lyrismet.incadent.di.AppGraph
 import com.lyrismet.incadent.feature.campaign.presentation.CampaignLibraryScreen
 import com.lyrismet.incadent.feature.campaign.presentation.exchange.ImportScreen
 import com.lyrismet.incadent.feature.campaign.presentation.room.RoomLostScreen
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.LocalRoomPeople
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.rememberRoomPeople
+import com.lyrismet.incadent.feature.codex.presentation.summary.LocalRecordEdits
 import com.lyrismet.incadent.feature.combat.domain.model.CombatPhase
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatRepository
 import com.lyrismet.incadent.feature.mention.presentation.LocalMentionStyle
@@ -47,6 +50,7 @@ private const val SPLASH_FADE_MILLIS = 450
 private enum class SplashPhase { VISIBLE, FADING, GONE }
 
 /** composition root - wires locale, theme and the Circuit instance, then hands off to the navigation shell */
+@Suppress("LongMethod")
 @Composable
 fun App(
     graph: AppGraph,
@@ -62,6 +66,9 @@ fun App(
     val magic by graph.appearanceRepository.observeMagicColor().collectAsState(initial = MagicColor.ARCANA)
     // the open room keeps in step with its room for as long as the app is on screen
     LaunchedEffect(Unit) { graph.roomRepository.syncOpenRoom() }
+
+    val roomPeople = rememberRoomPeople(graph.campaignRepository, graph.roomRepository)
+    val recordEdits by graph.recordEditRepository.observe().collectAsState(initial = emptyMap())
 
     var splashPhase by remember { mutableStateOf(SplashPhase.VISIBLE) }
     LaunchedEffect(Unit) {
@@ -92,6 +99,8 @@ fun App(
                     LocalOverlayNavigator provides overlay,
                     LocalTabSwitcher provides { tab -> tabs.selectedTabIndex.value = tab.ordinal },
                     LocalAnalyticsTracker provides graph.analytics,
+                    LocalRoomPeople provides roomPeople,
+                    LocalRecordEdits provides recordEdits,
                 ) {
                     AppTheme(accent, magic) {
                         Box(modifier = modifier.fillMaxSize()) {

@@ -108,6 +108,11 @@ sealed interface EntitySheetEvent {
         val offer: LinkOffer,
     ) : EntitySheetEvent
 
+    /** "Вернуть прежнюю версию" in the sheet of the last edit of a record */
+    data class LastEditReverted(
+        val ref: EntityRef,
+    ) : EntitySheetEvent
+
     data object Dismissed : EntitySheetEvent
 }
 
@@ -132,6 +137,7 @@ fun EntitySheetEvent.writesCampaignData(): Boolean =
         is EntitySheetEvent.GearHeld,
         is EntitySheetEvent.LinkOfferApplied,
         is EntitySheetEvent.LinkOfferDismissed,
+        is EntitySheetEvent.LastEditReverted,
         -> true
         is EntitySheetEvent.EntityClicked,
         is EntitySheetEvent.RelatedNoteClicked,
@@ -179,6 +185,7 @@ fun EntitySheetInteractions.onEvent(
         is EntitySheetEvent.RelatedNoteClicked -> onRelatedNoteClick(event.sessionNoteId, event.entryId)
         is EntitySheetEvent.LinkOfferApplied -> links?.apply(scope, event.offer)
         is EntitySheetEvent.LinkOfferDismissed -> links?.dismiss(scope, event.offer)
+        is EntitySheetEvent.LastEditReverted -> revertLastEdit(scope, event.ref)
         EntitySheetEvent.Dismissed -> onDismissed()
     }
 }
@@ -204,6 +211,7 @@ fun entitySheetActions(
 ): EntitySummarySheetActions =
     EntitySummarySheetActions(
         onEntityRefClick = { send(EntitySheetEvent.EntityClicked(it)) },
+        onLastEditReverted = if (quickEdit != null) ({ send(EntitySheetEvent.LastEditReverted(it)) }) else null,
         onNpcStatusSelected = { id, status -> send(EntitySheetEvent.NpcStatusSelected(id, status)) },
         onNpcLifeSelected = { id, life -> send(EntitySheetEvent.NpcLifeSelected(id, life)) },
         onQuestStatusSelected = { id, status -> send(EntitySheetEvent.QuestStatusSelected(id, status)) },

@@ -139,8 +139,10 @@ data class StatusOption<T>(
 
 /** pre-formatted for direct rendering - shown inside an [AppBottomSheet], one shape per codex entity kind */
 sealed interface EntitySummaryItem {
+    val ref: EntityRef
+
     data class NpcSummary(
-        val ref: EntityRef.Npc,
+        override val ref: EntityRef.Npc,
         val name: String,
         val statusLabel: String,
         val isDead: Boolean,
@@ -158,7 +160,7 @@ sealed interface EntitySummaryItem {
     ) : EntitySummaryItem
 
     data class LocationSummary(
-        val ref: EntityRef.Location,
+        override val ref: EntityRef.Location,
         val name: String,
         val description: String,
         val descriptionSegments: List<MentionSegment> = emptyList(),
@@ -174,7 +176,7 @@ sealed interface EntitySummaryItem {
     ) : EntitySummaryItem
 
     data class QuestSummary(
-        val ref: EntityRef.Quest,
+        override val ref: EntityRef.Quest,
         val title: String,
         val statusLabel: String,
         val reward: String,
@@ -190,7 +192,7 @@ sealed interface EntitySummaryItem {
 
     /** a kind of creature - the damage it takes and the sessions it turned up in, no status to pick */
     data class SpeciesSummary(
-        val ref: EntityRef.Species,
+        override val ref: EntityRef.Species,
         val name: String,
         val type: SpeciesType,
         val notes: String,
@@ -211,7 +213,7 @@ sealed interface EntitySummaryItem {
 
     /** a thing somebody carries - the stack, who has it and the notes that mention it */
     data class ItemSummary(
-        val ref: EntityRef.Item,
+        override val ref: EntityRef.Item,
         val name: String,
         val quantity: Int,
         val price: Int?,
@@ -226,7 +228,7 @@ sealed interface EntitySummaryItem {
     ) : EntitySummaryItem
 
     data class PartySummary(
-        val ref: EntityRef.Party,
+        override val ref: EntityRef.Party,
         val name: String,
         val overlineValue: String,
         val subtitle: String,

@@ -14,6 +14,8 @@ import com.lyrismet.incadent.feature.mention.presentation.MentionField
 /** actions the sheet's interactive pieces dispatch - one bundle instead of one lambda param per feature */
 data class EntitySummarySheetActions(
     val onEntityRefClick: (EntityRef) -> Unit,
+    // null hides "Вернуть прежнюю версию" of the last edit - only a card that can be edited offers it
+    val onLastEditReverted: ((EntityRef) -> Unit)? = null,
     val onNpcStatusSelected: (npcId: Long, status: NpcStatus) -> Unit,
     val onNpcLifeSelected: (npcId: Long, lifeState: NpcLifeState) -> Unit,
     val onQuestStatusSelected: (questId: Long, status: QuestStatus) -> Unit,

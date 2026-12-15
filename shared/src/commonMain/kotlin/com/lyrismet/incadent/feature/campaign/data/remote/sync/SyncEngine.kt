@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.longOrNull
@@ -150,7 +151,16 @@ internal class SyncEngine(
                         }.orEmpty(),
                 mentions = if (table == NOTES) mentionKeys() else emptyMap(),
             )
-        return changed.map { row ->
+        return changed.map { stampable ->
+            // a record the server already holds goes out as an edit of this account, a new one is not an edit
+            val row =
+                if (table.tracksEditor &&
+                    seen[stampable.key] != null
+                ) {
+                    local.stampEditor(table, stampable, uid)
+                } else {
+                    stampable
+                }
             val write = toWrite(table, row, seen[row.key], keys)
             seen[row.key] = Seen(row.updatedAt, table.counters.associateWith { row.values[it]?.longOrNull })
             write
@@ -301,6 +311,7 @@ internal class SyncEngine(
         } else if (values.any { (column, value) -> row.values[column] != value }) {
             // a forced repeat of the version the row already holds writes nothing
             if (table == NOTES && row.values[NOTE_BODY] != values[NOTE_BODY]) local.keepPreviousBody(row.id)
+            if (table.tracksEditor && table != NOTES) keepPrevious(table, row, values)
             local.update(table, row.id, values)
         }
         table.links?.let { links ->
@@ -317,6 +328,21 @@ internal class SyncEngine(
         }
         seen[doc.key] = seenNow
         return if (missing) Applied.PARTLY else Applied.DONE
+    }
+
+    // the old values of the fields the remote edit changes, counters are left out as players move them together
+    private fun keepPrevious(
+        table: SyncTable,
+        row: LocalRow,
+        values: Map<String, JsonPrimitive>,
+    ) {
+        val changed =
+            values.filter { (column, value) ->
+                column !in NOT_PREVIOUS && column !in table.counters && row.values[column] != value
+            }
+        if (changed.isEmpty()) return
+        val previous = JsonObject(changed.keys.associateWith { row.values.getValue(it) })
+        local.keepPreviousFields(table, row.id, previous.toString())
     }
 
     private fun localize(body: String): String =

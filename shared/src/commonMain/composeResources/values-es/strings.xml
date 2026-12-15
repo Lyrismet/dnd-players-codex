@@ -2331,4 +2331,18 @@
         <item quantity="many">%1$d cambios pendientes de envío</item>
         <item quantity="other">%1$d cambios pendientes de envío</item>
     </plurals>
+    <string name="session_edit_by_format">edición: %1$s</string>
+    <string name="session_edit_sheet_title">Última edición</string>
+    <string name="session_edit_now">Ahora</string>
+    <string name="session_edit_was">Antes</string>
+    <string name="session_edit_revert">Recuperar la versión anterior</string>
+    <string name="session_edit_closed_toast">El autor cerró esta nota a ediciones</string>
+    <string name="session_edit_reverted_title">Versión anterior recuperada</string>
+    <string name="codex_edit_by_format">edición: %1$s, %2$s</string>
+    <string name="codex_edit_sheet_title">Última edición</string>
+    <string name="codex_edit_was">Antes: %1$s</string>
+    <string name="codex_edit_revert">Recuperar la versión anterior</string>
+    <string name="codex_edit_reverted_title">Versión anterior recuperada</string>
+    <string name="session_edit_sheet_overline">Nota · %1$s</string>
+    <string name="session_edit_locked">El autor de la nota cerró la edición</string>
 </resources>

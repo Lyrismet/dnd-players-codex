@@ -18,6 +18,7 @@ import com.lyrismet.incadent.feature.codex.domain.repository.NpcMergeRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.NpcRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.PartyRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.QuestRepository
+import com.lyrismet.incadent.feature.codex.domain.repository.RecordEditRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.SpeciesRepository
 import com.lyrismet.incadent.persistence.DatabaseDriverFactory
 import com.lyrismet.incadent.persistence.createAppDatabase
@@ -52,6 +53,7 @@ object DataBindings {
         speciesRepository: SpeciesRepository,
         itemRepository: ItemRepository,
         npcMerge: NpcMergeRepository,
+        recordEdits: RecordEditRepository,
     ): CodexRepositories =
         CodexRepositories(
             partyRepository,
@@ -61,6 +63,7 @@ object DataBindings {
             speciesRepository,
             itemRepository,
             npcMerge,
+            recordEdits,
         )
 
     @Provides

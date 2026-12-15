@@ -1,0 +1,28 @@
+# v9.5 шаг 7. Своя заметка в обычной кампании: правка помечается "изм.", в ленте нет имени автора
+# данные не стираются (нет clearState), сценарий создаёт свою заметку и удаляет её в конце, нужна идущая сессия
+appId: com.lyrismet.incadent
+name: v9.5 шаг 7. Правка своей заметки
+---
+- launchApp
+# the previous flow's screen is still on display for a moment after the restart
+- waitForAnimationToEnd
+- tapOn: "Сессии|Sessions"
+- tapOn: "Продолжить.*|Continue.*"
+- tapOn: "Что произошло.*|What happened.*"
+- inputText: "MaestroInk"
+- tapOn: "Записать|Log"
+- hideKeyboard
+- assertVisible: "MaestroInk"
+- assertNotVisible: "изм.|edited"
+# нажатие на заметку открывает "Изменить" и "Удалить"
+- tapOn: "MaestroInk"
+- tapOn: "Изменить|Edit"
+- inputText: "Edited"
+- tapOn: "Сохранить|Save"
+- hideKeyboard
+- assertVisible: "MaestroInkEdited"
+- assertVisible: "изм.|edited"
+- tapOn: "MaestroInkEdited"
+- tapOn: "Удалить|Delete"
+# пока бежит полоска плашки, Maestro ждёт покоя экрана дольше 5 секунд и кнопку "Отменить" не застаёт
+- assertNotVisible: "MaestroInkEdited"

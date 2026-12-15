@@ -4,6 +4,7 @@ import com.lyrismet.incadent.core.portrait.ImageCompressor
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.domain.repository.RoomRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatFactsSource
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatRepository
@@ -40,6 +41,7 @@ class SessionDetailPresenterFactory(
     private val phraseSnippetRepository: PhraseSnippetRepository,
     private val imageCompressor: ImageCompressor,
     private val campaignRepository: CampaignRepository,
+    private val roomRepository: RoomRepository,
 ) : Presenter.Factory {
     override fun create(
         screen: Screen,
@@ -61,6 +63,7 @@ class SessionDetailPresenterFactory(
                     phraseSnippetRepository,
                     imageCompressor,
                     campaignRepository,
+                    roomRepository,
                 )
             else -> null
         }

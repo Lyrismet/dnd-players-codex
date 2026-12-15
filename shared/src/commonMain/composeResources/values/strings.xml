@@ -2424,4 +2424,18 @@
         <item quantity="many">%1$d изменений ждут отправки</item>
         <item quantity="other">%1$d изменения ждут отправки</item>
     </plurals>
+    <string name="session_edit_by_format">правка: %1$s</string>
+    <string name="session_edit_sheet_title">Последняя правка</string>
+    <string name="session_edit_now">Сейчас</string>
+    <string name="session_edit_was">Было</string>
+    <string name="session_edit_revert">Вернуть прежнюю версию</string>
+    <string name="session_edit_closed_toast">Автор закрыл правку этой заметки</string>
+    <string name="session_edit_reverted_title">Прежняя версия возвращена</string>
+    <string name="codex_edit_by_format">правка: %1$s, %2$s</string>
+    <string name="codex_edit_sheet_title">Последняя правка</string>
+    <string name="codex_edit_was">Было: %1$s</string>
+    <string name="codex_edit_revert">Вернуть прежнюю версию</string>
+    <string name="codex_edit_reverted_title">Прежняя версия возвращена</string>
+    <string name="session_edit_sheet_overline">Заметка · %1$s</string>
+    <string name="session_edit_locked">Правка закрыта автором заметки</string>
 </resources>

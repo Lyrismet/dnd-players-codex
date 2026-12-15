@@ -2330,4 +2330,18 @@
         <item quantity="one">%1$d Änderung wartet auf den Versand</item>
         <item quantity="other">%1$d Änderungen warten auf den Versand</item>
     </plurals>
+    <string name="session_edit_by_format">Änderung: %1$s</string>
+    <string name="session_edit_sheet_title">Letzte Änderung</string>
+    <string name="session_edit_now">Jetzt</string>
+    <string name="session_edit_was">Vorher</string>
+    <string name="session_edit_revert">Frühere Version wiederherstellen</string>
+    <string name="session_edit_closed_toast">Der Autor hat diese Notiz für Änderungen gesperrt</string>
+    <string name="session_edit_reverted_title">Frühere Version wiederhergestellt</string>
+    <string name="codex_edit_by_format">Änderung: %1$s, %2$s</string>
+    <string name="codex_edit_sheet_title">Letzte Änderung</string>
+    <string name="codex_edit_was">Vorher: %1$s</string>
+    <string name="codex_edit_revert">Frühere Version wiederherstellen</string>
+    <string name="codex_edit_reverted_title">Frühere Version wiederhergestellt</string>
+    <string name="session_edit_sheet_overline">Notiz · %1$s</string>
+    <string name="session_edit_locked">Der Autor der Notiz hat die Änderung gesperrt</string>
 </resources>

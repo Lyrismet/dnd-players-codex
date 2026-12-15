@@ -84,6 +84,9 @@ enum class QuickEditField(
 
     /** the quests set at a place - each one is a quest whose place is this one */
     PLACE_QUESTS(QuickEditKind.Relations),
+
+    /** the previous version of a record brought back, only the undo bar speaks of it */
+    REVERT(QuickEditKind.Choice),
 }
 
 /** true for a field that is edited in a select sheet over the card, the line itself stays as it is meanwhile */
@@ -107,6 +110,7 @@ val QuickEditField.offersUndo: Boolean get() =
         QuickEditField.GIVEN_QUESTS,
         QuickEditField.RESIDENTS,
         QuickEditField.PLACE_QUESTS,
+        QuickEditField.REVERT,
         -> true
         else -> false
     }

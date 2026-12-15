@@ -24,8 +24,10 @@ import com.lyrismet.incadent.core.preferences.SessionNumbering
 import com.lyrismet.incadent.core.toast.autoDismiss
 import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.domain.model.EntityKind
+import com.lyrismet.incadent.feature.campaign.domain.RoomPeople
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.domain.repository.RoomRepository
 import com.lyrismet.incadent.feature.codex.domain.model.CodexRecords
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
 import com.lyrismet.incadent.feature.codex.presentation.form.CodexEntryFormController
@@ -73,6 +75,8 @@ import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.session_detail_undo_deleted_entry_title
+import incadent.shared.generated.resources.session_edit_closed_toast
+import incadent.shared.generated.resources.session_edit_reverted_title
 import incadent.shared.generated.resources.session_overline_format
 import incadent.shared.generated.resources.session_text_actors_items
 import incadent.shared.generated.resources.session_text_actors_npc
@@ -85,6 +89,7 @@ import incadent.shared.generated.resources.session_text_intros_named
 import incadent.shared.generated.resources.session_text_intros_plain
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
@@ -106,6 +111,7 @@ class SessionDetailPresenter(
     private val phraseSnippetRepository: PhraseSnippetRepository,
     private val imageCompressor: ImageCompressor,
     private val campaignRepository: CampaignRepository,
+    private val roomRepository: RoomRepository,
 ) : Presenter<SessionDetailState> {
     private val mentionActions = SessionMentionActions(sessionEntryRepository, undoController)
     private val events =
@@ -150,13 +156,13 @@ class SessionDetailPresenter(
         val currentNote = allSessions.find { it.id == screen.sessionNoteId }
         val numberLabel = allSessions.sessionNumberLabels(numbering)[screen.sessionNoteId]
 
+        val highlightedEntryId = remember { mutableStateOf(screen.focusEntryId) }
         val fields =
             rememberFields(
                 parties.firstOrNull { it.isPlayerCharacter }?.level,
                 parties.any { it.isPlayerCharacter },
                 rememberEntityChangeReporter(undoController),
-            )
-        val highlightedEntryId = remember { mutableStateOf(screen.focusEntryId) }
+            ) { highlightedEntryId.value = it }
         LaunchedEffect(highlightedEntryId.value) {
             if (highlightedEntryId.value != null) {
                 delay(HIGHLIGHT_DURATION)
@@ -199,11 +205,19 @@ class SessionDetailPresenter(
                 sessionBodies,
             )
         // parsing every note is the costly part, so it only reruns when a note or a mention candidate changes
+        val campaign by campaignRepository.observeCurrent().collectAsState(initial = null)
+        val roomId = campaign?.id?.takeIf { campaign?.room != null }
+        val room by remember(roomId) { roomId?.let(roomRepository::observeRoom) ?: flowOf(null) }
+            .collectAsState(initial = null)
+        val people =
+            remember(room, parties) {
+                room?.let { RoomPeople(it.members, parties.associate { member -> member.originId to member.name }) }
+            }
+        val authorship = remember(entries, people) { entryAuthorship(entries, people) }
         val noteItems =
-            remember(entries, mention.candidates) {
+            remember(entries, mention.candidates, authorship) {
                 entries.associate {
-                    it.id to
-                        it.toItem(mention.candidates)
+                    it.id to it.toItem(mention.candidates, authorship[it.id] ?: EntryAuthorship())
                 }
             }
         val cards =
@@ -241,7 +255,12 @@ class SessionDetailPresenter(
 
         val editingEntryTimeLabel =
             editingEntryId.value?.let { id -> entries.find { it.id == id }?.createdAt?.toDisplayTime() }
-        val undoDeletedEntryTitle = stringResource(Res.string.session_detail_undo_deleted_entry_title)
+        val texts =
+            EntryTexts(
+                deletedTitle = stringResource(Res.string.session_detail_undo_deleted_entry_title),
+                closedToast = stringResource(Res.string.session_edit_closed_toast),
+                revertedTitle = stringResource(Res.string.session_edit_reverted_title),
+            )
         val titleText = titleField.value ?: currentNote?.title.orEmpty()
 
         val mentionData = mentionEventData(mention.candidates, mention.entities, allEntries)
@@ -253,7 +272,6 @@ class SessionDetailPresenter(
         // deliberately renders the same header/feed/composer shape whether or not currentNote
         // has arrived yet from the Flow's cold start - swapping to a distinct "loading" screen
         // for that one frame was the cause of a visible flash on every navigation into this screen
-        val campaign by campaignRepository.observeCurrent().collectAsState(initial = null)
         val readOnly = campaign?.status == CampaignStatus.ARCHIVED
         val language = currentAppLanguage()
         val header =
@@ -272,6 +290,7 @@ class SessionDetailPresenter(
                 selectedEntryId = selectedEntryId.value,
                 editingEntryId = editingEntryId.value,
                 highlightedEntryId = highlightedEntryId.value,
+                inRoom = people != null,
                 focusIndex = focusIndex,
             )
         val textSource =
@@ -291,11 +310,12 @@ class SessionDetailPresenter(
                     EventContext(
                         currentNote,
                         entries,
-                        undoDeletedEntryTitle,
                         scope,
                         readOnly,
                         combatToDelete,
                         textSource,
+                        people,
+                        texts,
                     )
                 events.handle(event, context, fields, mentionData)
             }
@@ -335,6 +355,7 @@ class SessionDetailPresenter(
             deletedMentionSheet = fields.deleted.state(mentionData),
             mentionCreateSheet = fields.create.state(mentionData),
             entryForm = fields.formController.buildState(npcs, locations, species),
+            lastEdit = lastEditSheet(entries, fields.lastEditEntryId.value, people),
             textSheet = fields.text.state(textSource),
             eventSink = eventSink,
         )
@@ -347,6 +368,7 @@ class SessionDetailPresenter(
         playerCharacterLevel: Int?,
         hasPlayerCharacter: Boolean,
         reportChange: suspend (EntityChange) -> Unit,
+        onWrite: (Long) -> Unit,
     ): SessionDetailFields {
         val noteId = screen.sessionNoteId
         val selectedEntityRef = remember(noteId) { mutableStateOf<EntityRef?>(null) }
@@ -379,6 +401,7 @@ class SessionDetailPresenter(
                     draft = draft,
                     editingEntryId = remember(noteId) { mutableStateOf(null) },
                     selectedEntryId = remember(noteId) { mutableStateOf(null) },
+                    onWrite = onWrite,
                 ),
             deleted =
                 DeletedMentionController(
@@ -401,6 +424,7 @@ class SessionDetailPresenter(
             formController = formController,
             quickEdit = quickEditInteractions(noteId, selectedEntityRef, entitySheet, recentPlaceIds),
             text = SessionTextController(remember(noteId) { mutableStateOf(null) }, appPreferencesRepository),
+            lastEditEntryId = remember(noteId) { mutableStateOf(null) },
         )
     }
 

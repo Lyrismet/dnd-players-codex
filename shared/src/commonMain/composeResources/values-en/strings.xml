@@ -2330,4 +2330,18 @@
         <item quantity="one">%1$d change is waiting to be sent</item>
         <item quantity="other">%1$d changes are waiting to be sent</item>
     </plurals>
+    <string name="session_edit_by_format">edit: %1$s</string>
+    <string name="session_edit_sheet_title">Last edit</string>
+    <string name="session_edit_now">Now</string>
+    <string name="session_edit_was">Was</string>
+    <string name="session_edit_revert">Restore the previous version</string>
+    <string name="session_edit_closed_toast">The author closed this note for edits</string>
+    <string name="session_edit_reverted_title">Previous version restored</string>
+    <string name="codex_edit_by_format">edit: %1$s, %2$s</string>
+    <string name="codex_edit_sheet_title">Last edit</string>
+    <string name="codex_edit_was">Was: %1$s</string>
+    <string name="codex_edit_revert">Restore the previous version</string>
+    <string name="codex_edit_reverted_title">Previous version restored</string>
+    <string name="session_edit_sheet_overline">Note · %1$s</string>
+    <string name="session_edit_locked">Editing was closed by the note\'s author</string>
 </resources>

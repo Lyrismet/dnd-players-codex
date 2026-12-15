@@ -16,6 +16,7 @@ import com.lyrismet.incadent.feature.mention.presentation.MentionCreateSheetStat
 import com.lyrismet.incadent.feature.mention.presentation.MentionDropdownItem
 import com.lyrismet.incadent.feature.phrases.presentation.PhraseSheetEvent
 import com.lyrismet.incadent.feature.phrases.presentation.PhraseSheetState
+import com.lyrismet.incadent.feature.session.domain.DiffPart
 import com.lyrismet.incadent.feature.session.presentation.text.SessionTextEvent
 import com.lyrismet.incadent.feature.session.presentation.text.SessionTextSheetState
 import com.slack.circuit.runtime.CircuitUiEvent
@@ -55,12 +56,28 @@ data class SessionDetailState(
     val mentionCreateSheet: MentionCreateSheetState? = null,
     // the codex form sheet, opened prefilled from the "?" tag sheet
     val entryForm: CodexEntryFormState? = null,
+    // the sheet with the version a note had before the last edit
+    val lastEdit: LastEditSheetState? = null,
     // the sheet that sends the session out as a text
     val textSheet: SessionTextSheetState? = null,
     val eventSink: (SessionDetailEvent) -> Unit = {},
 ) : CircuitUiState {
     val isEditingEntry: Boolean get() = editingEntryTimeLabel != null
 }
+
+/** the "Последняя правка" sheet: the note as it is now and as it was, both with the changed words marked */
+@Immutable
+data class LastEditSheetState(
+    val entryId: Long,
+    val editorName: String,
+    val authorName: String,
+    // the time of the note, in the overline of the sheet
+    val timeLabel: String,
+    val now: List<DiffPart>,
+    val was: List<DiffPart>,
+    // may return the previous version: anyone who may edit the note
+    val canRevert: Boolean,
+)
 
 /** what the header draws, apart from the state so a keystroke in the composer leaves it alone */
 @Immutable
@@ -81,6 +98,8 @@ data class SessionFeedState(
     val selectedEntryId: Long? = null,
     val editingEntryId: Long? = null,
     val highlightedEntryId: Long? = null,
+    // the feed of a shared room, its time column is wider to hold the author's name
+    val inRoom: Boolean = false,
     // feed position the list scrolls to while the highlight is active - null once the entry is not in the feed yet
     val focusIndex: Int? = null,
 )
@@ -124,6 +143,7 @@ data class SessionEntryItem(
     val segments: List<SessionEntrySegment>,
     // how many codex records the note names without "@" and has not decided on yet - the row under the note shows it
     val autoMatchCount: Int = 0,
+    val authorship: EntryAuthorship = EntryAuthorship(),
 )
 
 sealed interface SessionEntrySegment {
@@ -203,6 +223,15 @@ sealed interface SessionDetailEvent : CircuitUiEvent {
     data class EditEntryClicked(
         val id: Long,
     ) : SessionDetailEvent
+
+    /** the "правка: Имя" after a note was tapped */
+    data class LastEditClicked(
+        val id: Long,
+    ) : SessionDetailEvent
+
+    data object LastEditDismissed : SessionDetailEvent
+
+    data object LastEditRevertClicked : SessionDetailEvent
 
     data object CancelEditEntryClicked : SessionDetailEvent
 

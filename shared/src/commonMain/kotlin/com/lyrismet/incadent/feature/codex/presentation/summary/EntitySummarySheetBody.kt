@@ -100,6 +100,7 @@ fun EntitySummarySheetContent(
                             .padding(bottom = 44.dp),
                     verticalArrangement = Arrangement.spacedBy(18.dp),
                 ) {
+                    LastEditLine(item.ref, actions.onLastEditReverted)
                     when (item) {
                         is EntitySummaryItem.NpcSummary -> NpcSummaryBody(item, actions)
                         is EntitySummaryItem.LocationSummary -> LocationSummaryBody(item, actions)

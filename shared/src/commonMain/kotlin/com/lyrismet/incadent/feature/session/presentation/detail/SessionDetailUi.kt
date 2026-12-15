@@ -106,6 +106,7 @@ fun SessionDetailUi(
         SessionTextSheet(sheet, onEvent = { state.eventSink(SessionDetailEvent.Text(it)) })
     }
     state.deletedMentionSheet?.let { sheet -> DeletedMentionSheet(sheet, state.eventSink) }
+    state.lastEdit?.let { sheet -> LastEditSheet(sheet, state.eventSink) }
     state.mentionCreateSheet?.let { sheet ->
         MentionCreateSheet(
             sheet,
@@ -269,9 +270,11 @@ private fun NoteRow(
         isSelected = state.selectedEntryId == entry.id,
         isEditing = state.editingEntryId == entry.id,
         isHighlighted = state.highlightedEntryId == entry.id,
+        inRoom = state.inRoom,
         onClick = { send(SessionDetailEvent.EntryClicked(entry.id)) },
         onEditClick = { send(SessionDetailEvent.EditEntryClicked(entry.id)) },
         onDeleteClick = { send(SessionDetailEvent.DeleteEntryClicked(entry.id)) },
+        onLastEditClick = { send(SessionDetailEvent.LastEditClicked(entry.id)) },
         onMentionClick = { ref -> send(SessionDetailEvent.EntitySheet(EntitySheetEvent.EntityClicked(ref))) },
         mentionActions = entryMentionActions(entry.id, send),
         modifier = modifier,
