@@ -50,7 +50,7 @@ private const val SPLASH_FADE_MILLIS = 450
 private enum class SplashPhase { VISIBLE, FADING, GONE }
 
 /** composition root - wires locale, theme and the Circuit instance, then hands off to the navigation shell */
-@Suppress("LongMethod")
+@Suppress("LongMethod") // the root reads every app-wide source once
 @Composable
 fun App(
     graph: AppGraph,

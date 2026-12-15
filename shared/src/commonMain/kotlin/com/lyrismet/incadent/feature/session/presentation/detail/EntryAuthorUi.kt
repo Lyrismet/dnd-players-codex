@@ -55,7 +55,7 @@ internal fun EntryEditMark(
     }
 }
 
-// a note its author closed for edits: dashed with a lock, a tap says why nothing opens
+// a note its author closed for edits, dashed with a lock, a tap says why nothing opens
 @Composable
 internal fun ClosedEditButton(onClick: () -> Unit) {
     Row(

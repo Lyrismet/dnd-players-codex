@@ -23,7 +23,7 @@ private const val INK_IN_MS = 150
 private const val INK_HOLD_MS = 650L
 private const val INK_COOL_MS = 2000
 
-/** how much fresh ink shows now: 0 at rest, 1 within 150 ms of [active] turning on, held 0.65 s, cooled in 2 s */
+/** how much fresh ink shows now, 0 at rest, 1 within 150 ms of [active] turning on, held 0.65 s, cooled in 2 s */
 @Composable
 fun rememberFreshInk(active: Boolean): Float {
     val level = remember { Animatable(0f) }
@@ -31,6 +31,8 @@ fun rememberFreshInk(active: Boolean): Float {
         if (active) {
             level.animateTo(1f, tween(INK_IN_MS))
             delay(INK_HOLD_MS)
+            level.animateTo(0f, tween(INK_COOL_MS))
+        } else if (level.value > 0f) {
             level.animateTo(0f, tween(INK_COOL_MS))
         }
     }

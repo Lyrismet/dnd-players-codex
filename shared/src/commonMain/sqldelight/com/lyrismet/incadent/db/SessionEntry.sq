@@ -60,9 +60,10 @@ insertWithId:
 INSERT INTO session_entry(id, session_note_id, created_at, body, edited, mention_check, origin_id)
 VALUES (?, ?, ?, ?, ?, ?, ?);
 
--- the text it replaces stays as the one previous version, the editor is stamped when the edit goes out
+-- the text it replaces stays as the one previous version (unless the text is unchanged), the editor is stamped when the edit goes out
 updateBody:
-UPDATE session_entry SET previous_body = body, body = ?, edited = 1, mention_check = 1, edited_by = '' WHERE id = ?;
+UPDATE session_entry SET previous_body = CASE WHEN body = :body THEN previous_body ELSE body END, body = :body,
+edited = 1, mention_check = 1, edited_by = '' WHERE id = :id;
 
 -- the previous version and the text trade places, so the same call also undoes a return
 swapBody:

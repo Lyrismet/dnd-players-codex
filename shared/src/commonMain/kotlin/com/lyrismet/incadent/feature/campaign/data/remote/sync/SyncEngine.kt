@@ -311,8 +311,8 @@ internal class SyncEngine(
         } else if (values.any { (column, value) -> row.values[column] != value }) {
             // a forced repeat of the version the row already holds writes nothing
             if (table == NOTES && row.values[NOTE_BODY] != values[NOTE_BODY]) local.keepPreviousBody(row.id)
-            if (table.tracksEditor && table != NOTES) keepPrevious(table, row, values)
-            local.update(table, row.id, values)
+            val toWrite = if (table.tracksEditor && table != NOTES) keepPrevious(table, row, values) else values
+            local.update(table, row.id, toWrite)
         }
         table.links?.let { links ->
             val id = row?.id ?: local.idOf(table.table, doc.key) ?: return@let
@@ -335,14 +335,16 @@ internal class SyncEngine(
         table: SyncTable,
         row: LocalRow,
         values: Map<String, JsonPrimitive>,
-    ) {
+    ): Map<String, JsonPrimitive> {
         val changed =
             values.filter { (column, value) ->
                 column !in NOT_PREVIOUS && column !in table.counters && row.values[column] != value
             }
-        if (changed.isEmpty()) return
+        // a change of counters alone (hit points) is not an edit of the record
+        if (changed.isEmpty()) return values - EDITED_BY - EDITED_AT
         val previous = JsonObject(changed.keys.associateWith { row.values.getValue(it) })
         local.keepPreviousFields(table, row.id, previous.toString())
+        return values
     }
 
     private fun localize(body: String): String =

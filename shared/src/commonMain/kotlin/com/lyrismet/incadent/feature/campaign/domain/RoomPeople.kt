@@ -5,7 +5,7 @@ import com.lyrismet.incadent.feature.campaign.domain.model.RoomParticipant
 /** how many colors a room's players are told apart by */
 const val PLAYER_COLORS = 6
 
-/** who is who in a room: the name a note is signed with and what this account may do with a note of someone else */
+/** who is who in a room, the name a note is signed with and what this account may do with a note of someone else */
 class RoomPeople(
     private val members: List<RoomParticipant>,
     // the name of each party record by its key, the signature of a player who signs by character

@@ -7,11 +7,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -60,7 +60,7 @@ import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 /** the last change of every record that another account made, read once at the root */
-val LocalRecordEdits = staticCompositionLocalOf<Map<Pair<EntityKind, Long>, RecordEdit>> { emptyMap() }
+val LocalRecordEdits = compositionLocalOf<Map<Pair<EntityKind, Long>, RecordEdit>> { emptyMap() }
 
 internal fun EntityRef.kind(): EntityKind =
     when (this) {

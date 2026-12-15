@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
 private const val ENTRY_PREVIEW_LENGTH = 60
 
 /** the note composer's draft, the entry being edited and the entry whose action row is open, with what they do */
-@Suppress("LongParameterList")
+@Suppress("LongParameterList") // the controller is built from the presenter state once
 internal class SessionDraftController(
     private val sessionNoteId: Long,
     private val entryRepository: SessionEntryRepository,

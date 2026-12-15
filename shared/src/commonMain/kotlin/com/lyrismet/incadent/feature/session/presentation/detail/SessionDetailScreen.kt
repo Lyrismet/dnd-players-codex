@@ -75,7 +75,7 @@ data class LastEditSheetState(
     val timeLabel: String,
     val now: List<DiffPart>,
     val was: List<DiffPart>,
-    // may return the previous version: anyone who may edit the note
+    // may return the previous version, anyone who may edit the note
     val canRevert: Boolean,
 )
 
