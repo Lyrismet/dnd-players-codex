@@ -19,6 +19,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.RestSummary
 import com.lyrismet.incadent.feature.codex.domain.model.SheetAdjustment
 import com.lyrismet.incadent.feature.codex.domain.model.Skill
 import com.lyrismet.incadent.feature.codex.presentation.item.ItemEvent
+import com.lyrismet.incadent.feature.codex.presentation.party.PlayerCharacterPickState
 import com.lyrismet.incadent.feature.codex.presentation.summary.NpcVulnerabilities
 import com.lyrismet.incadent.feature.me.domain.AbilityStrip
 import com.lyrismet.incadent.feature.me.domain.HeaderNumbers
@@ -48,6 +49,8 @@ sealed interface MeContent {
     data class Pick(
         val options: List<MePickOption>,
         val readOnly: Boolean,
+        // the sheet that names a new character, null while closed
+        val create: PlayerCharacterPickState? = null,
     ) : MeContent
 
     data class Character(
@@ -300,6 +303,15 @@ data class CharacterDraft(
 sealed interface MeEvent : CircuitUiEvent {
     data class Picked(
         val id: Long,
+    ) : MeEvent
+
+    data object CreateClicked : MeEvent
+
+    data object CreateDismissed : MeEvent
+
+    /** a new character of this player, its sheet opens to be filled in */
+    data class Created(
+        val name: String,
     ) : MeEvent
 
     data class TabSelected(

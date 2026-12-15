@@ -5,10 +5,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,14 +21,12 @@ import com.lyrismet.incadent.core.designsystem.component.AppCodeCells
 import com.lyrismet.incadent.core.designsystem.component.AppSheetColumn
 import com.lyrismet.incadent.core.designsystem.component.AppSheetHeader
 import com.lyrismet.incadent.core.designsystem.component.AppTitleSubtitle
-import com.lyrismet.incadent.core.designsystem.component.AppToggleCard
 import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.ButtonTone
 import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
 import com.lyrismet.incadent.core.designsystem.component.FormNumberField
 import com.lyrismet.incadent.core.designsystem.component.FormPrimaryButton
 import com.lyrismet.incadent.core.designsystem.component.FormTextField
-import com.lyrismet.incadent.core.designsystem.component.PeopleIcon
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.feature.campaign.domain.room.ROOM_CODE_LENGTH
 import com.lyrismet.incadent.feature.campaign.domain.room.roomCodeIn
@@ -56,14 +50,8 @@ import incadent.shared.generated.resources.room_join_full
 import incadent.shared.generated.resources.room_join_not_found
 import incadent.shared.generated.resources.room_join_retry
 import incadent.shared.generated.resources.room_join_title
-import incadent.shared.generated.resources.room_joined_alone
-import incadent.shared.generated.resources.room_joined_members
-import incadent.shared.generated.resources.room_joined_overline
 import incadent.shared.generated.resources.room_offline
-import incadent.shared.generated.resources.room_open_campaign
 import incadent.shared.generated.resources.room_section_title
-import incadent.shared.generated.resources.room_show_character
-import incadent.shared.generated.resources.room_show_character_hint
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -123,28 +111,6 @@ internal fun JoinContent(
 }
 
 @Composable
-internal fun JoinedContent(
-    sheet: RoomSheet.Joined,
-    onEvent: (RoomEvent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    AppSheetColumn(modifier, spacing = 14.dp, header = {
-        AppSheetHeader(
-            title = sheet.name,
-            overline = stringResource(Res.string.room_joined_overline),
-            onClose = { onEvent(RoomEvent.Dismissed) },
-        )
-    }) {
-        MembersLine(sheet.others)
-        ShowCharacterCard(sheet.showCharacter, onEvent)
-        FormPrimaryButton(
-            text = stringResource(Res.string.room_open_campaign),
-            onClick = { onEvent(RoomEvent.OpenJoinedClicked) },
-        )
-    }
-}
-
-@Composable
 internal fun CharacterContent(
     sheet: RoomSheet.Character,
     onEvent: (RoomEvent) -> Unit,
@@ -167,7 +133,6 @@ internal fun CharacterContent(
         val form = sheet.form
         if (form == null) {
             CreateCharacterRow { onEvent(RoomEvent.CharacterCreateClicked) }
-            ShowCharacterCard(sheet.showCharacter, onEvent)
         } else {
             CharacterFields(form) { onEvent(RoomEvent.CharacterChanged(it)) }
             FormPrimaryButton(
@@ -249,35 +214,5 @@ private fun CreateCharacterRow(onClick: () -> Unit) {
             maxLines = 2,
         )
         AppChevron()
-    }
-}
-
-@Composable
-private fun ShowCharacterCard(
-    checked: Boolean,
-    onEvent: (RoomEvent) -> Unit,
-) {
-    AppToggleCard(
-        title = stringResource(Res.string.room_show_character),
-        hint = stringResource(Res.string.room_show_character_hint),
-        checked = checked,
-        onToggle = { onEvent(RoomEvent.ShowCharacterToggled) },
-    )
-}
-
-@Composable
-private fun MembersLine(others: List<String>) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(PeopleIcon, contentDescription = null, tint = AppPalette.Azure, modifier = Modifier.size(16.dp))
-        Text(
-            text =
-                if (others.isEmpty()) {
-                    stringResource(Res.string.room_joined_alone)
-                } else {
-                    stringResource(Res.string.room_joined_members, others.joinToString(", "))
-                },
-            style = MaterialTheme.typography.bodyMedium,
-            color = AppPalette.TextDescription,
-        )
     }
 }

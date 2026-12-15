@@ -2248,12 +2248,7 @@
     <string name="room_join_not_found">Code not found or expired. Ask the owner for a new one</string>
     <string name="room_join_full">The room is full: 8 people are in it already</string>
     <string name="room_join_retry">Retry</string>
-    <string name="room_joined_overline">You are in the room</string>
-    <string name="room_joined_members">%1$s and you</string>
-    <string name="room_joined_alone">Only you so far</string>
-    <string name="room_show_character">Show my character</string>
-    <string name="room_show_character_hint">You can change this later in the room settings</string>
-    <string name="room_open_campaign">Open campaign</string>
+    <string name="room_show_character">Show “%1$s” to the party</string>
     <string name="room_character_title">Your character</string>
     <string name="room_character_text_others">Already in the party: %1$s. Add your hero — the sheet stays yours, the party sees the card.</string>
     <string name="room_character_text_alone">Add your hero — the sheet stays yours, the party sees the card.</string>
@@ -2344,4 +2339,6 @@
     <string name="codex_edit_reverted_title">Previous version restored</string>
     <string name="session_edit_sheet_overline">Note · %1$s</string>
     <string name="session_edit_locked">Editing was closed by the note\'s author</string>
+    <string name="me_pick_create">Create a character</string>
+    <string name="me_pick_create_named">Create character “%1$s”</string>
 </resources>

@@ -50,6 +50,13 @@ internal class MeEventHandler(
         val character = data.character
         when (event) {
             is MeEvent.Picked -> picker.pick(scope, data.party, event.id)
+            MeEvent.CreateClicked -> ui.createOpen = true
+            MeEvent.CreateDismissed -> ui.createOpen = false
+            is MeEvent.Created -> {
+                ui.createOpen = false
+                ui.fillPending = true
+                picker.create(scope, event.name)
+            }
             is MeEvent.TabSelected -> ui.tab = event.tab
             MeEvent.PopoverClosed -> ui.popover = null
             MeEvent.MenuToggled -> ui.menuOpen = !ui.menuOpen
@@ -338,7 +345,12 @@ private fun characterDraft(
 /** true for the presses that change stored data, the others only move what the screen shows */
 private fun MeEvent.writes(): Boolean =
     when (this) {
-        is MeEvent.TabSelected, MeEvent.PopoverClosed, MeEvent.MenuToggled -> false
+        is MeEvent.TabSelected,
+        MeEvent.PopoverClosed,
+        MeEvent.MenuToggled,
+        MeEvent.CreateClicked,
+        MeEvent.CreateDismissed,
+        -> false
         is MeEvent.TileTapped -> tile == MeTile.ARMOR_CLASS || tile == MeTile.SPEED
         is MeEvent.Hp ->
             event == HitPointsEvent.Opened || event == HitPointsEvent.Applied || event == HitPointsEvent.HealedToMax

@@ -6,7 +6,6 @@ import androidx.compose.runtime.setValue
 import com.lyrismet.incadent.feature.campaign.domain.model.CreateRoomResult
 import com.lyrismet.incadent.feature.campaign.domain.model.JoinRoomResult
 import com.lyrismet.incadent.feature.campaign.domain.model.MyCharacter
-import com.lyrismet.incadent.feature.campaign.domain.model.RoomSetting
 import com.lyrismet.incadent.feature.campaign.domain.model.SignInResult
 import com.lyrismet.incadent.feature.campaign.domain.repository.AuthRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.RoomRepository
@@ -68,17 +67,10 @@ sealed interface RoomSheet {
         val canJoin: Boolean get() = code.length == ROOM_CODE_LENGTH && status != JoinStatus.CHECKING
     }
 
-    data class Joined(
-        val name: String,
-        val others: List<String>,
-        val showCharacter: Boolean,
-    ) : RoomSheet
-
     /** [form] is open once "Создать персонажа" is pressed */
     data class Character(
         val name: String,
         val others: List<String>,
-        val showCharacter: Boolean,
         val form: CharacterForm? = null,
     ) : RoomSheet
 }
@@ -117,10 +109,6 @@ sealed interface RoomEvent {
     ) : RoomEvent
 
     data object JoinConfirmed : RoomEvent
-
-    data object ShowCharacterToggled : RoomEvent
-
-    data object OpenJoinedClicked : RoomEvent
 
     data object CharacterCreateClicked : RoomEvent
 
@@ -177,9 +165,6 @@ class RoomFlow(
                     sheet = RoomSheet.Join(normalizeRoomCode(event.value))
                 }
             RoomEvent.JoinConfirmed -> (now as? RoomSheet.Join)?.takeIf { it.canJoin }?.let { join(it.code, scope) }
-            RoomEvent.ShowCharacterToggled -> toggleShowCharacter(now, scope)
-            RoomEvent.OpenJoinedClicked ->
-                (now as? RoomSheet.Joined)?.let { sheet = RoomSheet.Character(it.name, it.others, it.showCharacter) }
             RoomEvent.CharacterCreateClicked ->
                 (now as? RoomSheet.Character)?.let { sheet = it.copy(form = CharacterForm()) }
             is RoomEvent.CharacterChanged -> (now as? RoomSheet.Character)?.let { sheet = it.copy(form = event.form) }
@@ -203,7 +188,7 @@ class RoomFlow(
             // a room being made or checked finishes first, closing would hide where it went
             now?.holdsOpen == true -> Unit
             // the person is in the room already, closing the party sheets still lands there
-            now is RoomSheet.Joined || now is RoomSheet.Character -> openAndClose(scope)
+            now is RoomSheet.Character -> openAndClose(scope)
             else -> sheet = null
         }
     }
@@ -261,27 +246,13 @@ class RoomFlow(
                 when (result) {
                     is JoinRoomResult.Joined -> {
                         campaignId = result.campaignId
-                        RoomSheet.Joined(result.name, result.others, showCharacter = true)
+                        RoomSheet.Character(result.name, result.others)
                     }
                     JoinRoomResult.NotFound -> RoomSheet.Join(code, JoinStatus.NOT_FOUND)
                     JoinRoomResult.Full -> RoomSheet.Join(code, JoinStatus.FULL)
                     JoinRoomResult.Offline -> RoomSheet.Join(code, JoinStatus.OFFLINE)
                 }
         }
-    }
-
-    private fun toggleShowCharacter(
-        now: RoomSheet?,
-        scope: CoroutineScope,
-    ) {
-        val show =
-            when (now) {
-                is RoomSheet.Joined -> (!now.showCharacter).also { sheet = now.copy(showCharacter = it) }
-                is RoomSheet.Character -> (!now.showCharacter).also { sheet = now.copy(showCharacter = it) }
-                else -> return
-            }
-        val id = campaignId ?: return
-        scope.launch { rooms.setSetting(id, RoomSetting.SHOW_CHARACTER, show) }
     }
 
     private fun saveCharacter(

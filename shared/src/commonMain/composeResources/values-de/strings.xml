@@ -2248,12 +2248,7 @@
     <string name="room_join_not_found">Code nicht gefunden oder abgelaufen. Bitte den Besitzer um einen neuen</string>
     <string name="room_join_full">Der Raum ist voll: es sind schon 8 Personen darin</string>
     <string name="room_join_retry">Erneut versuchen</string>
-    <string name="room_joined_overline">Du bist im Raum</string>
-    <string name="room_joined_members">%1$s und du</string>
-    <string name="room_joined_alone">Bisher nur du</string>
-    <string name="room_show_character">Meinen Charakter zeigen</string>
-    <string name="room_show_character_hint">Das kannst du später in den Raumeinstellungen ändern</string>
-    <string name="room_open_campaign">Kampagne öffnen</string>
+    <string name="room_show_character">„%1$s“ der Gruppe zeigen</string>
     <string name="room_character_title">Dein Charakter</string>
     <string name="room_character_text_others">Schon in der Gruppe: %1$s. Füge deinen Helden hinzu: der Bogen bleibt bei dir, die Gruppe sieht die Karte.</string>
     <string name="room_character_text_alone">Füge deinen Helden hinzu: der Bogen bleibt bei dir, die Gruppe sieht die Karte.</string>
@@ -2344,4 +2339,6 @@
     <string name="codex_edit_reverted_title">Frühere Version wiederhergestellt</string>
     <string name="session_edit_sheet_overline">Notiz · %1$s</string>
     <string name="session_edit_locked">Der Autor der Notiz hat die Änderung gesperrt</string>
+    <string name="me_pick_create">Charakter erstellen</string>
+    <string name="me_pick_create_named">Charakter „%1$s“ erstellen</string>
 </resources>

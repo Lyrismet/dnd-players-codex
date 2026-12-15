@@ -15,6 +15,12 @@ class RoomPeople(
 
     val myUid: String get() = me?.uid.orEmpty()
 
+    /** the party records other players of the room took as their own, nobody else may take them */
+    val takenCharacterKeys: Set<String> =
+        members.filter { !it.isMe && !it.left && it.characterKey.isNotEmpty() }.mapTo(
+            mutableSetOf(),
+        ) { it.characterKey }
+
     /** the name [uid] signs with, empty for an account the room does not know */
     fun nameOf(uid: String): String {
         val member = members.firstOrNull { it.uid == uid } ?: return ""

@@ -299,12 +299,15 @@ private fun ColumnScope.MySettings(
         on: Boolean,
     ) = onEvent(RoomSheetEvent.SettingChanged(setting, on))
     CampaignSectionOverline(stringResource(Res.string.room_my_settings), AppPalette.TextSecondary, 8.dp)
-    AppToggleCard(
-        title = stringResource(Res.string.room_show_character),
-        hint = stringResource(Res.string.room_show_character_full_hint),
-        checked = settings.showCharacter,
-        onToggle = { change(RoomSetting.SHOW_CHARACTER, !settings.showCharacter) },
-    )
+    // there is nothing to show or hide until the player has a character
+    settings.characterName?.let { name ->
+        AppToggleCard(
+            title = stringResource(Res.string.room_show_character, name),
+            hint = stringResource(Res.string.room_show_character_full_hint),
+            checked = settings.showCharacter,
+            onToggle = { change(RoomSetting.SHOW_CHARACTER, !settings.showCharacter) },
+        )
+    }
     AppToggleCard(
         title = stringResource(Res.string.room_allow_edits),
         hint = stringResource(Res.string.room_allow_edits_hint),

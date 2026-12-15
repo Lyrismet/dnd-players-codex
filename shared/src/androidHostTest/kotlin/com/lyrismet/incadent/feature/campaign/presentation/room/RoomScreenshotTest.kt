@@ -64,10 +64,9 @@ class RoomScreenshotTest {
             "join_not_found" to RoomSheet.Join("H7QM2B", JoinStatus.NOT_FOUND),
             "join_full" to RoomSheet.Join("H7QM2P", JoinStatus.FULL),
             "join_offline" to RoomSheet.Join("H7QM2P", JoinStatus.OFFLINE),
-            "joined" to RoomSheet.Joined("Морской дракон", listOf("Аня", "Дима", "Лена", "Кирилл"), true),
-            "character" to RoomSheet.Character("Морской дракон", listOf("Аня", "Дима"), true),
+            "character" to RoomSheet.Character("Морской дракон", listOf("Аня", "Дима")),
             "character_form" to
-                RoomSheet.Character("Морской дракон", emptyList(), true, CharacterForm("Мира", "Колдунья", "", 3, 21)),
+                RoomSheet.Character("Морской дракон", emptyList(), CharacterForm("Мира", "Колдунья", "", 3, 21)),
         ).forEach { (tag, sheet) ->
             captureRoboImage("room/sheet_$tag.png") { SheetBody { RoomSheetContent(sheet, onEvent = {}) } }
         }

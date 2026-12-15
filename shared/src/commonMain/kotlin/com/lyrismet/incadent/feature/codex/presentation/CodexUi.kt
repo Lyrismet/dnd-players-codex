@@ -26,6 +26,8 @@ import com.lyrismet.incadent.core.designsystem.component.SegmentedTab
 import com.lyrismet.incadent.core.designsystem.component.SwipeHintBanner
 import com.lyrismet.incadent.core.designsystem.component.floatingBarAnchor
 import com.lyrismet.incadent.core.designsystem.component.rememberSwipeHintPlayback
+import com.lyrismet.incadent.core.navigation.AppTab
+import com.lyrismet.incadent.core.navigation.LocalTabSwitcher
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.RoomMark
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.RoomPill
 import com.lyrismet.incadent.feature.codex.presentation.form.CodexEntryFormSheet
@@ -142,10 +144,15 @@ private fun CodexOverline(
 
 @Composable
 private fun CodexActiveSheet(state: CodexState) {
+    val switchTab = LocalTabSwitcher.current
     state.playerPick?.let { pick ->
         PlayerCharacterPickSheet(
             state = pick,
             onPick = { state.eventSink(CodexEvent.PlayerPicked(it)) },
+            onCreate = {
+                state.eventSink(CodexEvent.PlayerCreated(it))
+                switchTab(AppTab.ME)
+            },
             onDismiss = { state.eventSink(CodexEvent.PlayerPickDismissed) },
         )
     }

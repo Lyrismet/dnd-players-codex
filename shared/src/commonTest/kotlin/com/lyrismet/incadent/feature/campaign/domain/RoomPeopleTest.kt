@@ -44,4 +44,11 @@ class RoomPeopleTest {
         val reversed = RoomPeople(listOf(gone, open, closed, owner))
         listOf("u1", "u2", "u3", "u4").forEach { assertEquals(people.colorIndexOf(it), reversed.colorIndexOf(it)) }
     }
+
+    @Test
+    fun `the characters of the other members are taken and the own one and the one of a member who left are not`() {
+        val mine = owner.copy(characterKey = "k1")
+        val left = gone.copy(characterKey = "k4")
+        assertEquals(setOf("k3"), RoomPeople(listOf(mine, closed, open, left)).takenCharacterKeys)
+    }
 }

@@ -37,6 +37,10 @@ internal class MeUiState(
     var popover by mutableStateOf<MeTile?>(null)
     var menuOpen by mutableStateOf(false)
     var edit by mutableStateOf<MeOverlay?>(null)
+    var createOpen by mutableStateOf(false)
+
+    // a character made on this screen opens its fill sheet once it is stored
+    var fillPending by mutableStateOf(false)
     var hitPad by mutableStateOf<HitPad?>(null)
     var featDraft by mutableStateOf<CharacterFeat?>(null)
     var photoCrop by mutableStateOf<PhotoCropDraft?>(null)
