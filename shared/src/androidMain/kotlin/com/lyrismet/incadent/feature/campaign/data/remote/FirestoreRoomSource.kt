@@ -8,6 +8,7 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.MetadataChanges
+import com.google.firebase.firestore.SnapshotMetadata
 import com.google.firebase.firestore.Source
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomLink
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomSetting
@@ -114,14 +115,23 @@ internal class FirestoreRoomSource(
             null
         }
 
-    override fun observeMemberCount(roomId: String): Flow<Int?> =
-        document(roomId)
+    override fun observeMemberCount(roomId: String): Flow<Int?> {
+        val refusal = Refusal()
+        return document(roomId, refusal)
             .map { it?.getLong("memberCount")?.toInt() }
-            .retryWithBackoff("room $roomId read") { emit(null) }
-            .distinctUntilChanged()
+            .retryWithBackoff("room $roomId read") { error ->
+                refusal.note(error)
+                emit(null)
+            }.distinctUntilChanged()
+    }
 
-    override fun observe(roomId: String): Flow<RemoteRoom?> =
-        combine(document(roomId), people(roomId, MEMBERS), people(roomId, FORMER)) { room, members, former ->
+    override fun observe(roomId: String): Flow<RemoteRoom?> {
+        val refusal = Refusal()
+        return combine(
+            document(roomId, refusal),
+            people(roomId, MEMBERS, refusal),
+            people(roomId, FORMER, refusal),
+        ) { room, members, former ->
             room?.let {
                 RemoteRoom(
                     ownerUid = it.getString("ownerUid").orEmpty(),
@@ -131,8 +141,11 @@ internal class FirestoreRoomSource(
                     former = former,
                 )
             }
-        }.retryWithBackoff("room $roomId read") { emit(null) }
-            .distinctUntilChanged()
+        }.retryWithBackoff("room $roomId read") { error ->
+            refusal.note(error)
+            emit(null)
+        }.distinctUntilChanged()
+    }
 
     // the server's "no" on the room itself is how a deleted room and an exclusion are told
     override fun observeLink(roomId: String): Flow<RoomLink> =
@@ -148,16 +161,21 @@ internal class FirestoreRoomSource(
                 }
             awaitClose { registration.remove() }
         }.retryWithBackoff("room $roomId link") { error ->
-            val denied =
-                (error as? FirebaseFirestoreException)?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED
-            emit(if (denied) RoomLink.LOST else RoomLink.OFFLINE)
+            emit(if (error.isDenied()) RoomLink.LOST else RoomLink.OFFLINE)
         }.distinctUntilChanged()
 
-    private fun document(roomId: String): Flow<DocumentSnapshot?> =
+    private fun document(
+        roomId: String,
+        refusal: Refusal,
+    ): Flow<DocumentSnapshot?> =
         callbackFlow {
             val registration =
-                room(roomId).addSnapshotListener { snapshot, error ->
-                    if (error != null) close(error) else trySend(snapshot?.takeIf { it.exists() })
+                room(roomId).addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
+                    when {
+                        error != null -> close(error)
+                        snapshot == null || refusal.hides(snapshot.metadata) -> Unit
+                        else -> trySend(snapshot.takeIf { it.exists() })
+                    }
                 }
             awaitClose { registration.remove() }
         }
@@ -165,11 +183,16 @@ internal class FirestoreRoomSource(
     private fun people(
         roomId: String,
         collection: String,
+        refusal: Refusal,
     ): Flow<List<RoomMember>> =
         callbackFlow {
             val registration =
-                room(roomId).collection(collection).addSnapshotListener { snapshot, error ->
-                    if (error != null) close(error) else trySend(snapshot?.documents.orEmpty().map(::toMember))
+                room(roomId).collection(collection).addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
+                    when {
+                        error != null -> close(error)
+                        snapshot == null || refusal.hides(snapshot.metadata) -> Unit
+                        else -> trySend(snapshot.documents.map(::toMember))
+                    }
                 }
             awaitClose { registration.remove() }
         }
@@ -320,5 +343,23 @@ internal class FirestoreRoomSource(
 
         // one write batch takes at most 500 operations
         const val BATCH_LIMIT = 450
+    }
+}
+
+private fun Throwable.isDenied() =
+    (this as? FirebaseFirestoreException)?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED
+
+/** after the server refused a room a reopened listener answers from the cache first, that old copy is not shown */
+private class Refusal {
+    @Volatile private var refused = false
+
+    fun note(error: Throwable) {
+        if (error.isDenied()) refused = true
+    }
+
+    // an answer from the server lifts it, the person is back in the room
+    fun hides(metadata: SnapshotMetadata): Boolean {
+        if (!metadata.isFromCache) refused = false
+        return refused && metadata.isFromCache
     }
 }
