@@ -14,10 +14,9 @@ import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.presenter.Presenter
 
 /** gives a presenter under test the locals the app root provides, run it with the robolectric runner */
-fun <S : CircuitUiState> Presenter<S>.withAndroidLocals(): Presenter<S> {
+fun <S : CircuitUiState> Presenter<S>.withAndroidLocals(overlay: OverlayNavigator = OverlayNavigator()): Presenter<S> {
     val delegate = this
     val context = ApplicationProvider.getApplicationContext<Context>()
-    val overlay = OverlayNavigator()
     return object : Presenter<S> {
         @Composable
         override fun present(): S =

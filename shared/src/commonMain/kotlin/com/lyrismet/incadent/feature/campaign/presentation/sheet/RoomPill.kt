@@ -22,19 +22,23 @@ import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.room_members_description
 import org.jetbrains.compose.resources.stringResource
 
-/** the mark of a shared campaign next to its name, it opens the room sheet */
+/** the mark of a shared campaign next to its name - members and the state of the sync, it opens the room sheet */
 @Composable
 fun RoomPill(
-    members: Int,
+    mark: RoomMark,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val description = stringResource(Res.string.room_members_description, members)
+    val members = mark.members
+    val counted = stringResource(Res.string.room_members_description, members)
+    val state = mark.sync?.let { syncTitle(it) }
+    val description = if (state == null) counted else "$counted, $state"
+    val border = mark.sync?.alarmColor?.copy(alpha = 0.5f) ?: AppPalette.Border
     Row(
         modifier =
             modifier
                 .height(34.dp)
-                .appCard(AppShapes.Control, AppPalette.Surface, AppPalette.Border, onClick = onClick)
+                .appCard(AppShapes.Control, AppPalette.Surface, border, onClick = onClick)
                 .padding(horizontal = 10.dp)
                 .semantics { contentDescription = description },
         verticalAlignment = Alignment.CenterVertically,
@@ -45,6 +49,7 @@ fun RoomPill(
         if (members > 0) {
             Text(members.toString(), color = AppPalette.TextDescription, style = MaterialTheme.typography.labelLarge)
         }
+        mark.sync?.let { SyncSign(it) }
     }
 }
 
@@ -53,7 +58,7 @@ fun RoomPill(
 fun CampaignHeaderPills(
     name: String,
     contentDescription: String,
-    roomMembers: Int?,
+    roomMark: RoomMark?,
     onEvent: (CampaignSheetEvent) -> Unit,
     modifier: Modifier = Modifier,
     muted: Boolean = false,
@@ -70,6 +75,6 @@ fun CampaignHeaderPills(
             modifier = Modifier.weight(1f, fill = false),
             muted = muted,
         )
-        if (roomMembers != null) RoomPill(roomMembers, { onEvent(CampaignSheetEvent.RoomClicked) })
+        if (roomMark != null) RoomPill(roomMark, { onEvent(CampaignSheetEvent.RoomClicked) })
     }
 }

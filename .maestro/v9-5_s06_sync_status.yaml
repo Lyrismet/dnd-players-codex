@@ -1,0 +1,22 @@
+# v9.5 шаг 6. Значок комнаты показывает состояние синхронизации, в шите "Комната" есть строка о нём
+# нужна sync-сборка (-PincadentSync) с входом в аккаунт, открытой кампанией-комнатой и сетью, сценарий ничего не меняет
+appId: com.lyrismet.incadent.sync
+name: v9.5 шаг 6. Состояние синхронизации
+---
+- launchApp
+# the previous flow's screen is still on display for a moment after the restart
+- waitForAnimationToEnd
+- tapOn:
+    text: "Сессии|Sessions"
+- extendedWaitUntil:
+    visible: "Участников: .*, Всё синхронизировано|Members: .*, Everything is synced"
+    timeout: 20000
+- tapOn:
+    text: "Кодекс|Codex"
+- assertVisible: "Участников: .*|Members: .*"
+- tapOn: "Участников: .*|Members: .*"
+- assertVisible: "Всё синхронизировано|Everything is synced"
+- back
+- assertNotVisible: "УЧАСТНИКИ|MEMBERS"
+- tapOn:
+    text: "Сессии|Sessions"

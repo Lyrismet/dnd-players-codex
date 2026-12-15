@@ -12,6 +12,7 @@ import com.lyrismet.incadent.core.analytics.action
 import com.lyrismet.incadent.core.debounce.rememberDebounced
 import com.lyrismet.incadent.core.errors.ReportFailures
 import com.lyrismet.incadent.core.errors.rememberGuardedScope
+import com.lyrismet.incadent.core.navigation.LocalOverlayNavigator
 import com.lyrismet.incadent.core.navigation.LocalTabSelected
 import com.lyrismet.incadent.core.portrait.ImageCompressor
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
@@ -27,6 +28,9 @@ import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.domain.model.EntityKind
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomScreen
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomServices
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.rememberRoomMark
 import com.lyrismet.incadent.feature.codex.domain.grouping.CodexGroup
 import com.lyrismet.incadent.feature.codex.domain.grouping.CodexGroupingSelection
 import com.lyrismet.incadent.feature.codex.domain.grouping.CodexRegions
@@ -143,6 +147,7 @@ class CodexPresenter(
     private val linkDismissals: LinkSuggestionDismissalRepository,
     npcMerge: NpcMergeRepository,
     sheetBackup: PartySheetBackup,
+    private val roomServices: RoomServices,
 ) : Presenter<CodexState> {
     private val codexRepositories =
         CodexRepositories(
@@ -500,11 +505,16 @@ class CodexPresenter(
         val activeTab = fields.activeTab.value
         val campaign by campaignRepository.observeCurrent().collectAsState(initial = null)
         val readOnly = campaign?.status == CampaignStatus.ARCHIVED
+        val roomMark = rememberRoomMark(campaign, roomServices)
+        val overlay = LocalOverlayNavigator.current
         // one identity for the whole screen, so the rows do not recompose when only the data behind the sink moved
         val latest =
             rememberUpdatedState { event: CodexEvent ->
                 analytics.action("Codex", event)
-                if (!(readOnly && event.writesCampaignData())) {
+                if (event == CodexEvent.RoomClicked) {
+                    campaign?.let { overlay.goTo(RoomScreen(it.id)) }
+                    Unit
+                } else if (!(readOnly && event.writesCampaignData())) {
                     events.handle(event, fields, formController, records, labels, scope, campaign?.id)
                 }
             }
@@ -513,6 +523,7 @@ class CodexPresenter(
             rememberLinkOffers(fields.selectedEntityRef.value, records, linkDismissals, enabled = !readOnly)
         return CodexState(
             readOnly = readOnly,
+            roomMark = roomMark,
             linkOffers = linkOffers,
             isLoading = isLoading,
             activeTab = activeTab,

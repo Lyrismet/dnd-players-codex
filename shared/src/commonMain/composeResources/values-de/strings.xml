@@ -2311,4 +2311,23 @@
     <string name="room_exclude_body">Notizen und Charakterkarte bleiben im Raum. Der Einladungscode ändert sich, zurück geht es nur mit dem neuen.</string>
     <string name="room_exclude_confirm">Entfernen</string>
     <string name="codex_party_card_hidden">Charakter verborgen</string>
+    <string name="sync_synced_title">Alles synchronisiert</string>
+    <string name="sync_synced_text">Änderungen der Gruppe kommen von selbst an</string>
+    <string name="sync_syncing_title">Synchronisierung läuft</string>
+    <string name="sync_syncing_text">Ihr müsst nicht warten, spielt weiter</string>
+    <string name="sync_offline_title">Keine Verbindung</string>
+    <string name="sync_offline_text">Du kannst weiterspielen. Deine Änderungen werden gesendet, sobald die Verbindung zurück ist</string>
+    <string name="sync_failed_title">Senden fehlgeschlagen</string>
+    <string name="sync_failed_text">Der Server hat die Änderungen nicht angenommen. Sie sind auf dem Telefon gespeichert</string>
+    <string name="sync_broken_title">Synchronisierung angehalten</string>
+    <string name="sync_broken_text">Ein Fehler ist aufgetreten. Deine Änderungen sind auf dem Telefon gespeichert</string>
+    <string name="sync_unavailable_title">Raum nicht verfügbar</string>
+    <string name="sync_unavailable_text">Der Raum wurde gelöscht oder du wurdest entfernt. Spiel und Einträge bleiben auf diesem Telefon.</string>
+    <string name="sync_pending_text">Sie werden von selbst gesendet, sobald eine Verbindung besteht</string>
+    <string name="sync_retry">Erneut versuchen</string>
+    <string name="sync_close">Schließen</string>
+    <plurals name="sync_pending_title">
+        <item quantity="one">%1$d Änderung wartet auf den Versand</item>
+        <item quantity="other">%1$d Änderungen warten auf den Versand</item>
+    </plurals>
 </resources>

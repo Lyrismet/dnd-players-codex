@@ -4,6 +4,7 @@ import com.lyrismet.incadent.core.portrait.ImageCompressor
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomServices
 import com.lyrismet.incadent.feature.codex.domain.repository.ItemRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.LinkSuggestionDismissalRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.LocationRepository
@@ -51,6 +52,7 @@ class CodexPresenterFactory(
     private val linkDismissals: LinkSuggestionDismissalRepository,
     private val npcMerge: NpcMergeRepository,
     private val sheetBackup: PartySheetBackup,
+    private val roomServices: RoomServices,
 ) : Presenter.Factory {
     override fun create(
         screen: Screen,
@@ -77,6 +79,7 @@ class CodexPresenterFactory(
                     linkDismissals,
                     npcMerge,
                     sheetBackup,
+                    roomServices,
                 )
             else -> null
         }

@@ -3,6 +3,7 @@ package com.lyrismet.incadent.feature.combat.presentation.list
 import com.lyrismet.incadent.core.toast.ToastMessage
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetEvent
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetState
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.RoomMark
 import com.lyrismet.incadent.feature.combat.domain.model.CombatMode
 import com.lyrismet.incadent.feature.combat.domain.model.CombatOutcome
 import com.slack.circuit.runtime.CircuitUiEvent
@@ -17,8 +18,8 @@ data class CombatListState(
     // the fights have not arrived yet, or one is on and the tab is about to open it
     val isLoading: Boolean = true,
     val campaignName: String = "",
-    // the member count of a shared campaign, null for a campaign of this device only
-    val roomMembers: Int? = null,
+    // the mark of a shared campaign, null for a campaign of this device only
+    val roomMark: RoomMark? = null,
     val campaignId: String? = null,
     // a finished campaign is read-only - no new combat, and the banner offers to resume it
     val campaignArchived: Boolean = false,

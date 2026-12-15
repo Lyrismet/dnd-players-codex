@@ -166,6 +166,8 @@ class RoomRepositoryImpl(
                                 ?: queries.insertLive(name).also { queries.setRoom(roomId, false, it) }
                         }
                     }
+                // a room lost earlier is listened to again
+                sync.retry()
                 JoinRoomResult.Joined(campaignId, name, others)
             }
         }

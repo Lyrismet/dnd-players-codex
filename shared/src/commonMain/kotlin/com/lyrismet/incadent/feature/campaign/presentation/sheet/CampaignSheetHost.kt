@@ -51,8 +51,8 @@ class CampaignSheetHost(
     val current: Campaign?,
     val sheet: CampaignSheetState,
     val onEvent: (CampaignSheetEvent) -> Unit,
-    // the member count of the open campaign's room, null while it is not a room
-    val roomMembers: Int? = null,
+    // the open campaign's room, null while it is not a room
+    val roomMark: RoomMark? = null,
 )
 
 private sealed interface HostDialog {
@@ -90,7 +90,7 @@ fun rememberCampaignSheetHost(
 ): CampaignSheetHost {
     val campaigns by repository.observeAll().collectAsState(initial = emptyList())
     val account = rememberAccountState(room.auth, room.entitlements)
-    val memberCounts by remember { room.rooms.observeMemberCounts() }.collectAsState(initial = emptyMap())
+    val memberCounts = rememberMemberCounts(room)
     val roomFlow = remember { RoomFlow(room.auth, room.rooms) { repository.open(it) } }
     val playTogether = playTogetherOf(account)
     val current by repository.observeCurrent().collectAsState(initial = null)
@@ -116,7 +116,7 @@ fun rememberCampaignSheetHost(
                 campaigns.map {
                     it
                         .toCard(current?.id, sessionWords.getValue(it.id), lastNew, suffixes.getValue(it.id), language)
-                        .copy(roomMembers = it.roomMembers(memberCounts))
+                        .copy(roomMembers = it.roomMembers(memberCounts.orEmpty()))
                 }
             CampaignLibraryState(
                 live = cards.filterNot { it.isArchived },
@@ -150,7 +150,7 @@ fun rememberCampaignSheetHost(
             }
         if (next != null) dialog = next
     }
-    return CampaignSheetHost(library, current, sheet, onEvent, current?.roomMembers(memberCounts))
+    return CampaignSheetHost(library, current, sheet, onEvent, rememberRoomMark(current, room, memberCounts))
 }
 
 @Suppress("LongParameterList")

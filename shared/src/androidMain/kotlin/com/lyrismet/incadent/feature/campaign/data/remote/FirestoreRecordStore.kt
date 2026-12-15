@@ -8,9 +8,14 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.Source
+import com.lyrismet.incadent.feature.campaign.domain.model.SendState
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.tasks.await
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
@@ -23,6 +28,27 @@ import java.util.Date
 internal class FirestoreRecordStore(
     private val firestore: FirebaseFirestore,
 ) : RemoteRecordStore {
+    // document paths, the task of a write ends only once the server answers
+    private val waiting = MutableStateFlow(emptySet<String>())
+    private val refused = MutableStateFlow(emptySet<String>())
+
+    override fun observeSending(root: String): Flow<SendState> =
+        combine(waiting, refused) { sent, denied ->
+            SendState(sent.count { it.startsWith("$root/") }, denied.any { it.startsWith("$root/") })
+        }.distinctUntilChanged()
+
+    override fun forgetRefused(root: String) {
+        refused.update { docs -> docs.filterNot { doc -> doc.startsWith("$root/") }.toSet() }
+    }
+
+    // writes queued by an earlier run have no task of their own
+    private fun trackQueued(documents: List<DocumentSnapshot>) {
+        val queued = documents.filter { it.metadata.hasPendingWrites() }.map { it.reference.path }.toSet()
+        if (queued.isEmpty()) return
+        waiting.update { it + queued }
+        firestore.waitForPendingWrites().addOnSuccessListener { waiting.update { docs -> docs - queued } }
+    }
+
     override fun listen(
         path: String,
         since: Long,
@@ -57,6 +83,7 @@ internal class FirestoreRecordStore(
                 .get(Source.CACHE)
                 .await()
                 .documents
+                .also(::trackQueued)
                 .map { it.toRecord() }
         }.getOrElse { emptyList() }
 
@@ -71,11 +98,20 @@ internal class FirestoreRecordStore(
                 write.fields.mapValues { (_, value) -> value.toFirestore() } +
                     write.increments.mapValues { (_, step) -> FieldValue.increment(step) } +
                     (SYNCED_AT to FieldValue.serverTimestamp())
-            // the task ends only when the server answers, offline the write waits in the cache
+            val document = "$path/${write.key}"
+            waiting.update { it + document }
+            // offline the write waits in the cache and the task with it
             collection
                 .document(write.key)
                 .set(data, SetOptions.merge())
-                .addOnFailureListener { Logger.w(it) { "writing $path/${write.key} failed" } }
+                .addOnSuccessListener {
+                    waiting.update { docs -> docs - document }
+                    refused.update { docs -> docs - document }
+                }.addOnFailureListener { error ->
+                    Logger.w(error) { "writing $document failed" }
+                    waiting.update { docs -> docs - document }
+                    refused.update { docs -> docs + document }
+                }
         }
     }
 }

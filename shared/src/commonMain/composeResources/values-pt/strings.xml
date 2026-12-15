@@ -2311,4 +2311,24 @@
     <string name="room_exclude_body">As notas e o cartão do personagem ficam na sala. O código de convite muda, só é possível voltar com o novo.</string>
     <string name="room_exclude_confirm">Remover</string>
     <string name="codex_party_card_hidden">personagem oculto</string>
+    <string name="sync_synced_title">Tudo sincronizado</string>
+    <string name="sync_synced_text">As alterações do grupo chegam sozinhas</string>
+    <string name="sync_syncing_title">Sincronizando</string>
+    <string name="sync_syncing_text">Não precisa esperar, continue jogando</string>
+    <string name="sync_offline_title">Sem conexão</string>
+    <string name="sync_offline_text">Dá para continuar jogando. Suas alterações serão enviadas quando a conexão voltar</string>
+    <string name="sync_failed_title">Não foi possível enviar</string>
+    <string name="sync_failed_text">O servidor não aceitou as alterações. Elas estão salvas no telefone</string>
+    <string name="sync_broken_title">A sincronização parou</string>
+    <string name="sync_broken_text">Ocorreu um erro. Suas alterações estão salvas no telefone</string>
+    <string name="sync_unavailable_title">Sala indisponível</string>
+    <string name="sync_unavailable_text">A sala foi excluída ou você foi removido dela. O jogo e os registros continuam neste telefone.</string>
+    <string name="sync_pending_text">Elas seguem sozinhas assim que houver conexão</string>
+    <string name="sync_retry">Tentar de novo</string>
+    <string name="sync_close">Fechar</string>
+    <plurals name="sync_pending_title">
+        <item quantity="one">%1$d alteração aguardando envio</item>
+        <item quantity="many">%1$d alterações aguardando envio</item>
+        <item quantity="other">%1$d alterações aguardando envio</item>
+    </plurals>
 </resources>

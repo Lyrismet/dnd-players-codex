@@ -1,5 +1,6 @@
 package com.lyrismet.incadent.feature.campaign.data.remote
 
+import com.lyrismet.incadent.feature.campaign.domain.model.SendState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -33,4 +34,10 @@ interface RemoteRecordStore {
         path: String,
         writes: List<RecordWrite>,
     )
+
+    /** the documents under [root] written here that the server has not taken yet, and whether it refused one */
+    fun observeSending(root: String): Flow<SendState>
+
+    /** drops the refusals under [root] before their documents are sent again */
+    fun forgetRefused(root: String)
 }

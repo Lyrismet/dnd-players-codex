@@ -47,7 +47,7 @@ fun AppToggleCard(
             if (hint != null) {
                 Text(
                     text = hint,
-                    modifier = Modifier.padding(top = 1.dp),
+                    modifier = Modifier.padding(top = 8.dp),
                     color = AppPalette.TextSecondary,
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = AppFontSize.Small),
                 )

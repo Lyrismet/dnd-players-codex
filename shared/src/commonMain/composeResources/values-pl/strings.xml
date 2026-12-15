@@ -2403,4 +2403,25 @@
     <string name="room_exclude_body">Notatki i karta postaci zostają w pokoju. Kod zaproszenia się zmieni, wrócić można tylko z nowym.</string>
     <string name="room_exclude_confirm">Usuń</string>
     <string name="codex_party_card_hidden">postać ukryta</string>
+    <string name="sync_synced_title">Wszystko zsynchronizowane</string>
+    <string name="sync_synced_text">Zmiany drużyny docierają same</string>
+    <string name="sync_syncing_title">Trwa synchronizacja</string>
+    <string name="sync_syncing_text">Nie trzeba czekać, grajcie dalej</string>
+    <string name="sync_offline_title">Brak sieci</string>
+    <string name="sync_offline_text">Można grać dalej. Twoje zmiany wyjdą, gdy sieć wróci</string>
+    <string name="sync_failed_title">Nie udało się wysłać</string>
+    <string name="sync_failed_text">Serwer nie przyjął zmian. Są zapisane w telefonie</string>
+    <string name="sync_broken_title">Synchronizacja została zatrzymana</string>
+    <string name="sync_broken_text">Wystąpił błąd. Twoje zmiany są zapisane w telefonie</string>
+    <string name="sync_unavailable_title">Pokój niedostępny</string>
+    <string name="sync_unavailable_text">Pokój usunięto albo nie masz już do niego dostępu. Gra i wpisy zostały na tym telefonie.</string>
+    <string name="sync_pending_text">Wyjdą same, gdy tylko będzie połączenie</string>
+    <string name="sync_retry">Spróbuj ponownie</string>
+    <string name="sync_close">Zamknij</string>
+    <plurals name="sync_pending_title">
+        <item quantity="one">%1$d zmiana czeka na wysłanie</item>
+        <item quantity="few">%1$d zmiany czekają na wysłanie</item>
+        <item quantity="many">%1$d zmian czeka na wysłanie</item>
+        <item quantity="other">%1$d zmiany czekają na wysłanie</item>
+    </plurals>
 </resources>

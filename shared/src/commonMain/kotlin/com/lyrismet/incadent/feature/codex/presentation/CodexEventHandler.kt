@@ -77,6 +77,8 @@ internal class CodexEventHandler(
         campaignId: String?,
     ) {
         when (event) {
+            // the presenter opens the room sheet
+            CodexEvent.RoomClicked -> Unit
             CodexEvent.PlayerBannerPickClicked -> fields.playerPickOpen.value = true
             CodexEvent.PlayerBannerHidden -> playerPicker.hideBanner(campaignId)
             CodexEvent.PlayerPickDismissed -> fields.playerPickOpen.value = false

@@ -14,6 +14,7 @@ import com.lyrismet.incadent.core.preferences.LanguageRepository
 import com.lyrismet.incadent.core.preferences.MagicColor
 import com.lyrismet.incadent.core.swipehint.SwipeHintReplayController
 import com.lyrismet.incadent.feature.campaign.data.remote.FakeRoomRepository
+import com.lyrismet.incadent.feature.campaign.data.remote.FakeSyncRepository
 import com.lyrismet.incadent.feature.campaign.data.remote.UnavailableAuthRepository
 import com.lyrismet.incadent.feature.campaign.domain.model.Campaign
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignTransfer
@@ -128,7 +129,7 @@ internal fun settingsPresenter(
         sessionEntryRepository = FakeSessionEntryRepository(),
         campaignRepository = NoCampaigns,
         importSource = ImportSource(),
-        roomServices = RoomServices(auth, entitlements, FakeRoomRepository()),
+        roomServices = RoomServices(auth, entitlements, FakeRoomRepository(), FakeSyncRepository()),
         exchangeRepository = NoExchange,
         versionName = "1.0.0",
         latestVersionSource = NoLatestVersion,
