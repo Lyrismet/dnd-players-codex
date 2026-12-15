@@ -24,6 +24,7 @@ import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.AppCheckBox
 import com.lyrismet.incadent.core.designsystem.component.AppChevron
 import com.lyrismet.incadent.core.designsystem.component.AppSearchField
+import com.lyrismet.incadent.core.designsystem.component.AppTitleDescription
 import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.ButtonTone
 import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
@@ -296,15 +297,11 @@ private fun ConflictList(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f).padding(vertical = 8.dp)) {
-                    Text(
-                        text = row.name,
-                        color = AppPalette.TextHeading,
-                        style = MaterialTheme.typography.titleSmall.copy(fontSize = AppFontSize.Medium),
-                    )
-                    Text(
-                        text = row.fields.map { stringResource(it.label()) }.joinToString(", "),
-                        color = AppPalette.TextSecondary,
-                        style = MaterialTheme.typography.bodySmall,
+                    AppTitleDescription(
+                        title = row.name,
+                        description = row.fields.map { stringResource(it.label()) }.joinToString(", "),
+                        titleStyle = MaterialTheme.typography.titleSmall.copy(fontSize = AppFontSize.Medium),
+                        titleColor = AppPalette.TextHeading,
                     )
                 }
                 ConflictBadge(row.badge)

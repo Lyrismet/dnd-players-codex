@@ -25,6 +25,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
+import com.lyrismet.incadent.core.designsystem.AppSpacing
+import com.lyrismet.incadent.core.designsystem.AppText
 import com.lyrismet.incadent.core.designsystem.StatusColor
 import com.lyrismet.incadent.core.designsystem.component.IconBadge
 import com.lyrismet.incadent.core.designsystem.component.PortraitBadge
@@ -137,11 +139,11 @@ internal fun NpcCodexCard(
         }
         Text(
             text = item.subtitle,
-            style = MaterialTheme.typography.bodyMedium,
+            style = AppText.description,
             color = AppPalette.TextSecondary,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 2.dp),
+            modifier = Modifier.padding(top = AppSpacing.TitleDescription),
         )
     }
 }
@@ -264,9 +266,9 @@ internal fun PartyCodexCard(
         if (item.subtitle.isNotBlank()) {
             Text(
                 text = item.subtitle,
-                style = MaterialTheme.typography.bodyMedium,
+                style = AppText.description,
                 color = AppPalette.TextSecondary,
-                modifier = Modifier.padding(top = 2.dp),
+                modifier = Modifier.padding(top = AppSpacing.TitleDescription),
             )
         }
         Text(
@@ -385,9 +387,9 @@ internal fun LocationCodexCard(
         (item.subtitle ?: topLevel.takeIf { item.isTopLevel })?.let { path ->
             Text(
                 path,
-                style = MaterialTheme.typography.bodyMedium,
+                style = AppText.description,
                 color = AppPalette.TextSecondary,
-                modifier = Modifier.padding(top = 2.dp),
+                modifier = Modifier.padding(top = AppSpacing.TitleDescription),
             )
         }
     }

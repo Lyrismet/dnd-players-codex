@@ -118,6 +118,7 @@ No more than 1 line, concise, and only where the code actually needs explaining 
 - **Do not downgrade AGP** to silence IntelliJ IDEA's "incompatible AGP version" warning (IntelliJ's bundled Android plugin currently caps at AGP 9.0.0). Compose Multiplatform 1.12.1's Android artifacts require AGP 9.1+ — downgrading breaks the real Gradle build (`checkDebugAarMetadata` fails on ~14 dependencies). The warning is IDE-only; ignore it or update IntelliJ instead.
 
 ### Recurring review feedback — check before opening a PR
+- A title with a description under it (cards, rows, banners, options, toggles) is `AppTitleDescription` or `AppTitleSubtitle`: one gap (`AppSpacing.TitleDescription`) and one description style (`AppText.description`) for the whole app, never two hand-styled `Text`s with their own padding or line height.
 - Before adding a new card/pill/segmented-switch/icon-slot/divider, check [`docs/CORE_COMPONENTS.md`](docs/CORE_COMPONENTS.md) for an existing one to reuse with different parameters.
 - Don't copy-paste the same `when`-block across presenters for shared interactive state (e.g. the entity-sheet tap/dismiss/status-update/related-note flow) — extract it once into the relevant `core/<name>` package and have each presenter delegate to it.
 - Logic that maps/queries domain models for reuse across 3+ features doesn't belong inside `designsystem/component`, even if a design-system component renders its output — give it its own `core/<name>`.
