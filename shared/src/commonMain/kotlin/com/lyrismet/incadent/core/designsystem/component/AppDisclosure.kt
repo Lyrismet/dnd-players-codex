@@ -18,6 +18,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppPalette
+import com.lyrismet.incadent.core.designsystem.AppSpacing
+import com.lyrismet.incadent.core.designsystem.AppText
 
 /** a dashed "more" card with a grey [summary] while closed, the caller owns the expanded flag */
 @Composable
@@ -47,7 +49,8 @@ fun AppDisclosure(
                 if (!expanded) {
                     Text(
                         summary,
-                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = AppSpacing.TitleDescription),
+                        style = AppText.description,
                         color = AppPalette.TextSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

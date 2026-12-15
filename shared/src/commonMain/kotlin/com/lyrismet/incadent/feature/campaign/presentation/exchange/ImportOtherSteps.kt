@@ -1,6 +1,5 @@
 package com.lyrismet.incadent.feature.campaign.presentation.exchange
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -15,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
 import com.lyrismet.incadent.core.designsystem.component.AppButton
+import com.lyrismet.incadent.core.designsystem.component.AppTitleDescription
 import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.ButtonTone
 import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
@@ -68,13 +68,13 @@ internal fun FailedStep(
                 .fillMaxWidth()
                 .appCard(AppShapes.Card, AppPalette.Maroon.copy(alpha = 0.1f), AppPalette.Maroon.copy(alpha = 0.5f))
                 .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(text = stringResource(title), color = AppPalette.MaroonBright, style = MaterialTheme.typography.titleSmall)
-        Text(
-            text = stringResource(body),
-            color = AppPalette.TextDescription,
-            style = MaterialTheme.typography.bodySmall,
+        AppTitleDescription(
+            title = stringResource(title),
+            description = stringResource(body),
+            titleStyle = MaterialTheme.typography.titleSmall,
+            titleColor = AppPalette.MaroonBright,
+            descriptionColor = AppPalette.TextDescription,
         )
     }
     FormPrimaryButton(text = stringResource(Res.string.exchange_error_other_file), onClick = onOtherFile)

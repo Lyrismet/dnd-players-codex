@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
+import com.lyrismet.incadent.core.designsystem.AppSpacing
+import com.lyrismet.incadent.core.designsystem.AppText
 import com.lyrismet.incadent.core.designsystem.component.AppBottomSheet
 import com.lyrismet.incadent.core.designsystem.component.AppSheetColumn
 import com.lyrismet.incadent.core.designsystem.component.AppSheetHeader
@@ -183,8 +185,9 @@ private fun ImportInfoCard(state: ImportState) {
         )
         Text(
             text = stringResource(Res.string.exchange_import_file_line, state.fileName, fileSizeText(state.fileBytes)),
+            modifier = Modifier.padding(top = AppSpacing.TitleDescription),
             color = AppPalette.TextSecondary,
-            style = MaterialTheme.typography.bodySmall,
+            style = AppText.description,
         )
     }
 }
