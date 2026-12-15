@@ -27,6 +27,9 @@ interface SessionEntryRepository {
         body: String,
     )
 
+    /** brings the previous version back, the text it replaces becomes the previous one so a second call undoes it */
+    suspend fun revertToPrevious(id: Long)
+
     suspend fun setMentionCheck(
         id: Long,
         check: Boolean,

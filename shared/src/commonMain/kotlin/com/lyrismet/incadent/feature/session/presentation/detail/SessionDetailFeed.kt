@@ -76,7 +76,10 @@ internal fun buildFeed(
 private fun List<FeedSlot>.distinctDays(sessionStartDay: LocalDate?): List<LocalDate> =
     (listOfNotNull(sessionStartDay) + map { it.at.date }).distinct().sorted()
 
-internal fun SessionEntry.toItem(candidates: MentionIndex): SessionEntryItem {
+internal fun SessionEntry.toItem(
+    candidates: MentionIndex,
+    authorship: EntryAuthorship = EntryAuthorship(),
+): SessionEntryItem {
     // only a note that was sent or edited and not decided on yet is searched for words without "@"
     val parsed = parseMentions(body, candidates, autoMatch = mentionCheck)
     return SessionEntryItem(
@@ -85,6 +88,7 @@ internal fun SessionEntry.toItem(candidates: MentionIndex): SessionEntryItem {
         edited = edited,
         segments = parsed.toSegments(),
         autoMatchCount = autoMatchedEntities(parsed).size,
+        authorship = authorship,
     )
 }
 

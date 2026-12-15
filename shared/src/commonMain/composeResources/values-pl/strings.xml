@@ -2424,4 +2424,18 @@
         <item quantity="many">%1$d zmian czeka na wysłanie</item>
         <item quantity="other">%1$d zmiany czekają na wysłanie</item>
     </plurals>
+    <string name="session_edit_by_format">zmiana: %1$s</string>
+    <string name="session_edit_sheet_title">Ostatnia zmiana</string>
+    <string name="session_edit_now">Teraz</string>
+    <string name="session_edit_was">Było</string>
+    <string name="session_edit_revert">Przywróć poprzednią wersję</string>
+    <string name="session_edit_closed_toast">Autor zablokował edycję tej notatki</string>
+    <string name="session_edit_reverted_title">Poprzednia wersja przywrócona</string>
+    <string name="codex_edit_by_format">zmiana: %1$s, %2$s</string>
+    <string name="codex_edit_sheet_title">Ostatnia zmiana</string>
+    <string name="codex_edit_was">Było: %1$s</string>
+    <string name="codex_edit_revert">Przywróć poprzednią wersję</string>
+    <string name="codex_edit_reverted_title">Poprzednia wersja przywrócona</string>
+    <string name="session_edit_sheet_overline">Notatka · %1$s</string>
+    <string name="session_edit_locked">Autor notatki zablokował edycję</string>
 </resources>

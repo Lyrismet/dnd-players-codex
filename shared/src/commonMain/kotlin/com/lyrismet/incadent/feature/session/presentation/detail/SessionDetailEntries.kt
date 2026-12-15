@@ -3,7 +3,6 @@ package com.lyrismet.incadent.feature.session.presentation.detail
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -49,6 +48,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -59,6 +59,9 @@ import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.ButtonTone
 import com.lyrismet.incadent.core.designsystem.component.icons.AppIcons
+import com.lyrismet.incadent.core.designsystem.component.inkBar
+import com.lyrismet.incadent.core.designsystem.component.inkTextColor
+import com.lyrismet.incadent.core.designsystem.component.rememberFreshInk
 import com.lyrismet.incadent.core.designsystem.component.tapOrQuickHold
 import com.lyrismet.incadent.feature.codex.presentation.summary.EntityRef
 import com.lyrismet.incadent.feature.mention.domain.DeletedMention
@@ -76,7 +79,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val ENTRY_COLLAPSE_ANIMATION_DURATION_MS = 220
 private const val ENTRY_REMOVAL_GRACE_MS = 1000L
-private const val FOCUS_FADE_DURATION_MS = 600
 
 // top and bottom edges converge on the center as the row collapses, Gmail-delete-style, not a one-sided slide
 private fun entryCollapseExit() =
@@ -92,9 +94,11 @@ internal fun SessionEntryRow(
     isSelected: Boolean,
     isEditing: Boolean,
     isHighlighted: Boolean,
+    inRoom: Boolean,
     onClick: () -> Unit,
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
+    onLastEditClick: () -> Unit,
     onMentionClick: (EntityRef) -> Unit,
     mentionActions: EntryMentionActions,
     modifier: Modifier = Modifier,
@@ -102,6 +106,7 @@ internal fun SessionEntryRow(
     val haptics = LocalHapticFeedback.current
     // collapses in place first, Gmail-style, instead of just vanishing once the entry is actually deleted
     var isRemoving by remember { mutableStateOf(false) }
+    val ink = rememberFreshInk(isHighlighted)
     val currentOnDeleteClick by rememberUpdatedState(onDeleteClick)
     LaunchedEffect(isRemoving) {
         if (isRemoving) {
@@ -120,13 +125,14 @@ internal fun SessionEntryRow(
         modifier = modifier,
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().focusFlash(isHighlighted),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            EntryTimeColumn(timeLabel = entry.timeLabel, edited = entry.edited)
-            Column(modifier = Modifier.weight(1f)) {
+            EntryTimeColumn(entry, inRoom)
+            Column(modifier = Modifier.weight(1f).inkBar(ink)) {
                 SessionEntryBody(
                     segments = entry.segments,
+                    textColor = inkTextColor(AppPalette.TextPrimary, ink),
                     onMentionClick = onMentionClick,
                     mentionActions = mentionActions,
                     modifier =
@@ -141,6 +147,7 @@ internal fun SessionEntryRow(
                             },
                         ),
                 )
+                EntryEditMark(entry, inRoom, onLastEditClick)
                 if (entry.autoMatchCount > 0) {
                     AutoMentionBar(
                         count = entry.autoMatchCount,
@@ -151,6 +158,7 @@ internal fun SessionEntryRow(
                 }
                 EntryActions(
                     visible = isSelected,
+                    authorship = entry.authorship,
                     onEditClick = onEditClick,
                     onDeleteClick = { isRemoving = true },
                 )
@@ -162,6 +170,7 @@ internal fun SessionEntryRow(
 @Composable
 private fun EntryActions(
     visible: Boolean,
+    authorship: EntryAuthorship,
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
 ) {
@@ -175,13 +184,14 @@ private fun EntryActions(
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut(),
         ) {
-            EntryActionButtons(onEditClick, onDeleteClick)
+            EntryActionButtons(authorship, onEditClick, onDeleteClick)
         }
     }
 }
 
 @Composable
 private fun EntryActionButtons(
+    authorship: EntryAuthorship,
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
 ) {
@@ -190,46 +200,27 @@ private fun EntryActionButtons(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        AppButton(
-            text = stringResource(Res.string.action_edit),
-            onClick = onEditClick,
-            size = ButtonSize.Medium,
-            leading = { color ->
-                Icon(AppIcons.Edit, contentDescription = null, tint = color, modifier = Modifier.size(14.dp))
-            },
-        )
-        AppButton(
-            text = stringResource(Res.string.action_delete),
-            onClick = onDeleteClick,
-            tone = ButtonTone.Maroon,
-            size = ButtonSize.Medium,
-            leading = { color -> Text("✕", fontSize = AppFontSize.Small, color = color) },
-        )
-    }
-}
-
-// the related-note jump flashes a gold plate that reaches 6dp past the note, then fades out over 600 ms
-// fill and border are the same gold at two fixed alphas, so one progress value drives both instead of
-// animating two independent Color states for what is visually a single fade
-@Composable
-private fun Modifier.focusFlash(isHighlighted: Boolean): Modifier {
-    val progress by animateFloatAsState(
-        targetValue = if (isHighlighted) 1f else 0f,
-        animationSpec = tween(FOCUS_FADE_DURATION_MS),
-    )
-    val gold = AppPalette.Gold
-    return drawBehind {
-        val topLeft = Offset(-6.dp.toPx(), -6.dp.toPx())
-        val plateSize = Size(size.width + 12.dp.toPx(), size.height + 12.dp.toPx())
-        val radius = CornerRadius(12.dp.toPx())
-        drawRoundRect(gold.copy(alpha = 0.13f * progress), topLeft, plateSize, radius)
-        drawRoundRect(
-            gold.copy(alpha = 0.55f * progress),
-            topLeft,
-            plateSize,
-            radius,
-            style = Stroke(width = 1.dp.toPx()),
-        )
+        if (authorship.canEdit) {
+            AppButton(
+                text = stringResource(Res.string.action_edit),
+                onClick = onEditClick,
+                size = ButtonSize.Medium,
+                leading = { color ->
+                    Icon(AppIcons.Edit, contentDescription = null, tint = color, modifier = Modifier.size(14.dp))
+                },
+            )
+        } else {
+            ClosedEditButton(onEditClick)
+        }
+        if (authorship.canDelete) {
+            AppButton(
+                text = stringResource(Res.string.action_delete),
+                onClick = onDeleteClick,
+                tone = ButtonTone.Maroon,
+                size = ButtonSize.Medium,
+                leading = { color -> Text("✕", fontSize = AppFontSize.Small, color = color) },
+            )
+        }
     }
 }
 
@@ -252,25 +243,45 @@ private fun Modifier.selectionHighlight(
 }
 
 private const val EDITED_LABEL_GAP_DP = 2
+private val TIME_COLUMN_WIDTH = 38.dp
+private val ROOM_TIME_COLUMN_WIDTH = 56.dp
 
 // the "изм." mark is placed below the time with Modifier.offset, which shifts drawing only and isn't
 // counted in this Box's measured height - so the mark never changes this column's height or the row's,
 // and the gap to the next message in the feed stays the same whether a note is edited or not
+// in a room the mark sits after the text instead and the author's name stands under the time
 @Composable
 private fun EntryTimeColumn(
-    timeLabel: String,
-    edited: Boolean,
+    entry: SessionEntryItem,
+    inRoom: Boolean,
 ) {
+    val timeStyle = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum")
+    if (inRoom) {
+        Column(modifier = Modifier.width(ROOM_TIME_COLUMN_WIDTH).padding(top = 4.dp)) {
+            Text(entry.timeLabel, style = timeStyle, color = AppPalette.TextTertiary)
+            entry.authorship.authorName?.let { author ->
+                Text(
+                    author,
+                    fontSize = AppFontSize.Tiny,
+                    fontWeight = FontWeight.SemiBold,
+                    color = playerColor(entry.authorship.authorColor),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        return
+    }
     var timeHeightPx by remember { mutableIntStateOf(0) }
     val gapPx = with(LocalDensity.current) { EDITED_LABEL_GAP_DP.dp.roundToPx() }
-    Box(modifier = Modifier.width(38.dp).padding(top = 4.dp)) {
+    Box(modifier = Modifier.width(TIME_COLUMN_WIDTH).padding(top = 4.dp)) {
         Text(
-            timeLabel,
-            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+            entry.timeLabel,
+            style = timeStyle,
             color = AppPalette.TextTertiary,
             modifier = Modifier.onSizeChanged { timeHeightPx = it.height },
         )
-        if (edited) {
+        if (entry.edited) {
             Text(
                 stringResource(Res.string.session_entry_edited_label),
                 fontSize = AppFontSize.Tiny,
@@ -366,6 +377,7 @@ private fun SessionEntryBody(
     onMentionClick: (EntityRef) -> Unit,
     mentionActions: EntryMentionActions,
     modifier: Modifier = Modifier,
+    textColor: Color = AppPalette.TextPrimary,
 ) {
     val textStyle = MaterialTheme.typography.bodyLarge.copy(lineHeight = 24.75.sp)
     FlowRow(
@@ -381,7 +393,7 @@ private fun SessionEntryBody(
                         // a full-width empty item forces the flow onto a fresh line for each newline in the note
                         if (lineIndex > 0) Spacer(Modifier.fillMaxWidth())
                         line.split(' ').forEach { word ->
-                            if (word.isNotEmpty()) Text(word, style = textStyle, color = AppPalette.TextPrimary)
+                            if (word.isNotEmpty()) Text(word, style = textStyle, color = textColor)
                         }
                     }
                 }

@@ -71,6 +71,29 @@ internal class SyncLocal(
         execute("UPDATE $NOTE_TABLE SET $NOTE_PREVIOUS_BODY = $NOTE_BODY WHERE id = ?") { bindLong(0, id) }
     }
 
+    /** the fields a remote edit replaces stay as the record's previous values, a JSON object of column to value */
+    fun keepPreviousFields(
+        table: SyncTable,
+        id: Long,
+        previous: String,
+    ) {
+        execute("UPDATE ${table.table} SET $PREVIOUS_FIELDS = ? WHERE id = ?") {
+            bindString(0, previous)
+            bindLong(1, id)
+        }
+    }
+
+    /** the row goes out as an edit of [uid], its `updated_at` stays so the edit is not sent twice */
+    fun stampEditor(
+        table: SyncTable,
+        row: LocalRow,
+        uid: String,
+    ): LocalRow {
+        val stamp = mapOf(EDITED_BY to JsonPrimitive(uid), EDITED_AT to JsonPrimitive(row.updatedAt))
+        update(table, row.id, stamp + (UPDATED_AT to JsonPrimitive(row.updatedAt)))
+        return row.copy(values = row.values + stamp)
+    }
+
     /** id to key of every row of a campaign table, soft deleted ones too */
     fun keys(table: String): Map<Long, String> =
         query("SELECT id, origin_id FROM $table WHERE campaign_id = ?", { bindString(0, campaignId) }) { c ->

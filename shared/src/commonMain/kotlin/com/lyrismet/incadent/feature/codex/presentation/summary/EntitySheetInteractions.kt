@@ -61,6 +61,23 @@ class EntitySheetInteractions(
     private val questRepository = repositories.questRepository
     private val locationRepository = repositories.locationRepository
     private val speciesRepository = repositories.speciesRepository
+    private val recordEdits = repositories.recordEdits
+
+    /** takes the last edit of a record back, the same call undoes it from the bar that follows */
+    fun revertLastEdit(
+        scope: CoroutineScope,
+        ref: EntityRef,
+    ) {
+        scope.launch {
+            entityWriteLock.withLock { recordEdits.revert(ref.kind(), ref.id) }
+            onChange(
+                EntityChange(
+                    QuickEditField.REVERT,
+                    "",
+                ) { entityWriteLock.withLock { recordEdits.revert(ref.kind(), ref.id) } },
+            )
+        }
+    }
 
     // opening an entity from inside another one's sheet keeps that one underneath
     fun onEntityClicked(ref: EntityRef) {

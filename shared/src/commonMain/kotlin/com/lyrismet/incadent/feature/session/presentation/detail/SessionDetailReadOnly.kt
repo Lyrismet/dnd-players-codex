@@ -29,6 +29,8 @@ internal fun SessionDetailEvent.writesCampaignData(): Boolean =
         SessionDetailEvent.CombatDeleteDismissed,
         SessionDetailEvent.TextClicked,
         is SessionDetailEvent.Text,
+        is SessionDetailEvent.LastEditClicked,
+        SessionDetailEvent.LastEditDismissed,
         -> false
         is SessionDetailEvent.QuickEdit,
         is SessionDetailEvent.TitleChanged,
@@ -49,5 +51,6 @@ internal fun SessionDetailEvent.writesCampaignData(): Boolean =
         is SessionDetailEvent.AutoMentionsDismissed,
         is SessionDetailEvent.AutoMentionWordClicked,
         is SessionDetailEvent.EntryForm,
+        SessionDetailEvent.LastEditRevertClicked,
         -> true
     }

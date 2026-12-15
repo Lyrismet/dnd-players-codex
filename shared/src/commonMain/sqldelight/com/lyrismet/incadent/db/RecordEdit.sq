@@ -1,0 +1,15 @@
+-- who changed a record last, read for the sheet that shows the last edit of a shared record
+selectNpcEdits:
+SELECT id, edited_by, edited_at, previous_fields FROM npc WHERE campaign_id = ? AND deleted = 0 AND edited_by != '';
+
+selectPlaceEdits:
+SELECT id, edited_by, edited_at, previous_fields FROM location WHERE campaign_id = ? AND deleted = 0 AND edited_by != '';
+
+selectQuestEdits:
+SELECT id, edited_by, edited_at, previous_fields FROM quest WHERE campaign_id = ? AND deleted = 0 AND edited_by != '';
+
+selectSpeciesEdits:
+SELECT id, edited_by, edited_at, previous_fields FROM species WHERE campaign_id = ? AND deleted = 0 AND edited_by != '';
+
+selectPartyEdits:
+SELECT id, edited_by, edited_at, previous_fields FROM party_member WHERE campaign_id = ? AND deleted = 0 AND edited_by != '';

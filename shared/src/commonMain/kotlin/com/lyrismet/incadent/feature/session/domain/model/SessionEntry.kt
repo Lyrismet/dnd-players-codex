@@ -13,4 +13,10 @@ data class SessionEntry(
     // set when the note was sent or edited and its codex-name matches were not decided yet
     val mentionCheck: Boolean = false,
     val originId: String = "",
+    // the account that wrote the note, empty in a campaign of this device and until the first sync stamps it
+    val authorUid: String = "",
+    // the account whose edit the text holds, empty while the edit is the author's own or not sent yet
+    val editedBy: String = "",
+    // the one version the last edit replaced
+    val previousBody: String? = null,
 )

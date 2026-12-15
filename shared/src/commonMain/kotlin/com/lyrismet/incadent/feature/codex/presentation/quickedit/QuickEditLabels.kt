@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.codex.presentation.quickedit
 
 import androidx.compose.runtime.Composable
 import incadent.shared.generated.resources.Res
+import incadent.shared.generated.resources.codex_edit_reverted_title
 import incadent.shared.generated.resources.codex_entry_label_cover
 import incadent.shared.generated.resources.codex_entry_label_portrait
 import incadent.shared.generated.resources.codex_quest_given_by_label
@@ -64,4 +65,5 @@ fun rememberQuickEditFieldTitles(): Map<QuickEditField, String> =
         QuickEditField.GIVEN_QUESTS to stringResource(Res.string.entity_sheet_group_npc_quests_given),
         QuickEditField.RESIDENTS to stringResource(Res.string.entity_sheet_group_location_npcs),
         QuickEditField.PLACE_QUESTS to stringResource(Res.string.entity_sheet_group_location_quests),
+        QuickEditField.REVERT to stringResource(Res.string.codex_edit_reverted_title),
     )

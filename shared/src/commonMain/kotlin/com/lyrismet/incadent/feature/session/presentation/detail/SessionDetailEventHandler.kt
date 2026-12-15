@@ -3,6 +3,7 @@ package com.lyrismet.incadent.feature.session.presentation.detail
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import com.lyrismet.incadent.core.portrait.ImageCompressor
+import com.lyrismet.incadent.feature.campaign.domain.RoomPeople
 import com.lyrismet.incadent.feature.codex.presentation.form.CodexEntryFormController
 import com.lyrismet.incadent.feature.codex.presentation.quickedit.QuickEditInteractions
 import com.lyrismet.incadent.feature.codex.presentation.summary.EntityRef
@@ -47,17 +48,28 @@ internal class SessionDetailFields(
     val formController: CodexEntryFormController,
     val quickEdit: QuickEditInteractions,
     val text: SessionTextController,
+    // the note whose "Последняя правка" sheet is open
+    val lastEditEntryId: MutableState<Long?>,
 )
 
 /** everything an event handler reads besides the editable fields - one value instead of five parameters */
 internal data class EventContext(
     val currentNote: SessionNote?,
     val entries: List<SessionEntry>,
-    val undoDeletedEntryTitle: String,
     val scope: CoroutineScope,
     val readOnly: Boolean,
     val combatToDelete: MutableState<Long?>,
     val textSource: SessionTextSource,
+    // null in a campaign of this device, where every note is the player's own
+    val people: RoomPeople?,
+    val texts: EntryTexts,
+)
+
+/** the lines of the toasts a note action can end in, read while composing */
+internal data class EntryTexts(
+    val deletedTitle: String,
+    val closedToast: String,
+    val revertedTitle: String,
 )
 
 /** turns every [SessionDetailEvent] into the matching controller call or repository write */
@@ -101,7 +113,7 @@ internal class SessionDetailEventHandler(
     ) {
         val currentNote = context.currentNote
         val entries = context.entries
-        val undoDeletedEntryTitle = context.undoDeletedEntryTitle
+        val people = context.people
         val scope = context.scope
         if (context.readOnly && event.writesCampaignData()) return
         when (event) {
@@ -140,10 +152,30 @@ internal class SessionDetailEventHandler(
                 fields.composer.selectedEntryId.value = null
                 endTitleEdit(currentNote, scope, fields)
             }
-            is SessionDetailEvent.EditEntryClicked -> fields.composer.edit(event.id, entries)
+            is SessionDetailEvent.EditEntryClicked -> {
+                val author = entries.find { it.id == event.id }?.authorUid.orEmpty()
+                if (people?.canEdit(author) == false) {
+                    fields.composer.selectedEntryId.value = null
+                    fields.toast.value = context.texts.closedToast
+                } else {
+                    fields.composer.edit(event.id, entries)
+                }
+            }
+            is SessionDetailEvent.LastEditClicked -> fields.lastEditEntryId.value = event.id
+            SessionDetailEvent.LastEditDismissed -> fields.lastEditEntryId.value = null
+            SessionDetailEvent.LastEditRevertClicked -> {
+                val id = fields.lastEditEntryId.value
+                fields.lastEditEntryId.value = null
+                val entry = entries.find { it.id == id }
+                if (entry != null && people?.canEdit(entry.authorUid) != false) {
+                    fields.composer.revert(scope, entry, context.texts.revertedTitle)
+                }
+            }
             SessionDetailEvent.CancelEditEntryClicked -> fields.composer.cancelEdit()
             is SessionDetailEvent.DeleteEntryClicked ->
-                fields.composer.delete(scope, event.id, entries, undoDeletedEntryTitle)
+                if (people?.canDelete(entries.find { it.id == event.id }?.authorUid.orEmpty()) != false) {
+                    fields.composer.delete(scope, event.id, entries, context.texts.deletedTitle)
+                }
             is SessionDetailEvent.CombatDeleteClicked -> context.combatToDelete.value = event.id
             SessionDetailEvent.CombatDeleteDismissed -> context.combatToDelete.value = null
             SessionDetailEvent.CombatDeleteConfirmed -> {

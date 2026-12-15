@@ -62,6 +62,49 @@ class SyncEngineTest {
         }
 
     @Test
+    fun `an edit goes out under the editor and the other copy keeps the replaced values`() =
+        runTest {
+            a.addNpc("Bob")
+            start(a)
+            start(b)
+            settle()
+            assertEquals("", b.text("SELECT edited_by FROM npc WHERE name = 'Bob'"))
+
+            b.exec("UPDATE npc SET description = 'a smith' WHERE name = 'Bob'")
+            settle()
+
+            assertEquals("uid-b", a.text("SELECT edited_by FROM npc WHERE name = 'Bob'"))
+            assertEquals("{\"description\":\"\"}", a.text("SELECT previous_fields FROM npc WHERE name = 'Bob'"))
+        }
+
+    @Test
+    fun `a new record is not an edit`() =
+        runTest {
+            start(a)
+            start(b)
+            settle()
+            a.addNpc("Bob")
+            settle()
+
+            assertEquals("", b.text("SELECT edited_by FROM npc WHERE name = 'Bob'"))
+        }
+
+    @Test
+    fun `an own edit on top of another one clears the other editor`() =
+        runTest {
+            a.addNpc("Bob")
+            start(a)
+            start(b)
+            settle()
+            b.exec("UPDATE npc SET description = 'a smith' WHERE name = 'Bob'")
+            settle()
+            a.exec("UPDATE npc SET description = 'a baker' WHERE name = 'Bob'")
+            settle()
+
+            assertEquals("uid-a", a.text("SELECT edited_by FROM npc WHERE name = 'Bob'"))
+        }
+
+    @Test
     fun `a note that arrives before its record waits and then reads its mention`() =
         runTest {
             start(b)

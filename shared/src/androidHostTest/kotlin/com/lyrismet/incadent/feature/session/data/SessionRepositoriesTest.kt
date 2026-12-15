@@ -114,4 +114,29 @@ class SessionRepositoriesTest {
                     .toLong(),
             )
         }
+
+    @Test
+    fun `an edit keeps the replaced text and a revert trades the two`() =
+        runTest {
+            val id = entries.add(notes.upsert(note("Day")), "first")
+
+            entries.update(id, "second")
+            val edited = entries.observeAll().first().single()
+            assertEquals("first", edited.previousBody)
+
+            entries.revertToPrevious(id)
+            val reverted = entries.observeAll().first().single()
+            assertEquals("first", reverted.body)
+            assertEquals("second", reverted.previousBody)
+
+            entries.revertToPrevious(id)
+            assertEquals(
+                "second",
+                entries
+                    .observeAll()
+                    .first()
+                    .single()
+                    .body,
+            )
+        }
 }

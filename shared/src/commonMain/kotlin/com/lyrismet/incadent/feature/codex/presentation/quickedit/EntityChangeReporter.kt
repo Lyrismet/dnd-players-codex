@@ -17,7 +17,14 @@ fun rememberEntityChangeReporter(undoController: UndoController): suspend (Entit
     return { change ->
         if (change.field.offersUndo) {
             val title = fieldTitles.getValue(change.field)
-            val shown = if (change.field == QuickEditField.MOVE) title else title + changedSuffix
+            val shown =
+                if (change.field == QuickEditField.MOVE ||
+                    change.field == QuickEditField.REVERT
+                ) {
+                    title
+                } else {
+                    title + changedSuffix
+                }
             undoController.show(shown, change.subtitle(), change.restore)
         }
     }

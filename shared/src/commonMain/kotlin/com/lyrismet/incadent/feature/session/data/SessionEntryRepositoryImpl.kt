@@ -98,6 +98,10 @@ class SessionEntryRepositoryImpl(
         withContext(DatabaseDispatcher) { queries.renameBody(body, id) }
     }
 
+    override suspend fun revertToPrevious(id: Long) {
+        withContext(DatabaseDispatcher) { queries.swapBody(id) }
+    }
+
     override suspend fun setMentionCheck(
         id: Long,
         check: Boolean,
@@ -120,5 +124,8 @@ class SessionEntryRepositoryImpl(
             edited = edited,
             mentionCheck = mention_check,
             originId = origin_id,
+            authorUid = author_uid,
+            editedBy = edited_by,
+            previousBody = previous_body,
         )
 }

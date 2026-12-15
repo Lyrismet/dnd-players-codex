@@ -46,7 +46,28 @@ internal class FakeSessionEntryRepository(
         body: String,
     ) {
         check(!failWrites) { "write failed" }
-        items.value = items.value.map { if (it.id == id) it.copy(body = body, edited = true) else it }
+        items.value =
+            items.value.map {
+                if (it.id ==
+                    id
+                ) {
+                    it.copy(body = body, edited = true, previousBody = it.body, editedBy = "")
+                } else {
+                    it
+                }
+            }
+    }
+
+    override suspend fun revertToPrevious(id: Long) {
+        items.value =
+            items.value.map { entry ->
+                val previous = entry.previousBody
+                if (entry.id == id && previous != null) {
+                    entry.copy(body = previous, previousBody = entry.body, edited = true, editedBy = "")
+                } else {
+                    entry
+                }
+            }
     }
 
     override suspend fun rewriteBody(

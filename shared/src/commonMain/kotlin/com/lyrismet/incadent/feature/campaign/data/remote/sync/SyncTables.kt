@@ -24,16 +24,24 @@ internal data class SyncTable(
     val links: SyncLinks? = null,
     // the rows belong to a session of the campaign, not to the campaign itself
     val inSession: Boolean = false,
+    // the rows carry who edited them last, a session does not
+    val tracksEditor: Boolean = true,
 )
 
 // the key, the owner and what one device keeps for itself never travel
 internal val ALWAYS_LOCAL =
-    setOf("id", "campaign_id", "origin_id", "previous_fields", NOTE_PREVIOUS_BODY, "mention_check")
+    setOf("id", "campaign_id", "origin_id", PREVIOUS_FIELDS, NOTE_PREVIOUS_BODY, "mention_check")
 
 internal const val NOTE_TABLE = "session_entry"
 internal const val NOTE_BODY = "body"
 internal const val NOTE_PREVIOUS_BODY = "previous_body"
 internal const val NOTE_AUTHOR = "author_uid"
+internal const val EDITED_BY = "edited_by"
+internal const val EDITED_AT = "edited_at"
+internal const val PREVIOUS_FIELDS = "previous_fields"
+
+// what a remote edit changes without it being a field the player edited
+internal val NOT_PREVIOUS = setOf(UPDATED_AT, EDITED_BY, EDITED_AT, "deleted")
 
 private const val PLACE_TABLE = "location"
 private const val NPC_TABLE = "npc"
@@ -64,7 +72,7 @@ internal val SYNC_TABLES =
             localOnly = setOf("fell_combat_id", "is_player_character"),
             counters = setOf("hp_current"),
         ),
-        SyncTable("sessions", SESSION_TABLE),
+        SyncTable("sessions", SESSION_TABLE, tracksEditor = false),
         NOTES,
     )
 
