@@ -15,6 +15,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
@@ -104,3 +106,20 @@ internal fun playerColor(index: Int): Color =
         AppPalette.MaroonBright,
         AppPalette.Party,
     )[index.mod(PLAYER_COLORS)]
+
+// in a room the author's name heads the notes they wrote in a row, across the whole width
+@Composable
+internal fun EntryAuthorLine(
+    name: String,
+    color: Int,
+) {
+    Text(
+        name,
+        fontSize = AppFontSize.Tiny,
+        fontWeight = FontWeight.SemiBold,
+        color = playerColor(color),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(top = 4.dp),
+    )
+}
