@@ -98,6 +98,8 @@ class SyncEngineTest {
             settle()
             b.exec("UPDATE npc SET description = 'a smith' WHERE name = 'Bob'")
             settle()
+            // the trigger stamps the wall clock in milliseconds, a loaded machine may run both edits in one
+            Thread.sleep(SAME_MILLISECOND_GAP)
             a.exec("UPDATE npc SET description = 'a baker' WHERE name = 'Bob'")
             settle()
 
@@ -302,3 +304,5 @@ class SyncEngineTest {
         const val UPDATED = 1_700_000_000_000L
     }
 }
+
+private const val SAME_MILLISECOND_GAP = 5L

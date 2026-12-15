@@ -73,9 +73,9 @@
     <string name="session_detail_save_button">Сохранить</string>
     <string name="session_detail_editing_label_format">РЕДАКТИРОВАНИЕ · %1$s</string>
     <string name="session_detail_empty_feed">Чистая страница</string>
-    <string name="session_detail_empty_feed_hint">Записывайте, что происходит. Введите @, чтобы связать заметку с NPC, локацией или квестом.</string>
+    <string name="session_detail_empty_feed_hint">Записывайте, что происходит. Введите @, чтобы связать заметку с NPC, местом или квестом.</string>
     <string name="session_detail_composer_hint">@ — упоминание</string>
-    <string name="session_detail_undo_deleted_entry_title">Запись удалена</string>
+    <string name="session_detail_undo_deleted_entry_title">Заметка удалена</string>
     <string name="session_entry_edited_label">изм.</string>
     <string name="session_detail_meeting_separator_format">ДЕНЬ %1$d · %2$s</string>
     <string name="session_detail_mention_type_npc">NPC</string>
@@ -1304,7 +1304,7 @@
     <string name="me_pick_banner_action">Выбрать</string>
     <string name="me_pick_title">Выберите своего персонажа</string>
     <string name="me_pick_search">Найти персонажа</string>
-    <string name="me_pick_empty">Некого выбрать</string>
+    <string name="me_pick_empty">Введите имя, чтобы создать персонажа</string>
     <string name="settings_follow_level_title">Автоподнятие уровня отряда</string>
     <string name="settings_follow_level_desc">Отряд подтягивается до вашего уровня</string>
 
