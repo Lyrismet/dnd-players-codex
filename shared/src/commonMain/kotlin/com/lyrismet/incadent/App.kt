@@ -28,6 +28,7 @@ import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.core.preferences.MagicColor
 import com.lyrismet.incadent.core.preferences.MentionStyle
 import com.lyrismet.incadent.di.AppGraph
+import com.lyrismet.incadent.feature.campaign.domain.dropRoomCampaigns
 import com.lyrismet.incadent.feature.campaign.presentation.CampaignLibraryScreen
 import com.lyrismet.incadent.feature.campaign.presentation.exchange.ImportScreen
 import com.lyrismet.incadent.feature.campaign.presentation.room.RoomLostScreen
@@ -66,6 +67,19 @@ fun App(
     val magic by graph.appearanceRepository.observeMagicColor().collectAsState(initial = MagicColor.ARCANA)
     // the open room keeps in step with its room for as long as the app is on screen
     LaunchedEffect(Unit) { graph.roomRepository.syncOpenRoom() }
+    // signed out, here or before this launch, the rooms of the account leave the phone
+    LaunchedEffect(Unit) {
+        val auth = graph.authRepository
+        if (auth.isAvailable) {
+            auth.observeAccount().collect {
+                if (it ==
+                    null
+                ) {
+                    graph.campaignRepository.dropRoomCampaigns()
+                }
+            }
+        }
+    }
 
     val roomPeople = rememberRoomPeople(graph.campaignRepository, graph.roomRepository)
     val recordEdits by graph.recordEditRepository.observe().collectAsState(initial = emptyMap())
