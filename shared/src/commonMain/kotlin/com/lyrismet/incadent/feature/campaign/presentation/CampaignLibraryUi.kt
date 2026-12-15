@@ -33,6 +33,7 @@ import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.AppDivider
 import com.lyrismet.incadent.core.designsystem.component.AppListCard
 import com.lyrismet.incadent.core.designsystem.component.AppListRow
+import com.lyrismet.incadent.core.designsystem.component.AppTitleDescription
 import com.lyrismet.incadent.core.designsystem.component.AppToast
 import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.ButtonTone
@@ -220,19 +221,12 @@ private fun OnboardingCard(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconBadge(size = 32.dp, shape = AppShapes.Tile, background = AppPalette.SurfacePopover) { icon() }
-        Column {
-            Text(
-                text = stringResource(title),
-                color = AppPalette.TextHeading,
-                style = MaterialTheme.typography.titleSmall.copy(fontSize = AppFontSize.MediumPlus),
-            )
-            Text(
-                text = stringResource(text),
-                modifier = Modifier.padding(top = 2.dp),
-                color = AppPalette.TextSecondary,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
+        AppTitleDescription(
+            title = stringResource(title),
+            description = stringResource(text),
+            titleStyle = MaterialTheme.typography.titleSmall.copy(fontSize = AppFontSize.MediumPlus),
+            titleColor = AppPalette.TextHeading,
+        )
     }
 }
 

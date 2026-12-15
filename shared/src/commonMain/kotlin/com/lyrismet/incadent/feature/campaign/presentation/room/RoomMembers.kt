@@ -25,6 +25,8 @@ import androidx.compose.ui.window.PopupProperties
 import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
+import com.lyrismet.incadent.core.designsystem.AppSpacing
+import com.lyrismet.incadent.core.designsystem.AppText
 import com.lyrismet.incadent.core.designsystem.component.AppPopoverPanel
 import com.lyrismet.incadent.core.designsystem.component.IconBadge
 import com.lyrismet.incadent.core.designsystem.component.appCard
@@ -102,8 +104,9 @@ internal fun MemberInfo(
             if (line != null) {
                 Text(
                     text = line,
+                    modifier = Modifier.padding(top = AppSpacing.TitleDescription),
                     color = AppPalette.TextSecondary,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = AppText.description,
                     fontStyle = if (member.hidden) FontStyle.Italic else FontStyle.Normal,
                 )
             }

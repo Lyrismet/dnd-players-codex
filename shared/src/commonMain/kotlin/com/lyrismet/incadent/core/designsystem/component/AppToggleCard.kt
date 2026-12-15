@@ -1,12 +1,10 @@
 package com.lyrismet.incadent.core.designsystem.component
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,25 +32,16 @@ fun AppToggleCard(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                color = AppPalette.TextPrimary,
-                style =
-                    MaterialTheme.typography.titleSmall.copy(
-                        fontSize = AppFontSize.Medium,
-                        fontWeight = FontWeight.SemiBold,
-                    ),
-            )
-            if (hint != null) {
-                Text(
-                    text = hint,
-                    modifier = Modifier.padding(top = 8.dp),
-                    color = AppPalette.TextSecondary,
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = AppFontSize.Small),
-                )
-            }
-        }
+        AppTitleDescription(
+            title = title,
+            description = hint,
+            modifier = Modifier.weight(1f),
+            titleStyle =
+                MaterialTheme.typography.titleSmall.copy(
+                    fontSize = AppFontSize.Medium,
+                    fontWeight = FontWeight.SemiBold,
+                ),
+        )
         AppSwitch(checked = checked, onCheckedChange = { onToggle() })
     }
 }

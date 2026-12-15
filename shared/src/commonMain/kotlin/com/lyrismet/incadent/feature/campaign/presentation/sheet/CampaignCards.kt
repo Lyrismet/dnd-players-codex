@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
+import com.lyrismet.incadent.core.designsystem.AppSpacing
 import com.lyrismet.incadent.core.designsystem.AppText
 import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.AppChevron
@@ -240,11 +241,11 @@ private fun CampaignTitle(
         )
         Text(
             text = item.subtitle,
-            modifier = Modifier.padding(top = 2.dp),
+            modifier = Modifier.padding(top = AppSpacing.TitleDescription),
             color = AppPalette.TextSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodySmall,
+            style = AppText.description,
         )
     }
 }

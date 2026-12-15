@@ -387,8 +387,6 @@ private fun ModeOption(
             subtitle,
             Modifier.weight(1f),
             maxLines = 3,
-            subtitleStyle = AppText.footnote,
-            gap = 4.dp,
         )
         if (onClick != null) AppChevron()
     }

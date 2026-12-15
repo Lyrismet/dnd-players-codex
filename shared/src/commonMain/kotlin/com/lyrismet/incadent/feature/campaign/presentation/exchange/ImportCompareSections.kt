@@ -22,6 +22,7 @@ import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.AppDivider
 import com.lyrismet.incadent.core.designsystem.component.AppNoticeBar
 import com.lyrismet.incadent.core.designsystem.component.AppSegmentedTabs
+import com.lyrismet.incadent.core.designsystem.component.AppTitleDescription
 import com.lyrismet.incadent.core.designsystem.component.AppToggleCard
 import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.ButtonTone
@@ -319,15 +320,11 @@ internal fun ColumnScope.PersonalSection(
     sink: (ImportEvent) -> Unit,
 ) {
     if (personal.ownCopy) {
-        Text(
-            text = stringResource(Res.string.exchange_personal_own),
-            color = AppPalette.TextHeading,
-            style = MaterialTheme.typography.titleSmall,
-        )
-        Text(
-            text = stringResource(Res.string.exchange_personal_own_choice),
-            color = AppPalette.TextSecondary,
-            style = MaterialTheme.typography.bodySmall,
+        AppTitleDescription(
+            title = stringResource(Res.string.exchange_personal_own),
+            description = stringResource(Res.string.exchange_personal_own_choice),
+            titleStyle = MaterialTheme.typography.titleSmall,
+            titleColor = AppPalette.TextHeading,
         )
         AppSegmentedTabs(
             tabs =
