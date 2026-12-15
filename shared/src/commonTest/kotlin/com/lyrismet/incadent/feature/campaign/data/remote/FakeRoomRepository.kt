@@ -62,6 +62,10 @@ class FakeRoomRepository : RoomRepository {
 
     override suspend fun delete(campaignId: String) = action("delete")
 
+    override suspend fun keepAsLocal(campaignId: String) {
+        actions += "keep $campaignId"
+    }
+
     private fun action(name: String): RoomActionResult {
         actions += name
         return actionResult

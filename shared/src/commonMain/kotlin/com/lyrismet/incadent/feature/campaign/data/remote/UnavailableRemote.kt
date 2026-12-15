@@ -48,6 +48,11 @@ object UnavailableRecordStore : RemoteRecordStore {
 object UnavailableRoomSource : RemoteRoomSource {
     override suspend fun create(room: NewRoom): RoomWrite = RoomWrite.OFFLINE
 
+    override suspend fun rename(
+        roomId: String,
+        name: String,
+    ): RoomWrite = RoomWrite.OFFLINE
+
     override suspend fun findCode(code: String): CodeLookup = CodeLookup.Offline
 
     override suspend fun join(

@@ -33,7 +33,7 @@ class RoomPresenterFactory(
     ): Presenter<*>? =
         when (screen) {
             is RoomScreen -> RoomPresenter(screen, rooms, campaigns, partyRepository, services.sync, navigator)
-            RoomLostScreen -> RoomLostPresenter(campaigns, services.sync)
+            RoomLostScreen -> RoomLostPresenter(campaigns, rooms, services.sync)
             RoomMarkScreen -> RoomMarkPresenter(campaigns, services)
             else -> null
         }

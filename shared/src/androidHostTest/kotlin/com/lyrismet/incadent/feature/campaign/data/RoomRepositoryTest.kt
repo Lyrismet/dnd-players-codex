@@ -16,7 +16,9 @@ import com.lyrismet.incadent.feature.campaign.domain.model.RoomActionResult
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomLink
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomSetting
 import com.lyrismet.incadent.feature.codex.data.PartyRepositoryImpl
-import com.lyrismet.incadent.feature.codex.domain.repository.HiddenCharacters
+import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
+import com.lyrismet.incadent.feature.codex.domain.repository.CharacterPlayer
+import com.lyrismet.incadent.feature.codex.domain.repository.CharacterPlayers
 import com.lyrismet.incadent.persistence.TestDatabase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -162,7 +164,7 @@ class RoomRepositoryTest {
         }
 
     @Test
-    fun `only the hidden characters of others are reported`() =
+    fun `the characters of others are reported with whether they are hidden`() =
         runTest {
             db.current.open(madeRoom())
             remote.room.value =
@@ -179,9 +181,15 @@ class RoomRepositoryTest {
                     former = emptyList(),
                 )
 
-            val hidden = HiddenCharactersImpl(repository, db.current).observeHidden().first { it.isNotEmpty() }
+            val hidden = CharacterPlayersImpl(repository, db.current).observePlayers().first { it.isNotEmpty() }
 
-            assertEquals(mapOf("lenas" to "Лена"), hidden)
+            assertEquals(
+                mapOf(
+                    "lenas" to CharacterPlayer("Лена", hidden = true),
+                    "dimas" to CharacterPlayer("Дима", hidden = false),
+                ),
+                hidden,
+            )
         }
 
     @Test
@@ -197,13 +205,49 @@ class RoomRepositoryTest {
                     .single()
                     .origin_id
             val hidden =
-                object : HiddenCharacters {
-                    override fun observeHidden() = flowOf(mapOf(key to "Лена"))
+                object : CharacterPlayers {
+                    override fun observePlayers() = flowOf(mapOf(key to CharacterPlayer("Лена", hidden = true)))
                 }
 
             val party = PartyRepositoryImpl(db.database, db.current, hidden).observeAll().first()
 
             assertEquals("Лена", party.single().hiddenPlayer)
+        }
+
+    @Test
+    fun `a hero of another player shows the player's name`() =
+        runTest {
+            val campaign = TestDatabase.FIRST_CAMPAIGN
+            db.current.open(campaign)
+            db.database.partyMemberQueries.insert(
+                "Торин",
+                "",
+                "",
+                "",
+                null,
+                "",
+                false,
+                PartyPresence.IN,
+                null,
+                null,
+                "",
+                null,
+                null,
+                campaign,
+                "dimas",
+                "",
+                null,
+                "",
+            )
+            val players =
+                object : CharacterPlayers {
+                    override fun observePlayers() = flowOf(mapOf("dimas" to CharacterPlayer("Дима", hidden = false)))
+                }
+
+            val party = PartyRepositoryImpl(db.database, db.current, players).observeAll().first()
+
+            assertEquals("Дима", party.single().playerName)
+            assertNull(party.single().hiddenPlayer)
         }
 
     @Test
@@ -247,6 +291,11 @@ private class ScriptedRoomSource : RemoteRoomSource {
     val keys = MutableStateFlow(emptyList<String>())
 
     override fun observe(roomId: String): Flow<RemoteRoom?> = room
+
+    override suspend fun rename(
+        roomId: String,
+        name: String,
+    ): RoomWrite = answer()
 
     override fun observeLink(roomId: String): Flow<RoomLink> = emptyFlow()
 

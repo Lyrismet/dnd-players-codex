@@ -16,6 +16,7 @@ import com.lyrismet.incadent.feature.campaign.data.remote.NewRoom
 import com.lyrismet.incadent.feature.campaign.data.remote.RemoteRoomSource
 import com.lyrismet.incadent.feature.campaign.data.remote.RoomWrite
 import com.lyrismet.incadent.feature.campaign.data.remote.sync.SYNC_TABLES
+import com.lyrismet.incadent.feature.campaign.domain.RoomNameStep
 import com.lyrismet.incadent.feature.campaign.domain.model.Account
 import com.lyrismet.incadent.feature.campaign.domain.model.CreateRoomResult
 import com.lyrismet.incadent.feature.campaign.domain.model.JoinRoomResult
@@ -29,6 +30,7 @@ import com.lyrismet.incadent.feature.campaign.domain.repository.RoomRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.SyncRepository
 import com.lyrismet.incadent.feature.campaign.domain.room.ROOM_CODE_LIFETIME_MILLIS
 import com.lyrismet.incadent.feature.campaign.domain.room.newRoomCode
+import com.lyrismet.incadent.feature.campaign.domain.roomNameStep
 import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
@@ -62,6 +64,7 @@ private const val CODE_ATTEMPTS = 3
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
+@Suppress("TooManyFunctions") // one function per operation of the interface it implements
 class RoomRepositoryImpl(
     private val database: AppDatabase,
     private val auth: AuthRepository,
@@ -257,6 +260,10 @@ class RoomRepositoryImpl(
             }
         }
 
+    override suspend fun keepAsLocal(campaignId: String) {
+        withContext(DatabaseDispatcher) { queries.setRoom(null, false, campaignId) }
+    }
+
     private suspend fun onRoom(
         campaignId: String,
         change: suspend (String) -> RoomWrite,
@@ -326,6 +333,7 @@ class RoomRepositoryImpl(
                 val (roomId, uid) = seat
                 coroutineScope {
                     launch { publishCharacter(campaignId, uid, roomId) }
+                    launch { keepName(campaignId, uid, roomId) }
                     // a failed sync waits for the next open or sign-in instead of taking the app down
                     try {
                         sync.syncRoom(campaignId, roomId)
@@ -338,6 +346,24 @@ class RoomRepositoryImpl(
                     }
                 }
             }
+    }
+
+    // the owner names the room after the campaign, every other member's campaign follows the room
+    private suspend fun keepName(
+        campaignId: String,
+        uid: String,
+        roomId: String,
+    ) {
+        val names = queries.selectName(campaignId).asFlow().mapToOneOrNull(DatabaseDispatcher)
+        combine(names, remote.observe(roomId)) { name, room ->
+            room?.let { if (name == null) null else roomNameStep(name, it.name, it.ownerUid, uid) }
+        }.distinctUntilChanged().collect { step ->
+            when (step) {
+                is RoomNameStep.Send -> remote.rename(roomId, step.name)
+                is RoomNameStep.Take -> withContext(DatabaseDispatcher) { queries.rename(step.name, campaignId) }
+                null -> Unit
+            }
+        }
     }
 
     // the party sees which record is this member's, a device that has not marked "я" leaves the last word as it is

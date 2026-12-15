@@ -18,7 +18,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.DamageState
 import com.lyrismet.incadent.feature.codex.domain.model.DamageType
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
-import com.lyrismet.incadent.feature.codex.domain.repository.HiddenCharacters
+import com.lyrismet.incadent.feature.codex.domain.repository.CharacterPlayers
 import com.lyrismet.incadent.feature.codex.domain.repository.PartyRepository
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
@@ -34,7 +34,7 @@ import kotlinx.coroutines.withContext
 class PartyRepositoryImpl(
     private val database: AppDatabase,
     private val current: CurrentCampaign,
-    private val hidden: HiddenCharacters,
+    private val players: CharacterPlayers,
 ) : PartyRepository {
     private val queries = database.partyMemberQueries
 
@@ -42,9 +42,16 @@ class PartyRepositoryImpl(
         current.observe { campaignId ->
             combine(
                 queries.selectAll(campaignId, ::toDomain).asFlow().mapToList(DatabaseDispatcher),
-                hidden.observeHidden(),
-            ) { members, hiddenPlayers ->
-                members.map { it.copy(hiddenPlayer = hiddenPlayers[it.originId]) }
+                players.observePlayers(),
+            ) { members, players ->
+                members.map { member ->
+                    val player = players[member.originId] ?: return@map member
+                    member.copy(
+                        hiddenPlayer = player.name.takeIf { player.hidden },
+                        // the room knows whose hero it is, the record keeps the name its own device gave
+                        playerName = member.playerName.ifBlank { player.name },
+                    )
+                }
             }
         }
 

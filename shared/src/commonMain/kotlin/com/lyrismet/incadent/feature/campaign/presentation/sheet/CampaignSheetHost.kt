@@ -116,7 +116,7 @@ fun rememberCampaignSheetHost(
                 campaigns.map {
                     it
                         .toCard(current?.id, sessionWords.getValue(it.id), lastNew, suffixes.getValue(it.id), language)
-                        .copy(roomMembers = it.roomMembers(memberCounts.orEmpty()))
+                        .withRoom(it, memberCounts.orEmpty())
                 }
             CampaignLibraryState(
                 live = cards.filterNot { it.isArchived },

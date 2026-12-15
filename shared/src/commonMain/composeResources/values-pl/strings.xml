@@ -2410,9 +2410,15 @@
     <string name="sync_broken_text">Wystąpił błąd. Twoje zmiany są zapisane w telefonie</string>
     <string name="sync_unavailable_title">Pokój niedostępny</string>
     <string name="sync_unavailable_text">Pokój usunięto albo nie masz już do niego dostępu. Gra i wpisy zostały na tym telefonie.</string>
+    <string name="room_lost_text">Pokój usunięto albo nie masz już do niego dostępu. Zachowaj kampanię na tym telefonie jako zwykłą, bez drużyny, albo ją usuń.</string>
+    <string name="room_lost_keep">Zachowaj jako własną</string>
+    <string name="room_lost_delete">Usuń z telefonu</string>
+    <string name="room_lost_delete_title">Usunąć «%1$s»?</string>
+    <string name="room_lost_delete_text">Kampania i wszystkie jej wpisy znikną z tego telefonu. Nie da się ich przywrócić.</string>
+    <string name="room_lost_delete_confirm">Usuń</string>
+    <string name="room_lost_delete_back">Wstecz</string>
     <string name="sync_pending_text">Wyjdą same, gdy tylko będzie połączenie</string>
     <string name="sync_retry">Spróbuj ponownie</string>
-    <string name="sync_close">Zamknij</string>
     <plurals name="sync_pending_title">
         <item quantity="one">%1$d zmiana czeka na wysłanie</item>
         <item quantity="few">%1$d zmiany czekają na wysłanie</item>
