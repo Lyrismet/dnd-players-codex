@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
+import com.lyrismet.incadent.core.designsystem.AppSpacing
+import com.lyrismet.incadent.core.designsystem.AppText
 import com.lyrismet.incadent.core.designsystem.centeredLine
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.help_got_it
@@ -174,8 +176,8 @@ private fun HelpLegend(rows: List<HelpRow>) {
                     if (!row.subtitle.isNullOrBlank()) {
                         Text(
                             text = row.subtitle,
-                            fontSize = AppFontSize.SmallPlus,
-                            lineHeight = 18.sp,
+                            modifier = Modifier.padding(top = AppSpacing.TitleDescription),
+                            style = AppText.description,
                             color = AppPalette.TextSecondary,
                         )
                     }

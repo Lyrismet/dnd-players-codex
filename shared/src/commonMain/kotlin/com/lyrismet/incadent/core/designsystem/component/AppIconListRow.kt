@@ -69,7 +69,6 @@ fun AppIconListRow(
         onClick = onClick,
         minHeight = 56.dp,
         titleLineHeight = 20.sp,
-        subtitleLineHeight = 16.sp,
         leading = {
             IconBadge(
                 size = 32.dp,

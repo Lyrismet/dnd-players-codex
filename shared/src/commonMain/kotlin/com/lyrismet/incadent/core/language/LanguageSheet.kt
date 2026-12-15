@@ -17,18 +17,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
+import com.lyrismet.incadent.core.designsystem.AppText
 import com.lyrismet.incadent.core.designsystem.component.AppBottomSheet
 import com.lyrismet.incadent.core.designsystem.component.AppDivider
 import com.lyrismet.incadent.core.designsystem.component.AppIconListRow
 import com.lyrismet.incadent.core.designsystem.component.AppSearchField
 import com.lyrismet.incadent.core.designsystem.component.AppSheetColumn
 import com.lyrismet.incadent.core.designsystem.component.AppSheetHeader
+import com.lyrismet.incadent.core.designsystem.component.AppTitleDescription
 import com.lyrismet.incadent.core.designsystem.component.RadioDot
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.component.parchmentStrokeIcon
@@ -164,22 +165,13 @@ private fun LanguageOptionRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                row.name,
-                fontSize = AppFontSize.Large,
-                lineHeight = 20.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = AppPalette.TextHeading,
-            )
-            Text(
-                row.sub,
-                modifier = Modifier.padding(top = 1.dp),
-                fontSize = AppFontSize.Small,
-                lineHeight = 16.sp,
-                color = AppPalette.TextSecondary,
-            )
-        }
+        AppTitleDescription(
+            title = row.name,
+            description = row.sub,
+            modifier = Modifier.weight(1f),
+            titleStyle = AppText.rowTitle.copy(fontSize = AppFontSize.Large),
+            titleColor = AppPalette.TextHeading,
+        )
         RadioDot(isSelected)
     }
 }
