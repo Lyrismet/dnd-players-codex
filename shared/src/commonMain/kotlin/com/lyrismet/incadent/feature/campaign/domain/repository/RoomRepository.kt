@@ -47,6 +47,9 @@ interface RoomRepository {
     /** the owner removes the room with everything in it, their campaign stays on the device as a local one */
     suspend fun delete(campaignId: String): RoomActionResult
 
+    /** turns a campaign whose room is gone into one of this device only, nothing about the room is kept */
+    suspend fun keepAsLocal(campaignId: String)
+
     /** adds the player character of this account to [campaignId], the "я" of the party */
     suspend fun addMyCharacter(
         campaignId: String,

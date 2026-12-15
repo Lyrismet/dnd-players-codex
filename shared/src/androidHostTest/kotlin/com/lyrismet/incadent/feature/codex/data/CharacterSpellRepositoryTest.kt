@@ -4,7 +4,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.CharacterResource
 import com.lyrismet.incadent.feature.codex.domain.model.CharacterSpell
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
-import com.lyrismet.incadent.feature.codex.domain.repository.HiddenCharacters
+import com.lyrismet.incadent.feature.codex.domain.repository.CharacterPlayers
 import com.lyrismet.incadent.persistence.TestDatabase
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 
 class CharacterSpellRepositoryTest {
     private val db = TestDatabase()
-    private val party = PartyRepositoryImpl(db.database, db.current, HiddenCharacters.None)
+    private val party = PartyRepositoryImpl(db.database, db.current, CharacterPlayers.None)
     private val spells = CharacterSpellRepositoryImpl(db.database, db.current)
     private val rest = CharacterRestRepositoryImpl(db.database)
 

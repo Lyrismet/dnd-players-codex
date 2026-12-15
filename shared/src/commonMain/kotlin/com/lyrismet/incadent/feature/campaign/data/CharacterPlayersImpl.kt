@@ -2,7 +2,8 @@ package com.lyrismet.incadent.feature.campaign.data
 
 import com.lyrismet.incadent.core.campaign.CurrentCampaign
 import com.lyrismet.incadent.feature.campaign.domain.repository.RoomRepository
-import com.lyrismet.incadent.feature.codex.domain.repository.HiddenCharacters
+import com.lyrismet.incadent.feature.codex.domain.repository.CharacterPlayer
+import com.lyrismet.incadent.feature.codex.domain.repository.CharacterPlayers
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -16,19 +17,19 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 
-/** the hidden characters of the open campaign's room, others' only */
+/** the characters other players of the open campaign's room took as theirs */
 @OptIn(ExperimentalCoroutinesApi::class)
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
-class HiddenCharactersImpl(
+class CharacterPlayersImpl(
     private val rooms: RoomRepository,
     private val current: CurrentCampaign,
-) : HiddenCharacters {
+) : CharacterPlayers {
     // the last answer by campaign, a list opened again must not flash what is hidden
-    private val seen = mutableMapOf<String, Map<String, String>>()
+    private val seen = mutableMapOf<String, Map<String, CharacterPlayer>>()
 
-    override fun observeHidden(): Flow<Map<String, String>> =
+    override fun observePlayers(): Flow<Map<String, CharacterPlayer>> =
         current.id
             .flatMapLatest { id ->
                 if (id == null) {
@@ -40,8 +41,8 @@ class HiddenCharactersImpl(
                             room
                                 ?.members
                                 .orEmpty()
-                                .filter { it.hiddenFromMe && it.characterKey.isNotEmpty() }
-                                .associate { it.characterKey to it.name }
+                                .filter { !it.isMe && !it.left && it.characterKey.isNotEmpty() }
+                                .associate { it.characterKey to CharacterPlayer(it.name, it.hiddenFromMe) }
                         }.onEach { seen[id] = it }
                         // the party is listed at once, the server's word comes after it
                         .onStart { emit(seen[id].orEmpty()) }

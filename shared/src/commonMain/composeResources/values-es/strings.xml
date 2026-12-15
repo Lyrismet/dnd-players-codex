@@ -2318,9 +2318,15 @@
     <string name="sync_broken_text">Se produjo un error. Tus cambios están guardados en el teléfono</string>
     <string name="sync_unavailable_title">Sala no disponible</string>
     <string name="sync_unavailable_text">La sala se eliminó o te expulsaron. La partida y sus registros siguen en este teléfono.</string>
+    <string name="room_lost_text">La sala se eliminó o te expulsaron. Puedes conservar la campaña en este teléfono como una normal, sin el grupo, o eliminarla.</string>
+    <string name="room_lost_keep">Conservar como mía</string>
+    <string name="room_lost_delete">Eliminar del teléfono</string>
+    <string name="room_lost_delete_title">¿Eliminar «%1$s»?</string>
+    <string name="room_lost_delete_text">La campaña y todos sus registros desaparecerán de este teléfono. No se podrán recuperar.</string>
+    <string name="room_lost_delete_confirm">Eliminar</string>
+    <string name="room_lost_delete_back">Atrás</string>
     <string name="sync_pending_text">Saldrán solos en cuanto haya conexión</string>
     <string name="sync_retry">Reintentar</string>
-    <string name="sync_close">Cerrar</string>
     <plurals name="sync_pending_title">
         <item quantity="one">%1$d cambio pendiente de envío</item>
         <item quantity="many">%1$d cambios pendientes de envío</item>

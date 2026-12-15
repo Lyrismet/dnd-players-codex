@@ -5,7 +5,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.NpcLifeState
 import com.lyrismet.incadent.feature.codex.domain.model.NpcStatus
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
-import com.lyrismet.incadent.feature.codex.domain.repository.HiddenCharacters
+import com.lyrismet.incadent.feature.codex.domain.repository.CharacterPlayers
 import com.lyrismet.incadent.persistence.TestDatabase
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -15,7 +15,7 @@ import kotlin.test.assertNotNull
 class ClassPersistenceTest {
     private val db = TestDatabase()
     private val npcs = NpcRepositoryImpl(db.database, db.current)
-    private val party = PartyRepositoryImpl(db.database, db.current, HiddenCharacters.None)
+    private val party = PartyRepositoryImpl(db.database, db.current, CharacterPlayers.None)
 
     @Test
     fun `an npc keeps its class and subclass and changes them`() =

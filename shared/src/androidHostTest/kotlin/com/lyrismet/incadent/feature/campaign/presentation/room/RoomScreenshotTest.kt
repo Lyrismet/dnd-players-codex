@@ -182,6 +182,13 @@ class RoomScreenshotTest {
         }
     }
 
+    @Test
+    fun `deleting the campaign of a lost room asks again`() {
+        captureRoboImage("room/room_lost_delete.png") {
+            SheetBody { RoomLostContent(RoomLostState("Морской дракон", confirmingDelete = true)) }
+        }
+    }
+
     private val statuses =
         listOf(
             SyncStatus.Synced,

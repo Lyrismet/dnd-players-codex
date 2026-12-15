@@ -12,9 +12,16 @@ data object RoomLostScreen : Screen
 data class RoomLostState(
     // null while there is nothing to tell
     val campaignName: String? = null,
+    val confirmingDelete: Boolean = false,
     val eventSink: (RoomLostEvent) -> Unit = {},
 ) : CircuitUiState
 
 sealed interface RoomLostEvent : CircuitUiEvent {
-    data object Closed : RoomLostEvent
+    data object KeepClicked : RoomLostEvent
+
+    data object DeleteClicked : RoomLostEvent
+
+    data object DeleteConfirmed : RoomLostEvent
+
+    data object DeleteCancelled : RoomLostEvent
 }

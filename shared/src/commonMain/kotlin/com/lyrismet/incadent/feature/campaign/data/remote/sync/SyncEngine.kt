@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.TimeZone
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -60,6 +61,7 @@ internal class SyncEngine(
     campaignId: String,
     private val uid: String,
 ) {
+    private val zone = TimeZone.currentSystemDefault()
     private val local = SyncLocal(driver, campaignId)
     private val mirror = SYNC_TABLES.associateWith { mutableMapOf<String, Seen>() }
     private val pending = SYNC_TABLES.associateWith { mutableMapOf<String, Pending>() }
@@ -186,6 +188,7 @@ internal class SyncEngine(
                 column == NOTE_BODY && table == NOTES ->
                     fields[fieldOf(column)] =
                         JsonPrimitive(globalizeMentionTokens(value.content) { keys.mentions[it.type]?.get(it.id) })
+                column in table.moments -> fields[fieldOf(column)] = momentOut(value, zone)
                 else -> fields[fieldOf(column)] = value
             }
         }
@@ -291,6 +294,7 @@ internal class SyncEngine(
             values[column.name] =
                 when {
                     column.name in table.counters -> JsonPrimitive(counters[column.name])
+                    column.name in table.moments -> momentIn(field, zone)
                     target == null -> field
                     else -> {
                         val key = field.contentOrNull

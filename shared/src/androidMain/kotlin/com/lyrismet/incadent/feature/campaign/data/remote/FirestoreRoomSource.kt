@@ -139,6 +139,7 @@ internal class FirestoreRoomSource(
                     codeExpiresAt = it.getTimestamp("codeExpiresAt")?.toDate()?.time ?: 0L,
                     members = members,
                     former = former,
+                    name = it.getString("name").orEmpty(),
                 )
             }
         }.retryWithBackoff("room $roomId read") { error ->
@@ -250,6 +251,15 @@ internal class FirestoreRoomSource(
                     }
                     null
                 }.awaitServer()
+            RoomWrite.DONE
+        }
+
+    override suspend fun rename(
+        roomId: String,
+        name: String,
+    ): RoomWrite =
+        write {
+            room(roomId).update("name", name).awaitServer()
             RoomWrite.DONE
         }
 

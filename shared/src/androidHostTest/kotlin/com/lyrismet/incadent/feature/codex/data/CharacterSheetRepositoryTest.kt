@@ -10,7 +10,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
 import com.lyrismet.incadent.feature.codex.domain.model.Proficiency
 import com.lyrismet.incadent.feature.codex.domain.model.SheetAdjustment
 import com.lyrismet.incadent.feature.codex.domain.model.Skill
-import com.lyrismet.incadent.feature.codex.domain.repository.HiddenCharacters
+import com.lyrismet.incadent.feature.codex.domain.repository.CharacterPlayers
 import com.lyrismet.incadent.persistence.TestDatabase
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -22,7 +22,7 @@ import kotlin.test.assertTrue
 
 class CharacterSheetRepositoryTest {
     private val db = TestDatabase()
-    private val party = PartyRepositoryImpl(db.database, db.current, HiddenCharacters.None)
+    private val party = PartyRepositoryImpl(db.database, db.current, CharacterPlayers.None)
     private val sheets = CharacterSheetRepositoryImpl(db.database, db.current)
     private val resources = CharacterResourceRepositoryImpl(db.database, db.current)
     private val rest = CharacterRestRepositoryImpl(db.database)

@@ -46,10 +46,17 @@ data class RemoteRoom(
     val codeExpiresAt: Long,
     val members: List<RoomMember>,
     val former: List<RoomMember>,
+    val name: String = "",
 )
 
 /** `rooms/{roomId}` with its members and those who left, and `codes/{code}` (see firebase/firestore.rules) */
 interface RemoteRoomSource {
+    /** the owner gives the room the name of their campaign */
+    suspend fun rename(
+        roomId: String,
+        name: String,
+    ): RoomWrite
+
     /** the room, its owner as a member and its code in one batch */
     suspend fun create(room: NewRoom): RoomWrite
 

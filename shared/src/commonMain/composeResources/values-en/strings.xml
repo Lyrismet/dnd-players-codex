@@ -2318,9 +2318,15 @@
     <string name="sync_broken_text">Something went wrong. Your changes are saved on the phone</string>
     <string name="sync_unavailable_title">Room unavailable</string>
     <string name="sync_unavailable_text">The room was deleted or you were removed. The game and its records are still on this phone.</string>
+    <string name="room_lost_text">The room was deleted or you were removed. Keep the campaign on this phone as a regular one, without the party, or delete it.</string>
+    <string name="room_lost_keep">Keep as my own</string>
+    <string name="room_lost_delete">Delete from this phone</string>
+    <string name="room_lost_delete_title">Delete «%1$s»?</string>
+    <string name="room_lost_delete_text">The campaign and all its records will be gone from this phone. They cannot be brought back.</string>
+    <string name="room_lost_delete_confirm">Delete</string>
+    <string name="room_lost_delete_back">Back</string>
     <string name="sync_pending_text">They go out on their own once there is a connection</string>
     <string name="sync_retry">Retry</string>
-    <string name="sync_close">Close</string>
     <plurals name="sync_pending_title">
         <item quantity="one">%1$d change is waiting to be sent</item>
         <item quantity="other">%1$d changes are waiting to be sent</item>

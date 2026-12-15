@@ -2318,9 +2318,15 @@
     <string name="sync_broken_text">Ein Fehler ist aufgetreten. Deine Änderungen sind auf dem Telefon gespeichert</string>
     <string name="sync_unavailable_title">Raum nicht verfügbar</string>
     <string name="sync_unavailable_text">Der Raum wurde gelöscht oder du wurdest entfernt. Spiel und Einträge bleiben auf diesem Telefon.</string>
+    <string name="room_lost_text">Der Raum wurde gelöscht oder du wurdest entfernt. Behalte die Kampagne auf diesem Telefon als normale Kampagne ohne Gruppe oder lösche sie.</string>
+    <string name="room_lost_keep">Als eigene behalten</string>
+    <string name="room_lost_delete">Vom Telefon löschen</string>
+    <string name="room_lost_delete_title">«%1$s» löschen?</string>
+    <string name="room_lost_delete_text">Die Kampagne und alle Einträge verschwinden von diesem Telefon. Sie lassen sich nicht wiederherstellen.</string>
+    <string name="room_lost_delete_confirm">Löschen</string>
+    <string name="room_lost_delete_back">Zurück</string>
     <string name="sync_pending_text">Sie werden von selbst gesendet, sobald eine Verbindung besteht</string>
     <string name="sync_retry">Erneut versuchen</string>
-    <string name="sync_close">Schließen</string>
     <plurals name="sync_pending_title">
         <item quantity="one">%1$d Änderung wartet auf den Versand</item>
         <item quantity="other">%1$d Änderungen warten auf den Versand</item>

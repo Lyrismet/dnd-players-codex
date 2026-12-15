@@ -4,7 +4,7 @@ import com.lyrismet.incadent.feature.codex.domain.grouping.withClasses
 import com.lyrismet.incadent.feature.codex.domain.model.PartyClass
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
-import com.lyrismet.incadent.feature.codex.domain.repository.HiddenCharacters
+import com.lyrismet.incadent.feature.codex.domain.repository.CharacterPlayers
 import com.lyrismet.incadent.persistence.TestDatabase
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -14,7 +14,7 @@ import kotlin.test.assertNotNull
 
 class PartyClassesPersistenceTest {
     private val db = TestDatabase()
-    private val party = PartyRepositoryImpl(db.database, db.current, HiddenCharacters.None)
+    private val party = PartyRepositoryImpl(db.database, db.current, CharacterPlayers.None)
 
     private val cleric = PartyClass("Жрец", "Домен Света", 3)
     private val fighter = PartyClass("Воин", "", 2)

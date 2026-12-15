@@ -26,6 +26,8 @@ internal data class SyncTable(
     val inSession: Boolean = false,
     // the rows carry who edited them last, a session does not
     val tracksEditor: Boolean = true,
+    // clock times of the device that travel as moments in UTC
+    val moments: Set<String> = emptySet(),
 )
 
 // the key, the owner and what one device keeps for itself never travel
@@ -50,7 +52,14 @@ private const val QUEST_TABLE = "quest"
 private const val SPECIES_TABLE = "species"
 private const val PARTY_TABLE = "party_member"
 
-internal val NOTES = SyncTable("notes", NOTE_TABLE, refs = mapOf("session_note_id" to SESSION_TABLE), inSession = true)
+internal val NOTES =
+    SyncTable(
+        "notes",
+        NOTE_TABLE,
+        refs = mapOf("session_note_id" to SESSION_TABLE),
+        inSession = true,
+        moments = setOf("created_at"),
+    )
 
 // shortcut: saved fights, tags and custom creature types stay local, add them with the room screens that show them
 internal val SYNC_TABLES =
@@ -72,7 +81,7 @@ internal val SYNC_TABLES =
             localOnly = setOf("fell_combat_id", "is_player_character"),
             counters = setOf("hp_current"),
         ),
-        SyncTable("sessions", SESSION_TABLE, tracksEditor = false),
+        SyncTable("sessions", SESSION_TABLE, tracksEditor = false, moments = setOf("session_date", "ended_at")),
         NOTES,
     )
 

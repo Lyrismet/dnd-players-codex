@@ -21,6 +21,12 @@ internal fun playTogetherOf(account: AccountState): PlayTogether =
 // null for a campaign that is not a room, zero until its count is known
 internal fun Campaign.roomMembers(counts: Map<String, Int>): Int? = room?.let { counts[id] ?: 0 }
 
+/** the room marks of a card, a member's campaign takes its name from the room and is not renamed */
+internal fun CampaignCardItem.withRoom(
+    campaign: Campaign,
+    counts: Map<String, Int>,
+) = copy(roomMembers = campaign.roomMembers(counts), renamable = campaign.room?.isOwner != false)
+
 // a room is copied from a campaign of this device, never from another room
 internal fun roomSourcesOf(
     campaigns: List<Campaign>,

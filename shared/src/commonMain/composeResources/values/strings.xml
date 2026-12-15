@@ -2410,9 +2410,15 @@
     <string name="sync_broken_text">Произошла ошибка. Ваши изменения сохранены на телефоне</string>
     <string name="sync_unavailable_title">Комната недоступна</string>
     <string name="sync_unavailable_text">Комнату удалили или вас исключили. Игра и записи остались на этом телефоне.</string>
+    <string name="room_lost_text">Комнату удалили или вас исключили. Кампанию можно оставить на телефоне как обычную, без отряда, или удалить.</string>
+    <string name="room_lost_keep">Оставить как свою</string>
+    <string name="room_lost_delete">Удалить с телефона</string>
+    <string name="room_lost_delete_title">Удалить «%1$s»?</string>
+    <string name="room_lost_delete_text">Кампания и все её записи пропадут с этого телефона. Вернуть их не получится.</string>
+    <string name="room_lost_delete_confirm">Удалить</string>
+    <string name="room_lost_delete_back">Назад</string>
     <string name="sync_pending_text">Отправятся сами, как только будет связь</string>
     <string name="sync_retry">Повторить</string>
-    <string name="sync_close">Закрыть</string>
     <plurals name="sync_pending_title">
         <item quantity="one">%1$d изменение ждёт отправки</item>
         <item quantity="few">%1$d изменения ждут отправки</item>

@@ -48,7 +48,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -88,6 +87,7 @@ private fun entryCollapseExit() =
     ) + fadeOut(animationSpec = tween(ENTRY_COLLAPSE_ANIMATION_DURATION_MS))
 
 // tapping or holding a note selects it and reveals its actions underneath
+@Suppress("LongMethod") // one note of the feed, the author line, time and body animate away as a whole
 @Composable
 internal fun SessionEntryRow(
     entry: SessionEntryItem,
@@ -124,44 +124,47 @@ internal fun SessionEntryRow(
         exit = entryCollapseExit(),
         modifier = modifier,
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            EntryTimeColumn(entry, inRoom)
-            Column(modifier = Modifier.weight(1f).inkBar(ink)) {
-                SessionEntryBody(
-                    segments = entry.segments,
-                    textColor = inkTextColor(AppPalette.TextPrimary, ink),
-                    onMentionClick = onMentionClick,
-                    mentionActions = mentionActions,
-                    modifier =
-                        Modifier.selectionHighlight(isSelected, isEditing).tapOrQuickHold(
-                            onTap = onClick,
-                            // a hold only reveals the actions, a second hold on an open note must not close it again
-                            onHold = {
-                                if (!isSelected) {
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    onClick()
-                                }
-                            },
-                        ),
-                )
-                EntryEditMark(entry, inRoom, onLastEditClick)
-                if (entry.autoMatchCount > 0) {
-                    AutoMentionBar(
-                        count = entry.autoMatchCount,
-                        onLink = mentionActions.onAutoLink,
-                        onDismiss = mentionActions.onAutoDismiss,
-                        modifier = Modifier.padding(top = 8.dp),
+        Column(Modifier.fillMaxWidth()) {
+            entry.authorship.authorName?.let { EntryAuthorLine(it, entry.authorship.authorColor) }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                EntryTimeColumn(entry, inRoom)
+                Column(modifier = Modifier.weight(1f).inkBar(ink)) {
+                    SessionEntryBody(
+                        segments = entry.segments,
+                        textColor = inkTextColor(AppPalette.TextPrimary, ink),
+                        onMentionClick = onMentionClick,
+                        mentionActions = mentionActions,
+                        modifier =
+                            Modifier.selectionHighlight(isSelected, isEditing).tapOrQuickHold(
+                                onTap = onClick,
+                                // a hold only reveals the actions, a second hold on an open note keeps it open
+                                onHold = {
+                                    if (!isSelected) {
+                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        onClick()
+                                    }
+                                },
+                            ),
+                    )
+                    EntryEditMark(entry, inRoom, onLastEditClick)
+                    if (entry.autoMatchCount > 0) {
+                        AutoMentionBar(
+                            count = entry.autoMatchCount,
+                            onLink = mentionActions.onAutoLink,
+                            onDismiss = mentionActions.onAutoDismiss,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                    }
+                    EntryActions(
+                        visible = isSelected,
+                        authorship = entry.authorship,
+                        onEditClick = onEditClick,
+                        onDeleteClick = { isRemoving = true },
                     )
                 }
-                EntryActions(
-                    visible = isSelected,
-                    authorship = entry.authorship,
-                    onEditClick = onEditClick,
-                    onDeleteClick = { isRemoving = true },
-                )
             }
         }
     }
@@ -244,32 +247,24 @@ private fun Modifier.selectionHighlight(
 
 private const val EDITED_LABEL_GAP_DP = 2
 private val TIME_COLUMN_WIDTH = 38.dp
-private val ROOM_TIME_COLUMN_WIDTH = 56.dp
 
 // the "изм." mark is placed below the time with Modifier.offset, which shifts drawing only and isn't
 // counted in this Box's measured height - so the mark never changes this column's height or the row's,
 // and the gap to the next message in the feed stays the same whether a note is edited or not
-// in a room the mark sits after the text instead and the author's name stands under the time
 @Composable
 private fun EntryTimeColumn(
     entry: SessionEntryItem,
     inRoom: Boolean,
 ) {
     val timeStyle = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum")
+    // in a room the edit mark sits after the text and the author's name above the note
     if (inRoom) {
-        Column(modifier = Modifier.width(ROOM_TIME_COLUMN_WIDTH).padding(top = 4.dp)) {
-            Text(entry.timeLabel, style = timeStyle, color = AppPalette.TextTertiary)
-            entry.authorship.authorName?.let { author ->
-                Text(
-                    author,
-                    fontSize = AppFontSize.Tiny,
-                    fontWeight = FontWeight.SemiBold,
-                    color = playerColor(entry.authorship.authorColor),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
+        Text(
+            entry.timeLabel,
+            style = timeStyle,
+            color = AppPalette.TextTertiary,
+            modifier = Modifier.width(TIME_COLUMN_WIDTH).padding(top = 4.dp),
+        )
         return
     }
     var timeHeightPx by remember { mutableIntStateOf(0) }

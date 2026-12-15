@@ -129,7 +129,7 @@ private fun CurrentCampaignCard(
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (onRename != null) {
+            if (onRename != null && item.renamable) {
                 AppButton(
                     text = stringResource(Res.string.campaign_action_rename),
                     onClick = onRename,

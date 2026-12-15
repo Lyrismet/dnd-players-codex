@@ -14,6 +14,8 @@ data class CampaignCardItem(
     val isArchived: Boolean,
     /** null for a campaign of this device only, the member count of a room (0 until the room is heard from) */
     val roomMembers: Int? = null,
+    // a member's campaign carries the name of the room, only its owner renames it
+    val renamable: Boolean = true,
 )
 
 /** the "Играть вместе" buttons the account allows - none where there is no sign-in, joining needs no right */
