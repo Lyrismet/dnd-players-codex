@@ -27,7 +27,7 @@ internal fun remoteNotes(
         edited =
             after
                 .filter { entry ->
-                    old[entry.id]?.body.let { it != null && it != entry.body } && byOther(entry.editedBy)
+                    old[entry.id]?.let { it.body != entry.body } == true && byOther(entry.editedBy)
                 }.associate { it.id to it.editedBy },
     )
 }

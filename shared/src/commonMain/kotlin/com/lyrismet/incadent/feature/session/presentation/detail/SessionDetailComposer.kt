@@ -343,8 +343,7 @@ private fun RemoteEditBarRow(
     eventSink: (SessionDetailEvent) -> Unit,
 ) {
     val rise = with(LocalDensity.current) { 12.dp.roundToPx() }
-    val shown = remember { MutableTransitionState(false) }
-    shown.targetState = true
+    val shown = remember { MutableTransitionState(false).apply { targetState = true } }
     AnimatedVisibility(
         visibleState = shown,
         enter =

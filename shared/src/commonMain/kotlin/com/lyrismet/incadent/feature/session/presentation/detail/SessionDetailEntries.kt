@@ -88,12 +88,10 @@ private const val REWRITE_MS = 200
 private val ArrivalEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
 // a note of another player unfolds from the top while its text rises 8dp into place
-private fun noteArrival(rise: Int): EnterTransition {
-    val spec = tween<Float>(ARRIVAL_MS, easing = ArrivalEasing)
-    return expandVertically(tween(ARRIVAL_MS, easing = ArrivalEasing), expandFrom = Alignment.Top) +
-        fadeIn(spec) +
+private fun noteArrival(rise: Int): EnterTransition =
+    expandVertically(tween(ARRIVAL_MS, easing = ArrivalEasing), expandFrom = Alignment.Top) +
+        fadeIn(tween(ARRIVAL_MS, easing = ArrivalEasing)) +
         slideInVertically(tween(ARRIVAL_MS, easing = ArrivalEasing)) { rise }
-}
 
 // top and bottom edges converge on the center as the row collapses, Gmail-delete-style, not a one-sided slide
 private fun entryCollapseExit() =
@@ -143,7 +141,7 @@ internal fun SessionEntryRow(
 
     AnimatedVisibility(
         visibleState = shown,
-        enter = noteArrival(rise),
+        enter = remember(rise) { noteArrival(rise) },
         exit = entryCollapseExit(),
         modifier = modifier,
     ) {

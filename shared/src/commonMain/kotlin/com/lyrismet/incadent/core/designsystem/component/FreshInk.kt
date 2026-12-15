@@ -19,11 +19,15 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val INK_IN_MS = 150
 private const val INK_HOLD_MS = 650L
 private const val INK_COOL_MS = 2000
 private const val INK_STILL_MS = 2000L
+
+/** how long fresh ink shows from [rememberFreshInk] turning on to fully cooled */
+val FreshInkDuration = (INK_IN_MS + INK_HOLD_MS + INK_COOL_MS).milliseconds
 
 /**
  * how much fresh ink shows now, 0 at rest, 1 within 150 ms of [active] turning on, held 0.65 s, cooled in 2 s. With

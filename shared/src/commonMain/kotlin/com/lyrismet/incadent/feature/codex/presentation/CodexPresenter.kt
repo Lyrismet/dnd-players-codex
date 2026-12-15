@@ -12,6 +12,7 @@ import com.lyrismet.incadent.core.analytics.LocalAnalyticsTracker
 import com.lyrismet.incadent.core.analytics.action
 import com.lyrismet.incadent.core.change.rememberFreshChange
 import com.lyrismet.incadent.core.debounce.rememberDebounced
+import com.lyrismet.incadent.core.designsystem.component.FreshInkDuration
 import com.lyrismet.incadent.core.errors.ReportFailures
 import com.lyrismet.incadent.core.errors.rememberGuardedScope
 import com.lyrismet.incadent.core.navigation.LocalOverlayNavigator
@@ -107,7 +108,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration.Companion.milliseconds
 
 @Suppress("LongParameterList")
 private fun mentionIndexOf(
@@ -134,9 +134,6 @@ private class CodexListing(
     val grouped: CodexGroupedLists,
     val emptyKind: CodexEmptyKind,
 )
-
-// as long as the fresh ink of an edited card lasts, 150 ms in, 0.65 s held, 2 s to cool
-private val FRESH_RECORD_WINDOW = 2800.milliseconds
 
 @Suppress("LongParameterList")
 class CodexPresenter(
@@ -624,7 +621,7 @@ class CodexPresenter(
     private fun rememberFreshRecords(): Set<Pair<EntityKind, Long>> {
         val edits by remember { codexRepositories.recordEdits.observe() }.collectAsState(initial = null)
         val myUid = LocalRoomPeople.current?.myUid
-        return rememberFreshChange(edits, emptySet(), FRESH_RECORD_WINDOW) { before, after ->
+        return rememberFreshChange(edits, emptySet(), FreshInkDuration) { before, after ->
             editedByOthers(before, after, myUid)
         }
     }
