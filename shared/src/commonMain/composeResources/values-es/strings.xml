@@ -1262,7 +1262,7 @@
     <string name="me_pick_banner_action">Elegir</string>
     <string name="me_pick_title">Elige tu personaje</string>
     <string name="me_pick_search">Buscar un personaje</string>
-    <string name="me_pick_empty">No hay a quién elegir</string>
+    <string name="me_pick_empty">Escribe un nombre para crear un personaje</string>
     <string name="settings_follow_level_title">Subida de nivel automática del grupo</string>
     <string name="settings_follow_level_desc">El grupo alcanza tu nivel</string>
 
