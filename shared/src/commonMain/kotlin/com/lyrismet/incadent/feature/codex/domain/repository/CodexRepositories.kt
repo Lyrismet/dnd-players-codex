@@ -9,5 +9,5 @@ data class CodexRepositories(
     val speciesRepository: SpeciesRepository,
     val itemRepository: ItemRepository,
     val npcMerge: NpcMergeRepository,
-    val recordEdits: RecordEditRepository = NoRecordEdits,
+    val recordEdits: RecordEditRepository,
 )

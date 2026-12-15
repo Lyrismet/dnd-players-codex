@@ -7,6 +7,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.NpcStatus
 import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
 import com.lyrismet.incadent.feature.codex.domain.model.QuestStatus
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
+import com.lyrismet.incadent.feature.codex.domain.repository.NoRecordEdits
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,6 +31,7 @@ class EntitySheetEventTest {
                 FakeSpeciesRepository(),
                 FakeItemRepository(),
                 FakeNpcMergeRepository(),
+                NoRecordEdits,
             ),
             { id, entry -> opened += id to entry },
         )

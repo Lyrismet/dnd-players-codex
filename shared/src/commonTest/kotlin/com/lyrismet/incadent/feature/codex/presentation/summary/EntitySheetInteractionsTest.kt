@@ -10,6 +10,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
 import com.lyrismet.incadent.feature.codex.domain.model.Quest
 import com.lyrismet.incadent.feature.codex.domain.model.QuestStatus
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
+import com.lyrismet.incadent.feature.codex.domain.repository.NoRecordEdits
 import com.lyrismet.incadent.feature.codex.presentation.quickedit.EntityChange
 import com.lyrismet.incadent.feature.codex.presentation.quickedit.QuickEditField
 import com.lyrismet.incadent.feature.codex.presentation.quickedit.QuickEditValue
@@ -250,6 +251,7 @@ class EntitySheetInteractionsTest {
             FakeSpeciesRepository(),
             FakeItemRepository(),
             FakeNpcMergeRepository(),
+            NoRecordEdits,
         ),
         openSession,
         history,

@@ -54,6 +54,7 @@ import com.lyrismet.incadent.feature.codex.domain.repository.NpcRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.PartyRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.PartySheetBackup
 import com.lyrismet.incadent.feature.codex.domain.repository.QuestRepository
+import com.lyrismet.incadent.feature.codex.domain.repository.RecordEditRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.SpeciesRepository
 import com.lyrismet.incadent.feature.codex.presentation.form.CodexEntryFormController
 import com.lyrismet.incadent.feature.codex.presentation.form.CodexEntryFormState
@@ -151,6 +152,7 @@ class CodexPresenter(
     npcMerge: NpcMergeRepository,
     sheetBackup: PartySheetBackup,
     private val roomServices: RoomServices,
+    recordEdits: RecordEditRepository,
 ) : Presenter<CodexState> {
     private val codexRepositories =
         CodexRepositories(
@@ -161,6 +163,7 @@ class CodexPresenter(
             speciesRepository,
             itemRepository,
             npcMerge,
+            recordEdits,
         )
     private val deletionPlanner =
         CodexDeletionPlanner(
