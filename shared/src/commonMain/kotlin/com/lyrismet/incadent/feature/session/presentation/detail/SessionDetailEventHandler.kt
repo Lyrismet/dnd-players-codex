@@ -50,6 +50,8 @@ internal class SessionDetailFields(
     val text: SessionTextController,
     // the note whose "Последняя правка" sheet is open
     val lastEditEntryId: MutableState<Long?>,
+    // the account that saved the note being edited here meanwhile
+    val remoteEditor: MutableState<String?>,
 )
 
 /** everything an event handler reads besides the editable fields - one value instead of five parameters */
@@ -163,6 +165,7 @@ internal class SessionDetailEventHandler(
             }
             is SessionDetailEvent.LastEditClicked -> fields.lastEditEntryId.value = event.id
             SessionDetailEvent.LastEditDismissed -> fields.lastEditEntryId.value = null
+            SessionDetailEvent.RemoteEditShown -> fields.lastEditEntryId.value = fields.composer.editingEntryId.value
             SessionDetailEvent.LastEditRevertClicked -> {
                 val id = fields.lastEditEntryId.value
                 fields.lastEditEntryId.value = null

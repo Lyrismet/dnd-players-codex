@@ -2,7 +2,6 @@ package com.lyrismet.incadent.feature.session.presentation.detail
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +22,7 @@ import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.AppSheetColumn
 import com.lyrismet.incadent.core.designsystem.component.AppSheetHeader
 import com.lyrismet.incadent.core.designsystem.component.ButtonSize
+import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
 import com.lyrismet.incadent.core.designsystem.component.SectionOverline
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.feature.session.domain.DiffPart
@@ -33,6 +33,8 @@ import incadent.shared.generated.resources.session_edit_revert
 import incadent.shared.generated.resources.session_edit_sheet_overline
 import incadent.shared.generated.resources.session_edit_sheet_title
 import incadent.shared.generated.resources.session_edit_was
+import incadent.shared.generated.resources.session_remote_edit_continue
+import incadent.shared.generated.resources.session_remote_edit_hint
 import org.jetbrains.compose.resources.stringResource
 
 /** the note as it is and as it was before the last edit, added words green and removed ones struck through */
@@ -68,7 +70,20 @@ internal fun LastEditSheet(
                 true,
                 false,
             )
-            if (sheet.canRevert) {
+            if (sheet.whileEditing) {
+                Text(
+                    stringResource(Res.string.session_remote_edit_hint),
+                    fontSize = AppFontSize.Small,
+                    color = AppPalette.TextSecondary,
+                )
+                AppButton(
+                    text = stringResource(Res.string.session_remote_edit_continue),
+                    onClick = dismiss,
+                    variant = ButtonVariant.Solid,
+                    size = ButtonSize.Large,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else if (sheet.canRevert) {
                 AppButton(
                     text = stringResource(Res.string.session_edit_revert),
                     onClick = { eventSink(SessionDetailEvent.LastEditRevertClicked) },
@@ -103,10 +118,13 @@ private fun VersionCard(
                 .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            SectionOverline(label, color = if (current) AppPalette.Gold else AppPalette.TextSecondary)
-            Text(who, fontSize = AppFontSize.Small, color = AppPalette.TextSecondary)
-        }
+        // the overline takes the whole row, the name sits in its trailing slot so it keeps its width
+        SectionOverline(
+            label,
+            modifier = Modifier.fillMaxWidth(),
+            color = if (current) AppPalette.Gold else AppPalette.TextSecondary,
+            trailingContent = { Text(who, fontSize = AppFontSize.Small, color = AppPalette.TextSecondary) },
+        )
         Text(
             buildAnnotatedString {
                 parts.forEach { part ->

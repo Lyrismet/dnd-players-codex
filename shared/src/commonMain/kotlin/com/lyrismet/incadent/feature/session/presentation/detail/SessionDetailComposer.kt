@@ -1,10 +1,14 @@
 package com.lyrismet.incadent.feature.session.presentation.detail
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +50,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -63,6 +69,7 @@ import com.lyrismet.incadent.core.designsystem.component.AppPopoverPanel
 import com.lyrismet.incadent.core.designsystem.component.AppTextInput
 import com.lyrismet.incadent.core.designsystem.component.AppTextInputCounter
 import com.lyrismet.incadent.core.designsystem.component.AppTextInputStyle
+import com.lyrismet.incadent.core.designsystem.component.LocalReduceMotion
 import com.lyrismet.incadent.core.designsystem.component.TextLimits
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.component.formInputTextStyle
@@ -82,6 +89,8 @@ import incadent.shared.generated.resources.session_detail_composer_placeholder
 import incadent.shared.generated.resources.session_detail_editing_label_format
 import incadent.shared.generated.resources.session_detail_save_button
 import incadent.shared.generated.resources.session_detail_submit_button
+import incadent.shared.generated.resources.session_remote_edit_bar
+import incadent.shared.generated.resources.session_remote_edit_show
 import org.jetbrains.compose.resources.stringResource
 
 internal val COMPOSER_SIDE_PADDING = 12.dp
@@ -122,6 +131,7 @@ internal fun SessionComposer(
             val completionsOpen = isDraftFocused && !mentionsOpen && state.phraseCompletions.isNotEmpty()
             if (mentionsOpen) MentionSuggestionsPopover(state, composerWidthPx)
             if (completionsOpen) PhraseCompletionsPopover(state, composerWidthPx)
+            state.remoteEdit?.let { RemoteEditBarRow(it, state.eventSink) }
             state.editingEntryTimeLabel?.let { EditingEntryBanner(it, state.eventSink) }
             AnimatedVisibility(
                 visible = PHRASES_ENTRY_VISIBLE && !mentionsOpen && !completionsOpen,
@@ -325,6 +335,61 @@ private fun EditingEntryBanner(
         }
     }
 }
+
+// someone else saved the note being edited, the bar rises 12dp into place and stays until the edit ends
+@Composable
+private fun RemoteEditBarRow(
+    bar: RemoteEditBar,
+    eventSink: (SessionDetailEvent) -> Unit,
+) {
+    val rise = with(LocalDensity.current) { 12.dp.roundToPx() }
+    val shown = remember { MutableTransitionState(false).apply { targetState = true } }
+    AnimatedVisibility(
+        visibleState = shown,
+        enter =
+            if (LocalReduceMotion.current) {
+                EnterTransition.None
+            } else {
+                fadeIn(tween(REMOTE_BAR_MS)) + slideInVertically(tween(REMOTE_BAR_MS)) { rise }
+            },
+    ) {
+        Row(
+            modifier =
+                Modifier
+                    .padding(bottom = 8.dp)
+                    .fillMaxWidth()
+                    .appCard(
+                        shape = AppShapes.Field,
+                        background = AppPalette.SurfacePopover,
+                        border = AppPalette.BorderHover,
+                    ).padding(start = 12.dp, top = 6.dp, end = 6.dp, bottom = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(playerColor(bar.color)))
+            Text(
+                stringResource(Res.string.session_remote_edit_bar, bar.name),
+                fontSize = AppFontSize.Small,
+                color = AppPalette.TextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                stringResource(Res.string.session_remote_edit_show),
+                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                color = AppPalette.GoldBright,
+                modifier =
+                    Modifier
+                        .clip(AppShapes.Control)
+                        .clickable { eventSink(SessionDetailEvent.RemoteEditShown) }
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+            )
+        }
+    }
+}
+
+private const val REMOTE_BAR_MS = 300
 
 /** floats directly above the composer's top edge instead of growing the composer and shoving the feed up */
 private class AbovePopupPositionProvider(

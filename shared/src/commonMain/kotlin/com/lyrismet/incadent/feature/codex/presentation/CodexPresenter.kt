@@ -10,7 +10,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import com.lyrismet.incadent.core.analytics.LocalAnalyticsTracker
 import com.lyrismet.incadent.core.analytics.action
+import com.lyrismet.incadent.core.change.rememberFreshChange
 import com.lyrismet.incadent.core.debounce.rememberDebounced
+import com.lyrismet.incadent.core.designsystem.component.FreshInkDuration
 import com.lyrismet.incadent.core.errors.ReportFailures
 import com.lyrismet.incadent.core.errors.rememberGuardedScope
 import com.lyrismet.incadent.core.navigation.LocalOverlayNavigator
@@ -45,6 +47,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.Npc
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import com.lyrismet.incadent.feature.codex.domain.model.Quest
 import com.lyrismet.incadent.feature.codex.domain.model.Species
+import com.lyrismet.incadent.feature.codex.domain.model.editedByOthers
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
 import com.lyrismet.incadent.feature.codex.domain.repository.ItemRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.LinkSuggestionDismissalRepository
@@ -567,6 +570,7 @@ class CodexPresenter(
                     mention = context.mention,
                 ),
             swipeHintTarget = context.swipeHintTarget,
+            freshRecords = rememberFreshRecords(),
             toast = fields.toast.value,
             deleteWarning = deleteWarning(fields.pendingDelete.value, records, labels),
             playerBannerVisible = playerBannerVisible(campaign?.id, activeTab, readOnly, records.parties),
@@ -610,6 +614,16 @@ class CodexPresenter(
             seen,
             records.facts,
         ) { records.species.toCodexItems(query, typeLabels, seen, records.facts.species) }
+    }
+
+    // null until the first load, so the edits already there do not light up
+    @Composable
+    private fun rememberFreshRecords(): Set<Pair<EntityKind, Long>> {
+        val edits by remember { codexRepositories.recordEdits.observe() }.collectAsState(initial = null)
+        val myUid = LocalRoomPeople.current?.myUid
+        return rememberFreshChange(edits, emptySet(), FreshInkDuration) { before, after ->
+            editedByOthers(before, after, myUid)
+        }
     }
 
     // the characters other players of the room took as their own, empty outside a room

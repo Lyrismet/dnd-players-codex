@@ -5,6 +5,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.lyrismet.incadent.core.designsystem.AppTheme
 import com.lyrismet.incadent.core.designsystem.component.LocalReduceMotion
 import com.lyrismet.incadent.feature.session.presentation.detail.EntryAuthorship
+import com.lyrismet.incadent.feature.session.presentation.detail.RemoteEditBar
 import com.lyrismet.incadent.feature.session.presentation.detail.SessionDetailState
 import com.lyrismet.incadent.feature.session.presentation.detail.SessionDetailUi
 import com.lyrismet.incadent.feature.session.presentation.detail.SessionEntryItem
@@ -50,10 +51,11 @@ class SessionAuthorshipScreenshotTest {
     private fun capture(
         name: String,
         feed: SessionFeedState,
+        state: SessionDetailState = SessionDetailState(isLoading = false),
     ) {
         captureRoboImage("session/$name.png") {
             CompositionLocalProvider(LocalReduceMotion provides true) {
-                AppTheme { SessionDetailUi(SessionDetailState(isLoading = false, feed = feed)) }
+                AppTheme { SessionDetailUi(state.copy(feed = feed)) }
             }
         }
     }
@@ -72,5 +74,18 @@ class SessionAuthorshipScreenshotTest {
     fun `a note of this device keeps the old feed`() {
         val plain = items.map { SessionFeedItem.Note(it.entry.copy(authorship = EntryAuthorship())) }
         capture("local_feed", SessionFeedState(items = plain))
+    }
+
+    @Test
+    fun `someone else saving the note being edited raises a bar over the composer`() {
+        val editing =
+            SessionDetailState(
+                isLoading = false,
+                draft = "Скарр просит треть груза за проход мимо рифов и одного из нас в заложники",
+                editingEntryId = 2,
+                editingEntryTimeLabel = "20:12",
+                remoteEdit = RemoteEditBar("Дима", 1),
+            )
+        capture("room_remote_edit_bar", SessionFeedState(items = items, inRoom = true, editingEntryId = 2), editing)
     }
 }

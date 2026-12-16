@@ -2345,6 +2345,10 @@
     <string name="codex_edit_reverted_title">Frühere Version wiederhergestellt</string>
     <string name="session_edit_sheet_overline">Notiz · %1$s</string>
     <string name="session_edit_locked">Der Autor der Notiz hat die Änderung gesperrt</string>
+    <string name="session_remote_edit_bar">Bearbeitet: %1$s</string>
+    <string name="session_remote_edit_show">Anzeigen</string>
+    <string name="session_remote_edit_hint">Dein Text im Eingabefeld bleibt unverändert. Wenn du ihn speicherst, wird er zum aktuellen, und diese Bearbeitung wird zur vorherigen Version.</string>
+    <string name="session_remote_edit_continue">Weiterschreiben</string>
     <string name="me_pick_create">Charakter erstellen</string>
     <string name="me_pick_create_named">Charakter „%1$s“ erstellen</string>
 </resources>

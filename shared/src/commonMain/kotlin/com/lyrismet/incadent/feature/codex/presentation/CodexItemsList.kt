@@ -107,6 +107,7 @@ private fun ItemRow(
     CodexDeletableRow(
         ref = ref,
         eventSink = state.eventSink,
+        fresh = EntityKind.ITEM to item.id in state.freshRecords,
     ) {
         ItemCodexCard(
             item = item,

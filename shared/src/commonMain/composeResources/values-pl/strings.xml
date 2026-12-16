@@ -2439,6 +2439,10 @@
     <string name="codex_edit_reverted_title">Poprzednia wersja przywrócona</string>
     <string name="session_edit_sheet_overline">Notatka · %1$s</string>
     <string name="session_edit_locked">Autor notatki zablokował edycję</string>
+    <string name="session_remote_edit_bar">Edycja: %1$s</string>
+    <string name="session_remote_edit_show">Pokaż</string>
+    <string name="session_remote_edit_hint">Twój tekst w polu pozostał nietknięty. Jeśli go zapiszesz, stanie się bieżący, a ta edycja stanie się poprzednią wersją.</string>
+    <string name="session_remote_edit_continue">Pisz dalej</string>
     <string name="me_pick_create">Utwórz postać</string>
     <string name="me_pick_create_named">Utwórz postać „%1$s”</string>
 </resources>

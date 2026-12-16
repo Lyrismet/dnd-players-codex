@@ -12,6 +12,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.text.input.TextFieldValue
 import com.lyrismet.incadent.core.analytics.LocalAnalyticsTracker
 import com.lyrismet.incadent.core.analytics.action
+import com.lyrismet.incadent.core.change.rememberFreshChange
 import com.lyrismet.incadent.core.errors.ReportFailures
 import com.lyrismet.incadent.core.errors.rememberGuardedScope
 import com.lyrismet.incadent.core.format.toDisplayDate
@@ -132,9 +133,11 @@ class SessionDetailPresenter(
         val allEntries by sessionEntryRepository.observeAll().collectAsState(initial = emptyList())
         val allCombats by combatRepository.observeAll().collectAsState(initial = emptyList())
         val combatToDelete = remember(screen.sessionNoteId) { mutableStateOf<Long?>(null) }
-        val entries by sessionEntryRepository
+        // null until the first load, so the notes already there are not taken for ones that just arrived
+        val loadedEntries by sessionEntryRepository
             .observeForSession(screen.sessionNoteId)
-            .collectAsState(initial = emptyList())
+            .collectAsState(initial = null)
+        val entries = loadedEntries.orEmpty()
         val codex = collectSessionCodexLists(codexRepositories, combatFactsSource)
         val npcs = codex.npcs
         val locations = codex.locations
@@ -214,6 +217,11 @@ class SessionDetailPresenter(
                 room?.let { RoomPeople(it.members, parties.associate { member -> member.originId to member.name }) }
             }
         val authorship = remember(entries, people) { entryAuthorship(entries, people) }
+        val remote =
+            rememberFreshChange(loadedEntries, RemoteNotes(), HIGHLIGHT_DURATION) { before, after ->
+                remoteNotes(before, after, people?.myUid)
+            }
+        TrackRemoteEdit(remote, editingEntryId.value, fields.remoteEditor)
         val noteItems =
             remember(entries, mention.candidates, authorship) {
                 entries.associate {
@@ -290,6 +298,7 @@ class SessionDetailPresenter(
                 selectedEntryId = selectedEntryId.value,
                 editingEntryId = editingEntryId.value,
                 highlightedEntryId = highlightedEntryId.value,
+                remote = remote,
                 inRoom = people != null,
                 focusIndex = focusIndex,
             )
@@ -355,7 +364,15 @@ class SessionDetailPresenter(
             deletedMentionSheet = fields.deleted.state(mentionData),
             mentionCreateSheet = fields.create.state(mentionData),
             entryForm = fields.formController.buildState(npcs, locations, species),
-            lastEdit = lastEditSheet(entries, fields.lastEditEntryId.value, people),
+            // the sheet speaks of the save only when it was opened from the bar of another player's save
+            lastEdit =
+                lastEditSheet(
+                    entries,
+                    fields.lastEditEntryId.value,
+                    people,
+                    editingEntryId.value.takeIf { fields.remoteEditor.value != null },
+                ),
+            remoteEdit = remoteEditBar(fields.remoteEditor.value, editingEntryId.value, people),
             textSheet = fields.text.state(textSource),
             eventSink = eventSink,
         )
@@ -425,6 +442,7 @@ class SessionDetailPresenter(
             quickEdit = quickEditInteractions(noteId, selectedEntityRef, entitySheet, recentPlaceIds),
             text = SessionTextController(remember(noteId) { mutableStateOf(null) }, appPreferencesRepository),
             lastEditEntryId = remember(noteId) { mutableStateOf(null) },
+            remoteEditor = remember(noteId) { mutableStateOf(null) },
         )
     }
 
@@ -464,6 +482,30 @@ class SessionDetailPresenter(
         onChange = reportChange,
         followsPartyLevel = { appPreferencesRepository.observeFollowPartyLevel().first() },
     )
+}
+
+/** the bar of [editor], shown only while a note is still being edited here */
+private fun remoteEditBar(
+    editor: String?,
+    editingId: Long?,
+    people: RoomPeople?,
+): RemoteEditBar? =
+    if (editor == null || editingId == null || people == null) {
+        null
+    } else {
+        RemoteEditBar(people.nameOf(editor), people.colorIndexOf(editor))
+    }
+
+/** the account that saved the note being edited here while it was typed, until the edit is saved or dropped */
+@Suppress("MutableStateParam") // presenter-side state shared with the fields, it is not a ui component
+@Composable
+private fun TrackRemoteEdit(
+    remote: RemoteNotes,
+    editingId: Long?,
+    remoteEditor: MutableState<String?>,
+) {
+    LaunchedEffect(editingId) { remoteEditor.value = null }
+    LaunchedEffect(remote) { editingId?.let { remote.edited[it] }?.let { remoteEditor.value = it } }
 }
 
 /** the pieces the text of the session is made of, the notes and who they mention are only gathered once it is needed */
