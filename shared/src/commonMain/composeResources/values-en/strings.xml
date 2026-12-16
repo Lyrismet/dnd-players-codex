@@ -2385,4 +2385,5 @@
         <item quantity="one">The room was deleted. The copy is read-only and goes away in %1$d day.</item>
         <item quantity="other">The room was deleted. The copy is read-only and goes away in %1$d days.</item>
     </plurals>
+    <string name="room_return_waiting">The card is still coming in from the room</string>
 </resources>

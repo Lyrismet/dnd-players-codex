@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppPalette
@@ -206,16 +207,18 @@ internal fun RoomChoiceRow(
     subtitle: String,
     onClick: () -> Unit,
     main: Boolean = true,
+    enabled: Boolean = true,
 ) {
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .alpha(if (enabled) 1f else DISABLED_ALPHA)
                 .appCard(
                     shape = AppShapes.Field,
                     background = if (main) AppPalette.Gold.copy(alpha = 0.07f) else AppPalette.Background,
                     border = if (main) AppPalette.Gold.copy(alpha = 0.5f) else AppPalette.BorderSubtle,
-                    onClick = onClick,
+                    onClick = onClick.takeIf { enabled },
                 ).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -230,3 +233,5 @@ internal fun RoomChoiceRow(
         AppChevron()
     }
 }
+
+private const val DISABLED_ALPHA = 0.4f

@@ -2385,4 +2385,5 @@
         <item quantity="one">Der Raum wurde gelöscht. Die Kopie ist schreibgeschützt und verschwindet in %1$d Tag.</item>
         <item quantity="other">Der Raum wurde gelöscht. Die Kopie ist schreibgeschützt und verschwindet in %1$d Tagen.</item>
     </plurals>
+    <string name="room_return_waiting">Die Karte kommt noch aus dem Raum</string>
 </resources>

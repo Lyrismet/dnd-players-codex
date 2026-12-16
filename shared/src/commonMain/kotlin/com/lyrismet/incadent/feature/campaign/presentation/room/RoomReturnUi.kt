@@ -37,6 +37,7 @@ import incadent.shared.generated.resources.room_return_no_file_text
 import incadent.shared.generated.resources.room_return_other_file
 import incadent.shared.generated.resources.room_return_text
 import incadent.shared.generated.resources.room_return_title
+import incadent.shared.generated.resources.room_return_waiting
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -88,12 +89,15 @@ fun RoomReturnContent(
             onClose = { sink(RoomReturnEvent.Closed) },
         )
     }) {
-        MemberInfo(state.card, Modifier.fillMaxWidth().appCard(AppShapes.Field).padding(10.dp))
+        // the old record comes with the first sync of the room, until then its line says so
+        val waitingLine = stringResource(Res.string.room_return_waiting)
+        val card = if (state.waiting) state.card.copy(character = waitingLine) else state.card
+        MemberInfo(card, Modifier.fillMaxWidth().appCard(AppShapes.Field).padding(10.dp))
         when (step) {
             ReturnStep.Start ->
                 Choices(
                     Res.string.room_return_text,
-                    Choice(Res.string.room_return_load, Res.string.room_return_load_hint, pick),
+                    Choice(Res.string.room_return_load, Res.string.room_return_load_hint, onClick = pick),
                     Choice(Res.string.room_return_no_file, Res.string.room_return_no_file_hint) {
                         sink(RoomReturnEvent.NoFileClicked)
                     },
@@ -104,6 +108,7 @@ fun RoomReturnContent(
                     Choice(
                         Res.string.room_return_bare,
                         Res.string.room_return_bare_hint,
+                        enabled = !state.waiting,
                     ) { sink(RoomReturnEvent.BareClicked) },
                     Choice(
                         Res.string.room_return_new,
@@ -160,6 +165,7 @@ private fun ColumnScope.PickedFile(
 private class Choice(
     val title: StringResource,
     val hint: StringResource,
+    val enabled: Boolean = true,
     val onClick: () -> Unit,
 )
 
@@ -171,6 +177,6 @@ private fun Choices(
     other: Choice,
 ) {
     Text(text = stringResource(text), style = MaterialTheme.typography.bodyMedium, color = AppPalette.TextDescription)
-    RoomChoiceRow(stringResource(main.title), stringResource(main.hint), main.onClick)
+    RoomChoiceRow(stringResource(main.title), stringResource(main.hint), main.onClick, enabled = main.enabled)
     RoomChoiceRow(stringResource(other.title), stringResource(other.hint), other.onClick, main = false)
 }

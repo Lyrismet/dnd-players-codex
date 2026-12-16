@@ -177,9 +177,11 @@ class RoomRepositoryImpl(
                     }
                 // a room lost earlier is listened to again
                 sync.retry()
+                // a member already in the room has their hero, only a new join can be a return
                 val card =
                     remote
-                        .readFormer(roomId, account.uid)
+                        .takeIf { known == null }
+                        ?.readFormer(roomId, account.uid)
                         ?.takeIf { it.characterKey.isNotEmpty() }
                         ?.let { FormerCard(it.characterKey, it.name) }
                 JoinRoomResult.Joined(campaignId, name, others, card)
@@ -224,7 +226,8 @@ class RoomRepositoryImpl(
                 .selectRoomId(campaignId)
                 .asFlow()
                 .mapToOneOrNull(DatabaseDispatcher)
-                .map { it?.room_id }
+                // the copy of a deleted room is read-only, nothing of it goes to the server any more
+                .map { it?.takeIf { row -> row.room_gone_at == null }?.room_id }
         return combine(roomIds, observeUid()) { roomId, uid ->
             if (roomId == null || uid == null) null else roomId to uid
         }.distinctUntilChanged()

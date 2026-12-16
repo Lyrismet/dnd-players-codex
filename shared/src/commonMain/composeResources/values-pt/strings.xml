@@ -2386,4 +2386,5 @@
         <item quantity="one">A sala foi excluída. A cópia é somente leitura e some em %1$d dia.</item>
         <item quantity="other">A sala foi excluída. A cópia é somente leitura e some em %1$d dias.</item>
     </plurals>
+    <string name="room_return_waiting">O cartão ainda está chegando da sala</string>
 </resources>

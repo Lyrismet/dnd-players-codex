@@ -78,7 +78,7 @@ selectIdByRoom:
 SELECT id FROM campaign WHERE room_id = ? LIMIT 1;
 
 selectRoomId:
-SELECT room_id FROM campaign WHERE id = ?;
+SELECT room_id, room_gone_at FROM campaign WHERE id = ?;
 
 selectRooms:
 SELECT id, room_id FROM campaign WHERE room_id IS NOT NULL;

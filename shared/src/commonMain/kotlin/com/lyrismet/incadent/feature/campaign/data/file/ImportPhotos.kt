@@ -81,16 +81,16 @@ internal class ImportPhotos(
             }
         journal.photo(record.owner, id, current?.let { Base64.encode(it) })
     }
+}
 
-    // only a jpeg of a sane size is decoded, a picture that is not one is dropped and the record stays without it
-    private fun decodeJpeg(text: String): ByteArray? {
-        val bytes =
-            try {
-                Base64.decode(text)
-            } catch (_: IllegalArgumentException) {
-                throw ImportFailedException(ImportError.Malformed)
-            }
-        val (width, height) = jpegDimensions(bytes) ?: return null
-        return bytes.takeIf { width <= MAX_PHOTO_SIDE_PX && height <= MAX_PHOTO_SIDE_PX }
-    }
+// only a jpeg of a sane size is decoded, a picture that is not one is dropped and the record stays without it
+internal fun decodeJpeg(text: String): ByteArray? {
+    val bytes =
+        try {
+            Base64.decode(text)
+        } catch (_: IllegalArgumentException) {
+            throw ImportFailedException(ImportError.Malformed)
+        }
+    val (width, height) = jpegDimensions(bytes) ?: return null
+    return bytes.takeIf { width <= MAX_PHOTO_SIDE_PX && height <= MAX_PHOTO_SIDE_PX }
 }

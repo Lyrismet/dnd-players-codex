@@ -11,6 +11,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.Coin
 import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
 import com.lyrismet.incadent.persistence.TestDatabase
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -71,6 +72,10 @@ class CharacterFileTest {
         )
     }
 
+    // a bare jpeg header that reads as 16 by 32 pixels
+    private val jpeg =
+        byteArrayOf(-1, -40, -1, -64, 0, 17, 8, 0, 32, 0, 16, 3, 1, 34, 0, 2, 17, 1, 3, 17, 1, -1, -39)
+
     private fun sheetOf(memberId: Long) = readSheetRecords(database, memberId, 1)
 
     private fun export(memberId: Long): MemoryFile {
@@ -86,13 +91,15 @@ class CharacterFileTest {
         writeSheetRecord(database, HOME, mira, FileRecord.Resource(0, "Ки", max = 3, current = 1))
         writeSheetRecord(database, HOME, mira, FileRecord.Spell(0, "Misty Step", 2))
         item(HOME, "Кинжал", mira)
+        val dagger = database.itemQueries.lastInsertRowId().executeAsOne()
+        database.itemQueries.setPhoto(jpeg, byteArrayOf(1), null, dagger)
         val file = export(mira)
 
         val card = member(ROOM, "Мира", mine = false)
         item(ROOM, "Старый плащ", card)
         val records = assertNotNull(readCharacterRecords(origin(file)))
         assertEquals("Мира", records.summary.name)
-        attachCharacter(database, ROOM, card, records)
+        attachCharacter(database, ROOM, card, records) { _, _ -> byteArrayOf(7) }
 
         val sheet = sheetOf(card)
         assertEquals(18, sheet.filterIsInstance<FileRecord.Sheet>().single().abilities[Ability.CHARISMA])
@@ -102,6 +109,14 @@ class CharacterFileTest {
         assertEquals(listOf("Кинжал"), things.map { it.name })
         assertEquals(card, things.single().owner_id)
         assertTrue(things.single().worn)
+        assertContentEquals(
+            jpeg,
+            database.itemQueries
+                .selectPhoto(things.single().id)
+                .executeAsOne()
+                .photo,
+        )
+        assertContentEquals(byteArrayOf(7), things.single().photo_thumb)
     }
 
     @Test

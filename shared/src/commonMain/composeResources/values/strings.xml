@@ -2483,4 +2483,5 @@
         <item quantity="many">Комнату удалили. Копия только для чтения, пропадёт через %1$d дней.</item>
         <item quantity="other">Комнату удалили. Копия только для чтения, пропадёт через %1$d дня.</item>
     </plurals>
+    <string name="room_return_waiting">Карточка ещё загружается из комнаты</string>
 </resources>

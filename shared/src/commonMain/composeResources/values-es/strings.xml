@@ -2386,4 +2386,5 @@
         <item quantity="one">La sala se ha eliminado. La copia es de solo lectura y desaparece en %1$d día.</item>
         <item quantity="other">La sala se ha eliminado. La copia es de solo lectura y desaparece en %1$d días.</item>
     </plurals>
+    <string name="room_return_waiting">La ficha aún está llegando de la sala</string>
 </resources>

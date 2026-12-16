@@ -6,6 +6,7 @@ import com.lyrismet.incadent.core.coroutines.DatabaseDispatcher
 import com.lyrismet.incadent.core.file.FileOrigin
 import com.lyrismet.incadent.core.file.FileSink
 import com.lyrismet.incadent.core.portrait.ImageCompressor
+import com.lyrismet.incadent.core.portrait.PhotoSlot
 import com.lyrismet.incadent.core.portrait.makeThumb
 import com.lyrismet.incadent.db.AppDatabase
 import com.lyrismet.incadent.feature.campaign.domain.model.ExchangeCatalog
@@ -33,9 +34,10 @@ class CampaignExchangeRepositoryImpl(
     compressor: ImageCompressor,
 ) : CampaignExchangeRepository {
     private val exporter = CampaignExporter(database)
-    private val importer = CampaignImporter(database) { full, slot -> makeThumb(full, slot, compressor) }
+    private val thumbs: (ByteArray, PhotoSlot) -> ByteArray = { full, slot -> makeThumb(full, slot, compressor) }
+    private val importer = CampaignImporter(database, thumbs)
     private val planner = ImportPlanner(database)
-    private val rollback = ImportRollback(database) { full, slot -> makeThumb(full, slot, compressor) }
+    private val rollback = ImportRollback(database, thumbs)
     private val journalQueries = database.importJournalQueries
 
     override suspend fun loadCatalog(campaignId: String): ExchangeCatalog =
@@ -66,14 +68,14 @@ class CampaignExchangeRepositoryImpl(
     ): ImportPlan = withContext(DatabaseDispatcher) { planner.plan(origin, campaignId) }
 
     override suspend fun readCharacter(origin: FileOrigin): FileCharacter? =
-        withContext(DatabaseDispatcher) { readCharacterRecords(origin)?.summary }
+        withContext(DatabaseDispatcher) { readCharacterRecords(origin, withPhotos = false)?.summary }
 
     override suspend fun attachCharacter(
         origin: FileOrigin,
         campaignId: String,
         memberId: Long,
     ) = withContext(DatabaseDispatcher) {
-        readCharacterRecords(origin)?.let { attachCharacter(database, campaignId, memberId, it) } ?: Unit
+        readCharacterRecords(origin)?.let { attachCharacter(database, campaignId, memberId, it, thumbs) } ?: Unit
     }
 
     override fun observeCanUndoLastImport(campaignId: String): Flow<Boolean> =

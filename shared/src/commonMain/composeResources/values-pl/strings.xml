@@ -2483,4 +2483,5 @@
         <item quantity="many">Pokój usunięto. Kopia tylko do odczytu zniknie za %1$d dni.</item>
         <item quantity="other">Pokój usunięto. Kopia tylko do odczytu zniknie za %1$d dnia.</item>
     </plurals>
+    <string name="room_return_waiting">Wpis wciąż wczytuje się z pokoju</string>
 </resources>

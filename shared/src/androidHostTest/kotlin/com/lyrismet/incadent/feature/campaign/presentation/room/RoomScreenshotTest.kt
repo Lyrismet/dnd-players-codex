@@ -205,6 +205,7 @@ class RoomScreenshotTest {
         val card = RoomMemberRow("", "Аня", 0, "Мира · тифлинг, колдун 7 ур.", left = true)
         listOf(
             "start" to RoomReturnState("Морской дракон", card, waiting = false),
+            "waiting" to RoomReturnState("Морской дракон", card.copy(character = null), ReturnStep.NoFile),
             "no_file" to RoomReturnState("Морской дракон", card, ReturnStep.NoFile, waiting = false),
             "picked" to
                 RoomReturnState(

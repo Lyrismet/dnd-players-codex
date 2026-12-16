@@ -321,7 +321,7 @@ internal class FirestoreRoomSource(
             val snapshot = room(roomId).get(Source.SERVER).awaitServer()
             if (!snapshot.exists()) return@write RoomWrite.DONE
             val code = snapshot.getString("code")
-            // marked first, so no member writes into a room that is going away, the dead code lets nobody in
+            // marked first, so members see the room is gone while the rest goes, the dead code lets nobody in
             firestore
                 .runTransaction { transaction ->
                     val ownsCode = !code.isNullOrEmpty() && transaction.get(code(code)).getString("roomId") == roomId

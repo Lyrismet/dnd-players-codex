@@ -24,6 +24,8 @@ import com.lyrismet.incadent.feature.codex.domain.repository.CharacterPlayer
 import com.lyrismet.incadent.feature.codex.domain.repository.CharacterPlayers
 import com.lyrismet.incadent.persistence.TestDatabase
 import com.russhwolf.settings.MapSettings
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
@@ -31,6 +33,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -39,6 +42,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 
 // a room and its campaign on this device come and go together, and a campaign keeps one "я"
 class RoomRepositoryTest {
@@ -278,6 +282,29 @@ class RoomRepositoryTest {
             remote.former = RoomMember(TestAccount.uid, "Аня", characterKey = "mira")
             val joined = assertIs<JoinRoomResult.Joined>(repository.join("H7QM2P"))
             assertEquals(FormerCard("mira", "Аня"), joined.card)
+        }
+
+    @Test
+    fun `a member already in the room is not taken for a returning one`() =
+        runTest {
+            remote.lookup = CodeLookup.Found("r9")
+            remote.joined = true
+            remote.former = RoomMember(TestAccount.uid, "Аня", characterKey = "mira")
+            assertNull(assertIs<JoinRoomResult.Joined>(repository.join("H7QM2P")).card)
+        }
+
+    @Test
+    fun `the copy of a deleted room is not synced`() =
+        runTest {
+            val campaign = madeRoom()
+            db.current.open(campaign)
+            repository.addMyCharacter(campaign, MyCharacter("Мира", "", "", 3, 21))
+            db.database.campaignQueries.markRoomGone(1, campaign)
+            val running = backgroundScope.launch { repository.syncOpenRoom() }
+            // the open room publishes its key from the database thread, a real moment is given to it
+            withContext(Dispatchers.Default) { delay(1.seconds) }
+            running.cancel()
+            assertTrue(remote.keys.value.isEmpty())
         }
 
     @Test
