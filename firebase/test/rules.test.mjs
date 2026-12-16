@@ -221,6 +221,29 @@ describe('room access', () => {
     await assertSucceeds(batch.commit());
   });
 
+  // the app keeps the room marked as deleted so members can tell it from being removed
+  test('the owner marks the room deleted and its members still read the mark', async () => {
+    await seed({ members });
+    const store = db('owner');
+    const batch = writeBatch(store);
+    batch.update(doc(store, 'rooms', ROOM), { deletedAt: Timestamp.now(), code: '', codeExpiresAt: Timestamp.fromMillis(0) });
+    batch.delete(doc(store, 'codes', CODE));
+    await assertSucceeds(batch.commit());
+    const room = await assertSucceeds(getDoc(doc(db('bob'), 'rooms', ROOM)));
+    if (!room.data().deletedAt) throw new Error('the mark is not readable');
+    await assertFails(updateDoc(doc(db('bob'), 'rooms', ROOM), { deletedAt: null }));
+  });
+
+  test('a member back in the room reads and clears the own trace of leaving', async () => {
+    await seed({ members });
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'rooms', ROOM, 'former', 'bob'), { name: 'B', characterKey: 'mira' });
+    });
+    await assertSucceeds(getDoc(doc(db('bob'), 'rooms', ROOM, 'former', 'bob')));
+    await assertSucceeds(deleteDoc(doc(db('bob'), 'rooms', ROOM, 'former', 'bob')));
+    await assertFails(getDoc(doc(db('eve'), 'rooms', ROOM, 'former', 'bob')));
+  });
+
   // why the app checks the room of a code before it deletes it
   test('a code another room has taken cannot be deleted', async () => {
     await seed({ members });
