@@ -4,6 +4,8 @@ rules_version = '2';
 // every rule here has a test in firebase/test/rules.test.mjs.
 //
 // rooms/{roomId}                 ownerUid, code, codeExpiresAt, memberCount, plus the room's own fields
+//                                deletedAt marks a room its owner deleted, purgeAt on it and on every document
+//                                under it is when the server's TTL policy removes the backup (30 days)
 // rooms/{roomId}/members/{uid}   name, code (the code joined with), allowEdits (others may edit my notes)
 // rooms/{roomId}/former/{uid}    who left or was removed, kept for the "не в комнате" rows (any-kind rule below)
 // rooms/{roomId}/notes/{key}     authorUid plus the note, key is the global key of the record
@@ -83,6 +85,16 @@ service cloud.firestore {
         return getAfter(roomPath(roomId)).data.memberCount == get(roomPath(roomId)).data.memberCount + delta;
       }
 
+      // a deleted room is kept for a while as a backup, nobody writes into it any more
+      function roomLive() {
+        return !('deletedAt' in get(roomPath(roomId)).data);
+      }
+
+      // the owner stamps the end of that backup on every document, the server deletes it on that date
+      function ownerPurge() {
+        return isOwner() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['purgeAt']);
+      }
+
       function onlyCount() {
         return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberCount']);
       }
@@ -120,8 +132,9 @@ service cloud.firestore {
             && countAfterChanges(1))
         );
         // own profile, the joined-with code stays
-        allow update: if signedIn() && uid == me()
-          && request.resource.data.get('code', null) == resource.data.get('code', null);
+        allow update: if (signedIn() && uid == me()
+          && request.resource.data.get('code', null) == resource.data.get('code', null))
+          || ownerPurge();
         // leave yourself, or the owner removes a member, the count drops in the same batch unless the room goes too
         allow delete: if signedIn() && (uid == me() || isOwner())
           && (!existsAfter(roomPath(roomId)) || countAfterChanges(-1));
@@ -134,17 +147,20 @@ service cloud.firestore {
         }
 
         allow read: if isMember();
-        allow create: if isMember() && request.resource.data.authorUid == me();
+        allow create: if isMember() && roomLive() && request.resource.data.authorUid == me();
         // the author edits, others only with the author's permission, nobody changes the author
-        allow update: if isMember()
+        allow update: if (isMember() && roomLive()
           && request.resource.data.authorUid == resource.data.authorUid
-          && (resource.data.authorUid == me() || authorAllowsEdits());
+          && (resource.data.authorUid == me() || authorAllowsEdits()))
+          || ownerPurge();
         // the author deletes, the owner deletes too (the notes of a member who left)
-        allow delete: if isMember() && (resource.data.authorUid == me() || isOwner());
+        allow delete: if isMember() && roomLive() && (resource.data.authorUid == me() || isOwner());
       }
 
       match /{kind}/{key} {
-        allow read, write: if kind != 'members' && kind != 'notes' && isMember();
+        allow read: if kind != 'members' && kind != 'notes' && isMember();
+        allow create, delete: if kind != 'members' && kind != 'notes' && isMember() && roomLive();
+        allow update: if kind != 'members' && kind != 'notes' && isMember() && (roomLive() || ownerPurge());
       }
     }
   }

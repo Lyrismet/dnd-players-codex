@@ -36,6 +36,7 @@ import com.lyrismet.incadent.core.designsystem.component.SwipeToDeleteRow
 import com.lyrismet.incadent.core.designsystem.component.floatingBarAnchor
 import com.lyrismet.incadent.core.designsystem.component.rememberSwipeHintPlayback
 import com.lyrismet.incadent.core.designsystem.component.scrollEdgeFade
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomCopyScreen
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.AppArchiveBanner
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignHeaderPills
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetEvent
@@ -50,6 +51,7 @@ import com.lyrismet.incadent.feature.codex.presentation.summary.entitySheetActio
 import com.lyrismet.incadent.feature.session.presentation.list.downtime.DowntimeCardRow
 import com.lyrismet.incadent.feature.session.presentation.list.downtime.DowntimeEvent
 import com.lyrismet.incadent.feature.session.presentation.list.downtime.DowntimeSheets
+import com.slack.circuit.foundation.CircuitContent
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.campaign_switcher_description
 import incadent.shared.generated.resources.session_list_archive_section
@@ -121,6 +123,21 @@ fun SessionListUi(
     }
 }
 
+// the archive banner, or the notice of a deleted room copy that stands in for it
+@Composable
+private fun CampaignNotice(state: SessionListState) {
+    val campaignId = state.campaignId
+    Column(Modifier.padding(horizontal = 16.dp)) {
+        CircuitContent(RoomCopyScreen, modifier = Modifier.padding(bottom = 12.dp))
+        if (state.campaignArchived && !state.roomCopy && campaignId != null) {
+            AppArchiveBanner(
+                onResume = { state.eventSink(SessionListEvent.CampaignSheet(CampaignSheetEvent.Resumed(campaignId))) },
+                modifier = Modifier.padding(bottom = 12.dp),
+            )
+        }
+    }
+}
+
 @Composable
 private fun SessionListBody(
     state: SessionListState,
@@ -158,13 +175,7 @@ private fun SessionListBody(
                 }
             },
         )
-        val campaignId = state.campaignId
-        if (state.campaignArchived && campaignId != null) {
-            AppArchiveBanner(
-                onResume = { state.eventSink(SessionListEvent.CampaignSheet(CampaignSheetEvent.Resumed(campaignId))) },
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-            )
-        }
+        CampaignNotice(state)
         if (state.isLoading) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { AppLoader() }
         } else if (state.liveSession == null && state.sessions.isEmpty()) {

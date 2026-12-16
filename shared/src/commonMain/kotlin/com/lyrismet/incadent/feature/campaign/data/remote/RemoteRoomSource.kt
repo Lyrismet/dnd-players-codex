@@ -102,6 +102,18 @@ interface RemoteRoomSource {
         uid: String,
     ): RoomWrite
 
+    /** the record [uid] left behind in the room, read once they are a member again, null when there is none */
+    suspend fun readFormer(
+        roomId: String,
+        uid: String,
+    ): RoomMember?
+
+    /** [uid] took their old card back, the "не в комнате" row goes away, queued while offline */
+    suspend fun clearFormer(
+        roomId: String,
+        uid: String,
+    )
+
     /** swaps the room's code, [RoomWrite.DENIED] when [code] is taken by another room */
     suspend fun resetCode(
         roomId: String,
@@ -109,7 +121,11 @@ interface RemoteRoomSource {
         expiresAt: Long,
     ): RoomWrite
 
-    /** deletes the room, its code, members, the ones who left and [collections], never queued while offline */
+    /**
+     * marks the room deleted and clears its code, never queued while offline. The room, its members, the ones who left
+     * and [collections] stay on the server as a backup until the date stamped on them, every member's device learns of
+     * the deletion and keeps a read-only copy for a while
+     */
     suspend fun delete(
         roomId: String,
         collections: List<String>,

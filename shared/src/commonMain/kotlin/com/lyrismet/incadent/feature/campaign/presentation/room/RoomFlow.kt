@@ -34,6 +34,8 @@ data class CharacterForm(
     val hpMax: Int? = null,
 ) {
     val canSave: Boolean get() = name.isNotBlank()
+
+    fun toCharacter() = MyCharacter(name, characterClass, race, level, hpMax)
 }
 
 /** the open room sheet - one step of creating, joining or meeting the party */
@@ -129,6 +131,8 @@ sealed interface RoomEvent {
 class RoomFlow(
     private val auth: AuthRepository,
     private val rooms: RoomRepository,
+    // a member back in the room gets their old card instead of the "Ваш персонаж" sheet
+    private val comeBack: (RoomReturnScreen) -> Unit = {},
     private val open: suspend (String) -> Unit,
 ) {
     var sheet by mutableStateOf<RoomSheet?>(null)
@@ -242,6 +246,15 @@ class RoomFlow(
         sheet = RoomSheet.Join(code, JoinStatus.CHECKING)
         scope.launch {
             val result = runCatching { rooms.join(code) }.getOrDefault(JoinRoomResult.Offline)
+            if (result is JoinRoomResult.Joined && result.card != null) {
+                val card = result.card
+                campaignId = result.campaignId
+                sheet = null
+                // the sheet goes up first, opening the campaign may take this screen and its scope away
+                comeBack(RoomReturnScreen(result.campaignId, result.name, card.characterKey, card.playerName))
+                open(result.campaignId)
+                return@launch
+            }
             sheet =
                 when (result) {
                     is JoinRoomResult.Joined -> {
@@ -263,16 +276,7 @@ class RoomFlow(
         val id = campaignId ?: return
         sheet = null
         scope.launch {
-            rooms.addMyCharacter(
-                id,
-                MyCharacter(
-                    form.name,
-                    form.characterClass,
-                    form.race,
-                    form.level,
-                    form.hpMax,
-                ),
-            )
+            rooms.addMyCharacter(id, form.toCharacter())
             open(id)
         }
     }

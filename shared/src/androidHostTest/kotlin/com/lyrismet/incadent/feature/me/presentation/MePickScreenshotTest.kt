@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.me.presentation
 
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.lyrismet.incadent.core.designsystem.AppTheme
+import com.lyrismet.incadent.testing.WithEmbeddedScreens
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -18,7 +19,7 @@ class MePickScreenshotTest {
         options: List<MePickOption>,
     ) {
         captureRoboImage("me/$name.png") {
-            AppTheme { MeUi(MeState(MeContent.Pick(options, readOnly = false))) }
+            WithEmbeddedScreens { AppTheme { MeUi(MeState(MeContent.Pick(options, readOnly = false))) } }
         }
     }
 

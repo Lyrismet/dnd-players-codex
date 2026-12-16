@@ -1,0 +1,2 @@
+-- when this device learned that the owner deleted the room, the copy stays read-only for a while, null otherwise
+ALTER TABLE campaign ADD COLUMN room_gone_at INTEGER;

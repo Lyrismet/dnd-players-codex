@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.seconds
 
@@ -82,4 +83,28 @@ class SyncRepositoryTest {
             status.first { it?.status == SyncStatus.Synced }
             running.cancel()
         }
+
+    @Test
+    fun `a deleted room marks its campaign as a copy once`() =
+        runTest {
+            val running = launch { repository.syncRoom(TestDatabase.FIRST_CAMPAIGN, "r1") }
+            val status = repository.observeStatus()
+            status.first { it?.status == SyncStatus.Synced }
+            link.value = RoomLink.DELETED
+            status.first { it?.status == SyncStatus.Unavailable }
+            val gone = goneAt()
+            assertNotNull(gone)
+            link.value = RoomLink.OFFLINE
+            link.value = RoomLink.DELETED
+            delay(1.seconds)
+            assertEquals(gone, goneAt())
+            running.cancel()
+        }
+
+    private fun goneAt(): Long? =
+        db.database.campaignQueries
+            .selectSummaries()
+            .executeAsList()
+            .single { it.id == TestDatabase.FIRST_CAMPAIGN }
+            .room_gone_at
 }

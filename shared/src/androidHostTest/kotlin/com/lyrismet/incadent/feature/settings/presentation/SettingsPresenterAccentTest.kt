@@ -20,6 +20,7 @@ import com.lyrismet.incadent.feature.campaign.domain.model.Campaign
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignTransfer
 import com.lyrismet.incadent.feature.campaign.domain.model.ExchangeCatalog
 import com.lyrismet.incadent.feature.campaign.domain.model.ExportEstimate
+import com.lyrismet.incadent.feature.campaign.domain.model.FileCharacter
 import com.lyrismet.incadent.feature.campaign.domain.model.ImportContents
 import com.lyrismet.incadent.feature.campaign.domain.model.ImportPlan
 import com.lyrismet.incadent.feature.campaign.domain.model.ImportRequest
@@ -188,7 +189,7 @@ internal object NoCampaigns : CampaignRepository {
     override fun observeTransferCandidates(sourceId: String): Flow<TransferCandidates> = error("unused")
 }
 
-private object NoExchange : CampaignExchangeRepository {
+internal object NoExchange : CampaignExchangeRepository {
     override suspend fun loadCatalog(campaignId: String): ExchangeCatalog = error("unused")
 
     override suspend fun estimate(
@@ -217,4 +218,12 @@ private object NoExchange : CampaignExchangeRepository {
     override fun observeCanUndoLastImport(campaignId: String): Flow<Boolean> = flowOf(false)
 
     override suspend fun undoLastImport(campaignId: String) = Unit
+
+    override suspend fun readCharacter(origin: FileOrigin): FileCharacter? = null
+
+    override suspend fun attachCharacter(
+        origin: FileOrigin,
+        campaignId: String,
+        memberId: Long,
+    ) = Unit
 }

@@ -317,3 +317,11 @@ data class ImportPlan(
                 sessions.all { it.status == SessionStatus.SAME } &&
                 liveFight?.status != LiveFightStatus.NEW
 }
+
+/** the character a file holds, as the return sheet names it */
+data class FileCharacter(
+    val name: String,
+    val race: String,
+    val characterClass: String,
+    val level: Int?,
+)

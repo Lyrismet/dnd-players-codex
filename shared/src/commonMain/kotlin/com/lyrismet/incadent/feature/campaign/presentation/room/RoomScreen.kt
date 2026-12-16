@@ -8,10 +8,11 @@ import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.screen.Screen
 import kotlinx.serialization.Serializable
 
-/** the "Комната" sheet of a shared campaign, drawn over whatever screen opened it */
+/** the "Комната" sheet of a shared campaign, drawn over whatever screen opened it, [leaving] opens the leave dialog */
 @Serializable
 data class RoomScreen(
     val campaignId: String,
+    val leaving: Boolean = false,
 ) : Screen
 
 /** what stands in place of the invite code, shown to the owner only */
@@ -86,6 +87,8 @@ data class RoomState(
     val error: RoomActionResult? = null,
     // null while this campaign is not being synced
     val sync: SyncStatus? = null,
+    // the name of this account's character, the leave dialog offers to save it first
+    val myCharacter: String? = null,
     val eventSink: (RoomSheetEvent) -> Unit = {},
 ) : CircuitUiState {
     val canDelete: Boolean
@@ -113,6 +116,9 @@ sealed interface RoomSheetEvent : CircuitUiEvent {
     data object DeleteClicked : RoomSheetEvent
 
     data object LeaveClicked : RoomSheetEvent
+
+    /** the leave dialog's "Экспорт в файл", the character file before the room goes */
+    data object LeaveExportClicked : RoomSheetEvent
 
     data class TypedChanged(
         val value: String,
