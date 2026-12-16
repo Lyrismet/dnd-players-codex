@@ -122,8 +122,9 @@ interface RemoteRoomSource {
     ): RoomWrite
 
     /**
-     * marks the room deleted and clears its code, the ones who left and [collections], never queued while offline.
-     * The room and its members stay so every member's device learns of it and keeps a read-only copy for a while
+     * marks the room deleted and clears its code, never queued while offline. The room, its members, the ones who left
+     * and [collections] stay on the server as a backup until the date stamped on them, every member's device learns of
+     * the deletion and keeps a read-only copy for a while
      */
     suspend fun delete(
         roomId: String,

@@ -226,12 +226,52 @@ describe('room access', () => {
     await seed({ members });
     const store = db('owner');
     const batch = writeBatch(store);
-    batch.update(doc(store, 'rooms', ROOM), { deletedAt: Timestamp.now(), code: '', codeExpiresAt: Timestamp.fromMillis(0) });
+    batch.update(doc(store, 'rooms', ROOM), {
+      deletedAt: Timestamp.now(),
+      purgeAt: inDays(30),
+      code: '',
+      codeExpiresAt: Timestamp.fromMillis(0),
+    });
     batch.delete(doc(store, 'codes', CODE));
     await assertSucceeds(batch.commit());
     const room = await assertSucceeds(getDoc(doc(db('bob'), 'rooms', ROOM)));
     if (!room.data().deletedAt) throw new Error('the mark is not readable');
     await assertFails(updateDoc(doc(db('bob'), 'rooms', ROOM), { deletedAt: null }));
+  });
+
+  // a deleted room stays as a backup, the owner stamps the purge date and nobody writes into it any more
+  async function deletedRoom() {
+    await seed({ members, notes: { n1: { authorUid: 'bob', text: 'b' } } });
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const admin = ctx.firestore();
+      await setDoc(doc(admin, 'rooms', ROOM, 'npcs', 'k1'), { name: 'Bob' });
+      await setDoc(doc(admin, 'rooms', ROOM, 'former', 'cat'), { name: 'C' });
+      await updateDoc(doc(admin, 'rooms', ROOM), { deletedAt: Timestamp.now(), code: '' });
+    });
+  }
+
+  test('the owner stamps the purge date on every document of a deleted room', async () => {
+    await deletedRoom();
+    const store = db('owner');
+    const batch = writeBatch(store);
+    for (const path of [['members', 'bob'], ['members', 'owner'], ['notes', 'n1'], ['npcs', 'k1'], ['former', 'cat']]) {
+      batch.update(doc(store, 'rooms', ROOM, ...path), { purgeAt: inDays(30) });
+    }
+    await assertSucceeds(batch.commit());
+    await assertFails(updateDoc(doc(store, 'rooms', ROOM, 'members', 'bob'), { name: 'X', purgeAt: inDays(30) }));
+    await assertFails(updateDoc(doc(store, 'rooms', ROOM, 'notes', 'n1'), { text: 'x' }));
+    await assertFails(updateDoc(doc(db('bob'), 'rooms', ROOM, 'npcs', 'k1'), { purgeAt: inDays(1) }));
+  });
+
+  test('nobody writes into a deleted room', async () => {
+    await deletedRoom();
+    const bob = db('bob');
+    await assertFails(setDoc(doc(bob, 'rooms', ROOM, 'npcs', 'k2'), { name: 'Ann' }));
+    await assertFails(updateDoc(doc(bob, 'rooms', ROOM, 'npcs', 'k1'), { name: 'Ann' }));
+    await assertFails(deleteDoc(doc(bob, 'rooms', ROOM, 'npcs', 'k1')));
+    await assertFails(setDoc(doc(bob, 'rooms', ROOM, 'notes', 'n2'), { authorUid: 'bob', text: 'late' }));
+    await assertFails(updateDoc(doc(bob, 'rooms', ROOM, 'notes', 'n1'), { authorUid: 'bob', text: 'late' }));
+    await assertSucceeds(getDoc(doc(bob, 'rooms', ROOM, 'npcs', 'k1')));
   });
 
   test('a member back in the room reads and clears the own trace of leaving', async () => {

@@ -321,7 +321,9 @@ internal class FirestoreRoomSource(
             val snapshot = room(roomId).get(Source.SERVER).awaitServer()
             if (!snapshot.exists()) return@write RoomWrite.DONE
             val code = snapshot.getString("code")
-            // marked first, so members see the room is gone while the rest goes, the dead code lets nobody in
+            // the room stays as a backup until purgeAt, the TTL policy of the project deletes it then
+            val purgeAt = Timestamp(Date(System.currentTimeMillis() + BACKUP_DAYS * DAY_MILLIS))
+            // marked first, so members see the room is gone and the rules refuse writes, the dead code lets nobody in
             firestore
                 .runTransaction { transaction ->
                     val ownsCode = !code.isNullOrEmpty() && transaction.get(code(code)).getString("roomId") == roomId
@@ -329,6 +331,7 @@ internal class FirestoreRoomSource(
                         room(roomId),
                         mapOf(
                             DELETED_AT to FieldValue.serverTimestamp(),
+                            PURGE_AT to purgeAt,
                             "code" to "",
                             "codeExpiresAt" to Timestamp(Date(0)),
                         ),
@@ -336,7 +339,7 @@ internal class FirestoreRoomSource(
                     if (ownsCode) transaction.delete(code(code))
                     null
                 }.awaitServer()
-            (collections + FORMER).forEach { collection ->
+            (collections + FORMER + MEMBERS).forEach { collection ->
                 room(roomId)
                     .collection(collection)
                     .get(Source.SERVER)
@@ -345,7 +348,7 @@ internal class FirestoreRoomSource(
                     .chunked(BATCH_LIMIT)
                     .forEach { chunk ->
                         val batch = firestore.batch()
-                        chunk.forEach { batch.delete(it.reference) }
+                        chunk.forEach { batch.update(it.reference, PURGE_AT, purgeAt) }
                         batch.commit().awaitServer()
                     }
             }
@@ -376,6 +379,9 @@ internal class FirestoreRoomSource(
         const val EXPIRES_AT = "expiresAt"
         const val FORMER = "former"
         const val DELETED_AT = "deletedAt"
+        const val PURGE_AT = "purgeAt"
+        const val BACKUP_DAYS = 30L
+        const val DAY_MILLIS = 24 * 60 * 60 * 1000L
         const val CHARACTER_KEY = "characterKey"
         const val SHOW_CHARACTER = "showCharacter"
         const val ALLOW_EDITS = "allowEdits"
