@@ -18,6 +18,7 @@ import com.lyrismet.incadent.core.preferences.SessionNumbering
 import com.lyrismet.incadent.core.toast.ToastMessage
 import com.lyrismet.incadent.core.toast.autoDismiss
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
+import com.lyrismet.incadent.feature.campaign.domain.model.isRoomCopy
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
 import com.lyrismet.incadent.feature.campaign.presentation.room.RoomServices
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.rememberCampaignSheetHost
@@ -133,6 +134,7 @@ class CombatListPresenter(
             roomMark = campaignHost.roomMark,
             campaignId = campaignHost.current?.id,
             campaignArchived = campaignArchived,
+            roomCopy = campaignHost.current?.isRoomCopy == true,
             campaignSheet = campaignHost.sheet,
             groups = groups,
             footer = footer,

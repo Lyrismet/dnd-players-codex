@@ -275,13 +275,22 @@ private fun ColumnScope.LiveCode(
         )
     }
     // needed rarely, so it is a quiet link rather than a third button
+    RoomQuietLink(stringResource(Res.string.room_code_reset)) { onEvent(RoomSheetEvent.ResetClicked) }
+}
+
+/** an underlined centred link for the rare way out of a room sheet */
+@Composable
+internal fun ColumnScope.RoomQuietLink(
+    text: String,
+    onClick: () -> Unit,
+) {
     Text(
-        text = stringResource(Res.string.room_code_reset),
+        text = text,
         modifier =
             Modifier
                 .align(Alignment.CenterHorizontally)
                 .clip(AppShapes.Control)
-                .clickable { onEvent(RoomSheetEvent.ResetClicked) }
+                .clickable(onClick = onClick)
                 .padding(horizontal = 12.dp, vertical = 8.dp),
         color = AppPalette.TextDescription,
         style = MaterialTheme.typography.labelLarge.copy(textDecoration = TextDecoration.Underline),

@@ -157,7 +157,9 @@ internal class FirestoreRoomSource(
                         error != null -> close(error)
                         snapshot == null -> Unit
                         snapshot.metadata.isFromCache -> trySend(RoomLink.OFFLINE)
-                        else -> trySend(if (snapshot.exists()) RoomLink.ONLINE else RoomLink.LOST)
+                        !snapshot.exists() -> trySend(RoomLink.LOST)
+                        snapshot.contains(DELETED_AT) -> trySend(RoomLink.DELETED)
+                        else -> trySend(RoomLink.ONLINE)
                     }
                 }
             awaitClose { registration.remove() }
@@ -254,6 +256,32 @@ internal class FirestoreRoomSource(
             RoomWrite.DONE
         }
 
+    override suspend fun readFormer(
+        roomId: String,
+        uid: String,
+    ): RoomMember? =
+        try {
+            room(roomId)
+                .collection(FORMER)
+                .document(uid)
+                .get(Source.SERVER)
+                .awaitServer()
+                .takeIf { it.exists() }
+                ?.let(::toMember)
+        } catch (error: FirebaseFirestoreException) {
+            Logger.w(error) { "former member read failed" }
+            null
+        } catch (_: TimeoutCancellationException) {
+            null
+        }
+
+    override suspend fun clearFormer(
+        roomId: String,
+        uid: String,
+    ) {
+        room(roomId).collection(FORMER).document(uid).delete()
+    }
+
     override suspend fun rename(
         roomId: String,
         name: String,
@@ -292,6 +320,22 @@ internal class FirestoreRoomSource(
             // the server read fails offline before anything is queued
             val snapshot = room(roomId).get(Source.SERVER).awaitServer()
             if (!snapshot.exists()) return@write RoomWrite.DONE
+            val code = snapshot.getString("code")
+            // marked first, so no member writes into a room that is going away, the dead code lets nobody in
+            firestore
+                .runTransaction { transaction ->
+                    val ownsCode = !code.isNullOrEmpty() && transaction.get(code(code)).getString("roomId") == roomId
+                    transaction.update(
+                        room(roomId),
+                        mapOf(
+                            DELETED_AT to FieldValue.serverTimestamp(),
+                            "code" to "",
+                            "codeExpiresAt" to Timestamp(Date(0)),
+                        ),
+                    )
+                    if (ownsCode) transaction.delete(code(code))
+                    null
+                }.awaitServer()
             (collections + FORMER).forEach { collection ->
                 room(roomId)
                     .collection(collection)
@@ -305,21 +349,6 @@ internal class FirestoreRoomSource(
                         batch.commit().awaitServer()
                     }
             }
-            val members =
-                room(roomId)
-                    .collection(MEMBERS)
-                    .get(Source.SERVER)
-                    .awaitServer()
-                    .documents
-            val code = snapshot.getString("code")
-            firestore
-                .runTransaction { transaction ->
-                    val ownsCode = !code.isNullOrEmpty() && transaction.get(code(code)).getString("roomId") == roomId
-                    members.forEach { transaction.delete(it.reference) }
-                    if (ownsCode) transaction.delete(code(code))
-                    transaction.delete(room(roomId))
-                    null
-                }.awaitServer()
             RoomWrite.DONE
         }
 
@@ -346,6 +375,7 @@ internal class FirestoreRoomSource(
         const val MEMBERS = "members"
         const val EXPIRES_AT = "expiresAt"
         const val FORMER = "former"
+        const val DELETED_AT = "deletedAt"
         const val CHARACTER_KEY = "characterKey"
         const val SHOW_CHARACTER = "showCharacter"
         const val ALLOW_EDITS = "allowEdits"

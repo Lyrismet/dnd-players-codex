@@ -31,7 +31,10 @@ import incadent.shared.generated.resources.room_exclude_body
 import incadent.shared.generated.resources.room_exclude_confirm
 import incadent.shared.generated.resources.room_exclude_title
 import incadent.shared.generated.resources.room_leave_body
+import incadent.shared.generated.resources.room_leave_body_character
 import incadent.shared.generated.resources.room_leave_confirm
+import incadent.shared.generated.resources.room_leave_export
+import incadent.shared.generated.resources.room_leave_export_text
 import incadent.shared.generated.resources.room_leave_title
 import incadent.shared.generated.resources.room_reset_body
 import incadent.shared.generated.resources.room_reset_confirm
@@ -56,7 +59,7 @@ fun RoomConfirmationContent(
     state: RoomState,
     modifier: Modifier = Modifier,
 ) {
-    val words = wordsOf(dialog, state.campaignName)
+    val words = wordsOf(dialog, state.campaignName, state.myCharacter)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(words.title, style = MaterialTheme.typography.headlineMedium, color = AppPalette.TextHeading)
         Text(words.body, style = MaterialTheme.typography.bodyMedium, color = AppPalette.TextMuted)
@@ -64,6 +67,15 @@ fun RoomConfirmationContent(
             MemberInfo(
                 dialog.member,
                 Modifier.fillMaxWidth().appCard(AppShapes.Field).padding(10.dp),
+            )
+        }
+        val character = state.myCharacter
+        if (dialog is RoomDialog.Leave && character != null) {
+            RoomNoticeBar(
+                color = AppPalette.Gold,
+                text = stringResource(Res.string.room_leave_export_text),
+                action = stringResource(Res.string.room_leave_export),
+                onClick = { state.eventSink(RoomSheetEvent.LeaveExportClicked) },
             )
         }
         if (dialog is RoomDialog.Delete) {
@@ -106,6 +118,7 @@ private class ConfirmationWords(
 private fun wordsOf(
     dialog: RoomDialog,
     campaignName: String,
+    character: String?,
 ): ConfirmationWords =
     when (dialog) {
         is RoomDialog.ResetCode ->
@@ -123,7 +136,8 @@ private fun wordsOf(
         RoomDialog.Leave ->
             ConfirmationWords(
                 stringResource(Res.string.room_leave_title, campaignName),
-                stringResource(Res.string.room_leave_body),
+                character?.let { stringResource(Res.string.room_leave_body_character, it) }
+                    ?: stringResource(Res.string.room_leave_body),
                 stringResource(Res.string.room_leave_confirm),
             )
         is RoomDialog.Exclude ->

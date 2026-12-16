@@ -27,6 +27,8 @@ data class SessionListState(
     val roomMark: RoomMark? = null,
     // a finished campaign is read-only - no new session, no delete, and the banner offers to resume it
     val campaignArchived: Boolean = false,
+    // the read-only copy of a deleted room has its own notice instead of the archive one
+    val roomCopy: Boolean = false,
     val campaignId: String? = null,
     val campaignSheet: CampaignSheetState = CampaignSheetState.Hidden,
     val liveSession: LiveSessionItem? = null,

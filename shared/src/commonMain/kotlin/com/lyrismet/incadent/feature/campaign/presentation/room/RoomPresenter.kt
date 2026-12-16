@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.lyrismet.incadent.core.errors.rememberGuardedScope
 import com.lyrismet.incadent.core.format.joinWithDot
+import com.lyrismet.incadent.core.navigation.LocalOverlayNavigator
 import com.lyrismet.incadent.feature.campaign.domain.model.ROOM_MAX_MEMBERS
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomActionResult
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomDetails
@@ -17,6 +18,7 @@ import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignReposito
 import com.lyrismet.incadent.feature.campaign.domain.repository.RoomRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.SyncRepository
 import com.lyrismet.incadent.feature.campaign.domain.room.roomCodeDaysLeft
+import com.lyrismet.incadent.feature.campaign.presentation.exchange.ExportScreen
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.classAndLevel
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import com.lyrismet.incadent.feature.codex.domain.repository.PartyRepository
@@ -46,7 +48,9 @@ class RoomPresenter(
         val party by remember { partyRepository.observeAll() }.collectAsState(initial = emptyList())
         val synced by remember { sync.observeStatus() }.collectAsState()
 
-        val ui = remember { RoomSheetUiState() }
+        val ui = remember { RoomSheetUiState(if (screen.leaving) RoomDialog.Leave else null) }
+        val overlay = LocalOverlayNavigator.current
+        val mine = party.firstOrNull { it.isPlayerCharacter }
         val scope = rememberGuardedScope { ui.fail() }
         val view = room?.let { toView(it, party) }
 
@@ -58,6 +62,7 @@ class RoomPresenter(
             busy = ui.busy,
             error = ui.error,
             sync = synced?.takeIf { it.campaignId == screen.campaignId }?.status,
+            myCharacter = mine?.name,
         ) { event ->
             when (event) {
                 RoomSheetEvent.Closed -> if (!ui.busy) navigator.pop()
@@ -66,6 +71,13 @@ class RoomPresenter(
                 RoomSheetEvent.RetryClicked -> sync.retry()
                 RoomSheetEvent.NewCodeClicked -> ui.run(scope, { rooms.resetCode(screen.campaignId) })
                 RoomSheetEvent.Confirmed -> confirm(ui, campaignName, scope)
+                // the room sheet comes back with the dialog open once the export closes
+                RoomSheetEvent.LeaveExportClicked ->
+                    mine?.let {
+                        navigator.pop()
+                        overlay.goTo(RoomScreen(screen.campaignId, leaving = true))
+                        overlay.goTo(ExportScreen(screen.campaignId, it.id))
+                    }
                 else -> ui.onEvent(event, view)
             }
         }
@@ -141,21 +153,35 @@ class RoomPresenter(
         me: RoomParticipant,
         record: PartyMember?,
     ) = MyRoomSettings(me.showCharacter, me.allowEdits, me.signByCharacter, me.name, record?.name)
-
-    // "Мира · тифлинг, колдунья 7 ур."
-    @Composable
-    private fun characterLine(member: PartyMember): String {
-        val classAndLevel = classAndLevel(member.characterClass, member.level)
-        val details = listOf(member.race.lowercase(), classAndLevel).filter { it.isNotBlank() }.joinToString(", ")
-        return joinWithDot(member.name, details)
-    }
 }
 
+// "Мира · тифлинг, колдунья 7 ур."
+@Composable
+internal fun characterLine(
+    name: String,
+    race: String,
+    characterClass: String,
+    level: Int?,
+): String {
+    val details =
+        listOf(race.lowercase(), classAndLevel(characterClass, level))
+            .filter {
+                it.isNotBlank()
+            }.joinToString(", ")
+    return joinWithDot(name, details)
+}
+
+@Composable
+internal fun characterLine(member: PartyMember): String =
+    characterLine(member.name, member.race, member.characterClass, member.level)
+
 /** what the open sheet keeps to itself - the menu, the confirmation and the change on its way */
-private class RoomSheetUiState {
+private class RoomSheetUiState(
+    opened: RoomDialog?,
+) {
     var menuFor by mutableStateOf<String?>(null)
         private set
-    var dialog by mutableStateOf<RoomDialog?>(null)
+    var dialog by mutableStateOf(opened)
         private set
     var busy by mutableStateOf(false)
         private set
@@ -184,6 +210,7 @@ private class RoomSheetUiState {
             RoomSheetEvent.Closed,
             RoomSheetEvent.RetryClicked,
             RoomSheetEvent.Confirmed,
+            RoomSheetEvent.LeaveExportClicked,
             RoomSheetEvent.NewCodeClicked,
             is RoomSheetEvent.SettingChanged,
             -> Unit

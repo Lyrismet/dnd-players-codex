@@ -3,6 +3,7 @@ package com.lyrismet.incadent.feature.campaign.domain.room
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomLink
 import com.lyrismet.incadent.feature.campaign.domain.model.SendState
 import com.lyrismet.incadent.feature.campaign.domain.model.SyncStatus
+import com.lyrismet.incadent.feature.campaign.domain.model.isGone
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -49,7 +50,7 @@ private fun syncStatus(
     stalled: Boolean,
 ): SyncStatus =
     when {
-        link == RoomLink.LOST -> SyncStatus.Unavailable
+        link.isGone() -> SyncStatus.Unavailable
         send.refused -> SyncStatus.Failed(refused = true)
         send.broken -> SyncStatus.Failed(refused = false)
         link == RoomLink.OFFLINE -> SyncStatus.Offline

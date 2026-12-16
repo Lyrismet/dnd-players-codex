@@ -2300,7 +2300,7 @@
     <string name="room_delete_body">A sala desaparecerá para todos os participantes: diário, códice e combates deixam de ser compartilhados. Sua campanha continua neste telefone.</string>
     <string name="room_delete_name_label">Digite o nome da sala</string>
     <string name="room_leave_title">Sair de “%1$s”?</string>
-    <string name="room_leave_body">A sala sairá deste telefone junto com a ficha do personagem. Suas notas ficam nela. Você pode voltar com um código do dono.</string>
+    <string name="room_leave_body">A sala sairá deste telefone. Suas notas ficam nela com a sua assinatura. Você pode voltar com um código novo.</string>
     <string name="room_leave_confirm">Sair</string>
     <string name="room_exclude_title">Remover da sala?</string>
     <string name="room_exclude_body">As notas e o cartão do personagem ficam na sala. O código de convite muda, só é possível voltar com o novo.</string>
@@ -2318,13 +2318,9 @@
     <string name="sync_broken_text">Ocorreu um erro. Suas alterações estão salvas no telefone</string>
     <string name="sync_unavailable_title">Sala indisponível</string>
     <string name="sync_unavailable_text">A sala foi excluída ou você foi removido dela. O jogo e os registros continuam neste telefone.</string>
-    <string name="room_lost_text">A sala foi excluída ou você foi removido dela. Mantenha a campanha neste telefone como uma comum, sem o grupo, ou exclua-a.</string>
     <string name="room_lost_keep">Manter como minha</string>
-    <string name="room_lost_delete">Excluir do telefone</string>
     <string name="room_lost_delete_title">Excluir «%1$s»?</string>
     <string name="room_lost_delete_text">A campanha e todos os registros vão sumir deste telefone. Não será possível recuperá-los.</string>
-    <string name="room_lost_delete_confirm">Excluir</string>
-    <string name="room_lost_delete_back">Voltar</string>
     <string name="sync_pending_text">Elas seguem sozinhas assim que houver conexão</string>
     <string name="sync_retry">Tentar de novo</string>
     <plurals name="sync_pending_title">
@@ -2352,4 +2348,42 @@
     <string name="session_remote_edit_continue">Continuar escrevendo</string>
     <string name="me_pick_create">Criar personagem</string>
     <string name="me_pick_create_named">Criar o personagem «%1$s»</string>
+    <string name="character_export_contents">%1$s · ficha, magia, recursos e itens</string>
+    <string name="room_leave_body_character">A sala sairá deste telefone. Suas notas ficam nela com a sua assinatura, e o cartão de %1$s, marcado «fora da sala». Você pode voltar com um código novo.</string>
+    <string name="room_leave_export_text">Primeiro você pode exportar para um arquivo: a ficha do personagem some junto com a sala.</string>
+    <string name="room_leave_export">Exportar para arquivo</string>
+    <string name="room_excluded_title">Você foi removido da sala</string>
+    <string name="room_excluded_text">A sala sairá deste telefone quando você fechar esta janela. Suas notas ficam nela com a sua assinatura.</string>
+    <string name="room_excluded_note">A ficha do personagem fica só no seu telefone. Salve-a em um arquivo para voltar com ela a esta sala ou levá-la para outra.</string>
+    <string name="room_excluded_save">Salvar personagem</string>
+    <string name="room_excluded_close">Fechar</string>
+    <string name="room_excluded_close_title">Fechar sem salvar?</string>
+    <string name="room_excluded_close_text">A ficha do personagem some deste telefone junto com a sala. O cartão fica na sala, mas sem a ficha.</string>
+    <string name="room_gone_title">A sala foi excluída</string>
+    <string name="room_gone_note">Salve a campanha em um arquivo para continuar sozinho ou com o grupo em uma sala nova.</string>
+    <string name="room_gone_export">Exportar campanha</string>
+    <string name="room_gone_later">Depois</string>
+    <string name="room_copy_export">Exportar</string>
+    <string name="room_return_title">Seu cartão na sala</string>
+    <string name="room_return_text">Seu cartão foi encontrado pela sua conta. Carregue a ficha de um arquivo: magia, recursos e itens voltam.</string>
+    <string name="room_return_load">Carregar personagem de um arquivo</string>
+    <string name="room_return_load_hint">O arquivo .incadent.json salvo ao sair</string>
+    <string name="room_return_no_file">Sem arquivo</string>
+    <string name="room_return_no_file_hint">Recuperar o cartão sem ficha ou criar um personagem novo</string>
+    <string name="room_return_no_file_text">Sem o arquivo a ficha não volta: ela ficava só no seu telefone.</string>
+    <string name="room_return_bare">Recuperar sem ficha</string>
+    <string name="room_return_bare_hint">Nome, classe, nível e pontos de vida do cartão, o resto se preenche passo a passo</string>
+    <string name="room_return_new">Criar um personagem novo</string>
+    <string name="room_return_new_hint">O cartão antigo fica na sala marcado «fora da sala»</string>
+    <string name="room_return_other_file">Outro</string>
+    <string name="room_return_attach">Conectar personagem</string>
+    <string name="room_return_file_wrong">Este arquivo não tem personagem</string>
+    <plurals name="room_gone_days">
+        <item quantity="one">Uma cópia somente leitura da campanha fica neste telefone por mais %1$d dia.</item>
+        <item quantity="other">Uma cópia somente leitura da campanha fica neste telefone por mais %1$d dias.</item>
+    </plurals>
+    <plurals name="room_copy_banner">
+        <item quantity="one">A sala foi excluída. A cópia é somente leitura e some em %1$d dia.</item>
+        <item quantity="other">A sala foi excluída. A cópia é somente leitura e some em %1$d dias.</item>
+    </plurals>
 </resources>

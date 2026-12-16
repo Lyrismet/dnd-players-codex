@@ -18,14 +18,18 @@ import com.lyrismet.incadent.feature.campaign.data.remote.RoomWrite
 import com.lyrismet.incadent.feature.campaign.data.remote.sync.SYNC_TABLES
 import com.lyrismet.incadent.feature.campaign.domain.RoomNameStep
 import com.lyrismet.incadent.feature.campaign.domain.model.Account
+import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
 import com.lyrismet.incadent.feature.campaign.domain.model.CreateRoomResult
+import com.lyrismet.incadent.feature.campaign.domain.model.FormerCard
 import com.lyrismet.incadent.feature.campaign.domain.model.JoinRoomResult
 import com.lyrismet.incadent.feature.campaign.domain.model.MyCharacter
+import com.lyrismet.incadent.feature.campaign.domain.model.ROOM_COPY_MILLIS
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomActionResult
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomDetails
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomInvite
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomSetting
 import com.lyrismet.incadent.feature.campaign.domain.repository.AuthRepository
+import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.RoomRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.SyncRepository
 import com.lyrismet.incadent.feature.campaign.domain.room.ROOM_CODE_LIFETIME_MILLIS
@@ -64,13 +68,15 @@ private const val CODE_ATTEMPTS = 3
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
-@Suppress("TooManyFunctions") // one function per operation of the interface it implements
+// one function per operation of the interface, the campaigns delete a run out copy with all its data
+@Suppress("TooManyFunctions", "LongParameterList")
 class RoomRepositoryImpl(
     private val database: AppDatabase,
     private val auth: AuthRepository,
     private val remote: RemoteRoomSource,
     private val sync: SyncRepository,
     private val current: CurrentCampaign,
+    private val campaigns: CampaignRepository,
     compressor: ImageCompressor,
 ) : RoomRepository {
     private val queries = database.campaignQueries
@@ -171,7 +177,12 @@ class RoomRepositoryImpl(
                     }
                 // a room lost earlier is listened to again
                 sync.retry()
-                JoinRoomResult.Joined(campaignId, name, others)
+                val card =
+                    remote
+                        .readFormer(roomId, account.uid)
+                        ?.takeIf { it.characterKey.isNotEmpty() }
+                        ?.let { FormerCard(it.characterKey, it.name) }
+                JoinRoomResult.Joined(campaignId, name, others, card)
             }
         }
     }
@@ -264,6 +275,25 @@ class RoomRepositoryImpl(
         withContext(DatabaseDispatcher) { queries.setRoom(null, false, campaignId) }
     }
 
+    override suspend fun keepCopy(campaignId: String) {
+        withContext(DatabaseDispatcher) { queries.setStatus(CampaignStatus.ARCHIVED, campaignId) }
+    }
+
+    override suspend fun reclaimCharacter(
+        campaignId: String,
+        memberId: Long,
+    ) {
+        withContext(DatabaseDispatcher) {
+            val party = database.partyMemberQueries
+            party.transaction {
+                party.markPlayerCharacter(memberId)
+                party.clearOtherPlayerCharacters(memberId, campaignId)
+            }
+        }
+        val uid = observeUid().first() ?: return
+        withContext(DatabaseDispatcher) { roomOf(campaignId) }?.let { remote.clearFormer(it, uid) }
+    }
+
     private suspend fun onRoom(
         campaignId: String,
         change: suspend (String) -> RoomWrite,
@@ -324,6 +354,7 @@ class RoomRepositoryImpl(
     }
 
     override suspend fun syncOpenRoom() {
+        dropRunOutCopies()
         current.id
             .flatMapLatest { id ->
                 if (id == null) flowOf(null) else observeSeat(id).map { seat -> seat?.let { id to it } }
@@ -346,6 +377,15 @@ class RoomRepositoryImpl(
                     }
                 }
             }
+    }
+
+    private suspend fun dropRunOutCopies() {
+        val now = Clock.System.now().toEpochMilliseconds()
+        val ended =
+            withContext(DatabaseDispatcher) {
+                queries.selectGoneBefore(now - ROOM_COPY_MILLIS).executeAsList()
+            }
+        ended.forEach { campaigns.deleteWithData(it) }
     }
 
     // the owner names the room after the campaign, every other member's campaign follows the room

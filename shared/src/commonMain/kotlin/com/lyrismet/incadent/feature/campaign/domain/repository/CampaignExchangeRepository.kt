@@ -4,6 +4,7 @@ import com.lyrismet.incadent.core.file.FileOrigin
 import com.lyrismet.incadent.core.file.FileSink
 import com.lyrismet.incadent.feature.campaign.domain.model.ExchangeCatalog
 import com.lyrismet.incadent.feature.campaign.domain.model.ExportEstimate
+import com.lyrismet.incadent.feature.campaign.domain.model.FileCharacter
 import com.lyrismet.incadent.feature.campaign.domain.model.ImportContents
 import com.lyrismet.incadent.feature.campaign.domain.model.ImportPlan
 import com.lyrismet.incadent.feature.campaign.domain.model.ImportRequest
@@ -41,6 +42,16 @@ interface CampaignExchangeRepository {
         origin: FileOrigin,
         campaignId: String,
     ): ImportPlan
+
+    /** the character of a file, null when it holds no single character, a bad file fails like an import */
+    suspend fun readCharacter(origin: FileOrigin): FileCharacter?
+
+    /** the sheet, counters and things of the file's character go onto the party record [memberId] */
+    suspend fun attachCharacter(
+        origin: FileOrigin,
+        campaignId: String,
+        memberId: Long,
+    )
 
     /** true while the last import into [campaignId] can still be taken back */
     fun observeCanUndoLastImport(campaignId: String): Flow<Boolean>

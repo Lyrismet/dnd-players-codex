@@ -2300,7 +2300,7 @@
     <string name="room_delete_body">Der Raum verschwindet für alle Mitglieder: Tagebuch, Kodex und Kämpfe werden nicht mehr geteilt. Deine Kampagne bleibt auf diesem Telefon.</string>
     <string name="room_delete_name_label">Gib den Namen des Raums ein</string>
     <string name="room_leave_title">„%1$s“ verlassen?</string>
-    <string name="room_leave_body">Der Raum wird samt Charakterbogen von diesem Telefon entfernt. Deine Notizen bleiben darin. Mit einem Code vom Besitzer kannst du zurückkehren.</string>
+    <string name="room_leave_body">Der Raum wird von diesem Telefon entfernt. Deine Notizen bleiben darin, mit deinem Namen. Mit einem neuen Code kannst du zurückkehren.</string>
     <string name="room_leave_confirm">Verlassen</string>
     <string name="room_exclude_title">Aus dem Raum entfernen?</string>
     <string name="room_exclude_body">Notizen und Charakterkarte bleiben im Raum. Der Einladungscode ändert sich, zurück geht es nur mit dem neuen.</string>
@@ -2318,13 +2318,9 @@
     <string name="sync_broken_text">Ein Fehler ist aufgetreten. Deine Änderungen sind auf dem Telefon gespeichert</string>
     <string name="sync_unavailable_title">Raum nicht verfügbar</string>
     <string name="sync_unavailable_text">Der Raum wurde gelöscht oder du wurdest entfernt. Spiel und Einträge bleiben auf diesem Telefon.</string>
-    <string name="room_lost_text">Der Raum wurde gelöscht oder du wurdest entfernt. Behalte die Kampagne auf diesem Telefon als normale Kampagne ohne Gruppe oder lösche sie.</string>
     <string name="room_lost_keep">Als eigene behalten</string>
-    <string name="room_lost_delete">Vom Telefon löschen</string>
     <string name="room_lost_delete_title">«%1$s» löschen?</string>
     <string name="room_lost_delete_text">Die Kampagne und alle Einträge verschwinden von diesem Telefon. Sie lassen sich nicht wiederherstellen.</string>
-    <string name="room_lost_delete_confirm">Löschen</string>
-    <string name="room_lost_delete_back">Zurück</string>
     <string name="sync_pending_text">Sie werden von selbst gesendet, sobald eine Verbindung besteht</string>
     <string name="sync_retry">Erneut versuchen</string>
     <plurals name="sync_pending_title">
@@ -2351,4 +2347,42 @@
     <string name="session_remote_edit_continue">Weiterschreiben</string>
     <string name="me_pick_create">Charakter erstellen</string>
     <string name="me_pick_create_named">Charakter „%1$s“ erstellen</string>
+    <string name="character_export_contents">%1$s · Bogen, Magie, Ressourcen und Gegenstände</string>
+    <string name="room_leave_body_character">Der Raum wird von diesem Telefon entfernt. Deine Notizen bleiben darin, mit deinem Namen, die Karte von %1$s mit dem Vermerk „nicht im Raum“. Mit einem neuen Code kannst du zurückkehren.</string>
+    <string name="room_leave_export_text">Du kannst zuerst in eine Datei exportieren: Der Charakterbogen verschwindet mit dem Raum.</string>
+    <string name="room_leave_export">In Datei exportieren</string>
+    <string name="room_excluded_title">Du wurdest aus dem Raum entfernt</string>
+    <string name="room_excluded_text">Der Raum wird von diesem Telefon entfernt, sobald du dieses Fenster schließt. Deine Notizen bleiben darin, mit deinem Namen.</string>
+    <string name="room_excluded_note">Der Charakterbogen liegt nur auf deinem Telefon. Speichere ihn in einer Datei, um damit in diesen Raum zurückzukehren oder ihn in einen anderen mitzunehmen.</string>
+    <string name="room_excluded_save">Charakter speichern</string>
+    <string name="room_excluded_close">Schließen</string>
+    <string name="room_excluded_close_title">Ohne Speichern schließen?</string>
+    <string name="room_excluded_close_text">Der Charakterbogen verschwindet mit dem Raum von diesem Telefon. Die Karte bleibt im Raum, aber ohne Bogen.</string>
+    <string name="room_gone_title">Der Raum wurde gelöscht</string>
+    <string name="room_gone_note">Speichere die Kampagne in einer Datei, um sie allein oder mit der Gruppe in einem neuen Raum weiterzuführen.</string>
+    <string name="room_gone_export">Kampagne exportieren</string>
+    <string name="room_gone_later">Später</string>
+    <string name="room_copy_export">Exportieren</string>
+    <string name="room_return_title">Deine Karte im Raum</string>
+    <string name="room_return_text">Deine Karte wurde über dein Konto gefunden. Lade den Bogen aus einer Datei: Magie, Ressourcen und Gegenstände kommen zurück.</string>
+    <string name="room_return_load">Charakter aus Datei laden</string>
+    <string name="room_return_load_hint">Die .incadent.json-Datei, beim Verlassen gespeichert</string>
+    <string name="room_return_no_file">Keine Datei</string>
+    <string name="room_return_no_file_hint">Die Karte ohne Bogen zurückholen oder einen neuen Charakter anlegen</string>
+    <string name="room_return_no_file_text">Ohne Datei kommt der Bogen nicht zurück: Er lag nur auf deinem Telefon.</string>
+    <string name="room_return_bare">Ohne Bogen zurückholen</string>
+    <string name="room_return_bare_hint">Name, Klasse, Stufe und Trefferpunkte von der Karte, den Rest füllst du Schritt für Schritt aus</string>
+    <string name="room_return_new">Neuen Charakter anlegen</string>
+    <string name="room_return_new_hint">Die alte Karte bleibt im Raum mit dem Vermerk „nicht im Raum“</string>
+    <string name="room_return_other_file">Andere</string>
+    <string name="room_return_attach">Charakter verbinden</string>
+    <string name="room_return_file_wrong">In dieser Datei ist kein Charakter</string>
+    <plurals name="room_gone_days">
+        <item quantity="one">Eine schreibgeschützte Kopie der Kampagne bleibt noch %1$d Tag auf diesem Telefon.</item>
+        <item quantity="other">Eine schreibgeschützte Kopie der Kampagne bleibt noch %1$d Tage auf diesem Telefon.</item>
+    </plurals>
+    <plurals name="room_copy_banner">
+        <item quantity="one">Der Raum wurde gelöscht. Die Kopie ist schreibgeschützt und verschwindet in %1$d Tag.</item>
+        <item quantity="other">Der Raum wurde gelöscht. Die Kopie ist schreibgeschützt und verschwindet in %1$d Tagen.</item>
+    </plurals>
 </resources>

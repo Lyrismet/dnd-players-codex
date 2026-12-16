@@ -7,6 +7,7 @@ import com.lyrismet.incadent.db.AppDatabase
 import com.lyrismet.incadent.feature.campaign.data.remote.sync.SyncEngine
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomLink
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomSync
+import com.lyrismet.incadent.feature.campaign.domain.model.isGone
 import com.lyrismet.incadent.feature.campaign.domain.repository.AuthRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.SyncRepository
 import com.lyrismet.incadent.feature.campaign.domain.room.syncStatuses
@@ -23,12 +24,15 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.runningReduce
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
 @Inject
 @SingleIn(AppScope::class)
@@ -90,15 +94,23 @@ class SyncRepositoryImpl(
         val link =
             rooms
                 .observeLink(roomId)
-                .runningReduce { last, next -> if (last == RoomLink.LOST && next == RoomLink.OFFLINE) last else next }
+                .runningReduce { last, next -> if (last.isGone() && next == RoomLink.OFFLINE) last else next }
+                .onEach { if (it == RoomLink.DELETED) markGone(campaignId) }
                 .stateIn(this, SharingStarted.Eagerly, RoomLink.CONNECTING)
         val sends =
             combine(store.observeSending(root), broken) { send, failed ->
                 send.copy(broken = failed)
             }
         launch { syncStatuses(link, sends).collect { status.value = RoomSync(campaignId, it) } }
-        link.map { it == RoomLink.LOST }.distinctUntilChanged().collectLatest { lost ->
+        link.map { it.isGone() }.distinctUntilChanged().collectLatest { lost ->
             if (!lost) engine(broken)
         }
     }
+
+    // the copy of a deleted room is counted from the first time this device hears of it
+    @OptIn(ExperimentalTime::class)
+    private suspend fun markGone(campaignId: String) =
+        withContext(DatabaseDispatcher) {
+            database.campaignQueries.markRoomGone(Clock.System.now().toEpochMilliseconds(), campaignId)
+        }
 }

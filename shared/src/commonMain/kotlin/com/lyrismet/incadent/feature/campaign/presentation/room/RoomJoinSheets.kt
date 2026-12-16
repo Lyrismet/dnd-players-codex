@@ -192,23 +192,37 @@ private fun ColumnScope.CharacterFields(
 }
 
 @Composable
-private fun CreateCharacterRow(onClick: () -> Unit) {
+private fun CreateCharacterRow(onClick: () -> Unit) =
+    RoomChoiceRow(
+        title = stringResource(Res.string.room_character_create),
+        subtitle = stringResource(Res.string.room_character_create_hint),
+        onClick = onClick,
+    )
+
+/** a choice of a room sheet as a card with a chevron, the [main] one in gold */
+@Composable
+internal fun RoomChoiceRow(
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+    main: Boolean = true,
+) {
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .appCard(
                     shape = AppShapes.Field,
-                    background = AppPalette.Gold.copy(alpha = 0.07f),
-                    border = AppPalette.Gold.copy(alpha = 0.5f),
+                    background = if (main) AppPalette.Gold.copy(alpha = 0.07f) else AppPalette.Background,
+                    border = if (main) AppPalette.Gold.copy(alpha = 0.5f) else AppPalette.BorderSubtle,
                     onClick = onClick,
                 ).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         AppTitleSubtitle(
-            title = stringResource(Res.string.room_character_create),
-            subtitle = stringResource(Res.string.room_character_create_hint),
+            title = title,
+            subtitle = subtitle,
             modifier = Modifier.weight(1f),
             titleColor = AppPalette.TextHeading,
             maxLines = 2,

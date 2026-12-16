@@ -56,11 +56,13 @@ import com.lyrismet.incadent.core.designsystem.component.SectionOverline
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.component.floatingBarAnchor
 import com.lyrismet.incadent.core.designsystem.component.liftsFloatingBar
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomCopyScreen
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignHeaderPills
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheets
 import com.lyrismet.incadent.feature.combat.domain.model.CombatMode
 import com.lyrismet.incadent.feature.combat.presentation.summary.CombatModeBadge
 import com.lyrismet.incadent.feature.combat.presentation.summary.OutcomeBadge
+import com.slack.circuit.foundation.CircuitContent
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.campaign_switcher_description
 import incadent.shared.generated.resources.combat_list_archive_text
@@ -143,7 +145,10 @@ private fun CombatListHeader(state: CombatListState) {
                 )
             },
         )
-        if (state.campaignArchived) ArchiveNote(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
+        CircuitContent(RoomCopyScreen, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
+        if (state.campaignArchived && !state.roomCopy) {
+            ArchiveNote(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
+        }
     }
 }
 

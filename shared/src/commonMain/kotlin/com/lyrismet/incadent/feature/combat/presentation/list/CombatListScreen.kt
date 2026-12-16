@@ -23,6 +23,8 @@ data class CombatListState(
     val campaignId: String? = null,
     // a finished campaign is read-only - no new combat, and the banner offers to resume it
     val campaignArchived: Boolean = false,
+    // the read-only copy of a deleted room has its own notice instead of the archive one
+    val roomCopy: Boolean = false,
     val campaignSheet: CampaignSheetState = CampaignSheetState.Hidden,
     val groups: List<CombatGroupItem> = emptyList(),
     val footer: CombatFooter = CombatFooter.Hidden,

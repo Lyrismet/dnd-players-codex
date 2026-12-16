@@ -15,6 +15,7 @@ import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppTheme
 import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.LocalReduceMotion
+import com.lyrismet.incadent.feature.campaign.domain.model.FileCharacter
 import com.lyrismet.incadent.feature.campaign.domain.model.SyncStatus
 import com.lyrismet.incadent.feature.campaign.presentation.CampaignLibraryScreenState
 import com.lyrismet.incadent.feature.campaign.presentation.CampaignLibraryUi
@@ -29,6 +30,8 @@ import com.lyrismet.incadent.feature.campaign.presentation.sheet.RoomMark
 import com.lyrismet.incadent.feature.codex.presentation.CodexState
 import com.lyrismet.incadent.feature.codex.presentation.CodexUi
 import com.lyrismet.incadent.feature.combat.presentation.round.RoundHeader
+import com.lyrismet.incadent.testing.WithEmbeddedScreens
+import com.lyrismet.incadent.testing.quietRoomCopy
 import com.slack.circuit.foundation.Circuit
 import com.slack.circuit.foundation.CircuitCompositionLocals
 import com.slack.circuit.runtime.presenter.Presenter
@@ -100,10 +103,12 @@ class RoomScreenshotTest {
             "reset" to RoomDialog.ResetCode("H7QM2P"),
             "delete" to RoomDialog.Delete("Морской"),
             "leave" to RoomDialog.Leave,
+            "leave_character" to RoomDialog.Leave,
             "exclude" to RoomDialog.Exclude(RoomMemberRow("d", "Дима", 1, "Торвальд · дварф, жрец 7 ур.")),
         ).forEach { (tag, dialog) ->
             captureRoboImage("room/room_confirm_$tag.png") {
-                SheetBody { RoomConfirmationContent(dialog, RoomState("Морской дракон")) }
+                val character = "Мира".takeIf { tag == "leave_character" }
+                SheetBody { RoomConfirmationContent(dialog, RoomState("Морской дракон", myCharacter = character)) }
             }
         }
     }
@@ -128,7 +133,13 @@ class RoomScreenshotTest {
     @Test
     fun `the room mark stays visible in the codex and fight headers`() {
         captureRoboImage("room/header_codex.png") {
-            AppTheme { CodexUi(CodexState(roomMark = RoomMark(5, SyncStatus.Synced), isLoading = false)) }
+            WithEmbeddedScreens {
+                AppTheme {
+                    CodexUi(
+                        CodexState(roomMark = RoomMark(5, SyncStatus.Synced), isLoading = false),
+                    )
+                }
+            }
         }
         captureRoboImage("room/header_fight.png") {
             CircuitCompositionLocals(
@@ -163,6 +174,7 @@ class RoomScreenshotTest {
                     override fun present() = RoomMarkState(RoomMark(5, status))
                 }
             }.addUi<RoomMarkScreen, RoomMarkState> { state, modifier -> RoomMarkUi(state, modifier) }
+            .quietRoomCopy()
             .build()
 
     @Test
@@ -176,16 +188,50 @@ class RoomScreenshotTest {
     }
 
     @Test
-    fun `the sheet of a lost room`() {
-        captureRoboImage("room/room_lost.png") {
-            SheetBody { RoomLostContent(RoomLostState("Морской дракон")) }
+    fun `the sheets of a lost room`() {
+        listOf(
+            "excluded" to LostRoom.Excluded("Морской дракон", LostCharacter(7, "Мира")),
+            "excluded_bare" to LostRoom.Excluded("Морской дракон", null),
+            "deleted" to LostRoom.Deleted("Морской дракон", 14),
+        ).forEach { (tag, lost) ->
+            captureRoboImage("room/room_lost_$tag.png") {
+                SheetBody { RoomLostContent(RoomLostState(lost)) }
+            }
         }
     }
 
     @Test
-    fun `deleting the campaign of a lost room asks again`() {
-        captureRoboImage("room/room_lost_delete.png") {
-            SheetBody { RoomLostContent(RoomLostState("Морской дракон", confirmingDelete = true)) }
+    fun `the return sheet in every step`() {
+        val card = RoomMemberRow("", "Аня", 0, "Мира · тифлинг, колдун 7 ур.", left = true)
+        listOf(
+            "start" to RoomReturnState("Морской дракон", card, waiting = false),
+            "no_file" to RoomReturnState("Морской дракон", card, ReturnStep.NoFile, waiting = false),
+            "picked" to
+                RoomReturnState(
+                    "Морской дракон",
+                    card,
+                    ReturnStep.Picked("Мира.incadent.json", FileCharacter("Мира", "Тифлинг", "Колдун", 7)),
+                    waiting = false,
+                ),
+            "wrong" to
+                RoomReturnState(
+                    "Морской дракон",
+                    card,
+                    ReturnStep.Picked("Пепел.incadent.json"),
+                    waiting = false,
+                    failed = true,
+                ),
+        ).forEach { (tag, state) ->
+            captureRoboImage("room/room_return_$tag.png") {
+                SheetBody { RoomReturnContent(state, pick = {}) }
+            }
+        }
+    }
+
+    @Test
+    fun `the notice of a deleted room copy`() {
+        captureRoboImage("room/room_copy_banner.png") {
+            SheetBody { RoomCopyUi(RoomCopyState(daysLeft = 3)) }
         }
     }
 

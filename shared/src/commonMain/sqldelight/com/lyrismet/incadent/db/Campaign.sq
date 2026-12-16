@@ -9,7 +9,9 @@ CREATE TABLE campaign (
     origin_id TEXT NOT NULL DEFAULT '',
     -- the room this campaign is shared through, null for a campaign of this device only
     room_id TEXT,
-    room_owner INTEGER AS Boolean NOT NULL DEFAULT 0
+    room_owner INTEGER AS Boolean NOT NULL DEFAULT 0,
+    -- when this device learned that the owner deleted the room, the copy stays read-only for a while
+    room_gone_at INTEGER
 );
 
 CREATE INDEX campaign_origin_id ON campaign(origin_id);
@@ -26,7 +28,8 @@ SELECT
     player.character_class AS player_class,
     player.level AS player_level,
     campaign.room_id,
-    campaign.room_owner
+    campaign.room_owner,
+    campaign.room_gone_at
 FROM campaign
 LEFT JOIN party_member AS player
     ON player.campaign_id = campaign.id AND player.is_player_character = 1 AND player.deleted = 0
@@ -63,7 +66,13 @@ selectOriginId:
 SELECT origin_id FROM campaign WHERE id = ?;
 
 setRoom:
-UPDATE campaign SET room_id = ?, room_owner = ? WHERE id = ?;
+UPDATE campaign SET room_id = ?, room_owner = ?, room_gone_at = NULL WHERE id = ?;
+
+markRoomGone:
+UPDATE campaign SET room_gone_at = ? WHERE id = ? AND room_gone_at IS NULL;
+
+selectGoneBefore:
+SELECT id FROM campaign WHERE room_gone_at IS NOT NULL AND room_gone_at < ?;
 
 selectIdByRoom:
 SELECT id FROM campaign WHERE room_id = ? LIMIT 1;

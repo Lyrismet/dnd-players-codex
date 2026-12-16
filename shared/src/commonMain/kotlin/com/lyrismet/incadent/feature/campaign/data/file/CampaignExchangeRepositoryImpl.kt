@@ -10,6 +10,7 @@ import com.lyrismet.incadent.core.portrait.makeThumb
 import com.lyrismet.incadent.db.AppDatabase
 import com.lyrismet.incadent.feature.campaign.domain.model.ExchangeCatalog
 import com.lyrismet.incadent.feature.campaign.domain.model.ExportEstimate
+import com.lyrismet.incadent.feature.campaign.domain.model.FileCharacter
 import com.lyrismet.incadent.feature.campaign.domain.model.ImportContents
 import com.lyrismet.incadent.feature.campaign.domain.model.ImportPlan
 import com.lyrismet.incadent.feature.campaign.domain.model.ImportRequest
@@ -28,7 +29,7 @@ import kotlinx.coroutines.withContext
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 class CampaignExchangeRepositoryImpl(
-    database: AppDatabase,
+    private val database: AppDatabase,
     compressor: ImageCompressor,
 ) : CampaignExchangeRepository {
     private val exporter = CampaignExporter(database)
@@ -63,6 +64,17 @@ class CampaignExchangeRepositoryImpl(
         origin: FileOrigin,
         campaignId: String,
     ): ImportPlan = withContext(DatabaseDispatcher) { planner.plan(origin, campaignId) }
+
+    override suspend fun readCharacter(origin: FileOrigin): FileCharacter? =
+        withContext(DatabaseDispatcher) { readCharacterRecords(origin)?.summary }
+
+    override suspend fun attachCharacter(
+        origin: FileOrigin,
+        campaignId: String,
+        memberId: Long,
+    ) = withContext(DatabaseDispatcher) {
+        readCharacterRecords(origin)?.let { attachCharacter(database, campaignId, memberId, it) } ?: Unit
+    }
 
     override fun observeCanUndoLastImport(campaignId: String): Flow<Boolean> =
         journalQueries
