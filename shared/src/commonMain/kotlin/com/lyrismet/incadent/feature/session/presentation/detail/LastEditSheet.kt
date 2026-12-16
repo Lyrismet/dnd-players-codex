@@ -2,7 +2,6 @@ package com.lyrismet.incadent.feature.session.presentation.detail
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -119,10 +118,13 @@ private fun VersionCard(
                 .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            SectionOverline(label, color = if (current) AppPalette.Gold else AppPalette.TextSecondary)
-            Text(who, fontSize = AppFontSize.Small, color = AppPalette.TextSecondary)
-        }
+        // the overline takes the whole row, the name sits in its trailing slot so it keeps its width
+        SectionOverline(
+            label,
+            modifier = Modifier.fillMaxWidth(),
+            color = if (current) AppPalette.Gold else AppPalette.TextSecondary,
+            trailingContent = { Text(who, fontSize = AppFontSize.Small, color = AppPalette.TextSecondary) },
+        )
         Text(
             buildAnnotatedString {
                 parts.forEach { part ->

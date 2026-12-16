@@ -37,7 +37,8 @@ internal fun FollowNewest(
 ) {
     // the size before this update, its last row tells whether the list sat at its end
     var shownSize by remember { mutableIntStateOf(0) }
-    LaunchedEffect(state.items.size, state.highlightedEntryId) {
+    // the room's people load after the notes and grow every row with its author, so the end is reached again
+    LaunchedEffect(state.items.size, state.highlightedEntryId, state.inRoom) {
         val newest = (state.items.lastOrNull() as? SessionFeedItem.Note)?.entry?.id
         val scrolledUp =
             newest in state.remote.added &&
