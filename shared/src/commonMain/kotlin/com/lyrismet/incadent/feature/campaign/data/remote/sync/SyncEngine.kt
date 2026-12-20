@@ -118,10 +118,12 @@ internal class SyncEngine(
                     }
                 }
             }
-            val others = referenced(tables)
-            if (others.isNotEmpty()) launch { changes(others).collect { retryWaiting() } }
             try {
-                changes(watchedTables).debounce(PUSH_DELAY).collect { push() }
+                // a row another engine wrote may be what a waiting or unsent row points to
+                changes(watchedTables + referenced(tables)).debounce(PUSH_DELAY).collect {
+                    retryWaiting()
+                    push()
+                }
             } finally {
                 // leaving the campaign sends what is still waiting for the delay
                 withContext(NonCancellable) { push() }
@@ -162,7 +164,6 @@ internal class SyncEngine(
             awaitClose { driver.removeListener(*names, listener = listener) }
         }
 
-    // a row another engine wrote may be what a waiting document points to
     private suspend fun retryWaiting() {
         lock.withLock {
             if (pending.values.all { it.isEmpty() }) return@withLock
