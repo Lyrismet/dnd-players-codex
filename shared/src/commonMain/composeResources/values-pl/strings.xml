@@ -2303,6 +2303,22 @@
     <string name="auth_sign_in_footnote">Zwykłe kampanie działają bez konta jak dotąd</string>
     <string name="auth_signed_out">Wylogowano</string>
     <string name="auth_sign_out">Wyloguj się</string>
+    <string name="auth_sign_out_title">Wylogować się?</string>
+    <string name="auth_sign_out_rooms">Z tego telefonu znikną pokoje: %1$s. Kampanie poza pokojami zostaną.</string>
+    <string name="auth_sign_out_no_rooms">Kampanie na tym telefonie zostaną.</string>
+    <string name="auth_sign_out_saved">Twoje kampanie i karta są zapisane na koncie. Po ponownym zalogowaniu wszystko wróci.</string>
+    <string name="auth_sign_out_sheet_here">Karta postaci w pokojach jest tylko na tym telefonie i zniknie razem z nimi.</string>
+    <string name="auth_sign_out_export">Eksportuj do pliku</string>
+    <string name="auth_sign_out_wait">Poczekaj</string>
+    <string name="auth_sign_out_confirm">Wyloguj</string>
+    <string name="auth_account_personal">Z kontem: pokoje drużyny i synchronizacja osobista, twoje kampanie i karta na wszystkich twoich urządzeniach.</string>
+    <string name="auth_account_rooms_only">Z kontem: pokoje drużyny.</string>
+    <plurals name="auth_sign_out_unsent">
+        <item quantity="one">%1$d zmiana nie została jeszcze wysłana. Jeśli wylogujesz się teraz, przepadnie.</item>
+        <item quantity="few">%1$d zmiany nie zostały jeszcze wysłane. Jeśli wylogujesz się teraz, przepadną.</item>
+        <item quantity="many">%1$d zmian nie zostało jeszcze wysłanych. Jeśli wylogujesz się teraz, przepadną.</item>
+        <item quantity="other">%1$d zmiany nie zostały jeszcze wysłane. Jeśli wylogujesz się teraz, przepadną.</item>
+    </plurals>
     <string name="room_section_title">Grajcie razem</string>
     <string name="room_create">Utwórz pokój</string>
     <string name="room_join">Dołącz kodem</string>

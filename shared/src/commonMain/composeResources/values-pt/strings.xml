@@ -2213,6 +2213,21 @@
     <string name="auth_sign_in_footnote">Campanhas comuns funcionam sem conta como antes</string>
     <string name="auth_signed_out">Você saiu da conta</string>
     <string name="auth_sign_out">Sair da conta</string>
+    <string name="auth_sign_out_title">Sair da conta?</string>
+    <string name="auth_sign_out_rooms">Estas salas sairão deste telefone: %1$s. As campanhas fora de salas ficam.</string>
+    <string name="auth_sign_out_no_rooms">As campanhas deste telefone ficam.</string>
+    <string name="auth_sign_out_saved">Suas campanhas e sua ficha estão salvas na conta. Ao entrar de novo, tudo volta.</string>
+    <string name="auth_sign_out_sheet_here">A ficha de personagem das salas está só neste telefone e sairá com elas.</string>
+    <string name="auth_sign_out_export">Exportar para arquivo</string>
+    <string name="auth_sign_out_wait">Esperar</string>
+    <string name="auth_sign_out_confirm">Sair</string>
+    <string name="auth_account_personal">Com conta: salas do grupo e sincronização pessoal, suas campanhas e ficha em todos os seus dispositivos.</string>
+    <string name="auth_account_rooms_only">Com conta: salas do grupo.</string>
+    <plurals name="auth_sign_out_unsent">
+        <item quantity="one">%1$d alteração ainda não foi enviada. Se sair agora, ela se perde.</item>
+        <item quantity="many">%1$d alterações ainda não foram enviadas. Se sair agora, elas se perdem.</item>
+        <item quantity="other">%1$d alterações ainda não foram enviadas. Se sair agora, elas se perdem.</item>
+    </plurals>
     <string name="room_section_title">Jogar juntos</string>
     <string name="room_create">Criar uma sala</string>
     <string name="room_join">Entrar com um código</string>

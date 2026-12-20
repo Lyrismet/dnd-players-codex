@@ -1,0 +1,16 @@
+# v9.5 шаг 10. Личная синхронизация: без входа приложение запускается и ведёт себя как раньше, строка входа обещает
+# свои кампании на всех устройствах. Окно выхода и синхронизация двух телефонов требуют входа Google, их проверяют
+# PersonalSyncTest, SettingsPresenterAccountTest и скриншоты sign_out_*; сценарий ничего не меняет
+appId: com.lyrismet.incadent
+name: v9.5 шаг 10. Без входа свои кампании на месте
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn: "Настройки|Settings"
+# a previous flow may leave the settings scrolled down
+- scrollUntilVisible:
+    element: "ИГРАТЬ ВМЕСТЕ|PLAY TOGETHER"
+    direction: UP
+- assertVisible: "Комнаты отряда и свои кампании.*|Party rooms and your campaigns.*"
+- tapOn: "Сессии|Sessions"
+- assertNotVisible: "Выйти из аккаунта?|Sign out?"

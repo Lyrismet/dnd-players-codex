@@ -70,6 +70,14 @@ describe('users', () => {
     await assertFails(setDoc(doc(db('bob'), 'users', 'alice'), { name: 'x' }));
     await assertFails(getDoc(doc(db(null), 'users', 'alice')));
   });
+
+  test('an own campaign and what it holds are the account\'s alone', async () => {
+    await assertSucceeds(setDoc(doc(db('alice'), 'users', 'alice', 'campaigns', 'c1'), { name: 'Sea' }));
+    await assertSucceeds(setDoc(doc(db('alice'), 'users', 'alice', 'campaigns', 'c1', 'notes', 'e1'), { body: 'x' }));
+    await assertFails(getDoc(doc(db('bob'), 'users', 'alice', 'campaigns', 'c1')));
+    await assertFails(getDoc(doc(db('bob'), 'users', 'alice', 'campaigns', 'c1', 'notes', 'e1')));
+    await assertFails(setDoc(doc(db('bob'), 'users', 'alice', 'campaigns', 'c1', 'notes', 'e2'), { body: 'y' }));
+  });
 });
 
 describe('room creation', () => {

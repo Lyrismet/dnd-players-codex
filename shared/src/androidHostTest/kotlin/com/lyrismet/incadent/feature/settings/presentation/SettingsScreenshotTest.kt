@@ -21,7 +21,10 @@ import com.lyrismet.incadent.feature.campaign.data.remote.TestAccount
 import com.lyrismet.incadent.feature.campaign.presentation.account.AccountContent
 import com.lyrismet.incadent.feature.campaign.presentation.account.AccountSheet
 import com.lyrismet.incadent.feature.campaign.presentation.account.AccountState
+import com.lyrismet.incadent.feature.campaign.presentation.account.CharacterFile
 import com.lyrismet.incadent.feature.campaign.presentation.account.SignInContent
+import com.lyrismet.incadent.feature.campaign.presentation.account.SignOutContent
+import com.lyrismet.incadent.feature.campaign.presentation.account.SignOutFacts
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetState
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -70,6 +73,21 @@ class SettingsScreenshotTest {
         }
         captureRoboImage("settings/account.png") {
             SheetBody { AccountContent(AccountState.SignedIn(TestAccount, canCreateRooms = true), onEvent = {}) }
+        }
+    }
+
+    // the three answers of 16c, the sheet in the account, the sheet only here with its export, changes not sent
+    @Test
+    fun `sign out question`() {
+        val rooms = listOf("Морской дракон", "Тени Вельмара")
+        listOf(
+            "saved" to (SignOutFacts(rooms) to true),
+            "sheet_here" to (SignOutFacts(rooms, export = CharacterFile("c1", 1)) to false),
+            "unsent" to (SignOutFacts(rooms, unsent = 3) to true),
+        ).forEach { (tag, case) ->
+            captureRoboImage("settings/sign_out_$tag.png") {
+                SheetBody { SignOutContent(case.first, case.second, onEvent = {}, modifier = Modifier.padding(20.dp)) }
+            }
         }
     }
 

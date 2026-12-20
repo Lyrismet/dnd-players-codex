@@ -20,6 +20,8 @@ data class CampaignPlayer(
     val name: String,
     val characterClass: String,
     val level: Int?,
+    // the party record of the player, what a character file is made of
+    val memberId: Long = 0,
 )
 
 /** a place or npc of another campaign that can be copied into a new one, [subtitle] tells same-named ones apart */

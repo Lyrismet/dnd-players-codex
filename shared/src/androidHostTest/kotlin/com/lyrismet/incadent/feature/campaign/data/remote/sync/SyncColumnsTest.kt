@@ -14,7 +14,25 @@ class SyncColumnsTest {
         assertEquals(EXPECTED, sent)
     }
 
+    @Test
+    fun `the sheet tables send exactly these columns`() {
+        val db = TestDatabase()
+        val local = SyncLocal(db.driver, TestDatabase.FIRST_CAMPAIGN)
+        val sent = SHEET_TABLES.associate { table -> table.table to local.columns(table).map { it.name } }
+        assertEquals(SHEET, sent.mapValues { it.value.size })
+    }
+
     private companion object {
+        // the column count of each sheet table, a new column fails here and is checked against SyncTables
+        val SHEET =
+            mapOf(
+                "character_sheet" to 33,
+                "character_spell" to 25,
+                "character_feat" to 6,
+                "character_resource" to 7,
+                "item" to 9,
+            )
+
         val EXPECTED: Map<String, List<String>> =
             mapOf(
                 "species" to

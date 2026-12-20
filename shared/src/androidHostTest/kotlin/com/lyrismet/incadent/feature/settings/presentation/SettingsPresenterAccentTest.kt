@@ -120,6 +120,7 @@ internal fun settingsPresenter(
     appearance: AppearanceRepositoryImpl = AppearanceRepositoryImpl(MapSettings()),
     auth: AuthRepository = UnavailableAuthRepository,
     entitlements: EntitlementRepository = NoRights,
+    sync: FakeSyncRepository = FakeSyncRepository(),
 ): SettingsPresenter =
     SettingsPresenter(
         languageRepository = RussianOnly,
@@ -130,7 +131,7 @@ internal fun settingsPresenter(
         sessionEntryRepository = FakeSessionEntryRepository(),
         campaignRepository = NoCampaigns,
         importSource = ImportSource(),
-        roomServices = RoomServices(auth, entitlements, FakeRoomRepository(), FakeSyncRepository()),
+        roomServices = RoomServices(auth, entitlements, FakeRoomRepository(), sync),
         exchangeRepository = NoExchange,
         versionName = "1.0.0",
         latestVersionSource = NoLatestVersion,

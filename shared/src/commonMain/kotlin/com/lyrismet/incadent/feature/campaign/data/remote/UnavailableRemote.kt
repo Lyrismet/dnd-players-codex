@@ -40,6 +40,8 @@ object UnavailableRecordStore : RemoteRecordStore {
 
     override fun observeSending(root: String): Flow<SendState> = flowOf(SendState())
 
+    override fun observeLink(path: String): Flow<RoomLink> = flowOf(RoomLink.OFFLINE)
+
     override fun forgetRefused(root: String) = Unit
 }
 

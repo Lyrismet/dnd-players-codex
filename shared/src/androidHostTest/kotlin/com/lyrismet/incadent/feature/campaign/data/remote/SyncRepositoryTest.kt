@@ -1,11 +1,14 @@
 package com.lyrismet.incadent.feature.campaign.data.remote
 
+import com.lyrismet.incadent.core.preferences.AppPreferencesRepositoryImpl
+import com.lyrismet.incadent.feature.campaign.data.CampaignRepositoryImpl
 import com.lyrismet.incadent.feature.campaign.data.remote.sync.FakeDevice
 import com.lyrismet.incadent.feature.campaign.data.remote.sync.FakeServer
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomLink
 import com.lyrismet.incadent.feature.campaign.domain.model.SendState
 import com.lyrismet.incadent.feature.campaign.domain.model.SyncStatus
 import com.lyrismet.incadent.persistence.TestDatabase
+import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -28,14 +31,21 @@ class SyncRepositoryTest {
         object : RemoteRoomSource by UnavailableRoomSource {
             override fun observeLink(roomId: String): Flow<RoomLink> = link
         }
-    private val repository =
-        SyncRepositoryImpl(
-            db.database,
-            db.driver,
-            device,
-            rooms,
-            FakeAuthRepository().also { it.account.value = TestAccount },
-        )
+    private val repository = repository(device, FakeAuthRepository().also { it.account.value = TestAccount })
+
+    private fun repository(
+        store: RemoteRecordStore,
+        auth: FakeAuthRepository,
+    ) = SyncRepositoryImpl(
+        db.database,
+        db.driver,
+        store,
+        rooms,
+        auth,
+        EntitlementRepositoryImpl(auth, FakeEntitlementSource()),
+        CampaignRepositoryImpl(db.database, db.current, AppPreferencesRepositoryImpl(MapSettings())),
+        db.current,
+    )
 
     @Test
     fun `a retry clears a refusal and leaving the campaign clears the status`() =
@@ -73,7 +83,7 @@ class SyncRepositoryTest {
                     }
                 }
             val account = FakeAuthRepository().also { it.account.value = TestAccount }
-            val repository = SyncRepositoryImpl(db.database, db.driver, store, rooms, account)
+            val repository = repository(store, account)
             val running = launch { repository.syncRoom(TestDatabase.FIRST_CAMPAIGN, "r1") }
             val status = repository.observeStatus()
             status.first { it?.status == SyncStatus.Failed(refused = false) }

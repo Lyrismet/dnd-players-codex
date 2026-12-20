@@ -31,9 +31,9 @@ import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.domain.model.EntityKind
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
-import com.lyrismet.incadent.feature.campaign.presentation.room.RoomScreen
 import com.lyrismet.incadent.feature.campaign.presentation.room.RoomServices
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.LocalRoomPeople
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.markClicked
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.rememberRoomMark
 import com.lyrismet.incadent.feature.codex.domain.grouping.CodexGroup
 import com.lyrismet.incadent.feature.codex.domain.grouping.CodexGroupingSelection
@@ -521,8 +521,7 @@ class CodexPresenter(
             rememberUpdatedState { event: CodexEvent ->
                 analytics.action("Codex", event)
                 if (event == CodexEvent.RoomClicked) {
-                    campaign?.let { overlay.goTo(RoomScreen(it.id)) }
-                    Unit
+                    roomServices.markClicked(campaign, overlay)
                 } else if (!(readOnly && event.writesCampaignData())) {
                     events.handle(event, fields, formController, records, labels, scope, campaign?.id)
                 }

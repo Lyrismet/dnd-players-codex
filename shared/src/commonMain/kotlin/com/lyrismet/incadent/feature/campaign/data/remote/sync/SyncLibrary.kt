@@ -1,0 +1,154 @@
+package com.lyrismet.incadent.feature.campaign.data.remote.sync
+
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
+import com.lyrismet.incadent.db.AppDatabase
+import com.lyrismet.incadent.db.SelectForLibrary
+import com.lyrismet.incadent.feature.campaign.data.remote.RecordWrite
+import com.lyrismet.incadent.feature.campaign.data.remote.RemoteRecord
+import com.lyrismet.incadent.feature.campaign.data.remote.RemoteRecordStore
+import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.longOrNull
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
+
+/** the account's own campaigns under [path], one made or renamed on a device shows on the others, a room never */
+@OptIn(ExperimentalTime::class)
+internal class SyncLibrary(
+    database: AppDatabase,
+    private val store: RemoteRecordStore,
+    private val path: String,
+    private val delete: suspend (campaignId: String) -> Unit,
+) {
+    private val queries = database.campaignQueries
+    private val lock = Mutex()
+
+    // what the server holds, by campaign id
+    private val known = mutableMapOf<String, RemoteRecord>()
+
+    /** the own campaigns once the cache has landed, for the catch-up of the ones not open */
+    suspend fun start(): List<String> {
+        val cached = store.cached(path)
+        return lock.withLock {
+            land(cached)
+            push(queries.selectForLibrary().executeAsList(), previous = null)
+        }
+    }
+
+    /** listens to the account and sends the own campaigns on every change, after [start] */
+    suspend fun run(): Unit =
+        coroutineScope {
+            val since =
+                known.values
+                    .mapNotNull { it.syncedAt }
+                    .maxOrNull()
+                    ?.minus(CURSOR_MARGIN_MS) ?: 0L
+            launch { store.listen(path, since).collect { docs -> lock.withLock { land(docs) } } }
+            var previous: List<SelectForLibrary>? = null
+            // the caller's dispatcher, the database one in the app
+            queries.selectForLibrary().asFlow().mapToList(currentCoroutineContext()).collect { rows ->
+                lock.withLock { push(rows, previous) }
+                previous = rows
+            }
+        }
+
+    private suspend fun land(docs: List<RemoteRecord>) {
+        docs.forEach { known[it.key] = it }
+        val local = queries.selectForLibrary().executeAsList().associateBy { it.id }
+        docs.forEach { doc ->
+            val row = local[doc.key]
+            when {
+                // a room is kept in step by its room, its old document here is left alone
+                row?.room_id != null -> Unit
+                doc.fields[DELETED]?.booleanOrNull == true -> if (row != null) delete(row.id)
+                row == null -> insert(doc)
+                else -> {
+                    doc.name()?.takeIf { it != row.name }?.let { queries.rename(it, row.id) }
+                    doc.status()?.takeIf { it != row.status }?.let { queries.setStatus(it, row.id) }
+                }
+            }
+        }
+    }
+
+    private fun insert(doc: RemoteRecord) {
+        val name = doc.name() ?: return
+        val created = doc.fields[CREATED_AT]?.longOrNull ?: 0L
+        val origin = doc.fields[ORIGIN_ID]?.contentOrNull.orEmpty()
+        queries.insert(doc.key, name, doc.status() ?: CampaignStatus.LIVE, created, created, origin)
+    }
+
+    // sends the own campaigns the server does not hold as they are, and marks the deleted ones, the own ids come back
+    private suspend fun push(
+        rows: List<SelectForLibrary>,
+        previous: List<SelectForLibrary>?,
+    ): List<String> {
+        val now = Clock.System.now().toEpochMilliseconds()
+        val own = rows.filter { it.room_id == null }
+        val changed =
+            own.filter { row ->
+                val doc = known[row.id]
+                doc == null ||
+                    (
+                        doc.fields[DELETED]?.booleanOrNull != true &&
+                            (doc.name() != row.name || doc.status() != row.status)
+                    )
+            }
+        val present = rows.mapTo(HashSet()) { it.id }
+        // only a campaign deleted from this phone, a room leaving with the account is not a deletion
+        val removed =
+            previous
+                .orEmpty()
+                .filter {
+                    it.room_id == null &&
+                        it.id !in present &&
+                        known[it.id]?.fields?.get(DELETED)?.booleanOrNull == false
+                }
+        val writes =
+            changed.map { row ->
+                RecordWrite(
+                    row.id,
+                    mapOf(
+                        NAME to JsonPrimitive(row.name),
+                        STATUS to JsonPrimitive(row.status.name),
+                        CREATED_AT to JsonPrimitive(row.created_at),
+                        ORIGIN_ID to JsonPrimitive(row.origin_id),
+                        UPDATED to JsonPrimitive(now),
+                        DELETED to JsonPrimitive(false),
+                    ),
+                )
+            } + removed.map { RecordWrite(it.id, mapOf(UPDATED to JsonPrimitive(now), DELETED to JsonPrimitive(true))) }
+        if (writes.isNotEmpty()) {
+            store.write(path, writes)
+            writes.forEach { write ->
+                known[write.key] =
+                    RemoteRecord(
+                        write.key,
+                        known[write.key]?.fields.orEmpty() + write.fields,
+                        known[write.key]?.syncedAt,
+                    )
+            }
+        }
+        return own.map { it.id }
+    }
+
+    private fun RemoteRecord.name(): String? = fields[NAME]?.contentOrNull
+
+    private fun RemoteRecord.status(): CampaignStatus? =
+        fields[STATUS]?.contentOrNull?.let { name -> CampaignStatus.entries.firstOrNull { it.name == name } }
+
+    private companion object {
+        const val NAME = "name"
+        const val STATUS = "status"
+        val CREATED_AT = fieldOf("created_at")
+        val ORIGIN_ID = fieldOf("origin_id")
+        val UPDATED = fieldOf(UPDATED_AT)
+    }
+}

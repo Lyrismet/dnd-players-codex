@@ -66,6 +66,52 @@ internal class SyncLocal(
     /** the notes still holding a mention of a record that has not arrived */
     fun waitingNotes(notes: SyncTable): List<LocalRow> = select(notes, " AND t.$NOTE_BODY LIKE '%:$GLOBAL_PREFIX%'")
 
+    /** false once the campaign is deleted, its rows go with it */
+    fun campaignExists(): Boolean =
+        query("SELECT 1 FROM campaign WHERE id = ?", { bindString(0, campaignId) }) { true }.isNotEmpty()
+
+    /** the row of the campaign whose [column] holds [value], for a column the table keeps unique */
+    fun findBy(
+        table: SyncTable,
+        column: String,
+        value: Long,
+    ): LocalRow? =
+        columns(table).firstOrNull { it.name == column }?.let {
+            select(table, " AND t.$column = ?", value.toString()).firstOrNull()
+        }
+
+    /** the row takes [key] and keeps its edit time */
+    fun rekey(
+        table: SyncTable,
+        row: LocalRow,
+        key: String,
+    ): LocalRow {
+        execute("UPDATE ${table.table} SET $UPDATED_AT = -1 WHERE id = ?") { bindLong(0, row.id) }
+        execute("UPDATE ${table.table} SET origin_id = ?, $UPDATED_AT = ? WHERE id = ?") {
+            bindString(0, key)
+            bindLong(1, row.updatedAt)
+            bindLong(2, row.id)
+        }
+        return row.copy(key = key)
+    }
+
+    /** the row gets a new edit time [at], so it goes out as the newest version */
+    fun restamp(
+        table: SyncTable,
+        row: LocalRow,
+        at: Long,
+    ): LocalRow {
+        update(table, row.id, mapOf(UPDATED_AT to JsonPrimitive(at)))
+        return row.copy(values = row.values + (UPDATED_AT to JsonPrimitive(at)))
+    }
+
+    fun delete(
+        table: SyncTable,
+        id: Long,
+    ) {
+        execute("DELETE FROM ${table.table} WHERE id = ?") { bindLong(0, id) }
+    }
+
     /** the body a remote edit is about to replace stays as the note's previous version */
     fun keepPreviousBody(id: Long) {
         execute("UPDATE $NOTE_TABLE SET $NOTE_PREVIOUS_BODY = $NOTE_BODY WHERE id = ?") { bindLong(0, id) }

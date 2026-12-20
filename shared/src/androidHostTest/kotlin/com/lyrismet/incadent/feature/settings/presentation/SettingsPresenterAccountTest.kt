@@ -3,6 +3,7 @@ package com.lyrismet.incadent.feature.settings.presentation
 import com.lyrismet.incadent.feature.campaign.data.remote.EntitlementRepositoryImpl
 import com.lyrismet.incadent.feature.campaign.data.remote.FakeAuthRepository
 import com.lyrismet.incadent.feature.campaign.data.remote.FakeEntitlementSource
+import com.lyrismet.incadent.feature.campaign.data.remote.FakeSyncRepository
 import com.lyrismet.incadent.feature.campaign.data.remote.SYNC_FLAG
 import com.lyrismet.incadent.feature.campaign.data.remote.TestAccount
 import com.lyrismet.incadent.feature.campaign.domain.model.SignInResult
@@ -23,8 +24,10 @@ class SettingsPresenterAccountTest {
     private val auth = FakeAuthRepository()
     private val source = FakeEntitlementSource()
 
+    private val sync = FakeSyncRepository()
+
     private fun presenter(fakeAuth: FakeAuthRepository = auth) =
-        settingsPresenter(auth = fakeAuth, entitlements = EntitlementRepositoryImpl(fakeAuth, source))
+        settingsPresenter(auth = fakeAuth, entitlements = EntitlementRepositoryImpl(fakeAuth, source), sync = sync)
 
     @Test
     fun `without sign in on the platform the group is hidden`() =
@@ -70,8 +73,26 @@ class SettingsPresenterAccountTest {
                 awaitUntil { it.account is AccountState.SignedIn }.eventSink(SettingsEvent.Account(AccountEvent.Opened))
                 awaitUntil { it.accountSheet == AccountSheet.Details }
                     .eventSink(SettingsEvent.Account(AccountEvent.SignOutClicked))
+                awaitUntil { it.accountSheet == AccountSheet.SignOut }
+                    .eventSink(SettingsEvent.Account(AccountEvent.SignOutConfirmed))
                 awaitUntil { it.accountSheet == null && it.account == AccountState.SignedOut }
                 assertEquals(1, auth.signOuts)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `the sign out question counts the unsent changes and waiting keeps the account`() =
+        runTest {
+            auth.account.value = TestAccount
+            sync.unsent.value = 3
+            presenter().withAndroidLocals().test {
+                awaitUntil { it.account is AccountState.SignedIn }
+                    .eventSink(SettingsEvent.Account(AccountEvent.SignOutClicked))
+                awaitUntil { it.accountSheet == AccountSheet.SignOut && it.signOut.unsent == 3 }
+                    .eventSink(SettingsEvent.Account(AccountEvent.Dismissed))
+                awaitUntil { it.accountSheet == null }
+                assertEquals(0, auth.signOuts)
                 cancelAndIgnoreRemainingEvents()
             }
         }

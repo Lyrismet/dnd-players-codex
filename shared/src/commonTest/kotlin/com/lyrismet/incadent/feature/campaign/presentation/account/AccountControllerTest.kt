@@ -108,12 +108,15 @@ class AccountControllerTest {
         }
 
     @Test
-    fun `signing out closes the sheet and leaves the account with a toast`() =
+    fun `signing out asks first then leaves the account with a toast`() =
         runTest {
             auth.account.value = TestAccount
             val signedIn = AccountState.SignedIn(TestAccount, canCreateRooms = true)
             send(AccountEvent.Opened, signedIn)
             send(AccountEvent.SignOutClicked, signedIn)
+            assertEquals(AccountSheet.SignOut, controller.sheet)
+            assertEquals(0, auth.signOuts)
+            send(AccountEvent.SignOutConfirmed, signedIn)
             assertNull(controller.sheet)
             assertNull(auth.account.value)
             assertEquals(1, auth.signOuts)

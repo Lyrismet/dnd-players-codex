@@ -18,6 +18,7 @@ import com.lyrismet.incadent.core.errors.rememberGuardedScope
 import com.lyrismet.incadent.core.file.ImportSource
 import com.lyrismet.incadent.core.language.LanguageSheet
 import com.lyrismet.incadent.core.language.LanguageSheetController
+import com.lyrismet.incadent.core.navigation.LocalOverlayNavigator
 import com.lyrismet.incadent.core.preferences.AccentColor
 import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
@@ -35,7 +36,9 @@ import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignExchange
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.EntitlementRepository
 import com.lyrismet.incadent.feature.campaign.presentation.account.AccountController
+import com.lyrismet.incadent.feature.campaign.presentation.account.exportScreen
 import com.lyrismet.incadent.feature.campaign.presentation.account.rememberAccountState
+import com.lyrismet.incadent.feature.campaign.presentation.account.rememberSignOutFacts
 import com.lyrismet.incadent.feature.campaign.presentation.room.RoomServices
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.rememberCampaignSheetHost
 import com.lyrismet.incadent.feature.phrases.domain.phrasePool
@@ -110,7 +113,15 @@ class SettingsPresenter(
         val undoneText = stringResource(Res.string.settings_data_undo_import_done)
         val account = rememberAccountState(authRepository, entitlementRepository)
         val signedOutText by rememberUpdatedState(stringResource(Res.string.auth_signed_out))
-        val accountController = remember { AccountController(authRepository) { toast.value = signedOutText } }
+        val signOut = rememberSignOutFacts(campaignRepository, roomServices.sync)
+        val export by rememberUpdatedState(signOut.export)
+        val overlay = LocalOverlayNavigator.current
+        val accountController =
+            remember {
+                AccountController(authRepository, onExport = { export?.let { overlay.goTo(it.exportScreen()) } }) {
+                    toast.value = signedOutText
+                }
+            }
 
         return SettingsState(
             language = language,
@@ -134,6 +145,7 @@ class SettingsPresenter(
             undoImportPrompt = undoPrompt,
             account = account,
             accountSheet = accountController.sheet,
+            signOut = signOut,
         ) { event ->
             analytics.action("Settings", event)
             when (event) {

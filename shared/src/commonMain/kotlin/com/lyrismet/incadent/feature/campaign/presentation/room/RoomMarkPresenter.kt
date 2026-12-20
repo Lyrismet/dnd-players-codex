@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import com.lyrismet.incadent.core.navigation.LocalOverlayNavigator
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.markClicked
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.rememberRoomMark
 import com.slack.circuit.runtime.presenter.Presenter
 
@@ -20,7 +21,7 @@ class RoomMarkPresenter(
         val overlay = LocalOverlayNavigator.current
         return RoomMarkState(rememberRoomMark(current, room)) { event ->
             when (event) {
-                RoomMarkEvent.Clicked -> current?.let { overlay.goTo(RoomScreen(it.id)) }
+                RoomMarkEvent.Clicked -> room.markClicked(current, overlay)
             }
         }
     }

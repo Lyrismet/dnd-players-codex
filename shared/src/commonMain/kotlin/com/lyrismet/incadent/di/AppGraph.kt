@@ -13,6 +13,7 @@ import com.lyrismet.incadent.feature.campaign.data.remote.RemoteFactory
 import com.lyrismet.incadent.feature.campaign.domain.repository.AuthRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.RoomRepository
+import com.lyrismet.incadent.feature.campaign.domain.repository.SyncRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.RecordEditRepository
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatRepository
 import com.lyrismet.incadent.persistence.DatabaseDriverFactory
@@ -32,6 +33,7 @@ interface AppGraph {
     val campaignRepository: CampaignRepository
     val combatRepository: CombatRepository
     val roomRepository: RoomRepository
+    val syncRepository: SyncRepository
     val authRepository: AuthRepository
     val recordEditRepository: RecordEditRepository
     val undoController: UndoController
