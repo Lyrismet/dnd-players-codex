@@ -1,14 +1,22 @@
 package com.lyrismet.incadent.feature.campaign.presentation.account
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.AppDialog
@@ -75,9 +83,10 @@ fun SignOutContent(
                 text = stringResource(if (waiting) Res.string.auth_sign_out_wait else Res.string.action_cancel),
                 onClick = { onEvent(AccountEvent.Dismissed) },
                 modifier = Modifier.weight(1f),
-                tone = ButtonTone.Neutral,
+                tone = if (waiting) ButtonTone.Gold else ButtonTone.Neutral,
+                variant = if (waiting) ButtonVariant.Solid else ButtonVariant.Tinted,
                 size = ButtonSize.Large,
-                contentColor = AppPalette.TextPrimary,
+                contentColor = if (waiting) null else AppPalette.TextPrimary,
             )
             AppButton(
                 text = stringResource(Res.string.auth_sign_out_confirm),
@@ -104,8 +113,9 @@ private fun SignOutNotice(
             Notice(
                 AppPalette.Wound,
                 pluralStringResource(Res.plurals.auth_sign_out_unsent, facts.unsent, facts.unsent),
+                mark = "↑${facts.unsent}",
             )
-        sheetInAccount -> Notice(AppPalette.EmeraldBright, stringResource(Res.string.auth_sign_out_saved))
+        sheetInAccount -> Notice(AppPalette.EmeraldBright, stringResource(Res.string.auth_sign_out_saved), mark = "✓")
         export != null ->
             Notice(AppPalette.Gold, stringResource(Res.string.auth_sign_out_sheet_here)) {
                 AppButton(
@@ -117,14 +127,29 @@ private fun SignOutNotice(
     }
 }
 
-/** a line of notice text on a tinted bar, with an optional [action] at its end */
+/** a line of notice text on a tinted bar, with an optional round [mark] before it and an [action] at its end */
 @Composable
 internal fun Notice(
     color: Color,
     text: String,
+    mark: String? = null,
     action: @Composable () -> Unit = {},
 ) {
     AppNoticeBar(color) {
+        if (mark != null) {
+            Text(
+                mark,
+                modifier =
+                    Modifier
+                        .defaultMinSize(18.dp, 18.dp)
+                        .background(color, CircleShape)
+                        .padding(horizontal = 4.dp)
+                        .wrapContentHeight(),
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold, fontSize = 11.sp),
+                color = AppPalette.Background,
+                textAlign = TextAlign.Center,
+            )
+        }
         Text(
             text,
             modifier = Modifier.weight(1f),
