@@ -12,10 +12,7 @@ interface SyncRepository {
         roomId: String,
     )
 
-    /**
-     * keeps the account's own campaigns outside rooms on all its devices while signed in with the sync right, the open
-     * one record by record, until the caller is cancelled
-     */
+    /** keeps the own campaigns outside rooms in step across the account's devices until cancelled */
     suspend fun syncPersonal()
 
     /** how many changes of this device the server has not taken yet, rooms and personal data together */

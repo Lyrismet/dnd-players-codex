@@ -121,6 +121,7 @@ internal fun settingsPresenter(
     auth: AuthRepository = UnavailableAuthRepository,
     entitlements: EntitlementRepository = NoRights,
     sync: FakeSyncRepository = FakeSyncRepository(),
+    campaigns: CampaignRepository = NoCampaigns,
 ): SettingsPresenter =
     SettingsPresenter(
         languageRepository = RussianOnly,
@@ -129,7 +130,7 @@ internal fun settingsPresenter(
         swipeHintReplayController = SwipeHintReplayController(),
         phraseSnippetRepository = NoPhrases,
         sessionEntryRepository = FakeSessionEntryRepository(),
-        campaignRepository = NoCampaigns,
+        campaignRepository = campaigns,
         importSource = ImportSource(),
         roomServices = RoomServices(auth, entitlements, FakeRoomRepository(), sync),
         exchangeRepository = NoExchange,

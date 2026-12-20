@@ -8,6 +8,7 @@ import com.lyrismet.incadent.feature.campaign.data.remote.RecordWrite
 import com.lyrismet.incadent.feature.campaign.data.remote.RemoteRecord
 import com.lyrismet.incadent.feature.campaign.data.remote.RemoteRecordStore
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
+import com.russhwolf.settings.Settings
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
@@ -20,12 +21,16 @@ import kotlinx.serialization.json.longOrNull
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
-/** the account's own campaigns under [path], one made or renamed on a device shows on the others, a room never */
+/**
+ * the account's own campaigns under [path], one made or renamed on a device shows on the others, a room never,
+ * [memory] keeps the own campaigns as this device last sent them, so what changed while the sync was off still goes
+ */
 @OptIn(ExperimentalTime::class)
 internal class SyncLibrary(
     database: AppDatabase,
     private val store: RemoteRecordStore,
     private val path: String,
+    private val memory: Settings,
     private val delete: suspend (campaignId: String) -> Unit,
 ) {
     private val queries = database.campaignQueries
@@ -33,13 +38,25 @@ internal class SyncLibrary(
 
     // what the server holds, by campaign id
     private val known = mutableMapOf<String, RemoteRecord>()
+    private val memoryKey = "sync.library.$path"
 
     /** the own campaigns once the cache has landed, for the catch-up of the ones not open */
     suspend fun start(): List<String> {
         val cached = store.cached(path)
         return lock.withLock {
-            land(cached)
-            push(queries.selectForLibrary().executeAsList(), previous = null)
+            val local = queries.selectForLibrary().executeAsList().associateBy { it.id }
+            val sent = recall()
+            // sent from here before and gone from here now, deleted while the sync was off
+            val gone = cached.filter { it.key in sent && it.key !in local && !it.isDeleted() }
+            // the server still holds what this device sent, a rename made here while off is the newer one
+            val stale =
+                cached.filter { doc ->
+                    val row = local[doc.key]
+                    row != null && sent[doc.key] == doc.look() && sent[doc.key] != row.look()
+                }
+            cached.forEach { known[it.key] = it }
+            land(cached - (gone + stale).toSet())
+            push(queries.selectForLibrary().executeAsList(), previous = null, gone = gone.map { it.key })
         }
     }
 
@@ -68,7 +85,7 @@ internal class SyncLibrary(
             when {
                 // a room is kept in step by its room, its old document here is left alone
                 row?.room_id != null -> Unit
-                doc.fields[DELETED]?.booleanOrNull == true -> if (row != null) delete(row.id)
+                doc.isDeleted() -> if (row != null) delete(row.id)
                 row == null -> insert(doc)
                 else -> {
                     doc.name()?.takeIf { it != row.name }?.let { queries.rename(it, row.id) }
@@ -89,6 +106,7 @@ internal class SyncLibrary(
     private suspend fun push(
         rows: List<SelectForLibrary>,
         previous: List<SelectForLibrary>?,
+        gone: List<String> = emptyList(),
     ): List<String> {
         val now = Clock.System.now().toEpochMilliseconds()
         val own = rows.filter { it.room_id == null }
@@ -97,20 +115,18 @@ internal class SyncLibrary(
                 val doc = known[row.id]
                 doc == null ||
                     (
-                        doc.fields[DELETED]?.booleanOrNull != true &&
+                        !doc.isDeleted() &&
                             (doc.name() != row.name || doc.status() != row.status)
                     )
             }
         val present = rows.mapTo(HashSet()) { it.id }
-        // only a campaign deleted from this phone, a room leaving with the account is not a deletion
+        // a campaign deleted from this phone, or one sent before it became a room, a room leaving is not a deletion
         val removed =
-            previous
-                .orEmpty()
-                .filter {
-                    it.room_id == null &&
-                        it.id !in present &&
-                        known[it.id]?.fields?.get(DELETED)?.booleanOrNull == false
-                }
+            (
+                previous.orEmpty().filter { it.room_id == null && it.id !in present }.map { it.id } +
+                    rows.filter { it.room_id != null }.map { it.id } +
+                    gone
+            ).distinct().filter { known[it]?.fields?.get(DELETED)?.booleanOrNull == false }
         val writes =
             changed.map { row ->
                 RecordWrite(
@@ -124,7 +140,7 @@ internal class SyncLibrary(
                         DELETED to JsonPrimitive(false),
                     ),
                 )
-            } + removed.map { RecordWrite(it.id, mapOf(UPDATED to JsonPrimitive(now), DELETED to JsonPrimitive(true))) }
+            } + removed.map { RecordWrite(it, mapOf(UPDATED to JsonPrimitive(now), DELETED to JsonPrimitive(true))) }
         if (writes.isNotEmpty()) {
             store.write(path, writes)
             writes.forEach { write ->
@@ -136,8 +152,22 @@ internal class SyncLibrary(
                     )
             }
         }
+        memory.putString(memoryKey, own.joinToString("\n") { "${it.id}\t${it.look()}" })
         return own.map { it.id }
     }
+
+    private fun recall(): Map<String, String> =
+        memory
+            .getString(memoryKey, "")
+            .lines()
+            .mapNotNull { line -> line.split('\t', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] } }
+            .toMap()
+
+    private fun SelectForLibrary.look() = "${status.name}\t$name"
+
+    private fun RemoteRecord.look() = "${status()?.name}\t${name()}"
+
+    private fun RemoteRecord.isDeleted(): Boolean = fields[DELETED]?.booleanOrNull == true
 
     private fun RemoteRecord.name(): String? = fields[NAME]?.contentOrNull
 

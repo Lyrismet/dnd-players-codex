@@ -20,6 +20,7 @@ import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignReposito
 import com.lyrismet.incadent.feature.campaign.domain.repository.EntitlementRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.SyncRepository
 import com.lyrismet.incadent.feature.campaign.domain.room.syncStatuses
+import com.russhwolf.settings.ObservableSettings
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -62,6 +63,7 @@ class SyncRepositoryImpl(
     private val entitlements: EntitlementRepository,
     private val campaigns: CampaignRepository,
     private val current: CurrentCampaign,
+    private val settings: ObservableSettings,
 ) : SyncRepository {
     private val status = MutableStateFlow<RoomSync?>(null)
     private val retries = MutableStateFlow(0)
@@ -129,7 +131,8 @@ class SyncRepositoryImpl(
     // the list of own campaigns, then a pass over the ones not open so what they hold reaches the account
     private suspend fun library(uid: String) =
         withContext(DatabaseDispatcher) {
-            val library = SyncLibrary(database, store, "${personalRoot(uid)}/campaigns", campaigns::deleteWithData)
+            val library =
+                SyncLibrary(database, store, "${personalRoot(uid)}/campaigns", settings, campaigns::deleteWithData)
             val own = mutableListOf<String>()
             guarded("own campaigns") { own += library.start() }
             coroutineScope {
@@ -194,7 +197,8 @@ class SyncRepositoryImpl(
                 }
             }
         } finally {
-            status.value = null
+            // the room and the own campaign sync apart, the one that ends clears only its own status
+            status.update { if (it?.campaignId == campaignId) null else it }
         }
     }
 

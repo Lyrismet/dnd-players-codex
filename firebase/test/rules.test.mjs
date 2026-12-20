@@ -78,6 +78,13 @@ describe('users', () => {
     await assertFails(getDoc(doc(db('bob'), 'users', 'alice', 'campaigns', 'c1', 'notes', 'e1')));
     await assertFails(setDoc(doc(db('bob'), 'users', 'alice', 'campaigns', 'c1', 'notes', 'e2'), { body: 'y' }));
   });
+
+  test('the sheet in a room is the account\'s alone, a room member cannot read it', async () => {
+    const sheet = doc(db('alice'), 'users', 'alice', 'sheets', 'r1', 'character_sheet', 's1');
+    await assertSucceeds(setDoc(sheet, { coin_gold: 5 }));
+    await assertFails(getDoc(doc(db('bob'), 'users', 'alice', 'sheets', 'r1', 'character_sheet', 's1')));
+    await assertFails(setDoc(doc(db('bob'), 'users', 'alice', 'sheets', 'r1', 'character_sheet', 's2'), { coin_gold: 1 }));
+  });
 });
 
 describe('room creation', () => {

@@ -119,13 +119,39 @@ class PersonalSyncTest {
 
             assertEquals("1", first.text("SELECT current_value FROM character_resource"))
             assertEquals("9", first.text("SELECT coin_gold FROM character_sheet"))
-            assertTrue(server.paths().none { it.startsWith(SyncPeer.ROOM) && it.endsWith("sheets") })
+            val sheetCollections = SHEET_TABLES.map { it.collection }
+            assertTrue(
+                server.paths().none { path ->
+                    path.startsWith(SyncPeer.ROOM) &&
+                        sheetCollections.any(path::endsWith)
+                },
+            )
             // another player of the room syncs the room only and gets no sheet
             val other = SyncPeer(server, "room-c", "uid-other")
             backgroundScope.launch { other.engine().run() }
             settle()
             assertEquals("Lira", other.text("SELECT name FROM party_member"))
             assertNull(other.text("SELECT coin_gold FROM character_sheet"))
+        }
+
+    @Test
+    fun `a sheet that came before its hero card lands once the room brings the card`() =
+        runTest {
+            val first = SyncPeer(server, "room-a", UID)
+            val second = SyncPeer(server, "room-b", UID)
+            first.addMember("Lira", hp = 20)
+            first.addSheet("Lira", gold = 5)
+            backgroundScope.launch { first.engine().run() }
+            backgroundScope.launch { first.engine(SHEETS, SHEET_TABLES).run() }
+            settle()
+
+            backgroundScope.launch { second.engine(SHEETS, SHEET_TABLES).run() }
+            settle()
+            assertNull(second.text("SELECT coin_gold FROM character_sheet"))
+            backgroundScope.launch { second.engine().run() }
+            settle()
+
+            assertEquals("5", second.text("SELECT coin_gold FROM character_sheet"))
         }
 
     @Test
@@ -201,7 +227,7 @@ class PersonalSyncTest {
         }
 
     @Test
-    fun `a campaign deleted on one phone goes on the other and a room never`() =
+    fun `a campaign deleted on one phone goes on the other`() =
         runTest {
             a.addCampaign("second")
             list(a)
@@ -209,15 +235,62 @@ class PersonalSyncTest {
             settle()
             assertEquals("Campaign second", b.text("SELECT name FROM campaign WHERE id = 'second'"))
 
-            a.exec("UPDATE campaign SET room_id = 'r1' WHERE id = ?", OWN)
-            // the campaign became a room some time before it left the phone
-            settle()
-            a.exec("DELETE FROM campaign WHERE id = ?", OWN)
             a.exec("DELETE FROM campaign WHERE id = 'second'")
             settle()
 
             assertNull(b.text("SELECT name FROM campaign WHERE id = 'second'"))
+        }
+
+    @Test
+    fun `a room sent before it got its room leaves the other phone`() =
+        runTest {
+            list(a)
+            list(b)
+            // creating a room writes the campaign first and its room after the server answers
+            a.addCampaign("room")
+            settle()
+            assertEquals("Campaign room", b.text("SELECT name FROM campaign WHERE id = 'room'"))
+
+            a.exec("UPDATE campaign SET room_id = 'r1' WHERE id = 'room'")
+            settle()
+            a.exec("DELETE FROM campaign WHERE id = 'room'")
+            settle()
+
+            assertNull(b.text("SELECT name FROM campaign WHERE id = 'room'"))
             assertEquals("Campaign $OWN", b.text("SELECT name FROM campaign WHERE id = ?", OWN))
+        }
+
+    @Test
+    fun `a campaign deleted while the sync was off goes at the next start`() =
+        runTest {
+            a.addCampaign("second")
+            val first = list(a)
+            list(b)
+            settle()
+            first.cancel()
+            a.exec("DELETE FROM campaign WHERE id = 'second'")
+
+            list(a)
+            settle()
+
+            assertNull(a.text("SELECT name FROM campaign WHERE id = 'second'"))
+            assertNull(b.text("SELECT name FROM campaign WHERE id = 'second'"))
+        }
+
+    @Test
+    fun `a rename made while the sync was off is not undone by the cache`() =
+        runTest {
+            val first = list(a)
+            list(b)
+            settle()
+            first.cancel()
+            a.exec("UPDATE campaign SET name = 'Offline' WHERE id = ?", OWN)
+
+            list(a)
+            settle()
+
+            assertEquals("Offline", a.text("SELECT name FROM campaign WHERE id = ?", OWN))
+            assertEquals("Offline", b.text("SELECT name FROM campaign WHERE id = ?", OWN))
         }
 
     @Test

@@ -145,6 +145,15 @@ internal val OWN_TABLES =
 internal fun watched(tables: List<SyncTable>): Array<String> =
     (tables.map { it.table } + tables.mapNotNull { it.links?.table }).toTypedArray()
 
+/** tables another engine fills that rows of [tables] point into, the hero card of the sheet in a room */
+internal fun referenced(tables: List<SyncTable>): Array<String> {
+    val kinds = if (tables.any { it.kindRef != null }) EntityKind.entries.mapNotNull(::mentionTable) else emptyList()
+    return (tables.flatMap { it.refs.values } + kinds)
+        .distinct()
+        .filter { name -> tables.none { it.table == name } }
+        .toTypedArray()
+}
+
 /** the table a mention of [kind] points into, null for a kind that does not travel */
 internal fun mentionTable(kind: EntityKind): String? =
     when (kind) {

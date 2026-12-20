@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.campaign.data.remote.sync
 
 import app.cash.sqldelight.db.QueryResult
 import com.lyrismet.incadent.persistence.TestDatabase
+import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -14,6 +15,7 @@ internal class SyncPeer(
 ) {
     val db = TestDatabase(campaignId)
     val remote = FakeDevice(server)
+    val memory = MapSettings()
 
     fun engine(
         root: String = ROOM,
@@ -22,7 +24,7 @@ internal class SyncPeer(
 
     /** the account's list of own campaigns on this phone, a deleted campaign goes with its rows */
     fun library(path: String) =
-        SyncLibrary(db.database, remote, path) { id -> db.database.campaignQueries.deleteById(id) }
+        SyncLibrary(db.database, remote, path, memory) { id -> db.database.campaignQueries.deleteById(id) }
 
     /** runs [sql] with `?` bound to [args] and tells the open queries, as a repository write would */
     fun exec(

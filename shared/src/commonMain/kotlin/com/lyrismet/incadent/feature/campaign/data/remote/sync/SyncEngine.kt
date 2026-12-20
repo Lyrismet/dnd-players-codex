@@ -118,8 +118,10 @@ internal class SyncEngine(
                     }
                 }
             }
+            val others = referenced(tables)
+            if (others.isNotEmpty()) launch { changes(others).collect { retryWaiting() } }
             try {
-                localChanges().debounce(PUSH_DELAY).collect { push() }
+                changes(watchedTables).debounce(PUSH_DELAY).collect { push() }
             } finally {
                 // leaving the campaign sends what is still waiting for the delay
                 withContext(NonCancellable) { push() }
@@ -153,12 +155,20 @@ internal class SyncEngine(
 
     // the driver takes the tables as varargs, the array is a handful of names
     @Suppress("SpreadOperator")
-    private fun localChanges(): Flow<Unit> =
+    private fun changes(names: Array<String>): Flow<Unit> =
         callbackFlow {
             val listener = Query.Listener { trySend(Unit) }
-            driver.addListener(*watchedTables, listener = listener)
-            awaitClose { driver.removeListener(*watchedTables, listener = listener) }
+            driver.addListener(*names, listener = listener)
+            awaitClose { driver.removeListener(*names, listener = listener) }
         }
+
+    // a row another engine wrote may be what a waiting document points to
+    private suspend fun retryWaiting() {
+        lock.withLock {
+            if (pending.values.all { it.isEmpty() }) return@withLock
+            land(emptyMap(), force = false)
+        }
+    }
 
     @OptIn(ExperimentalTime::class)
     private fun outgoing(
