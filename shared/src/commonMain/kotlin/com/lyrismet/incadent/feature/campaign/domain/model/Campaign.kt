@@ -41,3 +41,6 @@ data class CampaignTransfer(
     val npcIds: Set<Long> = emptySet(),
     val copyPhrases: Boolean = false,
 )
+
+/** the read-only copy left on this phone after the owner deleted the room */
+val Campaign.isRoomCopy: Boolean get() = room?.goneAt != null

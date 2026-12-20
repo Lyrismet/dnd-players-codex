@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppPalette
@@ -192,23 +193,39 @@ private fun ColumnScope.CharacterFields(
 }
 
 @Composable
-private fun CreateCharacterRow(onClick: () -> Unit) {
+private fun CreateCharacterRow(onClick: () -> Unit) =
+    RoomChoiceRow(
+        title = stringResource(Res.string.room_character_create),
+        subtitle = stringResource(Res.string.room_character_create_hint),
+        onClick = onClick,
+    )
+
+/** a choice of a room sheet as a card with a chevron, the [main] one in gold */
+@Composable
+internal fun RoomChoiceRow(
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+    main: Boolean = true,
+    enabled: Boolean = true,
+) {
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .alpha(if (enabled) 1f else DISABLED_ALPHA)
                 .appCard(
                     shape = AppShapes.Field,
-                    background = AppPalette.Gold.copy(alpha = 0.07f),
-                    border = AppPalette.Gold.copy(alpha = 0.5f),
-                    onClick = onClick,
+                    background = if (main) AppPalette.Gold.copy(alpha = 0.07f) else AppPalette.Background,
+                    border = if (main) AppPalette.Gold.copy(alpha = 0.5f) else AppPalette.BorderSubtle,
+                    onClick = onClick.takeIf { enabled },
                 ).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         AppTitleSubtitle(
-            title = stringResource(Res.string.room_character_create),
-            subtitle = stringResource(Res.string.room_character_create_hint),
+            title = title,
+            subtitle = subtitle,
             modifier = Modifier.weight(1f),
             titleColor = AppPalette.TextHeading,
             maxLines = 2,
@@ -216,3 +233,5 @@ private fun CreateCharacterRow(onClick: () -> Unit) {
         AppChevron()
     }
 }
+
+private const val DISABLED_ALPHA = 0.4f

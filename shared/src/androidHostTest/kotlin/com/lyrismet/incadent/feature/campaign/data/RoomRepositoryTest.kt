@@ -1,6 +1,7 @@
 package com.lyrismet.incadent.feature.campaign.data
 
 import com.lyrismet.incadent.core.portrait.ImageCompressor
+import com.lyrismet.incadent.core.preferences.AppPreferencesRepositoryImpl
 import com.lyrismet.incadent.feature.campaign.data.remote.CodeLookup
 import com.lyrismet.incadent.feature.campaign.data.remote.FakeAuthRepository
 import com.lyrismet.incadent.feature.campaign.data.remote.FakeSyncRepository
@@ -11,6 +12,8 @@ import com.lyrismet.incadent.feature.campaign.data.remote.RoomMember
 import com.lyrismet.incadent.feature.campaign.data.remote.RoomWrite
 import com.lyrismet.incadent.feature.campaign.data.remote.TestAccount
 import com.lyrismet.incadent.feature.campaign.domain.model.CreateRoomResult
+import com.lyrismet.incadent.feature.campaign.domain.model.FormerCard
+import com.lyrismet.incadent.feature.campaign.domain.model.JoinRoomResult
 import com.lyrismet.incadent.feature.campaign.domain.model.MyCharacter
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomActionResult
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomLink
@@ -20,6 +23,9 @@ import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
 import com.lyrismet.incadent.feature.codex.domain.repository.CharacterPlayer
 import com.lyrismet.incadent.feature.codex.domain.repository.CharacterPlayers
 import com.lyrismet.incadent.persistence.TestDatabase
+import com.russhwolf.settings.MapSettings
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
@@ -27,6 +33,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -34,12 +41,15 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 
 // a room and its campaign on this device come and go together, and a campaign keeps one "я"
 class RoomRepositoryTest {
     private val db = TestDatabase()
     private val remote = ScriptedRoomSource()
     private val sync = FakeSyncRepository()
+    private val campaigns = CampaignRepositoryImpl(db.database, db.current, AppPreferencesRepositoryImpl(MapSettings()))
     private val repository =
         RoomRepositoryImpl(
             db.database,
@@ -47,6 +57,7 @@ class RoomRepositoryTest {
             remote,
             sync,
             db.current,
+            campaigns,
             ImageCompressor(),
         )
 
@@ -263,6 +274,77 @@ class RoomRepositoryTest {
                     .filter { it.is_player_character }
             assertEquals(listOf("Мира 2"), mine.map { it.name })
         }
+
+    @Test
+    fun `a member back in the room is shown the card left behind`() =
+        runTest {
+            remote.lookup = CodeLookup.Found("r9")
+            remote.former = RoomMember(TestAccount.uid, "Аня", characterKey = "mira")
+            val joined = assertIs<JoinRoomResult.Joined>(repository.join("H7QM2P"))
+            assertEquals(FormerCard("mira", "Аня"), joined.card)
+        }
+
+    @Test
+    fun `a member already in the room is not taken for a returning one`() =
+        runTest {
+            remote.lookup = CodeLookup.Found("r9")
+            remote.joined = true
+            remote.former = RoomMember(TestAccount.uid, "Аня", characterKey = "mira")
+            assertNull(assertIs<JoinRoomResult.Joined>(repository.join("H7QM2P")).card)
+        }
+
+    @Test
+    fun `the copy of a deleted room is not synced`() =
+        runTest {
+            val campaign = madeRoom()
+            db.current.open(campaign)
+            repository.addMyCharacter(campaign, MyCharacter("Мира", "", "", 3, 21))
+            db.database.campaignQueries.markRoomGone(1, campaign)
+            val running = backgroundScope.launch { repository.syncOpenRoom() }
+            // the open room publishes its key from the database thread, a real moment is given to it
+            withContext(Dispatchers.Default) { delay(1.seconds) }
+            running.cancel()
+            assertTrue(remote.keys.value.isEmpty())
+        }
+
+    @Test
+    fun `taking the old card back makes it mine and clears the trace`() =
+        runTest {
+            val campaign = madeRoom()
+            repository.addMyCharacter(campaign, MyCharacter("Новая", "", "", 1, 8))
+            val party = PartyRepositoryImpl(db.database, db.current, CharacterPlayers.None)
+            db.current.open(campaign)
+            val old =
+                party.upsert(
+                    party.observeAll().first().single().copy(
+                        id = 0,
+                        name = "Мира",
+                        isPlayerCharacter = false,
+                        originId = "mira",
+                    ),
+                )
+            repository.reclaimCharacter(campaign, old)
+            val mine =
+                db.database.partyMemberQueries
+                    .selectAll(campaign)
+                    .executeAsList()
+                    .filter { it.is_player_character }
+            assertEquals(listOf("Мира"), mine.map { it.name })
+            assertEquals(listOf(TestAccount.uid), remote.cleared)
+        }
+
+    @Test
+    fun `a copy of a deleted room goes once its days run out`() =
+        runTest {
+            val fresh = madeRoom()
+            val old = madeRoom()
+            db.database.campaignQueries.markRoomGone(0, old)
+            db.database.campaignQueries.markRoomGone(Long.MAX_VALUE / 2, fresh)
+            val sync = backgroundScope.launch { repository.syncOpenRoom() }
+            val left = campaigns.observeAll().first { all -> all.none { it.id == old } }
+            sync.cancel()
+            assertTrue(left.any { it.id == fresh })
+        }
 }
 
 private class ScriptedRoomSource : RemoteRoomSource {
@@ -271,16 +353,20 @@ private class ScriptedRoomSource : RemoteRoomSource {
 
     override suspend fun create(room: NewRoom): RoomWrite = answer().also { if (it == RoomWrite.DONE) created += room }
 
-    override suspend fun findCode(code: String): CodeLookup = CodeLookup.Missing
+    var lookup: CodeLookup = CodeLookup.Missing
+    var joined = false
+
+    override suspend fun findCode(code: String): CodeLookup = lookup
 
     override suspend fun join(
         roomId: String,
         uid: String,
         name: String,
         code: String,
-    ): RoomWrite = RoomWrite.DENIED
+    ): RoomWrite = if (lookup is CodeLookup.Found) RoomWrite.DONE.also { joined = true } else RoomWrite.DENIED
 
-    override suspend fun read(roomId: String): Pair<String, List<RoomMember>>? = null
+    override suspend fun read(roomId: String): Pair<String, List<RoomMember>>? =
+        if (joined) "Пепел" to emptyList() else null
 
     override fun observeMemberCount(roomId: String): Flow<Int?> = emptyFlow()
 
@@ -298,6 +384,21 @@ private class ScriptedRoomSource : RemoteRoomSource {
     ): RoomWrite = answer()
 
     override fun observeLink(roomId: String): Flow<RoomLink> = emptyFlow()
+
+    var former: RoomMember? = null
+    val cleared = mutableListOf<String>()
+
+    override suspend fun readFormer(
+        roomId: String,
+        uid: String,
+    ): RoomMember? = former
+
+    override suspend fun clearFormer(
+        roomId: String,
+        uid: String,
+    ) {
+        cleared += uid
+    }
 
     override suspend fun setSetting(
         roomId: String,

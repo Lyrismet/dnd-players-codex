@@ -66,6 +66,17 @@ class FakeRoomRepository : RoomRepository {
         actions += "keep $campaignId"
     }
 
+    override suspend fun keepCopy(campaignId: String) {
+        actions += "copy $campaignId"
+    }
+
+    override suspend fun reclaimCharacter(
+        campaignId: String,
+        memberId: Long,
+    ) {
+        actions += "reclaim $memberId"
+    }
+
     private fun action(name: String): RoomActionResult {
         actions += name
         return actionResult

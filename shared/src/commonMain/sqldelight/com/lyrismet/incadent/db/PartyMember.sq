@@ -173,3 +173,6 @@ WHERE id = ?;
 
 selectMyKey:
 SELECT origin_id FROM party_member WHERE campaign_id = ? AND is_player_character = 1 AND deleted = 0 LIMIT 1;
+
+markPlayerCharacter:
+UPDATE party_member SET is_player_character = 1 WHERE id = ?;

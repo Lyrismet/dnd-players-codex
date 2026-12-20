@@ -1,10 +1,24 @@
 package com.lyrismet.incadent.feature.campaign.domain.model
 
+import com.lyrismet.incadent.feature.campaign.domain.room.roomCodeDaysLeft
+
 /** the room a campaign is shared through, [isOwner] when this account created it */
 data class CampaignRoom(
     val roomId: String,
     val isOwner: Boolean,
+    /** epoch milliseconds this device learned the owner deleted the room, null while the room is there */
+    val goneAt: Long? = null,
 )
+
+/** how long the read-only copy of a deleted room stays on the phone */
+const val ROOM_COPY_DAYS = 14
+
+/** how long the read-only copy of a deleted room stays, in milliseconds */
+const val ROOM_COPY_MILLIS = ROOM_COPY_DAYS * 24 * 60 * 60 * 1000L
+
+/** whole days the copy still has, a part of a day counts as one */
+fun CampaignRoom.copyDaysLeft(now: Long): Int =
+    goneAt?.let { roomCodeDaysLeft(it + ROOM_COPY_MILLIS, now).coerceAtMost(ROOM_COPY_DAYS) } ?: 0
 
 /** the code a room is joined with, [expiresAt] in epoch milliseconds */
 data class RoomInvite(
@@ -25,13 +39,20 @@ sealed interface CreateRoomResult {
     data object Failed : CreateRoomResult
 }
 
+/** the party record a member left behind, found by account when they come back - [playerName] as the room had it */
+data class FormerCard(
+    val characterKey: String,
+    val playerName: String,
+)
+
 /** how joining by code ended - a code that is unknown or too old reads the same, a new one is needed either way */
 sealed interface JoinRoomResult {
-    /** [others] are the names of the members besides this account */
+    /** [others] are the names of the members besides this account, [card] is theirs from before they left */
     data class Joined(
         val campaignId: String,
         val name: String,
         val others: List<String>,
+        val card: FormerCard? = null,
     ) : JoinRoomResult
 
     data object NotFound : JoinRoomResult

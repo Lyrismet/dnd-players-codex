@@ -249,6 +249,7 @@ class CampaignRepositoryImpl(
         playerLevel: Long?,
         roomId: String?,
         roomOwner: Boolean,
+        roomGoneAt: Long?,
     ) = Campaign(
         id = id,
         name = name,
@@ -256,6 +257,6 @@ class CampaignRepositoryImpl(
         sessionCount = sessionCount.toInt(),
         lastSessionDate = lastSessionDate,
         player = playerName?.let { CampaignPlayer(it, playerClass.orEmpty(), playerLevel?.toInt()) },
-        room = roomId?.let { CampaignRoom(it, roomOwner) },
+        room = roomId?.let { CampaignRoom(it, roomOwner, roomGoneAt) },
     )
 }

@@ -94,3 +94,6 @@ SELECT notes FROM item WHERE id = ?;
 
 setNotes:
 UPDATE item SET notes = ? WHERE id = ?;
+
+deleteByOwner:
+DELETE FROM item WHERE owner_kind = ? AND owner_id = ?;

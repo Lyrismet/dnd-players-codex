@@ -2300,7 +2300,7 @@
     <string name="room_delete_body">The room will be gone for every member: the journal, codex and fights stop being shared. Your campaign stays on this phone.</string>
     <string name="room_delete_name_label">Type the room name</string>
     <string name="room_leave_title">Leave “%1$s”?</string>
-    <string name="room_leave_body">The room will be removed from this phone together with the character sheet. Your notes stay in it. You can come back with a code from the owner.</string>
+    <string name="room_leave_body">The room will be removed from this phone. Your notes stay in it, signed with your name. You can come back with a new code.</string>
     <string name="room_leave_confirm">Leave</string>
     <string name="room_exclude_title">Remove from the room?</string>
     <string name="room_exclude_body">Their notes and character card stay in the room. The invite code changes, they can only come back with the new one.</string>
@@ -2318,13 +2318,9 @@
     <string name="sync_broken_text">Something went wrong. Your changes are saved on the phone</string>
     <string name="sync_unavailable_title">Room unavailable</string>
     <string name="sync_unavailable_text">The room was deleted or you were removed. The game and its records are still on this phone.</string>
-    <string name="room_lost_text">The room was deleted or you were removed. Keep the campaign on this phone as a regular one, without the party, or delete it.</string>
     <string name="room_lost_keep">Keep as my own</string>
-    <string name="room_lost_delete">Delete from this phone</string>
     <string name="room_lost_delete_title">Delete «%1$s»?</string>
     <string name="room_lost_delete_text">The campaign and all its records will be gone from this phone. They cannot be brought back.</string>
-    <string name="room_lost_delete_confirm">Delete</string>
-    <string name="room_lost_delete_back">Back</string>
     <string name="sync_pending_text">They go out on their own once there is a connection</string>
     <string name="sync_retry">Retry</string>
     <plurals name="sync_pending_title">
@@ -2351,4 +2347,43 @@
     <string name="session_remote_edit_continue">Keep writing</string>
     <string name="me_pick_create">Create a character</string>
     <string name="me_pick_create_named">Create character “%1$s”</string>
+    <string name="character_export_contents">%1$s · sheet, magic, resources and items</string>
+    <string name="room_leave_body_character">The room will be removed from this phone. Your notes stay in it, signed with your name, and the card of %1$s stays marked “left”. You can come back with a new code.</string>
+    <string name="room_leave_export_text">You can export to a file first: the character sheet goes away together with the room.</string>
+    <string name="room_leave_export">Export to file</string>
+    <string name="room_excluded_title">You were removed from the room</string>
+    <string name="room_excluded_text">The room will be removed from this phone once you close this window. Your notes stay in it, signed with your name.</string>
+    <string name="room_excluded_note">The character sheet is kept only on your phone. Save it to a file to come back with it to this room or take it to another one.</string>
+    <string name="room_excluded_save">Save character</string>
+    <string name="room_excluded_close">Close</string>
+    <string name="room_excluded_close_title">Close without saving?</string>
+    <string name="room_excluded_close_text">The character sheet goes away from this phone together with the room. The card stays in the room, but without the sheet.</string>
+    <string name="room_gone_title">The room was deleted</string>
+    <string name="room_gone_note">Save the campaign to a file to go on with it on your own or with the party in a new room.</string>
+    <string name="room_gone_export">Export campaign</string>
+    <string name="room_gone_later">Later</string>
+    <string name="room_copy_export">Export</string>
+    <string name="room_return_title">Your card in the room</string>
+    <string name="room_return_text">Your card was found by your account. Load the sheet from a file: magic, resources and items come back.</string>
+    <string name="room_return_load">Load character from a file</string>
+    <string name="room_return_load_hint">The .incadent.json file saved when you left</string>
+    <string name="room_return_no_file">No file</string>
+    <string name="room_return_no_file_hint">Take the card back without a sheet or create a new character</string>
+    <string name="room_return_no_file_text">The sheet cannot come back without the file: it was kept only on your phone.</string>
+    <string name="room_return_bare">Take back without a sheet</string>
+    <string name="room_return_bare_hint">Name, class, level and hit points from the card, fill in the rest step by step</string>
+    <string name="room_return_new">Create a new character</string>
+    <string name="room_return_new_hint">The old card stays in the room marked “left”</string>
+    <string name="room_return_other_file">Other</string>
+    <string name="room_return_attach">Connect character</string>
+    <string name="room_return_file_wrong">This file has no character</string>
+    <plurals name="room_gone_days">
+        <item quantity="one">A read-only copy of the campaign stays on this phone for %1$d more day.</item>
+        <item quantity="other">A read-only copy of the campaign stays on this phone for %1$d more days.</item>
+    </plurals>
+    <plurals name="room_copy_banner">
+        <item quantity="one">The room was deleted. The copy is read-only and goes away in %1$d day.</item>
+        <item quantity="other">The room was deleted. The copy is read-only and goes away in %1$d days.</item>
+    </plurals>
+    <string name="room_return_waiting">The card is still coming in from the room</string>
 </resources>

@@ -88,6 +88,16 @@ object UnavailableRoomSource : RemoteRoomSource {
         uid: String,
     ): RoomWrite = RoomWrite.OFFLINE
 
+    override suspend fun readFormer(
+        roomId: String,
+        uid: String,
+    ): RoomMember? = null
+
+    override suspend fun clearFormer(
+        roomId: String,
+        uid: String,
+    ) = Unit
+
     override suspend fun resetCode(
         roomId: String,
         code: String,

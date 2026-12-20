@@ -6,26 +6,21 @@ import com.lyrismet.incadent.feature.campaign.domain.model.ExportEstimate
 import com.lyrismet.incadent.feature.campaign.domain.model.ExportMode
 import com.lyrismet.incadent.feature.campaign.domain.model.LiveFight
 import com.lyrismet.incadent.feature.campaign.domain.model.MAX_FILE_BYTES
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.SavePrompt
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.screen.Screen
 import kotlinx.serialization.Serializable
 
+/** the export of a campaign, or of one character when [memberId] names its party record */
 @Serializable
 data class ExportScreen(
     val campaignId: String,
+    val memberId: Long? = null,
 ) : Screen
 
 /** what the finished file is handed to, a share opens the system sheet and a save opens [SavePrompt] first */
 enum class ExportDelivery { SHARE, SAVE }
-
-/** the sheet that asks where the finished file [source] goes and under which name, before it is copied */
-data class SavePrompt(
-    val source: String,
-    val name: String,
-    val folder: SaveFolder?,
-    val sizeBytes: Long,
-)
 
 /** how the delivery the person asked for is going, shown as a mark inside its own button */
 data class DeliveryStatus(
@@ -40,6 +35,8 @@ data class ExportState(
     val loaded: Boolean = false,
     val writing: Boolean = false,
     val campaignName: String = "",
+    // the name of the character a character file is made of, null for a campaign
+    val character: String? = null,
     val whole: Boolean = true,
     val pick: ExchangePickView? = null,
     val recordCount: Int = 0,

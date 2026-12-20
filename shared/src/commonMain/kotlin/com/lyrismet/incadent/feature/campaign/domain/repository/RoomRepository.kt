@@ -50,12 +50,24 @@ interface RoomRepository {
     /** turns a campaign whose room is gone into one of this device only, nothing about the room is kept */
     suspend fun keepAsLocal(campaignId: String)
 
+    /** the copy of a deleted room turns read-only until it runs out, it stays the open campaign */
+    suspend fun keepCopy(campaignId: String)
+
+    /** a member back in the room takes their old party record [memberId] as their "я" again */
+    suspend fun reclaimCharacter(
+        campaignId: String,
+        memberId: Long,
+    )
+
     /** adds the player character of this account to [campaignId], the "я" of the party */
     suspend fun addMyCharacter(
         campaignId: String,
         character: MyCharacter,
     )
 
-    /** keeps the open room campaign in step with its room while the caller runs, nothing for a local campaign */
+    /**
+     * keeps the open room campaign in step with its room while the caller runs, nothing for a local campaign.
+     * Copies of deleted rooms that ran out leave the phone first
+     */
     suspend fun syncOpenRoom()
 }

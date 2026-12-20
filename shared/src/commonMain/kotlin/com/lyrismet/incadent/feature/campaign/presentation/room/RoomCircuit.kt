@@ -1,5 +1,6 @@
 package com.lyrismet.incadent.feature.campaign.presentation.room
 
+import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignExchangeRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.RoomRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.PartyRepository
@@ -25,6 +26,7 @@ class RoomPresenterFactory(
     private val campaigns: CampaignRepository,
     private val partyRepository: PartyRepository,
     private val services: RoomServices,
+    private val exchange: CampaignExchangeRepository,
 ) : Presenter.Factory {
     override fun create(
         screen: Screen,
@@ -33,8 +35,10 @@ class RoomPresenterFactory(
     ): Presenter<*>? =
         when (screen) {
             is RoomScreen -> RoomPresenter(screen, rooms, campaigns, partyRepository, services.sync, navigator)
-            RoomLostScreen -> RoomLostPresenter(campaigns, rooms, services.sync)
+            RoomLostScreen -> RoomLostPresenter(campaigns, rooms, services.sync, partyRepository)
             RoomMarkScreen -> RoomMarkPresenter(campaigns, services)
+            RoomCopyScreen -> RoomCopyPresenter(campaigns)
+            is RoomReturnScreen -> RoomReturnPresenter(screen, rooms, partyRepository, exchange, navigator)
             else -> null
         }
 }
@@ -50,6 +54,8 @@ class RoomUiFactory : Ui.Factory {
             is RoomScreen -> ui<RoomState> { state, modifier -> RoomUi(state, modifier) }
             RoomLostScreen -> ui<RoomLostState> { state, modifier -> RoomLostUi(state, modifier) }
             RoomMarkScreen -> ui<RoomMarkState> { state, modifier -> RoomMarkUi(state, modifier) }
+            RoomCopyScreen -> ui<RoomCopyState> { state, modifier -> RoomCopyUi(state, modifier) }
+            is RoomReturnScreen -> ui<RoomReturnState> { state, modifier -> RoomReturnUi(state, modifier) }
             else -> null
         }
 }
@@ -64,5 +70,7 @@ object RoomScreenBindings {
             it.subclass(RoomScreen::class, RoomScreen.serializer())
             it.subclass(RoomLostScreen::class, RoomLostScreen.serializer())
             it.subclass(RoomMarkScreen::class, RoomMarkScreen.serializer())
+            it.subclass(RoomCopyScreen::class, RoomCopyScreen.serializer())
+            it.subclass(RoomReturnScreen::class, RoomReturnScreen.serializer())
         }
 }

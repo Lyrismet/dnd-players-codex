@@ -763,4 +763,23 @@ class SchemaMigrationTest {
         driver.close()
         file.delete()
     }
+
+    @Test
+    fun `migrating the thirty second schema keeps a room campaign with no gone mark`() {
+        val file = File.createTempFile("schema-v32", ".db")
+        File("src/commonMain/sqldelight/databases/32.db").copyTo(file, overwrite = true)
+        val driver = JdbcSqliteDriver("jdbc:sqlite:${file.absolutePath}")
+        driver.execute(
+            null,
+            "INSERT INTO campaign(id, name, created_at, last_opened_at, room_id) VALUES ('c', 'One', 1, 1, 'r')",
+            0,
+        )
+
+        AppDatabase.Schema.migrate(driver, 32, AppDatabase.Schema.version)
+
+        assertEquals("r", driver.single("SELECT room_id FROM campaign"))
+        assertEquals(null, driver.single("SELECT room_gone_at FROM campaign"))
+        driver.close()
+        file.delete()
+    }
 }

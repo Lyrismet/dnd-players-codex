@@ -1,0 +1,25 @@
+# v9.5 шаг 9. Выход из комнаты предлагает экспорт персонажа в файл, "Выйти" работает и без экспорта
+# нужна sync-сборка (-PincadentSync) с входом в аккаунт и открытой комнатой, где этот аккаунт игрок со своим персонажем
+# сценарий не выходит из комнаты и ничего не сохраняет, в конце диалог закрывается отменой
+appId: com.lyrismet.incadent.sync
+name: v9.5 шаг 9. Выход с экспортом персонажа
+---
+- launchApp
+# the previous flow's screen is still on display for a moment after the restart
+- waitForAnimationToEnd
+- tapOn: "Участников: .*|Members: .*"
+- scrollUntilVisible:
+    element: "Выйти из комнаты|Leave the room"
+    direction: DOWN
+- tapOn: "Выйти из комнаты|Leave the room"
+- assertVisible: "Выйти из «.*»\\?|Leave “.*”\\?"
+- assertVisible: "Сначала можно сделать экспорт.*|You can export to a file first.*"
+- assertVisible: "Выйти|Leave"
+- tapOn: "Экспорт в файл|Export to file"
+# the export of one character, its sheet travels with it
+- assertVisible: ".*лист, магия, ресурсы и вещи|.*sheet, magic, resources and items"
+- back
+# back on the same leave dialog
+- assertVisible: "Сначала можно сделать экспорт.*|You can export to a file first.*"
+- tapOn: "Отмена|Cancel"
+- assertNotVisible: "Сначала можно сделать экспорт.*|You can export to a file first.*"

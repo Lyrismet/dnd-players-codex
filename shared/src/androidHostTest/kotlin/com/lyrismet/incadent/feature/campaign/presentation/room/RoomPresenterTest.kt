@@ -1,5 +1,6 @@
 package com.lyrismet.incadent.feature.campaign.presentation.room
 
+import com.lyrismet.incadent.core.navigation.OverlayNavigator
 import com.lyrismet.incadent.feature.campaign.data.remote.FakeRoomRepository
 import com.lyrismet.incadent.feature.campaign.data.remote.FakeSyncRepository
 import com.lyrismet.incadent.feature.campaign.domain.model.Campaign
@@ -12,6 +13,7 @@ import com.lyrismet.incadent.feature.campaign.domain.model.RoomSetting
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomSync
 import com.lyrismet.incadent.feature.campaign.domain.model.SyncStatus
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.presentation.exchange.ExportScreen
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import com.lyrismet.incadent.feature.codex.domain.model.PartyPresence
 import com.lyrismet.incadent.feature.codex.presentation.summary.FakePartyRepository
@@ -138,6 +140,30 @@ class RoomPresenterTest {
                 awaitUntil { it.canDelete }.eventSink(RoomSheetEvent.Confirmed)
                 navigator.awaitPop()
                 assertEquals(listOf("delete"), rooms.actions)
+                assertTrue(deleted.isEmpty())
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `the leave dialog offers the character file and comes back to the same dialog`() =
+        runTest {
+            rooms.room.value = room(isOwner = false)
+            val overlay = OverlayNavigator()
+            RoomPresenter(
+                screen,
+                rooms,
+                campaigns,
+                FakePartyRepository(member(1, "Мира", "mira").copy(isPlayerCharacter = true)),
+                sync,
+                navigator,
+            ).withAndroidLocals(overlay).test {
+                awaitUntil { it.myCharacter == "Мира" }.eventSink(RoomSheetEvent.LeaveClicked)
+                awaitUntil { it.dialog == RoomDialog.Leave }.eventSink(RoomSheetEvent.LeaveExportClicked)
+                navigator.awaitPop()
+                assertEquals(ExportScreen("c1", 1), overlay.top)
+                overlay.pop()
+                assertEquals(RoomScreen("c1", leaving = true), overlay.top)
                 assertTrue(deleted.isEmpty())
                 cancelAndIgnoreRemainingEvents()
             }

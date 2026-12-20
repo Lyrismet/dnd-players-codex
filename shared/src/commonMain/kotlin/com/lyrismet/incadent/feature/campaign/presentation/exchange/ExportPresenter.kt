@@ -15,11 +15,13 @@ import com.lyrismet.incadent.core.errors.rememberGuardedScope
 import com.lyrismet.incadent.core.file.FileStorage
 import com.lyrismet.incadent.core.file.SaveFolder
 import com.lyrismet.incadent.core.toast.TOAST_DURATION_MS
+import com.lyrismet.incadent.feature.campaign.domain.exchange.characterSelection
 import com.lyrismet.incadent.feature.campaign.domain.exchange.exportFileName
 import com.lyrismet.incadent.feature.campaign.domain.model.ExchangeCatalog
 import com.lyrismet.incadent.feature.campaign.domain.model.ExportEstimate
 import com.lyrismet.incadent.feature.campaign.domain.model.ExportMode
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignExchangeRepository
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.SavePrompt
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import incadent.shared.generated.resources.Res
@@ -71,10 +73,29 @@ class ExportPresenter(
             }
 
         val loaded = catalog
+        val character =
+            screen.memberId?.let { id ->
+                loaded
+                    ?.options
+                    ?.party
+                    ?.firstOrNull { it.id == id }
+                    ?.name
+            }
         val everything = remember(loaded) { loaded?.let { ExchangePick.everything(it.options, it.graph) } }
         val active = (if (whole || mode == ExportMode.SELF) everything else hand)?.withMode(mode)
         // the text of the file does not depend on the photos switch, so a flip of it does not measure again
-        val measured = active?.selection?.copy(mode = mode, partyNotes = partyNotes, liveFight = liveFightOn)
+        val heroOnly =
+            remember(loaded) {
+                screen.memberId?.let { id ->
+                    loaded?.let { characterSelection(id, it.graph) }
+                }
+            }
+        val measured =
+            if (screen.memberId != null) {
+                heroOnly
+            } else {
+                active?.selection?.copy(mode = mode, partyNotes = partyNotes, liveFight = liveFightOn)
+            }
         val estimate by produceState<ExportEstimate?>(null, measured) {
             // the first measure comes at once, only a run of later picks waits
             if (value != null) delay(ESTIMATE_DEBOUNCE_MILLIS)
@@ -92,22 +113,30 @@ class ExportPresenter(
                 },
             )
 
+        // a character file is named after the character alone
+        val fileName =
+            (
+                character?.let { exportFileName(it) }
+                    ?: loaded?.let { exportFileName(it.campaignName, modeLabel) }
+            ).orEmpty()
         return ExportState(
             mode = mode,
-            fileName = loaded?.let { exportFileName(it.campaignName, modeLabel) }.orEmpty(),
+            fileName = fileName,
             partyNotes = partyNotes,
             loaded = loaded != null,
             writing = writing,
             campaignName = loaded?.campaignName.orEmpty(),
+            character = character,
             whole = whole,
             pick = if (whole || mode == ExportMode.SELF) null else view,
             recordCount = active?.recordCount ?: 0,
             sessionCount = active?.sessionCount ?: 0,
             photos = photos,
             estimate = estimate,
-            liveFight = loaded?.liveFight,
+            liveFight = loaded?.liveFight?.takeIf { character == null },
             liveFightOn = liveFightOn,
-            canExport = loaded != null && (whole || mode == ExportMode.SELF || active?.isEmpty == false),
+            canExport =
+                loaded != null && (character != null || whole || mode == ExportMode.SELF || active?.isEmpty == false),
             file = file,
             savePrompt = savePrompt?.copy(folder = saveFolder),
             status = status,
@@ -126,13 +155,12 @@ class ExportPresenter(
                         delivering = event.delivery
                         status = DeliveryStatus(event.delivery, StatusKind.Working)
                         scope.launch {
-                            val fileName = exportFileName(loaded.campaignName, modeLabel)
                             repository.export(
                                 screen.campaignId,
                                 measured.copy(photos = photos),
                                 storage.createSink(fileName),
                             )
-                            analytics.track(AnalyticsEvent.CampaignExported)
+                            if (character == null) analytics.track(AnalyticsEvent.CampaignExported)
                             when (event.delivery) {
                                 ExportDelivery.SHARE -> file = fileName
                                 ExportDelivery.SAVE -> {

@@ -28,8 +28,11 @@ data class RoomSync(
     val status: SyncStatus,
 )
 
-/** what the server last said of the room, [LOST] once this account can no longer read it */
-enum class RoomLink { CONNECTING, ONLINE, OFFLINE, LOST }
+/** what the server last said of the room, [LOST] once this account can no longer read it, [DELETED] by its owner */
+enum class RoomLink { CONNECTING, ONLINE, OFFLINE, LOST, DELETED }
+
+/** the room cannot be read any more, whether access was lost or the owner deleted it */
+fun RoomLink.isGone(): Boolean = this == RoomLink.LOST || this == RoomLink.DELETED
 
 /** this device's own writes not taken yet, whether one was [refused] and whether the sync itself is [broken] */
 data class SendState(

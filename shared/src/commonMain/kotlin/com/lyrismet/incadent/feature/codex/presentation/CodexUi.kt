@@ -28,6 +28,7 @@ import com.lyrismet.incadent.core.designsystem.component.floatingBarAnchor
 import com.lyrismet.incadent.core.designsystem.component.rememberSwipeHintPlayback
 import com.lyrismet.incadent.core.navigation.AppTab
 import com.lyrismet.incadent.core.navigation.LocalTabSwitcher
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomCopyScreen
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.RoomMark
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.RoomPill
 import com.lyrismet.incadent.feature.codex.presentation.form.CodexEntryFormSheet
@@ -40,6 +41,7 @@ import com.lyrismet.incadent.feature.codex.presentation.summary.EntitySheetEvent
 import com.lyrismet.incadent.feature.codex.presentation.summary.EntitySummaryItem
 import com.lyrismet.incadent.feature.codex.presentation.summary.EntitySummarySheetActions
 import com.lyrismet.incadent.feature.codex.presentation.summary.entitySheetActions
+import com.slack.circuit.foundation.CircuitContent
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.codex_add_entry_button
 import incadent.shared.generated.resources.codex_delete_warning_cancel
@@ -90,6 +92,10 @@ fun CodexUi(
                     },
                 )
                 Column(modifier = Modifier.padding(bottom = 12.dp)) {
+                    CircuitContent(
+                        RoomCopyScreen,
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
+                    )
                     AppSearchField(
                         query = state.searchQuery,
                         onQueryChange = { state.eventSink(CodexEvent.SearchQueryChanged(it)) },

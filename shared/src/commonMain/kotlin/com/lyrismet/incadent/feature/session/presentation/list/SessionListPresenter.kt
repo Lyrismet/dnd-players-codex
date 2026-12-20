@@ -24,6 +24,7 @@ import com.lyrismet.incadent.core.toast.ToastMessage
 import com.lyrismet.incadent.core.toast.autoDismiss
 import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
+import com.lyrismet.incadent.feature.campaign.domain.model.isRoomCopy
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
 import com.lyrismet.incadent.feature.campaign.presentation.room.RoomServices
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetEvent
@@ -245,6 +246,7 @@ class SessionListPresenter(
             campaignName = campaignHost.current?.name.orEmpty(),
             roomMark = campaignHost.roomMark,
             campaignArchived = campaignArchived,
+            roomCopy = campaignHost.current?.isRoomCopy == true,
             campaignId = campaignHost.current?.id,
             campaignSheet = campaignHost.sheet,
             liveSession = liveSession,

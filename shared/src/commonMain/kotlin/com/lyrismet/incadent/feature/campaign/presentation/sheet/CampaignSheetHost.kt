@@ -91,13 +91,13 @@ fun rememberCampaignSheetHost(
     val campaigns by repository.observeAll().collectAsState(initial = emptyList())
     val account = rememberAccountState(room.auth, room.entitlements)
     val memberCounts = rememberMemberCounts(room)
-    val roomFlow = remember { RoomFlow(room.auth, room.rooms) { repository.open(it) } }
+    val overlay = LocalOverlayNavigator.current
+    val roomFlow = remember { RoomFlow(room.auth, room.rooms, { overlay.goTo(it) }) { repository.open(it) } }
     val playTogether = playTogetherOf(account)
     val current by repository.observeCurrent().collectAsState(initial = null)
     var dialog by remember { mutableStateOf<HostDialog>(HostDialog.Hidden) }
     val failedText = stringResource(Res.string.error_action_failed)
     val scope = rememberGuardedScope { showToast(failedText) }
-    val overlay = LocalOverlayNavigator.current
 
     val create = dialog as? HostDialog.Create
     val sourceId = create?.draft?.sourceId?.takeIf { create.draft.sameWorld }
