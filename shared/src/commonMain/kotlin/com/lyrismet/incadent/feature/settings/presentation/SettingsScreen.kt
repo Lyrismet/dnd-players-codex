@@ -10,6 +10,7 @@ import com.lyrismet.incadent.core.preferences.SessionNumbering
 import com.lyrismet.incadent.feature.campaign.presentation.account.AccountEvent
 import com.lyrismet.incadent.feature.campaign.presentation.account.AccountSheet
 import com.lyrismet.incadent.feature.campaign.presentation.account.AccountState
+import com.lyrismet.incadent.feature.campaign.presentation.account.SignOutFacts
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetEvent
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetState
 import com.lyrismet.incadent.feature.phrases.presentation.PhraseSheetEvent
@@ -46,6 +47,7 @@ data class SettingsState(
     val undoImportPrompt: Boolean = false,
     val account: AccountState = AccountState.Hidden,
     val accountSheet: AccountSheet? = null,
+    val signOut: SignOutFacts = SignOutFacts(),
     val eventSink: (SettingsEvent) -> Unit = {},
 ) : CircuitUiState
 

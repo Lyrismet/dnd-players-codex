@@ -56,6 +56,19 @@ class CampaignLibraryRoomPresenterTest {
         }
 
     @Test
+    fun `the sign in button of the first screen signs in and closes`() =
+        runTest {
+            presenter().withAndroidLocals().test {
+                awaitUntil { it.library.signedOut }
+                    .eventSink(CampaignLibraryEvent.CampaignSheet(CampaignSheetEvent.Room(RoomEvent.SignInOpened)))
+                awaitUntil { it.sheet == CampaignSheetState.Room(RoomSheet.SignIn(thenJoin = false)) }
+                    .eventSink(CampaignLibraryEvent.CampaignSheet(CampaignSheetEvent.Room(RoomEvent.SignInClicked)))
+                awaitUntil { it.sheet == CampaignSheetState.Hidden && !it.library.signedOut }
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
     fun `a signed in player with the right gets both buttons and goes straight to the code`() =
         runTest {
             auth.account.value = TestAccount

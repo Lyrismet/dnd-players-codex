@@ -70,6 +70,21 @@ describe('users', () => {
     await assertFails(setDoc(doc(db('bob'), 'users', 'alice'), { name: 'x' }));
     await assertFails(getDoc(doc(db(null), 'users', 'alice')));
   });
+
+  test('an own campaign and what it holds are the account\'s alone', async () => {
+    await assertSucceeds(setDoc(doc(db('alice'), 'users', 'alice', 'campaigns', 'c1'), { name: 'Sea' }));
+    await assertSucceeds(setDoc(doc(db('alice'), 'users', 'alice', 'campaigns', 'c1', 'notes', 'e1'), { body: 'x' }));
+    await assertFails(getDoc(doc(db('bob'), 'users', 'alice', 'campaigns', 'c1')));
+    await assertFails(getDoc(doc(db('bob'), 'users', 'alice', 'campaigns', 'c1', 'notes', 'e1')));
+    await assertFails(setDoc(doc(db('bob'), 'users', 'alice', 'campaigns', 'c1', 'notes', 'e2'), { body: 'y' }));
+  });
+
+  test('the sheet in a room is the account\'s alone, a room member cannot read it', async () => {
+    const sheet = doc(db('alice'), 'users', 'alice', 'sheets', 'r1', 'character_sheet', 's1');
+    await assertSucceeds(setDoc(sheet, { coin_gold: 5 }));
+    await assertFails(getDoc(doc(db('bob'), 'users', 'alice', 'sheets', 'r1', 'character_sheet', 's1')));
+    await assertFails(setDoc(doc(db('bob'), 'users', 'alice', 'sheets', 'r1', 'character_sheet', 's2'), { coin_gold: 1 }));
+  });
 });
 
 describe('room creation', () => {

@@ -31,6 +31,11 @@ object UnavailableRecordStore : RemoteRecordStore {
         since: Long,
     ): Flow<List<RemoteRecord>> = emptyFlow()
 
+    override suspend fun fetch(
+        path: String,
+        since: Long,
+    ): List<RemoteRecord> = emptyList()
+
     override suspend fun cached(path: String): List<RemoteRecord> = emptyList()
 
     override suspend fun write(
@@ -39,6 +44,8 @@ object UnavailableRecordStore : RemoteRecordStore {
     ) = Unit
 
     override fun observeSending(root: String): Flow<SendState> = flowOf(SendState())
+
+    override fun observeLink(path: String): Flow<RoomLink> = flowOf(RoomLink.OFFLINE)
 
     override fun forgetRefused(root: String) = Unit
 }

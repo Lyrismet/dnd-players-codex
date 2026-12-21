@@ -147,8 +147,8 @@ fun AppSelectSheetContent(
     var checked by remember { mutableStateOf(selectedIds) }
     val searchQuery = rememberDebounced(query) { it.isEmpty() }
     val rows =
-        remember(options, searchQuery, checked, recentIds, excludedIds, multi) {
-            selectRows(options, searchQuery, checked, recentIds, excludedIds, floatSelected = multi)
+        remember(options, searchQuery, checked, recentIds, excludedIds, multi, selectedIds) {
+            selectRows(options, searchQuery, checked, recentIds, excludedIds, if (multi) selectedIds else emptySet())
         }
     val picked = remember(options, checked) { pickedIds(options, checked) }
     val canCreate = onCreate != null && texts.createLabel != null && canCreateFromQuery(options, query)

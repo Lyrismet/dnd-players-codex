@@ -2296,6 +2296,7 @@
     <string name="auth_account_title">Аккаунт</string>
     <string name="auth_account_provider">%1$s · Google</string>
     <string name="auth_sign_in">Войти через Google</string>
+    <string name="campaign_onboarding_sign_in">Войти через Google</string>
     <string name="auth_sign_in_row_hint">Комнаты отряда и свои кампании на всех устройствах</string>
     <string name="auth_sign_in_intro">Чтобы вести одну кампанию с отрядом, войдите в аккаунт. По нему вас узнают в комнате.</string>
     <string name="auth_sign_in_busy">Входим…</string>
@@ -2303,6 +2304,22 @@
     <string name="auth_sign_in_footnote">Обычные кампании без аккаунта работают как раньше</string>
     <string name="auth_signed_out">Вы вышли из аккаунта</string>
     <string name="auth_sign_out">Выйти из аккаунта</string>
+    <string name="auth_sign_out_title">Выйти из аккаунта?</string>
+    <string name="auth_sign_out_rooms">С этого телефона пропадут комнаты: %1$s. Кампании вне комнат останутся.</string>
+    <string name="auth_sign_out_no_rooms">Кампании на этом телефоне останутся.</string>
+    <string name="auth_sign_out_saved">Ваши кампании и лист сохранены в аккаунте. Войдёте снова — всё вернётся.</string>
+    <string name="auth_sign_out_sheet_here">Лист персонажа в комнатах хранится только на этом телефоне и пропадёт вместе с ними.</string>
+    <string name="auth_sign_out_export">Экспорт в файл</string>
+    <string name="auth_sign_out_wait">Подождать</string>
+    <string name="auth_sign_out_confirm">Выйти</string>
+    <string name="auth_account_personal">С аккаунтом: комнаты отряда и личная синхронизация — свои кампании и лист на всех ваших устройствах.</string>
+    <string name="auth_account_rooms_only">С аккаунтом: комнаты отряда.</string>
+    <plurals name="auth_sign_out_unsent">
+        <item quantity="one">%1$d изменение ещё не отправлено. Выйдете сейчас — оно пропадёт.</item>
+        <item quantity="few">%1$d изменения ещё не отправлены. Выйдете сейчас — они пропадут.</item>
+        <item quantity="many">%1$d изменений ещё не отправлены. Выйдете сейчас — они пропадут.</item>
+        <item quantity="other">%1$d изменения ещё не отправлены. Выйдете сейчас — они пропадут.</item>
+    </plurals>
     <string name="room_section_title">Играть вместе</string>
     <string name="room_create">Создать комнату</string>
     <string name="room_join">Войти по коду</string>

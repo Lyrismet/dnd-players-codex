@@ -25,7 +25,9 @@ import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
 import com.lyrismet.incadent.core.designsystem.component.parchmentStrokeIcon
 import com.lyrismet.incadent.feature.campaign.domain.model.Account
 import incadent.shared.generated.resources.Res
+import incadent.shared.generated.resources.auth_account_personal
 import incadent.shared.generated.resources.auth_account_provider
+import incadent.shared.generated.resources.auth_account_rooms_only
 import incadent.shared.generated.resources.auth_account_title
 import incadent.shared.generated.resources.auth_play_together
 import incadent.shared.generated.resources.auth_sign_in
@@ -49,6 +51,7 @@ val AccountIcon: ImageVector =
 fun AccountSheets(
     sheet: AccountSheet?,
     state: AccountState,
+    signOut: SignOutFacts,
     onEvent: (AccountEvent) -> Unit,
 ) {
     val dismiss = { onEvent(AccountEvent.Dismissed) }
@@ -59,6 +62,8 @@ fun AccountSheets(
             (state as? AccountState.SignedIn)?.let { signedIn ->
                 AppBottomSheet(onDismissRequest = dismiss) { AccountContent(signedIn, onEvent) }
             }
+        AccountSheet.SignOut ->
+            (state as? AccountState.SignedIn)?.let { SignOutDialog(signOut, it.canCreateRooms, onEvent) }
     }
 }
 
@@ -122,6 +127,13 @@ fun AccountContent(
                 onClick = null,
             )
         }
+        // what the account gives, the sync right adds the own campaigns and the sheet on every device
+        Notice(
+            AppPalette.Azure,
+            stringResource(
+                if (state.canCreateRooms) Res.string.auth_account_personal else Res.string.auth_account_rooms_only,
+            ),
+        )
         AppButton(
             text = stringResource(Res.string.auth_sign_out),
             onClick = { onEvent(AccountEvent.SignOutClicked) },

@@ -69,6 +69,8 @@ fun App(
     val magic by graph.appearanceRepository.observeMagicColor().collectAsState(initial = MagicColor.ARCANA)
     // the open room keeps in step with its room for as long as the app is on screen
     LaunchedEffect(Unit) { graph.roomRepository.syncOpenRoom() }
+    // the own campaigns travel between the devices of the account
+    LaunchedEffect(Unit) { graph.syncRepository.syncPersonal() }
     // signed out, here or before this launch, the rooms of the account leave the phone
     LaunchedEffect(Unit) {
         val auth = graph.authRepository

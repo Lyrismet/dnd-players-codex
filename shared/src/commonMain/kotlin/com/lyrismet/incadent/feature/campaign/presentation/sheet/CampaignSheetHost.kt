@@ -16,10 +16,10 @@ import com.lyrismet.incadent.feature.campaign.domain.model.Campaign
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
 import com.lyrismet.incadent.feature.campaign.domain.model.TransferCandidates
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.presentation.account.AccountState
 import com.lyrismet.incadent.feature.campaign.presentation.account.rememberAccountState
 import com.lyrismet.incadent.feature.campaign.presentation.exchange.ExportScreen
 import com.lyrismet.incadent.feature.campaign.presentation.room.RoomFlow
-import com.lyrismet.incadent.feature.campaign.presentation.room.RoomScreen
 import com.lyrismet.incadent.feature.campaign.presentation.room.RoomServices
 import com.slack.circuit.runtime.GoToNavigator
 import incadent.shared.generated.resources.Res
@@ -81,6 +81,7 @@ private val NoCandidates = TransferCandidates(emptyList(), emptyList())
  * owns the campaign sheets' flow for one screen - Settings, the session list and the library all show the same ones.
  * [showToast] gets a finished, localized message.
  */
+@Suppress("LongMethod") // one named argument per input of reduce, splitting the host would scatter one flow
 @Composable
 fun rememberCampaignSheetHost(
     repository: CampaignRepository,
@@ -111,7 +112,7 @@ fun rememberCampaignSheetHost(
     val suffixes = campaigns.associate { it.id to playerSuffix(it) }
     // rebuilt when the campaigns change, not on every key typed into a rename or a delete confirmation
     val library =
-        remember(campaigns, current?.id, sessionWords, suffixes, lastNew, language, memberCounts, playTogether) {
+        remember(campaigns, current?.id, sessionWords, suffixes, lastNew, language, memberCounts, account) {
             val cards =
                 campaigns.map {
                     it
@@ -122,6 +123,7 @@ fun rememberCampaignSheetHost(
                 live = cards.filterNot { it.isArchived },
                 archived = cards.filter { it.isArchived },
                 playTogether = playTogether,
+                signedOut = account == AccountState.SignedOut,
             )
         }
     val sheet =
@@ -143,6 +145,7 @@ fun rememberCampaignSheetHost(
                     repository = repository,
                     importSource = importSource,
                     overlay = overlay,
+                    room = room,
                     scope = scope,
                     showToast = showToast,
                     createRoom = { name -> roomFlow.createEmpty(name, scope) },
@@ -183,6 +186,7 @@ private fun reduce(
     repository: CampaignRepository,
     importSource: ImportSource,
     overlay: GoToNavigator,
+    room: RoomServices,
     scope: CoroutineScope,
     showToast: (String) -> Unit,
     createRoom: (String) -> Unit,
@@ -191,7 +195,7 @@ private fun reduce(
     return when (event) {
         CampaignSheetEvent.LibraryOpened -> HostDialog.Library
         CampaignSheetEvent.RoomClicked -> {
-            current?.let { overlay.goTo(RoomScreen(it.id)) }
+            room.markClicked(current, overlay)
             null
         }
         CampaignSheetEvent.Dismissed -> HostDialog.Hidden

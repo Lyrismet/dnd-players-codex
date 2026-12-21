@@ -29,7 +29,8 @@ SELECT
     player.level AS player_level,
     campaign.room_id,
     campaign.room_owner,
-    campaign.room_gone_at
+    campaign.room_gone_at,
+    player.id AS player_id
 FROM campaign
 LEFT JOIN party_member AS player
     ON player.campaign_id = campaign.id AND player.is_player_character = 1 AND player.deleted = 0
@@ -82,3 +83,7 @@ SELECT room_id, room_gone_at FROM campaign WHERE id = ?;
 
 selectRooms:
 SELECT id, room_id FROM campaign WHERE room_id IS NOT NULL;
+
+-- every campaign with what the account's own list of campaigns carries
+selectForLibrary:
+SELECT id, name, status, created_at, origin_id, room_id, room_owner FROM campaign;

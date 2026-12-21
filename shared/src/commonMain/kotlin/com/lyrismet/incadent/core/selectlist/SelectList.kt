@@ -36,8 +36,9 @@ data class SelectRow(
 }
 
 /**
- * the rows for a query: filtered by [SelectOption.searchText], minus [excludedIds]. Order is the checked ones first
- * (only when [floatSelected] and nothing is typed), then recently used ones in [recentIds] order, then by title.
+ * the rows for a query: filtered by [SelectOption.searchText], minus [excludedIds]. Order is [floatedIds] first
+ * (only when nothing is typed), then recently used ones in [recentIds] order, then by title. A sheet floats what was
+ * checked when it opened, so a row checked while it is open stays where it was tapped
  */
 @Suppress("LongParameterList")
 fun selectRows(
@@ -46,7 +47,7 @@ fun selectRows(
     selectedIds: Set<Long>,
     recentIds: List<Long> = emptyList(),
     excludedIds: Set<Long> = emptySet(),
-    floatSelected: Boolean = false,
+    floatedIds: Set<Long> = emptySet(),
 ): List<SelectRow> {
     val needle = query.trim()
     val recentRank = recentIds.withIndex().associate { (index, id) -> id to index }
@@ -66,7 +67,7 @@ fun selectRows(
             compareBy<SelectOption>(
                 { groupRank[it.group] ?: -1 },
                 { if (it.unavailableNote != null) 1 else 0 },
-                { if (floatSelected && needle.isEmpty() && it.id in selectedIds) 0 else 1 },
+                { if (needle.isEmpty() && it.id in floatedIds) 0 else 1 },
                 { recentRank[it.id] ?: Int.MAX_VALUE },
                 { collation.getOrPut(it.id) { it.title.collationKey() } },
                 { it.id },

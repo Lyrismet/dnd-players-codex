@@ -68,6 +68,7 @@ import incadent.shared.generated.resources.campaign_onboarding_combat_title
 import incadent.shared.generated.resources.campaign_onboarding_lead
 import incadent.shared.generated.resources.campaign_onboarding_notes_text
 import incadent.shared.generated.resources.campaign_onboarding_notes_title
+import incadent.shared.generated.resources.campaign_onboarding_sign_in
 import incadent.shared.generated.resources.campaign_onboarding_title
 import incadent.shared.generated.resources.room_have_code
 import incadent.shared.generated.resources.room_onboarding_text
@@ -113,6 +114,12 @@ fun CampaignLibraryUi(
                     if (together) {
                         WideGhostButton(stringResource(Res.string.room_have_code)) {
                             sink(CampaignSheetEvent.Room(RoomEvent.JoinClicked))
+                        }
+                    }
+                    // a new phone of an account gets its campaigns back once signed in
+                    if (state.isOnboarding && state.library.signedOut) {
+                        WideGhostButton(stringResource(Res.string.campaign_onboarding_sign_in)) {
+                            sink(CampaignSheetEvent.Room(RoomEvent.SignInOpened))
                         }
                     }
                     WideGhostButton(stringResource(Res.string.campaign_import_from_file), rememberImportPicker(sink))

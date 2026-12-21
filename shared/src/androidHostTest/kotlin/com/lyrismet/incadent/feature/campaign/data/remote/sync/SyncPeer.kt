@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.campaign.data.remote.sync
 
 import app.cash.sqldelight.db.QueryResult
 import com.lyrismet.incadent.persistence.TestDatabase
+import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -14,8 +15,18 @@ internal class SyncPeer(
 ) {
     val db = TestDatabase(campaignId)
     val remote = FakeDevice(server)
+    val memory = MapSettings()
 
-    fun engine() = SyncEngine(db.database, db.driver, remote, ROOM, campaignId, uid)
+    fun engine(
+        root: String = ROOM,
+        tables: List<SyncTable> = SYNC_TABLES,
+    ) = SyncEngine(db.database, db.driver, remote, root, campaignId, uid, tables)
+
+    /** the account's list of own campaigns on this phone, a deleted campaign goes with its rows */
+    fun library(
+        path: String,
+        isMember: suspend (String) -> Boolean = { true },
+    ) = SyncLibrary(db.database, remote, path, memory, isMember) { id -> db.database.campaignQueries.deleteById(id) }
 
     /** runs [sql] with `?` bound to [args] and tells the open queries, as a repository write would */
     fun exec(
@@ -23,7 +34,7 @@ internal class SyncPeer(
         vararg args: String?,
     ) {
         db.driver.execute(null, sql, args.size) { args.forEachIndexed { i, arg -> bindString(i, arg) } }
-        db.driver.notifyListeners(*WATCHED_TABLES)
+        db.driver.notifyListeners(*watched(OWN_TABLES), "campaign")
     }
 
     fun text(

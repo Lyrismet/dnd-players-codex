@@ -2206,6 +2206,7 @@
     <string name="auth_account_title">Account</string>
     <string name="auth_account_provider">%1$s · Google</string>
     <string name="auth_sign_in">Sign in with Google</string>
+    <string name="campaign_onboarding_sign_in">Sign in with Google</string>
     <string name="auth_sign_in_row_hint">Party rooms and your campaigns on all your devices</string>
     <string name="auth_sign_in_intro">To keep one campaign with your party, sign in. The room knows you by this account.</string>
     <string name="auth_sign_in_busy">Signing in…</string>
@@ -2213,6 +2214,20 @@
     <string name="auth_sign_in_footnote">Regular campaigns work without an account as before</string>
     <string name="auth_signed_out">Signed out</string>
     <string name="auth_sign_out">Sign out</string>
+    <string name="auth_sign_out_title">Sign out?</string>
+    <string name="auth_sign_out_rooms">These rooms will leave this phone: %1$s. Campaigns outside rooms stay.</string>
+    <string name="auth_sign_out_no_rooms">The campaigns on this phone stay.</string>
+    <string name="auth_sign_out_saved">Your campaigns and sheet are saved in the account. Sign in again and everything comes back.</string>
+    <string name="auth_sign_out_sheet_here">The character sheet in rooms is kept only on this phone and leaves with them.</string>
+    <string name="auth_sign_out_export">Export to file</string>
+    <string name="auth_sign_out_wait">Wait</string>
+    <string name="auth_sign_out_confirm">Sign out</string>
+    <string name="auth_account_personal">With an account: party rooms and personal sync, your campaigns and sheet on all your devices.</string>
+    <string name="auth_account_rooms_only">With an account: party rooms.</string>
+    <plurals name="auth_sign_out_unsent">
+        <item quantity="one">%1$d change is not sent yet. Sign out now and it is lost.</item>
+        <item quantity="other">%1$d changes are not sent yet. Sign out now and they are lost.</item>
+    </plurals>
     <string name="room_section_title">Play together</string>
     <string name="room_create">Create a room</string>
     <string name="room_join">Join with a code</string>

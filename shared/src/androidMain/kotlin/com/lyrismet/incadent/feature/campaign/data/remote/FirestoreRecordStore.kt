@@ -6,8 +6,10 @@ import com.google.firebase.firestore.DocumentChange
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.Source
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomLink
 import com.lyrismet.incadent.feature.campaign.domain.model.SendState
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -36,6 +38,20 @@ internal class FirestoreRecordStore(
         combine(waiting, refused) { sent, denied ->
             SendState(sent.count { it.startsWith("$root/") }, denied.any { it.startsWith("$root/") })
         }.distinctUntilChanged()
+
+    override fun observeLink(path: String): Flow<RoomLink> =
+        callbackFlow {
+            val registration =
+                firestore.document(path).addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
+                    when {
+                        error != null -> close(error)
+                        snapshot == null -> Unit
+                        snapshot.metadata.isFromCache -> trySend(RoomLink.OFFLINE)
+                        else -> trySend(RoomLink.ONLINE)
+                    }
+                }
+            awaitClose { registration.remove() }
+        }.retryWithBackoff("$path link") { emit(RoomLink.OFFLINE) }.distinctUntilChanged()
 
     override fun forgetRefused(root: String) {
         refused.update { docs -> docs.filterNot { doc -> doc.startsWith("$root/") }.toSet() }
@@ -75,6 +91,20 @@ internal class FirestoreRecordStore(
                     }
             awaitClose { registration.remove() }
         }.retryWithBackoff("listening to $path")
+
+    override suspend fun fetch(
+        path: String,
+        since: Long,
+    ): List<RemoteRecord> =
+        runCatching {
+            firestore
+                .collection(path)
+                .whereGreaterThan(SYNCED_AT, Timestamp(Date(since)))
+                .get(Source.SERVER)
+                .await()
+                .documents
+                .map { it.toRecord() }
+        }.getOrElse { emptyList() }
 
     override suspend fun cached(path: String): List<RemoteRecord> =
         runCatching {

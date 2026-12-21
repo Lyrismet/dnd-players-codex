@@ -217,7 +217,7 @@ private fun SettingsSheets(state: SettingsState) {
         )
     }
     CampaignSheets(state.campaignSheet) { sink(SettingsEvent.CampaignSheet(it)) }
-    AccountSheets(state.accountSheet, state.account) { sink(SettingsEvent.Account(it)) }
+    AccountSheets(state.accountSheet, state.account, state.signOut) { sink(SettingsEvent.Account(it)) }
 }
 
 @Composable

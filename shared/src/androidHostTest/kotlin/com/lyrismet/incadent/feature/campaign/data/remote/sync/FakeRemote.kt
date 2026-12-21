@@ -3,6 +3,7 @@ package com.lyrismet.incadent.feature.campaign.data.remote.sync
 import com.lyrismet.incadent.feature.campaign.data.remote.RecordWrite
 import com.lyrismet.incadent.feature.campaign.data.remote.RemoteRecord
 import com.lyrismet.incadent.feature.campaign.data.remote.RemoteRecordStore
+import com.lyrismet.incadent.feature.campaign.domain.model.RoomLink
 import com.lyrismet.incadent.feature.campaign.domain.model.SendState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,6 +33,9 @@ internal class FakeServer {
         collection[write.key] = merged.copy(syncedAt = clock.value + 1)
         clock.value++
     }
+
+    /** the collections that hold a document */
+    fun paths(): Set<String> = docs.keys
 
     fun since(
         path: String,
@@ -78,6 +82,18 @@ internal class FakeDevice(
             }.filter { it.isNotEmpty() }
     }
 
+    override suspend fun fetch(
+        path: String,
+        since: Long,
+    ): List<RemoteRecord> {
+        if (!online.value) return emptyList()
+        flush()
+        val docs = server.since(path, since)
+        reads += docs.size
+        docs.forEach { cache.getOrPut(path) { mutableMapOf() }[it.key] = it }
+        return docs
+    }
+
     override suspend fun cached(path: String): List<RemoteRecord> = cache[path].orEmpty().values.toList()
 
     override suspend fun write(
@@ -99,6 +115,9 @@ internal class FakeDevice(
     }
 
     override fun observeSending(root: String): Flow<SendState> = sending
+
+    override fun observeLink(path: String): Flow<RoomLink> =
+        online.map { if (it) RoomLink.ONLINE else RoomLink.OFFLINE }
 
     override fun forgetRefused(root: String) {
         sending.value = SendState()

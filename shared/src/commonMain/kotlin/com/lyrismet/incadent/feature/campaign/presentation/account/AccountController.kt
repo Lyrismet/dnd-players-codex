@@ -9,7 +9,11 @@ import androidx.compose.runtime.setValue
 import com.lyrismet.incadent.feature.campaign.domain.model.Account
 import com.lyrismet.incadent.feature.campaign.domain.model.SignInResult
 import com.lyrismet.incadent.feature.campaign.domain.repository.AuthRepository
+import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.EntitlementRepository
+import com.lyrismet.incadent.feature.campaign.domain.repository.SyncRepository
+import com.lyrismet.incadent.feature.campaign.presentation.exchange.ExportScreen
+import com.slack.circuit.runtime.screen.Screen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -34,7 +38,26 @@ sealed interface AccountSheet {
     ) : AccountSheet
 
     data object Details : AccountSheet
+
+    /** the question before signing out, what it says comes from [SignOutFacts] */
+    data object SignOut : AccountSheet
 }
+
+/** the character of a room campaign a file can keep, the party record of the player */
+data class CharacterFile(
+    val campaignId: String,
+    val memberId: Long,
+)
+
+/** the export of this character, the screen the sign-out question opens */
+fun CharacterFile.exportScreen(): Screen = ExportScreen(campaignId, memberId)
+
+/** what signing out takes from the phone - the rooms, the changes not sent yet and the room character to export */
+data class SignOutFacts(
+    val rooms: List<String> = emptyList(),
+    val unsent: Int = 0,
+    val export: CharacterFile? = null,
+)
 
 sealed interface AccountEvent {
     /** the account row - the sign-in sheet while signed out, the account sheet once in */
@@ -42,7 +65,13 @@ sealed interface AccountEvent {
 
     data object SignInClicked : AccountEvent
 
+    /** the sign-out button of the account sheet, it asks first */
     data object SignOutClicked : AccountEvent
+
+    data object SignOutConfirmed : AccountEvent
+
+    /** the room character goes to a file before signing out, [AccountController] hands it to its export callback */
+    data object ExportClicked : AccountEvent
 
     data object Dismissed : AccountEvent
 }
@@ -62,9 +91,25 @@ fun rememberAccountState(
     }
 }
 
+/** the rooms on the phone, the unsent changes and the character of the open room, else of the first one */
+@Composable
+fun rememberSignOutFacts(
+    campaigns: CampaignRepository,
+    sync: SyncRepository,
+): SignOutFacts {
+    val all by remember { campaigns.observeAll() }.collectAsState(initial = emptyList())
+    val current by remember { campaigns.observeCurrent() }.collectAsState(initial = null)
+    val unsent by remember { sync.observeUnsent() }.collectAsState(initial = 0)
+    val rooms = all.filter { it.room != null }
+    val target = current?.takeIf { it.room != null } ?: rooms.firstOrNull()
+    val export = target?.let { campaign -> campaign.player?.let { CharacterFile(campaign.id, it.memberId) } }
+    return SignOutFacts(rooms.map { it.name }, unsent, export)
+}
+
 /** the account sheets and their sign-in and sign-out calls */
 class AccountController(
     private val auth: AuthRepository,
+    private val onExport: () -> Unit = {},
     private val onSignedOut: () -> Unit = {},
 ) {
     var sheet by mutableStateOf<AccountSheet?>(null)
@@ -87,7 +132,12 @@ class AccountController(
                         AccountSheet.SignIn(busy = signing?.isActive == true)
                     }
             AccountEvent.SignInClicked -> signIn(scope)
-            AccountEvent.SignOutClicked -> {
+            AccountEvent.SignOutClicked -> sheet = AccountSheet.SignOut
+            AccountEvent.ExportClicked -> {
+                onExport()
+                sheet = null
+            }
+            AccountEvent.SignOutConfirmed -> {
                 sheet = null
                 scope.launch {
                     auth.signOut()

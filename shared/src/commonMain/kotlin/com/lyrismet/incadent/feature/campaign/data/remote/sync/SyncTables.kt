@@ -28,6 +28,18 @@ internal data class SyncTable(
     val tracksEditor: Boolean = true,
     // clock times of the device that travel as moments in UTC
     val moments: Set<String> = emptySet(),
+    // a table without a soft delete flag, a row deleted here travels as a document marked deleted
+    val hardDelete: Boolean = false,
+    // a column the table keeps unique, two copies of the same row made apart settle on the smaller key
+    val unique: String? = null,
+    // an id column whose table is named by a kind column, the owner of an item
+    val kindRef: KindRef? = null,
+)
+
+/** a reference whose target table depends on the value of [kindColumn], an `EntityKind` name */
+internal data class KindRef(
+    val idColumn: String,
+    val kindColumn: String,
 )
 
 // the key, the owner and what one device keeps for itself never travel
@@ -42,8 +54,14 @@ internal const val EDITED_BY = "edited_by"
 internal const val EDITED_AT = "edited_at"
 internal const val PREVIOUS_FIELDS = "previous_fields"
 
+// the document field of a soft delete
+internal const val DELETED = "deleted"
+
+// how far back a listen starts before the newest document it holds
+internal const val CURSOR_MARGIN_MS = 60_000L
+
 // what a remote edit changes without it being a field the player edited
-internal val NOT_PREVIOUS = setOf(UPDATED_AT, EDITED_BY, EDITED_AT, "deleted")
+internal val NOT_PREVIOUS = setOf(UPDATED_AT, EDITED_BY, EDITED_AT, DELETED)
 
 private const val PLACE_TABLE = "location"
 private const val NPC_TABLE = "npc"
@@ -61,19 +79,28 @@ internal val NOTES =
         moments = setOf("created_at"),
     )
 
+private val SPECIES = SyncTable("species", SPECIES_TABLE, localOnly = setOf("custom_type_id"))
+private val PLACES = SyncTable("places", PLACE_TABLE, refs = mapOf("parent_id" to PLACE_TABLE))
+private val NPCS =
+    SyncTable(
+        "npcs",
+        NPC_TABLE,
+        refs = mapOf("species_id" to SPECIES_TABLE),
+        links = SyncLinks("placeKeys", "npc_location", "npc_id", "location_id", PLACE_TABLE),
+    )
+private val QUESTS =
+    SyncTable("quests", QUEST_TABLE, refs = mapOf("given_by_npc_id" to NPC_TABLE, "location_id" to PLACE_TABLE))
+private val SESSIONS =
+    SyncTable("sessions", SESSION_TABLE, tracksEditor = false, moments = setOf("session_date", "ended_at"))
+
 // shortcut: saved fights, tags and custom creature types stay local, add them with the room screens that show them
 internal val SYNC_TABLES =
     listOf(
         // a custom creature type lives in a table of its own that does not travel yet
-        SyncTable("species", SPECIES_TABLE, localOnly = setOf("custom_type_id")),
-        SyncTable("places", PLACE_TABLE, refs = mapOf("parent_id" to PLACE_TABLE)),
-        SyncTable(
-            "npcs",
-            NPC_TABLE,
-            refs = mapOf("species_id" to SPECIES_TABLE),
-            links = SyncLinks("placeKeys", "npc_location", "npc_id", "location_id", PLACE_TABLE),
-        ),
-        SyncTable("quests", QUEST_TABLE, refs = mapOf("given_by_npc_id" to NPC_TABLE, "location_id" to PLACE_TABLE)),
+        SPECIES,
+        PLACES,
+        NPCS,
+        QUESTS,
         // the fight a member fell in is not shared yet, the "я" mark belongs to each device's own player
         SyncTable(
             "party",
@@ -81,13 +108,51 @@ internal val SYNC_TABLES =
             localOnly = setOf("fell_combat_id", "is_player_character"),
             counters = setOf("hp_current"),
         ),
-        SyncTable("sessions", SESSION_TABLE, tracksEditor = false, moments = setOf("session_date", "ended_at")),
+        SESSIONS,
         NOTES,
     )
 
+private val MEMBER_REF = mapOf("party_member_id" to PARTY_TABLE)
+
+/** the sheet and everything on the "я" tab, personal data that travels only between the devices of one account */
+internal val SHEET_TABLES =
+    listOf(
+        SyncTable(
+            "sheets",
+            "character_sheet",
+            refs = MEMBER_REF,
+            tracksEditor = false,
+            hardDelete = true,
+            unique = "party_member_id",
+        ),
+        SyncTable("spells", "character_spell", refs = MEMBER_REF, tracksEditor = false, hardDelete = true),
+        SyncTable("feats", "character_feat", refs = MEMBER_REF, tracksEditor = false, hardDelete = true),
+        SyncTable("resources", "character_resource", refs = MEMBER_REF, tracksEditor = false, hardDelete = true),
+        SyncTable(
+            "items",
+            "item",
+            tracksEditor = false,
+            hardDelete = true,
+            kindRef = KindRef("owner_id", "owner_kind"),
+        ),
+    )
+
+/** a campaign of this account outside rooms, all of it travels and the "я" mark too as it is the same player */
+internal val OWN_TABLES =
+    SYNC_TABLES.map { if (it.table == PARTY_TABLE) it.copy(localOnly = setOf("fell_combat_id")) else it } + SHEET_TABLES
+
 /** what the engine watches for local edits, the synced tables and their link tables */
-internal val WATCHED_TABLES =
-    (SYNC_TABLES.map { it.table } + SYNC_TABLES.mapNotNull { it.links?.table }).toTypedArray()
+internal fun watched(tables: List<SyncTable>): Array<String> =
+    (tables.map { it.table } + tables.mapNotNull { it.links?.table }).toTypedArray()
+
+/** tables another engine fills that rows of [tables] point into, the hero card of the sheet in a room */
+internal fun referenced(tables: List<SyncTable>): Array<String> {
+    val kinds = if (tables.any { it.kindRef != null }) EntityKind.entries.mapNotNull(::mentionTable) else emptyList()
+    return (tables.flatMap { it.refs.values } + kinds)
+        .distinct()
+        .filter { name -> tables.none { it.table == name } }
+        .toTypedArray()
+}
 
 /** the table a mention of [kind] points into, null for a kind that does not travel */
 internal fun mentionTable(kind: EntityKind): String? =
