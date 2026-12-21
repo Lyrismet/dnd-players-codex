@@ -1,4 +1,5 @@
 import dev.detekt.gradle.Detekt
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -13,7 +14,19 @@ plugins {
     alias(libs.plugins.detekt)
 }
 
+// opt-in browser target of the web spike, see docs/v9-5/WEB_REPORT.md - without the flag no build sees it
+val webBuild = providers.gradleProperty("incadentWeb").isPresent
+
 kotlin {
+    if (webBuild) {
+        @OptIn(ExperimentalWasmDsl::class)
+        wasmJs {
+            outputModuleName = "incadent"
+            browser { commonWebpackConfig { outputFileName = "incadent.js" } }
+            binaries.executable()
+        }
+    }
+
     listOf(
         iosArm64(),
         iosSimulatorArm64(),
@@ -118,6 +131,11 @@ kotlin {
         iosMain.dependencies {
             implementation(libs.sqldelight.native.driver)
             implementation(libs.ktor.client.darwin)
+        }
+        if (webBuild) {
+            wasmJsMain.dependencies {
+                implementation(libs.multiplatform.settings.make.observable)
+            }
         }
     }
 }

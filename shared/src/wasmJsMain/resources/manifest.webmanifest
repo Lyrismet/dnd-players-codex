@@ -1,0 +1,8 @@
+{
+  "name": "Incadent",
+  "short_name": "Incadent",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0f0e13",
+  "theme_color": "#0f0e13"
+}
