@@ -31,6 +31,11 @@ object UnavailableRecordStore : RemoteRecordStore {
         since: Long,
     ): Flow<List<RemoteRecord>> = emptyFlow()
 
+    override suspend fun fetch(
+        path: String,
+        since: Long,
+    ): List<RemoteRecord> = emptyList()
+
     override suspend fun cached(path: String): List<RemoteRecord> = emptyList()
 
     override suspend fun write(

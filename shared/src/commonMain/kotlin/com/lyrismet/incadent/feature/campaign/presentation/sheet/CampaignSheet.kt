@@ -26,6 +26,7 @@ data class CampaignLibraryState(
     val live: List<CampaignCardItem> = emptyList(),
     val archived: List<CampaignCardItem> = emptyList(),
     val playTogether: PlayTogether = PlayTogether.HIDDEN,
+    val signedOut: Boolean = false,
 ) {
     val isEmpty: Boolean get() = live.isEmpty() && archived.isEmpty()
 }

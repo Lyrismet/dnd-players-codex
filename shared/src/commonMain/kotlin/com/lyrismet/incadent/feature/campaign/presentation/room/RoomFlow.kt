@@ -40,9 +40,11 @@ data class CharacterForm(
 
 /** the open room sheet - one step of creating, joining or meeting the party */
 sealed interface RoomSheet {
+    /** [thenJoin] goes on to the code once signed in, a plain sign in from the first screen just closes */
     data class SignIn(
         val busy: Boolean = false,
         val failed: Boolean = false,
+        val thenJoin: Boolean = true,
     ) : RoomSheet
 
     data class Create(
@@ -85,6 +87,8 @@ sealed interface RoomEvent {
     data object CreateClicked : RoomEvent
 
     data object JoinClicked : RoomEvent
+
+    data object SignInOpened : RoomEvent
 
     data object Dismissed : RoomEvent
 
@@ -151,6 +155,7 @@ class RoomFlow(
         when (event) {
             RoomEvent.CreateClicked -> sheet = RoomSheet.Create(sources = sources())
             RoomEvent.JoinClicked -> scope.launch { sheet = if (signedIn()) RoomSheet.Join() else RoomSheet.SignIn() }
+            RoomEvent.SignInOpened -> sheet = RoomSheet.SignIn(thenJoin = false)
             RoomEvent.Dismissed -> dismiss(now, scope)
             RoomEvent.SignInClicked -> if (now is RoomSheet.SignIn && !now.busy) signIn(scope)
             is RoomEvent.CreateModeSelected -> updateCreate { it.copy(fromCampaign = event.fromCampaign, error = null) }
@@ -202,16 +207,17 @@ class RoomFlow(
     }
 
     private fun signIn(scope: CoroutineScope) {
-        sheet = RoomSheet.SignIn(busy = true)
+        val thenJoin = (sheet as? RoomSheet.SignIn)?.thenJoin ?: true
+        sheet = RoomSheet.SignIn(busy = true, thenJoin = thenJoin)
         scope.launch {
             val result = runCatching { auth.signIn() }.getOrDefault(SignInResult.Failed)
             // the sheet closed while the picker was up
             if (sheet !is RoomSheet.SignIn) return@launch
             sheet =
                 when (result) {
-                    SignInResult.Success -> RoomSheet.Join()
-                    SignInResult.Cancelled -> RoomSheet.SignIn()
-                    SignInResult.Failed -> RoomSheet.SignIn(failed = true)
+                    SignInResult.Success -> if (thenJoin) RoomSheet.Join() else null
+                    SignInResult.Cancelled -> RoomSheet.SignIn(thenJoin = thenJoin)
+                    SignInResult.Failed -> RoomSheet.SignIn(failed = true, thenJoin = thenJoin)
                 }
         }
     }

@@ -261,6 +261,41 @@ class PersonalSyncTest {
         }
 
     @Test
+    fun `a room joined on one phone comes to the other once`() =
+        runTest {
+            a.addCampaign("joined")
+            a.exec("UPDATE campaign SET room_id = 'r1', room_owner = 1 WHERE id = 'joined'")
+            b.addCampaign("mine")
+            list(a)
+            list(b)
+            settle()
+            b.exec("UPDATE campaign SET name = 'Renamed' WHERE id = ?", OWN)
+            settle()
+
+            assertEquals("1", b.text("SELECT count(*) FROM campaign WHERE room_id = 'r1'"))
+            assertEquals("1", b.text("SELECT room_owner FROM campaign WHERE room_id = 'r1'"))
+            assertEquals("Campaign joined", b.text("SELECT name FROM campaign WHERE room_id = 'r1'"))
+            assertNull(b.text("SELECT name FROM campaign WHERE id = 'joined'"))
+            assertEquals("1", a.text("SELECT count(*) FROM campaign WHERE room_id = 'r1'"))
+        }
+
+    @Test
+    fun `a room the account is no longer in stays away`() =
+        runTest {
+            a.addCampaign("left")
+            a.exec("UPDATE campaign SET room_id = 'r1' WHERE id = 'left'")
+            list(a)
+            backgroundScope.launch {
+                val library = b.library(CAMPAIGNS) { false }
+                library.start()
+                library.run()
+            }
+            settle()
+
+            assertEquals("0", b.text("SELECT count(*) FROM campaign WHERE room_id = 'r1'"))
+        }
+
+    @Test
     fun `a campaign deleted while the sync was off goes at the next start`() =
         runTest {
             a.addCampaign("second")

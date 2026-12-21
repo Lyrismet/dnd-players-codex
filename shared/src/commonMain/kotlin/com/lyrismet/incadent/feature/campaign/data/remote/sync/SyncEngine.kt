@@ -96,20 +96,26 @@ internal class SyncEngine(
             cached
         }
 
+    /** [catchUp] and one read of what the server holds past the cache, for a campaign no listener keeps in step */
+    suspend fun pull() {
+        val cached = catchUp()
+        val fetched = tables.associateWith { table -> store.fetch(path(table), since(cached.getValue(table))) }
+        reads += fetched.values.sumOf { it.size }
+        lock.withLock { land(fetched, force = false) }
+        push()
+    }
+
+    // a margin of a minute catches writes the server committed out of order
+    private fun since(cached: List<RemoteRecord>): Long =
+        cached.mapNotNull { it.syncedAt }.maxOrNull()?.minus(CURSOR_MARGIN_MS) ?: 0L
+
     @OptIn(FlowPreview::class)
     suspend fun run(): Unit =
         coroutineScope {
             val cached = catchUp()
             tables.forEach { table ->
-                // a margin of a minute catches writes the server committed out of order
-                val since =
-                    cached
-                        .getValue(table)
-                        .mapNotNull { it.syncedAt }
-                        .maxOrNull()
-                        ?.minus(CURSOR_MARGIN_MS) ?: 0L
                 launch {
-                    store.listen(path(table), since).collect { docs ->
+                    store.listen(path(table), since(cached.getValue(table))).collect { docs ->
                         lock.withLock {
                             reads += docs.size
                             land(mapOf(table to docs), force = false)

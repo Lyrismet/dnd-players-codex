@@ -16,6 +16,7 @@ import com.lyrismet.incadent.feature.campaign.domain.model.Campaign
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
 import com.lyrismet.incadent.feature.campaign.domain.model.TransferCandidates
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.presentation.account.AccountState
 import com.lyrismet.incadent.feature.campaign.presentation.account.rememberAccountState
 import com.lyrismet.incadent.feature.campaign.presentation.exchange.ExportScreen
 import com.lyrismet.incadent.feature.campaign.presentation.room.RoomFlow
@@ -111,7 +112,7 @@ fun rememberCampaignSheetHost(
     val suffixes = campaigns.associate { it.id to playerSuffix(it) }
     // rebuilt when the campaigns change, not on every key typed into a rename or a delete confirmation
     val library =
-        remember(campaigns, current?.id, sessionWords, suffixes, lastNew, language, memberCounts, playTogether) {
+        remember(campaigns, current?.id, sessionWords, suffixes, lastNew, language, memberCounts, account) {
             val cards =
                 campaigns.map {
                     it
@@ -122,6 +123,7 @@ fun rememberCampaignSheetHost(
                 live = cards.filterNot { it.isArchived },
                 archived = cards.filter { it.isArchived },
                 playTogether = playTogether,
+                signedOut = account == AccountState.SignedOut,
             )
         }
     val sheet =

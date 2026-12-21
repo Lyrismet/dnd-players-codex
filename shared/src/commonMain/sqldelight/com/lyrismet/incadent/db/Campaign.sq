@@ -86,4 +86,4 @@ SELECT id, room_id FROM campaign WHERE room_id IS NOT NULL;
 
 -- every campaign with what the account's own list of campaigns carries
 selectForLibrary:
-SELECT id, name, status, created_at, origin_id, room_id FROM campaign;
+SELECT id, name, status, created_at, origin_id, room_id, room_owner FROM campaign;

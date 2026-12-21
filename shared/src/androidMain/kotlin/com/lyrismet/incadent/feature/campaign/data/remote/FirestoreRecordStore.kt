@@ -92,6 +92,20 @@ internal class FirestoreRecordStore(
             awaitClose { registration.remove() }
         }.retryWithBackoff("listening to $path")
 
+    override suspend fun fetch(
+        path: String,
+        since: Long,
+    ): List<RemoteRecord> =
+        runCatching {
+            firestore
+                .collection(path)
+                .whereGreaterThan(SYNCED_AT, Timestamp(Date(since)))
+                .get(Source.SERVER)
+                .await()
+                .documents
+                .map { it.toRecord() }
+        }.getOrElse { emptyList() }
+
     override suspend fun cached(path: String): List<RemoteRecord> =
         runCatching {
             firestore

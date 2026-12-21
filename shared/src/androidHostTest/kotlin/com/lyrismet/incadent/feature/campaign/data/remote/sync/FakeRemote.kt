@@ -82,6 +82,18 @@ internal class FakeDevice(
             }.filter { it.isNotEmpty() }
     }
 
+    override suspend fun fetch(
+        path: String,
+        since: Long,
+    ): List<RemoteRecord> {
+        if (!online.value) return emptyList()
+        flush()
+        val docs = server.since(path, since)
+        reads += docs.size
+        docs.forEach { cache.getOrPut(path) { mutableMapOf() }[it.key] = it }
+        return docs
+    }
+
     override suspend fun cached(path: String): List<RemoteRecord> = cache[path].orEmpty().values.toList()
 
     override suspend fun write(

@@ -27,6 +27,12 @@ interface RemoteRecordStore {
         since: Long,
     ): Flow<List<RemoteRecord>>
 
+    /** documents the server holds of [path] written after [since], read once, empty when it cannot be reached */
+    suspend fun fetch(
+        path: String,
+        since: Long,
+    ): List<RemoteRecord>
+
     /** what the device already holds of [path] including writes still waiting for the network, no server read */
     suspend fun cached(path: String): List<RemoteRecord>
 

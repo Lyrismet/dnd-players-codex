@@ -2296,6 +2296,7 @@
     <string name="auth_account_title">Konto</string>
     <string name="auth_account_provider">%1$s · Google</string>
     <string name="auth_sign_in">Zaloguj się przez Google</string>
+    <string name="campaign_onboarding_sign_in">Zaloguj się przez Google</string>
     <string name="auth_sign_in_row_hint">Pokoje drużyny i twoje kampanie na wszystkich urządzeniach</string>
     <string name="auth_sign_in_intro">Aby prowadzić jedną kampanię z drużyną, zaloguj się. Pokój rozpozna cię po tym koncie.</string>
     <string name="auth_sign_in_busy">Logowanie…</string>

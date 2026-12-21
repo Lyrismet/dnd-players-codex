@@ -2206,6 +2206,7 @@
     <string name="auth_account_title">Account</string>
     <string name="auth_account_provider">%1$s · Google</string>
     <string name="auth_sign_in">Sign in with Google</string>
+    <string name="campaign_onboarding_sign_in">Sign in with Google</string>
     <string name="auth_sign_in_row_hint">Party rooms and your campaigns on all your devices</string>
     <string name="auth_sign_in_intro">To keep one campaign with your party, sign in. The room knows you by this account.</string>
     <string name="auth_sign_in_busy">Signing in…</string>

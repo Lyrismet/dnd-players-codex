@@ -1,6 +1,7 @@
 package com.lyrismet.incadent.feature.campaign.data.remote
 
 import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import app.cash.sqldelight.db.SqlDriver
 import co.touchlab.kermit.Logger
@@ -97,7 +98,7 @@ class SyncRepositoryImpl(
         val uid = auth.observeAccount().first()?.uid ?: return
         val root = "$ROOMS/$roomId"
         // the sheet in a room is the player's own, it travels between the devices of the account and never to the room
-        val sheetRoot = "${personalRoot(uid)}/sheets/$roomId".takeIf { entitlements.observeCanCreateRooms().first() }
+        val sheetRoot = sheetRoot(uid, roomId).takeIf { entitlements.observeCanCreateRooms().first() }
         val roots = listOfNotNull(root, sheetRoot)
         keepInStep(campaignId, roots, { scope -> roomLink(campaignId, roomId, scope) }) {
             coroutineScope {
@@ -128,21 +129,49 @@ class SyncRepositoryImpl(
         }
     }
 
-    // the list of own campaigns, then a pass over the ones not open so what they hold reaches the account
+    // the list of campaigns, then one read of each one not open, those the account brings later too
     private suspend fun library(uid: String) =
         withContext(DatabaseDispatcher) {
             val library =
-                SyncLibrary(database, store, "${personalRoot(uid)}/campaigns", settings, campaigns::deleteWithData)
-            val own = mutableListOf<String>()
-            guarded("own campaigns") { own += library.start() }
+                SyncLibrary(
+                    database,
+                    store,
+                    "${personalRoot(uid)}/campaigns",
+                    settings,
+                    { roomId -> rooms.read(roomId) != null },
+                    campaigns::deleteWithData,
+                )
+            guarded("campaigns of the account") { library.start() }
             coroutineScope {
-                launch { guarded("own campaigns") { library.run() } }
-                own.filter { it != current.id.value }.forEach { id ->
-                    guarded("catching up $id") {
-                        SyncEngine(database, driver, store, ownRoot(uid, id), id, uid, OWN_TABLES).catchUp()
+                launch { guarded("campaigns of the account") { library.run() } }
+                val pulled = mutableSetOf<String>()
+                database.campaignQueries
+                    .selectForLibrary()
+                    .asFlow()
+                    .mapToList(DatabaseDispatcher)
+                    .collect { rows ->
+                        rows
+                            .filter { it.id != current.id.value && pulled.add(it.id) }
+                            .forEach { row ->
+                                guarded("reading ${row.id}") { engines(uid, row.id, row.room_id).forEach { it.pull() } }
+                            }
                     }
-                }
             }
+        }
+
+    // the engines that keep a campaign in step, a room has its sheet apart under the account
+    private fun engines(
+        uid: String,
+        campaignId: String,
+        roomId: String?,
+    ): List<SyncEngine> =
+        if (roomId == null) {
+            listOf(SyncEngine(database, driver, store, ownRoot(uid, campaignId), campaignId, uid, OWN_TABLES))
+        } else {
+            listOf(
+                SyncEngine(database, driver, store, "$ROOMS/$roomId", campaignId, uid),
+                SyncEngine(database, driver, store, sheetRoot(uid, roomId), campaignId, uid, SHEET_TABLES),
+            )
         }
 
     // the id of the open campaign while it is not a room
@@ -243,6 +272,11 @@ class SyncRepositoryImpl(
         const val ROOMS = "rooms"
 
         fun personalRoot(uid: String) = "users/$uid"
+
+        fun sheetRoot(
+            uid: String,
+            roomId: String,
+        ) = "${personalRoot(uid)}/sheets/$roomId"
 
         fun ownRoot(
             uid: String,

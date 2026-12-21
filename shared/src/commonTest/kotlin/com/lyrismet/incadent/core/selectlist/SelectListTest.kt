@@ -50,12 +50,19 @@ class SelectListTest {
     }
 
     @Test
-    fun `checked options float to the top only without a query and only when asked to`() {
+    fun `the floated options come first only without a query`() {
         val checked = setOf(1L)
 
-        assertEquals(1L, ids(selectRows(options, "", checked, floatSelected = true)).first())
-        assertEquals(4L, ids(selectRows(options, "", checked, floatSelected = false)).first())
-        assertEquals(listOf(1L, 2L), ids(selectRows(options, "мирдейл", checked, floatSelected = true)))
+        assertEquals(1L, ids(selectRows(options, "", checked, floatedIds = checked)).first())
+        assertEquals(4L, ids(selectRows(options, "", checked)).first())
+        assertEquals(listOf(1L, 2L), ids(selectRows(options, "мирдейл", checked, floatedIds = checked)))
+    }
+
+    @Test
+    fun `an option checked after the sheet opened keeps its place`() {
+        val before = ids(selectRows(options, "", setOf(1L), floatedIds = setOf(1L)))
+
+        assertEquals(before, ids(selectRows(options, "", setOf(1L, 3L), floatedIds = setOf(1L))))
     }
 
     @Test

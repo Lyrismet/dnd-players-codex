@@ -4,11 +4,15 @@ import com.lyrismet.incadent.core.preferences.AppPreferencesRepositoryImpl
 import com.lyrismet.incadent.feature.campaign.data.CampaignRepositoryImpl
 import com.lyrismet.incadent.feature.campaign.data.remote.sync.FakeDevice
 import com.lyrismet.incadent.feature.campaign.data.remote.sync.FakeServer
+import com.lyrismet.incadent.feature.campaign.data.remote.sync.OWN_TABLES
+import com.lyrismet.incadent.feature.campaign.data.remote.sync.SyncPeer
+import com.lyrismet.incadent.feature.campaign.data.remote.sync.settle
 import com.lyrismet.incadent.feature.campaign.domain.model.RoomLink
 import com.lyrismet.incadent.feature.campaign.domain.model.SendState
 import com.lyrismet.incadent.feature.campaign.domain.model.SyncStatus
 import com.lyrismet.incadent.persistence.TestDatabase
 import com.russhwolf.settings.MapSettings
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -17,6 +21,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -26,7 +32,8 @@ import kotlin.time.Duration.Companion.seconds
 @OptIn(ExperimentalCoroutinesApi::class)
 class SyncRepositoryTest {
     private val db = TestDatabase()
-    private val device = FakeDevice(FakeServer())
+    private val server = FakeServer()
+    private val device = FakeDevice(server)
     private val link = MutableStateFlow(RoomLink.ONLINE)
     private val rooms =
         object : RemoteRoomSource by UnavailableRoomSource {
@@ -76,6 +83,39 @@ class SyncRepositoryTest {
                     .executeAsList()
                     .map { it.id },
             )
+        }
+
+    @Test
+    fun `a new phone fills the own campaigns it was never opened in`() =
+        runTest {
+            val old = SyncPeer(server, AWAY, TestAccount.uid)
+            old.addNpc("Bob")
+            backgroundScope.launch {
+                old.library("users/${TestAccount.uid}/campaigns").run {
+                    start()
+                    run()
+                }
+            }
+            backgroundScope.launch { old.engine("users/${TestAccount.uid}/campaigns/$AWAY", OWN_TABLES).run() }
+            settle()
+            val auth = FakeAuthRepository().also { it.account.value = TestAccount }
+            val rights = FakeEntitlementSource().also { it.flags.value = mapOf(TestAccount.uid to setOf(SYNC_FLAG)) }
+
+            val running = launch { repository(device, auth, rights).syncPersonal() }
+            withContext(Dispatchers.Default) {
+                withTimeout(10.seconds) {
+                    while (db.database.npcQueries
+                            .selectAll(AWAY)
+                            .executeAsList()
+                            .isEmpty()
+                    ) {
+                        delay(50)
+                    }
+                }
+            }
+            running.cancel()
+
+            assertEquals(TestDatabase.FIRST_CAMPAIGN, db.current.id.value)
         }
 
     @Test
@@ -164,3 +204,5 @@ class SyncRepositoryTest {
             .single { it.id == TestDatabase.FIRST_CAMPAIGN }
             .room_gone_at
 }
+
+private const val AWAY = "away"

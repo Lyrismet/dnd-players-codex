@@ -4,6 +4,7 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import com.lyrismet.incadent.db.AppDatabase
 import com.lyrismet.incadent.db.SelectForLibrary
+import com.lyrismet.incadent.feature.campaign.data.insertLive
 import com.lyrismet.incadent.feature.campaign.data.remote.RecordWrite
 import com.lyrismet.incadent.feature.campaign.data.remote.RemoteRecord
 import com.lyrismet.incadent.feature.campaign.data.remote.RemoteRecordStore
@@ -22,8 +23,9 @@ import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
 /**
- * the account's own campaigns under [path], one made or renamed on a device shows on the others, a room never,
- * [memory] keeps the own campaigns as this device last sent them, so what changed while the sync was off still goes
+ * the account's campaigns under [path], one made or renamed on a device shows on the others, a room comes back to a
+ * device without it while [isMember] says the account is still in it. [memory] keeps the own campaigns as this device
+ * last sent them, so what changed while the sync was off still goes
  */
 @OptIn(ExperimentalTime::class)
 internal class SyncLibrary(
@@ -31,6 +33,7 @@ internal class SyncLibrary(
     private val store: RemoteRecordStore,
     private val path: String,
     private val memory: Settings,
+    private val isMember: suspend (roomId: String) -> Boolean,
     private val delete: suspend (campaignId: String) -> Unit,
 ) {
     private val queries = database.campaignQueries
@@ -40,10 +43,10 @@ internal class SyncLibrary(
     private val known = mutableMapOf<String, RemoteRecord>()
     private val memoryKey = "sync.library.$path"
 
-    /** the own campaigns once the cache has landed, for the catch-up of the ones not open */
-    suspend fun start(): List<String> {
+    /** lands the account's campaigns the cache holds and sends what changed here while the sync was off */
+    suspend fun start() {
         val cached = store.cached(path)
-        return lock.withLock {
+        lock.withLock {
             val local = queries.selectForLibrary().executeAsList().associateBy { it.id }
             val sent = recall()
             // sent from here before and gone from here now, deleted while the sync was off
@@ -80,9 +83,11 @@ internal class SyncLibrary(
     private suspend fun land(docs: List<RemoteRecord>) {
         docs.forEach { known[it.key] = it }
         val local = queries.selectForLibrary().executeAsList().associateBy { it.id }
+        val rooms = local.values.mapNotNullTo(HashSet()) { it.room_id }
         docs.forEach { doc ->
             val row = local[doc.key]
             when {
+                doc.key.startsWith(ROOM_KEY) -> landRoom(doc, rooms)
                 // a room is kept in step by its room, its old document here is left alone
                 row?.room_id != null -> Unit
                 doc.isDeleted() -> if (row != null) delete(row.id)
@@ -95,6 +100,18 @@ internal class SyncLibrary(
         }
     }
 
+    // a room joined on another device, its campaign here gets an id of its own and fills up from the room
+    private suspend fun landRoom(
+        doc: RemoteRecord,
+        rooms: Set<String>,
+    ) {
+        val roomId = doc.fields[ROOM]?.contentOrNull?.takeUnless { doc.isDeleted() || it in rooms }
+        val name = doc.name()
+        if (roomId == null || name == null || !isMember(roomId)) return
+        val owner = doc.fields[ROOM_OWNER]?.booleanOrNull == true
+        queries.transaction { queries.setRoom(roomId, owner, queries.insertLive(name)) }
+    }
+
     private fun insert(doc: RemoteRecord) {
         val name = doc.name() ?: return
         val created = doc.fields[CREATED_AT]?.longOrNull ?: 0L
@@ -102,12 +119,12 @@ internal class SyncLibrary(
         queries.insert(doc.key, name, doc.status() ?: CampaignStatus.LIVE, created, created, origin)
     }
 
-    // sends the own campaigns the server does not hold as they are, and marks the deleted ones, the own ids come back
+    // sends the own campaigns the server does not hold as they are, and marks the deleted ones
     private suspend fun push(
         rows: List<SelectForLibrary>,
         previous: List<SelectForLibrary>?,
         gone: List<String> = emptyList(),
-    ): List<String> {
+    ) {
         val now = Clock.System.now().toEpochMilliseconds()
         val own = rows.filter { it.room_id == null }
         val changed =
@@ -119,6 +136,8 @@ internal class SyncLibrary(
                             (doc.name() != row.name || doc.status() != row.status)
                     )
             }
+        // a room the account is in, by room so each device's campaign of it is one document
+        val rooms = rows.filter { it.room_id != null }.associateBy { ROOM_KEY + it.room_id }.filterKeys { it !in known }
         val present = rows.mapTo(HashSet()) { it.id }
         // a campaign deleted from this phone, or one sent before it became a room, a room leaving is not a deletion
         val removed =
@@ -128,19 +147,9 @@ internal class SyncLibrary(
                     gone
             ).distinct().filter { known[it]?.fields?.get(DELETED)?.booleanOrNull == false }
         val writes =
-            changed.map { row ->
-                RecordWrite(
-                    row.id,
-                    mapOf(
-                        NAME to JsonPrimitive(row.name),
-                        STATUS to JsonPrimitive(row.status.name),
-                        CREATED_AT to JsonPrimitive(row.created_at),
-                        ORIGIN_ID to JsonPrimitive(row.origin_id),
-                        UPDATED to JsonPrimitive(now),
-                        DELETED to JsonPrimitive(false),
-                    ),
-                )
-            } + removed.map { RecordWrite(it, mapOf(UPDATED to JsonPrimitive(now), DELETED to JsonPrimitive(true))) }
+            changed.map { ownWrite(it, now) } +
+                rooms.map { (key, row) -> roomWrite(key, row, now) } +
+                removed.map { RecordWrite(it, mapOf(UPDATED to JsonPrimitive(now), DELETED to JsonPrimitive(true))) }
         if (writes.isNotEmpty()) {
             store.write(path, writes)
             writes.forEach { write ->
@@ -153,8 +162,37 @@ internal class SyncLibrary(
             }
         }
         memory.putString(memoryKey, own.joinToString("\n") { "${it.id}\t${it.look()}" })
-        return own.map { it.id }
     }
+
+    private fun ownWrite(
+        row: SelectForLibrary,
+        now: Long,
+    ) = RecordWrite(
+        row.id,
+        mapOf(
+            NAME to JsonPrimitive(row.name),
+            STATUS to JsonPrimitive(row.status.name),
+            CREATED_AT to JsonPrimitive(row.created_at),
+            ORIGIN_ID to JsonPrimitive(row.origin_id),
+            UPDATED to JsonPrimitive(now),
+            DELETED to JsonPrimitive(false),
+        ),
+    )
+
+    private fun roomWrite(
+        key: String,
+        row: SelectForLibrary,
+        now: Long,
+    ) = RecordWrite(
+        key,
+        mapOf(
+            NAME to JsonPrimitive(row.name),
+            ROOM to JsonPrimitive(row.room_id),
+            ROOM_OWNER to JsonPrimitive(row.room_owner),
+            UPDATED to JsonPrimitive(now),
+            DELETED to JsonPrimitive(false),
+        ),
+    )
 
     private fun recall(): Map<String, String> =
         memory
@@ -177,6 +215,9 @@ internal class SyncLibrary(
     private companion object {
         const val NAME = "name"
         const val STATUS = "status"
+        const val ROOM = "roomId"
+        const val ROOM_OWNER = "roomOwner"
+        const val ROOM_KEY = "room-"
         val CREATED_AT = fieldOf("created_at")
         val ORIGIN_ID = fieldOf("origin_id")
         val UPDATED = fieldOf(UPDATED_AT)

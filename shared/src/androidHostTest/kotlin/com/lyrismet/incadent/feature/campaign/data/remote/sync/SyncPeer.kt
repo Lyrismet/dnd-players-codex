@@ -23,8 +23,10 @@ internal class SyncPeer(
     ) = SyncEngine(db.database, db.driver, remote, root, campaignId, uid, tables)
 
     /** the account's list of own campaigns on this phone, a deleted campaign goes with its rows */
-    fun library(path: String) =
-        SyncLibrary(db.database, remote, path, memory) { id -> db.database.campaignQueries.deleteById(id) }
+    fun library(
+        path: String,
+        isMember: suspend (String) -> Boolean = { true },
+    ) = SyncLibrary(db.database, remote, path, memory, isMember) { id -> db.database.campaignQueries.deleteById(id) }
 
     /** runs [sql] with `?` bound to [args] and tells the open queries, as a repository write would */
     fun exec(
