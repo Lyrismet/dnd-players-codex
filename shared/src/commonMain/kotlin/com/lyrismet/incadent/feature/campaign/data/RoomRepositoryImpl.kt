@@ -270,7 +270,7 @@ class RoomRepositoryImpl(
             remote.delete(roomId).also {
                 if (it == RoomWrite.DONE) {
                     withContext(DatabaseDispatcher) { queries.setRoom(null, false, campaignId) }
-                    // the room is gone already, a failed stamp only leaves its backup on the server for longer
+                    // the room is gone already, a failed stamp is logged and leaves that part of the backup without an end date
                     remote.stampPurge(roomId, SYNC_TABLES.map { table -> table.collection })
                 }
             }
