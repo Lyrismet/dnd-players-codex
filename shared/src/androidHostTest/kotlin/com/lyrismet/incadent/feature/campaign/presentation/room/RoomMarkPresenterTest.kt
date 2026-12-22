@@ -18,8 +18,10 @@ import com.lyrismet.incadent.testing.awaitUntil
 import com.lyrismet.incadent.testing.withAndroidLocals
 import com.slack.circuit.test.test
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -72,6 +74,25 @@ class RoomMarkPresenterTest {
                 sync.status.value = RoomSync("c1", SyncStatus.Offline)
                 awaitUntil { it.mark == RoomMark(4, SyncStatus.Offline) }.eventSink(RoomMarkEvent.Clicked)
                 assertEquals(RoomScreen("c1"), overlay.top)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `the copy of a deleted room has no mark`() =
+        runTest {
+            rooms.counts.value = mapOf("c1" to 4)
+            val room = MutableStateFlow(CampaignRoom("r1", false))
+            val live =
+                object : CampaignRepository by NoCampaigns {
+                    override fun observeCurrent(): Flow<Campaign?> =
+                        room.map { Campaign("c1", "Пепел", CampaignStatus.LIVE, 0, null, null, room = it) }
+                }
+            val services = RoomServices(FakeAuthRepository(), NoRights, rooms, sync)
+            RoomMarkPresenter(live, services).withAndroidLocals(OverlayNavigator()).test {
+                awaitUntil { it.mark == RoomMark(4) }
+                room.value = CampaignRoom("r1", false, goneAt = 1)
+                awaitUntil { it.mark == null }
                 cancelAndIgnoreRemainingEvents()
             }
         }

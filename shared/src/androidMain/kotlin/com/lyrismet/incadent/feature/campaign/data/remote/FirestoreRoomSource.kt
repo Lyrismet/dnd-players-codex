@@ -96,20 +96,20 @@ internal class FirestoreRoomSource(
     // null only when the rules turn a stranger away, a network failure throws so it never reads as "not a member"
     override suspend fun read(roomId: String): Pair<String, List<RoomMember>>? =
         try {
-            val name =
-                room(roomId)
-                    .get()
-                    .awaitServer()
-                    .getString("name")
-                    .orEmpty()
-            val members =
-                room(roomId)
-                    .collection(MEMBERS)
-                    .get()
-                    .awaitServer()
-                    .documents
-                    .map(::toMember)
-            name to members
+            val room = room(roomId).get().awaitServer()
+            // the backup of a deleted room still lets its members read it
+            if (room.contains(DELETED_AT)) {
+                null
+            } else {
+                val members =
+                    room(roomId)
+                        .collection(MEMBERS)
+                        .get()
+                        .awaitServer()
+                        .documents
+                        .map(::toMember)
+                room.getString("name").orEmpty() to members
+            }
         } catch (error: FirebaseFirestoreException) {
             if (error.code != FirebaseFirestoreException.Code.PERMISSION_DENIED) throw error
             null
@@ -312,17 +312,12 @@ internal class FirestoreRoomSource(
                 }.awaitServer()
         }
 
-    override suspend fun delete(
-        roomId: String,
-        collections: List<String>,
-    ): RoomWrite =
+    override suspend fun delete(roomId: String): RoomWrite =
         write {
             // the server read fails offline before anything is queued
             val snapshot = room(roomId).get(Source.SERVER).awaitServer()
             if (!snapshot.exists()) return@write RoomWrite.DONE
             val code = snapshot.getString("code")
-            // the room stays as a backup until purgeAt, the TTL policy of the project deletes it then
-            val purgeAt = Timestamp(Date(System.currentTimeMillis() + BACKUP_DAYS * DAY_MILLIS))
             // marked first, so members see the room is gone and the rules refuse writes, the dead code lets nobody in
             firestore
                 .runTransaction { transaction ->
@@ -331,7 +326,7 @@ internal class FirestoreRoomSource(
                         room(roomId),
                         mapOf(
                             DELETED_AT to FieldValue.serverTimestamp(),
-                            PURGE_AT to purgeAt,
+                            PURGE_AT to purgeDate(),
                             "code" to "",
                             "codeExpiresAt" to Timestamp(Date(0)),
                         ),
@@ -339,6 +334,15 @@ internal class FirestoreRoomSource(
                     if (ownsCode) transaction.delete(code(code))
                     null
                 }.awaitServer()
+            RoomWrite.DONE
+        }
+
+    override suspend fun stampPurge(
+        roomId: String,
+        collections: List<String>,
+    ): RoomWrite =
+        write {
+            val purgeAt = purgeDate()
             (collections + FORMER + MEMBERS).forEach { collection ->
                 room(roomId)
                     .collection(collection)
@@ -354,6 +358,9 @@ internal class FirestoreRoomSource(
             }
             RoomWrite.DONE
         }
+
+    // the room stays as a backup until this date, the TTL policy of the project deletes it then
+    private fun purgeDate() = Timestamp(Date(System.currentTimeMillis() + BACKUP_DAYS * DAY_MILLIS))
 
     private fun member(
         name: String,

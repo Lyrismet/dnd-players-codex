@@ -25,6 +25,7 @@ import com.lyrismet.incadent.core.localization.customAppLocale
 import com.lyrismet.incadent.core.navigation.LocalOverlayNavigator
 import com.lyrismet.incadent.core.navigation.LocalTabSwitcher
 import com.lyrismet.incadent.core.navigation.OverlayNavigator
+import com.lyrismet.incadent.core.navigation.rememberOverlayNavigator
 import com.lyrismet.incadent.core.preferences.AccentColor
 import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.core.preferences.MagicColor
@@ -34,6 +35,7 @@ import com.lyrismet.incadent.feature.campaign.domain.dropRoomCampaigns
 import com.lyrismet.incadent.feature.campaign.presentation.CampaignLibraryScreen
 import com.lyrismet.incadent.feature.campaign.presentation.exchange.ImportScreen
 import com.lyrismet.incadent.feature.campaign.presentation.room.RoomLostScreen
+import com.lyrismet.incadent.feature.campaign.presentation.room.RoomReturnScreen
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.LocalRoomPeople
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.rememberRoomPeople
 import com.lyrismet.incadent.feature.codex.presentation.summary.LocalRecordEdits
@@ -106,10 +108,13 @@ fun App(
     // circuit and tab state sit above AppEnvironment - its key() recomposes everything below on a language change.
     // A campaign switch rebuilds the tabs, so no screen of the old campaign stays on a back stack.
     CircuitCompositionLocals(graph.circuit) {
+        // above the key, a member back in a room gets the return sheet over the campaign it has just opened
+        val overlay =
+            rememberOverlayNavigator(currentCampaignId) {
+                it is RoomReturnScreen && it.campaignId == currentCampaignId
+            }
         key(currentCampaignId) {
             val tabs = rememberAppTabsState()
-            // the export and import sheets, a new campaign rebuilds this block and closes them with it
-            val overlay = remember { OverlayNavigator() }
 
             AppEnvironment {
                 CompositionLocalProvider(

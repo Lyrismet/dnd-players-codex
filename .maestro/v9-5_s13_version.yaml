@@ -1,11 +1,11 @@
-# v9.3 шаг 6. Номер версии 0.9.3.0 в настройках, раздел "О приложении"
+# v9.5 шаг 13. Номер версии 0.9.5.0 в настройках, раздел "О приложении"
 # данные не стираются (нет clearState), сценарий только смотрит
 appId: com.lyrismet.incadent
-name: v9.3 шаг 6. Версия 0.9.3
+name: v9.5 шаг 13. Версия 0.9.5
 ---
 - launchApp
 # the previous flow's screen is still on display for a moment after the restart
 - waitForAnimationToEnd
 - tapOn: "Настройки|Settings"
 - scrollUntilVisible:
-    element: ".*0\\.9\\.3\\.0.*"
+    element: ".*0\\.9\\.5\\.0.*"

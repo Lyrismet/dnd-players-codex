@@ -70,7 +70,7 @@ interface RemoteRoomSource {
         code: String,
     ): RoomWrite
 
-    /** the room's name and members once this account is one of them, null when it cannot read the room */
+    /** the room's name and members once this account is one of them, null for a room it cannot read or a deleted one */
     suspend fun read(roomId: String): Pair<String, List<RoomMember>>?
 
     fun observeMemberCount(roomId: String): Flow<Int?>
@@ -122,11 +122,13 @@ interface RemoteRoomSource {
     ): RoomWrite
 
     /**
-     * marks the room deleted and clears its code, never queued while offline. The room, its members, the ones who left
-     * and [collections] stay on the server as a backup until the date stamped on them, every member's device learns of
-     * the deletion and keeps a read-only copy for a while
+     * marks the room deleted and clears its code, never queued while offline. The room stays on the server as a backup,
+     * every member's device learns of the deletion and keeps a read-only copy for a while
      */
-    suspend fun delete(
+    suspend fun delete(roomId: String): RoomWrite
+
+    /** stamps the end of the backup on the members of a deleted room, the ones who left and [collections] */
+    suspend fun stampPurge(
         roomId: String,
         collections: List<String>,
     ): RoomWrite

@@ -84,13 +84,15 @@ internal class SyncLibrary(
         docs.forEach { known[it.key] = it }
         val local = queries.selectForLibrary().executeAsList().associateBy { it.id }
         val rooms = local.values.mapNotNullTo(HashSet()) { it.room_id }
+        val sent = recall()
         docs.forEach { doc ->
             val row = local[doc.key]
             when {
                 doc.key.startsWith(ROOM_KEY) -> landRoom(doc, rooms)
                 // a room is kept in step by its room, its old document here is left alone
                 row?.room_id != null -> Unit
-                doc.isDeleted() -> if (row != null) delete(row.id)
+                // a campaign back from being a room still has the mark it got as one, it is not a deletion
+                doc.isDeleted() -> if (row != null && doc.key in sent) delete(row.id)
                 row == null -> insert(doc)
                 else -> {
                     doc.name()?.takeIf { it != row.name }?.let { queries.rename(it, row.id) }
@@ -127,15 +129,8 @@ internal class SyncLibrary(
     ) {
         val now = Clock.System.now().toEpochMilliseconds()
         val own = rows.filter { it.room_id == null }
-        val changed =
-            own.filter { row ->
-                val doc = known[row.id]
-                doc == null ||
-                    (
-                        !doc.isDeleted() &&
-                            (doc.name() != row.name || doc.status() != row.status)
-                    )
-            }
+        val sent = recall()
+        val changed = own.filter { isBehind(it, sent) }
         // a room the account is in, by room so each device's campaign of it is one document
         val rooms = rows.filter { it.room_id != null }.associateBy { ROOM_KEY + it.room_id }.filterKeys { it !in known }
         val present = rows.mapTo(HashSet()) { it.id }
@@ -162,6 +157,16 @@ internal class SyncLibrary(
             }
         }
         memory.putString(memoryKey, own.joinToString("\n") { "${it.id}\t${it.look()}" })
+    }
+
+    // true when the server does not hold the own campaign [row] as it is here
+    private fun isBehind(
+        row: SelectForLibrary,
+        sent: Map<String, String>,
+    ): Boolean {
+        val doc = known[row.id] ?: return true
+        // marked deleted but not among the own ones [sent] last, so it was a room until now
+        return if (doc.isDeleted()) row.id !in sent else doc.look() != row.look()
     }
 
     private fun ownWrite(

@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.campaign.presentation.sheet
 
 import androidx.compose.runtime.Composable
 import com.lyrismet.incadent.feature.campaign.domain.model.Campaign
+import com.lyrismet.incadent.feature.campaign.domain.model.isRoomCopy
 import com.lyrismet.incadent.feature.campaign.presentation.account.AccountState
 import com.lyrismet.incadent.feature.campaign.presentation.room.RoomEvent
 import incadent.shared.generated.resources.Res
@@ -19,7 +20,8 @@ internal fun playTogetherOf(account: AccountState): PlayTogether =
     }
 
 // null for a campaign that is not a room, zero until its count is known
-internal fun Campaign.roomMembers(counts: Map<String, Int>): Int? = room?.let { counts[id] ?: 0 }
+internal fun Campaign.roomMembers(counts: Map<String, Int>): Int? =
+    room?.takeUnless { isRoomCopy }?.let { counts[id] ?: 0 }
 
 /** the room marks of a card, a member's campaign takes its name from the room and is not renamed */
 internal fun CampaignCardItem.withRoom(

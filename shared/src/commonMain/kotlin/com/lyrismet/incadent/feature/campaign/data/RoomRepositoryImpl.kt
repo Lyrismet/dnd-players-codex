@@ -267,9 +267,11 @@ class RoomRepositoryImpl(
 
     override suspend fun delete(campaignId: String): RoomActionResult =
         onRoom(campaignId) { roomId ->
-            remote.delete(roomId, SYNC_TABLES.map { it.collection }).also {
+            remote.delete(roomId).also {
                 if (it == RoomWrite.DONE) {
                     withContext(DatabaseDispatcher) { queries.setRoom(null, false, campaignId) }
+                    // the room is gone already, a failed stamp only leaves its backup on the server for longer
+                    remote.stampPurge(roomId, SYNC_TABLES.map { table -> table.collection })
                 }
             }
         }
