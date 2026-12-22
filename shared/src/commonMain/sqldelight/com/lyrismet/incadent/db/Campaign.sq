@@ -70,7 +70,7 @@ setRoom:
 UPDATE campaign SET room_id = ?, room_owner = ?, room_gone_at = NULL WHERE id = ?;
 
 markRoomGone:
-UPDATE campaign SET room_gone_at = ? WHERE id = ? AND room_gone_at IS NULL;
+UPDATE campaign SET room_gone_at = ? WHERE id = ? AND room_id IS NOT NULL AND room_gone_at IS NULL;
 
 selectGoneBefore:
 SELECT id FROM campaign WHERE room_gone_at IS NOT NULL AND room_gone_at < ?;

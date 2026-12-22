@@ -183,6 +183,7 @@ class SyncRepositoryTest {
     @Test
     fun `a deleted room marks its campaign as a copy once`() =
         runTest {
+            db.database.campaignQueries.setRoom("r1", false, TestDatabase.FIRST_CAMPAIGN)
             val running = launch { repository.syncRoom(TestDatabase.FIRST_CAMPAIGN, "r1") }
             val status = repository.observeStatus()
             status.first { it?.status == SyncStatus.Synced }

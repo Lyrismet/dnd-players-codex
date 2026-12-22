@@ -106,6 +106,24 @@ class RoomRepositoryTest {
             assertNull(roomOf(campaign))
         }
 
+    @Test
+    fun `a refused purge date does not undo the deletion and the notice never reaches the owner`() =
+        runTest {
+            val campaign = madeRoom()
+            remote.stamping = {
+                // the room listener reports the deletion while the dates are still being stamped
+                db.database.campaignQueries.markRoomGone(1, campaign)
+                RoomWrite.DENIED
+            }
+            assertEquals(RoomActionResult.DONE, repository.delete(campaign))
+            val row =
+                db.database.campaignQueries
+                    .selectRoomId(campaign)
+                    .executeAsOne()
+            assertNull(row.room_id)
+            assertNull(row.room_gone_at)
+        }
+
     private fun roomOf(campaignId: String) =
         db.database.campaignQueries
             .selectRoomId(campaignId)
@@ -426,8 +444,12 @@ private class ScriptedRoomSource : RemoteRoomSource {
         expiresAt: Long,
     ): RoomWrite = (resetAnswer ?: answer()).also { resets++ }
 
-    override suspend fun delete(
+    override suspend fun delete(roomId: String): RoomWrite = answer()
+
+    var stamping: suspend () -> RoomWrite = { RoomWrite.DONE }
+
+    override suspend fun stampPurge(
         roomId: String,
         collections: List<String>,
-    ): RoomWrite = answer()
+    ): RoomWrite = stamping()
 }

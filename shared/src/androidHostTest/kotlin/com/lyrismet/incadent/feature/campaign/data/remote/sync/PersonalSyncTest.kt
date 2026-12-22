@@ -296,6 +296,44 @@ class PersonalSyncTest {
         }
 
     @Test
+    fun `a campaign whose room was deleted stays with its owner after a restart`() =
+        runTest {
+            a.addCampaign("room")
+            val first = list(a)
+            settle()
+            // sent as an own one for a moment, then it became a room and its document was marked deleted
+            a.exec("UPDATE campaign SET room_id = 'r1', room_owner = 1 WHERE id = 'room'")
+            settle()
+            a.exec("UPDATE campaign SET room_id = NULL, room_owner = 0 WHERE id = 'room'")
+            settle()
+            first.cancel()
+
+            list(a)
+            list(b)
+            settle()
+
+            assertEquals("Campaign room", a.text("SELECT name FROM campaign WHERE id = 'room'"))
+            assertEquals("Campaign room", b.text("SELECT name FROM campaign WHERE id = 'room'"))
+        }
+
+    @Test
+    fun `a room deleted while the sync was off leaves its campaign too`() =
+        runTest {
+            a.addCampaign("room")
+            val first = list(a)
+            settle()
+            a.exec("UPDATE campaign SET room_id = 'r1', room_owner = 1 WHERE id = 'room'")
+            settle()
+            first.cancel()
+            a.exec("UPDATE campaign SET room_id = NULL, room_owner = 0 WHERE id = 'room'")
+
+            list(a)
+            settle()
+
+            assertEquals("Campaign room", a.text("SELECT name FROM campaign WHERE id = 'room'"))
+        }
+
+    @Test
     fun `a campaign deleted while the sync was off goes at the next start`() =
         runTest {
             a.addCampaign("second")

@@ -111,7 +111,9 @@ object UnavailableRoomSource : RemoteRoomSource {
         expiresAt: Long,
     ): RoomWrite = RoomWrite.OFFLINE
 
-    override suspend fun delete(
+    override suspend fun delete(roomId: String): RoomWrite = RoomWrite.OFFLINE
+
+    override suspend fun stampPurge(
         roomId: String,
         collections: List<String>,
     ): RoomWrite = RoomWrite.OFFLINE
