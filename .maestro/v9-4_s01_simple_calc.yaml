@@ -1,0 +1,23 @@
+# v9.4 шаг 1. Калькулятор в "Уроне" упрощённого боя: "7 + 4 + 3" даёт 14
+# данные не меняются: клавиатура закрывается без "Сохранить"; сценарий работает, только если упрощённый бой уже идёт
+appId: com.lyrismet.incadent
+name: v9.4 шаг 1. Калькулятор упрощённого боя
+---
+- launchApp
+- tapOn: "Бой|Combat"
+- runFlow:
+    when:
+      visible: "⚡ Реакция|⚡ Reaction"
+    commands:
+      - tapOn: "Урон|Damage"
+      - tapOn: "7"
+      - tapOn: "+"
+      - tapOn: "4"
+      - tapOn: "+"
+      - tapOn: "3"
+      - assertVisible: "7 \\+ 4 \\+ 3"
+      - assertVisible: "14"
+      - tapOn: "C"
+      - tapOn:
+          point: "50%,8%"
+      - assertNotVisible: "7 \\+ 4 \\+ 3"

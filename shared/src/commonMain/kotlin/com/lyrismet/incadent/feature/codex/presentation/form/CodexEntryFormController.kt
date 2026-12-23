@@ -74,7 +74,6 @@ import incadent.shared.generated.resources.codex_entry_owner_other
 import incadent.shared.generated.resources.codex_entry_save_label_create
 import incadent.shared.generated.resources.codex_entry_save_label_edit
 import incadent.shared.generated.resources.codex_entry_save_label_invalid
-import incadent.shared.generated.resources.codex_party_default_class
 import incadent.shared.generated.resources.codex_place_top_level_caption
 import incadent.shared.generated.resources.items_sheet_title_new
 import kotlinx.coroutines.CoroutineScope
@@ -82,7 +81,6 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 // one entry point per form action - splitting them across classes would only forward the same calls
@@ -611,19 +609,11 @@ class CodexEntryFormController private constructor(
         onClosed()
         scope.launch {
             val form = created?.let { current.copy(npcSpeciesId = it.await()) } ?: current
-            val id = persister.save(form.withDefaultClass())
+            val id = persister.save(form)
             if (form.editingRef == null) analytics.track(AnalyticsEvent.RecordCreated(form.type))
             onSave(form.type, id)
         }
     }
-
-    // a new character with no class is an adventurer
-    private suspend fun CodexEntryFormFields.withDefaultClass(): CodexEntryFormFields =
-        if (type == EntityKind.PARTY && editingRef == null && characterClass.isBlank()) {
-            copy(characterClass = getString(Res.string.codex_party_default_class))
-        } else {
-            this
-        }
 
     // one assignment per form-state field - a flat mapping, not real complexity
     @Suppress("LongMethod", "CyclomaticComplexMethod")

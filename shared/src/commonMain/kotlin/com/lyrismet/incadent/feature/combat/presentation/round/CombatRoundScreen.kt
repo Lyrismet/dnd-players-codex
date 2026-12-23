@@ -456,6 +456,8 @@ sealed interface CombatRoundEvent : CircuitUiEvent {
 
     data object HpBackspace : CombatRoundEvent
 
+    data object HpPlus : CombatRoundEvent
+
     data object HpCleared : CombatRoundEvent
 
     data object HpApplied : CombatRoundEvent

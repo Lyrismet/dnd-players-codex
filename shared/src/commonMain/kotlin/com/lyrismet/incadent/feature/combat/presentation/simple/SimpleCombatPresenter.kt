@@ -73,10 +73,20 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 
 /** what the keypad of "Урон" or "Лечение" has typed */
-private data class HpDraft(
+internal data class HpDraft(
     val mode: HitPointMode,
     val expr: CalcExpression = CalcExpression(),
-)
+) {
+    /** the draft after a key of the keypad, the "+" starts another number of the sum */
+    fun typed(event: CombatRoundEvent): HpDraft =
+        when (event) {
+            is CombatRoundEvent.HpDigit -> copy(expr = expr.digit(event.digit))
+            CombatRoundEvent.HpBackspace -> copy(expr = expr.backspace())
+            CombatRoundEvent.HpCleared -> copy(expr = CalcExpression())
+            CombatRoundEvent.HpPlus -> copy(expr = expr.plus())
+            else -> this
+        }
+}
 
 /** loads the fight of the own character and changes it, the hit points and counters go through the sheet of "Я" */
 @Suppress("LongParameterList")
@@ -143,9 +153,11 @@ class SimpleCombatPresenter(
                     member?.let {
                         editor.withMember(it.id) { c, m -> editor.actions.toggleCondition(c, m, event.condition) }
                     }
-                is CombatRoundEvent.HpDigit -> hpDraft = draft?.copy(expr = draft.expr.digit(event.digit))
-                CombatRoundEvent.HpBackspace -> hpDraft = draft?.copy(expr = draft.expr.backspace())
-                CombatRoundEvent.HpCleared -> hpDraft = draft?.copy(expr = CalcExpression())
+                is CombatRoundEvent.HpDigit,
+                CombatRoundEvent.HpBackspace,
+                CombatRoundEvent.HpPlus,
+                CombatRoundEvent.HpCleared,
+                -> hpDraft = draft?.typed(event)
                 CombatRoundEvent.HpPadClosed -> hpDraft = null
                 CombatRoundEvent.HpApplied ->
                     if (draft != null && draft.expr.raw.isNotEmpty() && characterId != null) {
@@ -264,6 +276,8 @@ private fun padState(
             },
         canApply = draft.expr.raw.isNotEmpty(),
         modesVisible = false,
+        expr = draft.expr.display(),
+        withPlus = true,
     )
 }
 

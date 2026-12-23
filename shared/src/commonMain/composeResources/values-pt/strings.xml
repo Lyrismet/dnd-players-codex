@@ -1141,7 +1141,6 @@
     <string name="codex_party_chronicle_damage">dano causado</string>
     <string name="codex_party_revive">Trazer de volta à vida</string>
     <string name="creature_type_unspecified">tipo não definido</string>
-    <string name="codex_party_default_class">Aventureiro</string>
     <string name="combat_prep_create_npc">+ Criar NPC “%1$s”</string>
     <string name="combat_prep_create_species">+ Criar espécie “%1$s”</string>
     <string name="combat_prep_create_species_hint">vários iguais: %1$s ×3 — uma ficha do bestiário</string>
@@ -1208,7 +1207,7 @@
     <string name="help_ds_fail_sub">Dá para marcar como tombado</string>
     <string name="help_ds_body">Tocar num círculo marcado o apaga. Qualquer cura devolve a consciência ao personagem.</string>
     <string name="help_ac_title">Classe de armadura</string>
-    <string name="help_ac_body">A CA é digitada à mão, como numa ficha de papel: armadura, escudo e magia não são somados sozinhos. Na linha “Origem” você anota de onde ela vem.</string>
+    <string name="help_ac_body">A CA é digitada à mão: armadura, escudo e magia não são somados sozinhos. Na linha “Origem” você anota de onde ela vem.</string>
     <string name="help_per_title">Percepção passiva</string>
     <string name="help_per_body">10 + seu bônus de Percepção. O mestre compara com a Furtividade do inimigo quando você não está procurando de propósito. Algumas edições chamam de percepção passiva.</string>
     <string name="help_wallet_title">Carteira</string>
@@ -1589,12 +1588,12 @@
     <string name="me_death_dead">Três falhas. O herói tombou. Mover para “Tombados”? Notas e itens ficam, e dá para trazê-lo de volta pela ficha.</string>
     <string name="me_death_mark_fallen">Marcar como tombado</string>
     <string name="me_death_undo_failure">Tirar uma falha</string>
-    <string name="me_fill_banner_title">Passe sua ficha de papel</string>
+    <string name="me_fill_banner_title">Preencha sua ficha de personagem</string>
     <string name="me_fill_banner_text">Bônus, testes de resistência e perícias são calculados a partir dos valores.</string>
     <string name="me_fill_banner_action">Começar por classe e nível</string>
     <string name="me_sheet_section">Atributos e perícias</string>
     <string name="me_help_skills_title">Atributos e perícias</string>
-    <string name="me_help_skills_body">Digite os valores de atributo da ficha de papel; os bônus são calculados sozinhos. Toque no círculo para marcar a proficiência: uma vez para proficiente, duas para especialização. Toque no nome para adicionar um ajuste por item ou talento.</string>
+    <string name="me_help_skills_body">Digite os valores de atributo; os bônus são calculados sozinhos. Toque no círculo para marcar a proficiência: uma vez para proficiente, duas para especialização. Toque no nome para adicionar um ajuste por item ou talento.</string>
     <string name="me_inspiration">Inspiração</string>
     <string name="me_search_description">Buscar uma perícia</string>
     <string name="me_search_placeholder">Uma perícia ou outro nome</string>
@@ -1682,11 +1681,11 @@
     <string name="me_fill_title_3">Testes de resistência e perícias</string>
     <string name="me_fill_title_4">Pontos de vida, CA e deslocamento</string>
     <string name="me_fill_class_label">Classe</string>
-    <string name="me_fill_class_placeholder">Como na ficha, multiclasse separada por vírgulas</string>
+    <string name="me_fill_class_placeholder">Por exemplo, Guerreiro</string>
     <string name="me_fill_subclass_label">Subclasse · opcional</string>
     <string name="me_fill_subclass_placeholder">Por exemplo, Escola de Evocação</string>
     <string name="me_fill_level_label">Nível</string>
-    <string name="me_fill_abilities_hint">Digite os valores da ficha de papel, de 1 a 30. Os bônus são calculados sozinhos.</string>
+    <string name="me_fill_abilities_hint">Digite os valores, de 1 a 30. Os bônus são calculados sozinhos.</string>
     <string name="me_fill_proficiency_label">Bônus de proficiência</string>
     <string name="me_fill_proficiency_hint">pelo nível</string>
     <string name="me_fill_saves_label">Testes de resistência</string>

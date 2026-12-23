@@ -1141,7 +1141,6 @@
     <string name="codex_party_chronicle_damage">daño infligido</string>
     <string name="codex_party_revive">Devolver a la vida</string>
     <string name="creature_type_unspecified">tipo sin definir</string>
-    <string name="codex_party_default_class">Aventurero</string>
     <string name="combat_prep_create_npc">+ Crear PNJ “%1$s”</string>
     <string name="combat_prep_create_species">+ Crear especie “%1$s”</string>
     <string name="combat_prep_create_species_hint">varios iguales: %1$s ×3 — una ficha del bestiario</string>
@@ -1208,7 +1207,7 @@
     <string name="help_ds_fail_sub">Se puede marcar como caído</string>
     <string name="help_ds_body">Pulsar un círculo marcado lo borra. Cualquier curación devuelve la conciencia al personaje.</string>
     <string name="help_ac_title">Clase de armadura</string>
-    <string name="help_ac_body">La CA se escribe a mano, como en una hoja de papel: la armadura, el escudo y la magia no se suman solos. En la línea “Fuente” puedes anotar de qué se compone.</string>
+    <string name="help_ac_body">La CA se escribe a mano: la armadura, el escudo y la magia no se suman solos. En la línea “Fuente” puedes anotar de qué se compone.</string>
     <string name="help_per_title">Percepción pasiva</string>
     <string name="help_per_body">10 + tu bonificador de Percepción. El máster lo compara con el Sigilo del enemigo cuando no estás buscando a propósito. Algunas ediciones lo llaman percepción pasiva.</string>
     <string name="help_wallet_title">Monedero</string>
@@ -1589,12 +1588,12 @@
     <string name="me_death_dead">Tres fallos. El héroe ha caído. ¿Pasarlo a “Caídos”? Las notas y objetos se conservan, y puedes traerlo de vuelta desde la ficha.</string>
     <string name="me_death_mark_fallen">Marcar como caído</string>
     <string name="me_death_undo_failure">Quitar un fallo</string>
-    <string name="me_fill_banner_title">Pasa tu hoja de papel</string>
+    <string name="me_fill_banner_title">Rellena tu hoja de personaje</string>
     <string name="me_fill_banner_text">Bonificadores, salvaciones y habilidades se calculan a partir de las puntuaciones.</string>
     <string name="me_fill_banner_action">Empezar por clase y nivel</string>
     <string name="me_sheet_section">Características y habilidades</string>
     <string name="me_help_skills_title">Características y habilidades</string>
-    <string name="me_help_skills_body">Escribe las puntuaciones de característica de la hoja de papel; los bonificadores se calculan solos. Pulsa el círculo para marcar la competencia: una vez, competente; dos, pericia. Pulsa el nombre para añadir un ajuste por un objeto o una dote.</string>
+    <string name="me_help_skills_body">Escribe las puntuaciones de característica; los bonificadores se calculan solos. Pulsa el círculo para marcar la competencia: una vez, competente; dos, pericia. Pulsa el nombre para añadir un ajuste por un objeto o una dote.</string>
     <string name="me_inspiration">Inspiración</string>
     <string name="me_search_description">Buscar una habilidad</string>
     <string name="me_search_placeholder">Una habilidad u otro nombre</string>
@@ -1682,11 +1681,11 @@
     <string name="me_fill_title_3">Salvaciones y habilidades</string>
     <string name="me_fill_title_4">Puntos de golpe, CA y velocidad</string>
     <string name="me_fill_class_label">Clase</string>
-    <string name="me_fill_class_placeholder">Como en la hoja; multiclase separada por comas</string>
+    <string name="me_fill_class_placeholder">Por ejemplo, Guerrero</string>
     <string name="me_fill_subclass_label">Subclase · opcional</string>
     <string name="me_fill_subclass_placeholder">Por ejemplo, Escuela de Evocación</string>
     <string name="me_fill_level_label">Nivel</string>
-    <string name="me_fill_abilities_hint">Escribe las puntuaciones de la hoja de papel, de 1 a 30. Los bonificadores se calculan solos.</string>
+    <string name="me_fill_abilities_hint">Escribe las puntuaciones, de 1 a 30. Los bonificadores se calculan solos.</string>
     <string name="me_fill_proficiency_label">Bonificador por competencia</string>
     <string name="me_fill_proficiency_hint">según el nivel</string>
     <string name="me_fill_saves_label">Tiradas de salvación</string>

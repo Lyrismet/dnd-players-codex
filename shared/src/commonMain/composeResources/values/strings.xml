@@ -1183,7 +1183,6 @@
     <string name="codex_party_chronicle_damage">урона нанесено</string>
     <string name="codex_party_revive">Вернуть к жизни</string>
     <string name="creature_type_unspecified">тип не указан</string>
-    <string name="codex_party_default_class">Искатель приключений</string>
     <string name="combat_prep_create_npc">+ Создать NPC «%1$s»</string>
     <string name="combat_prep_create_species">+ Создать вид «%1$s»</string>
     <string name="combat_prep_create_species_hint">несколько одинаковых: %1$s ×3 — запись в бестиарии</string>
@@ -1250,7 +1249,7 @@
     <string name="help_ds_fail_sub">Можно отметить павшим</string>
     <string name="help_ds_body">Нажатие на отмеченный кружок снимает отметку. Любое лечение возвращает в сознание.</string>
     <string name="help_ac_title">Класс доспеха</string>
-    <string name="help_ac_body">КД вписывается рукой, как на бумажном листе: доспехи, щит и магия сами не считаются. В строке «Откуда» можно записать для себя, из чего он сложился.</string>
+    <string name="help_ac_body">КД вписывается рукой: доспехи, щит и магия сами не считаются. В строке «Откуда» можно записать для себя, из чего он сложился.</string>
     <string name="help_per_title">Пассивная внимательность</string>
     <string name="help_per_body">10 + бонус Внимательности. Мастер сверяет её со Скрытностью врагов, когда вы не ищете специально. В некоторых изданиях — пассивное восприятие.</string>
     <string name="help_wallet_title">Кошелёк</string>
@@ -1667,12 +1666,12 @@
     <string name="me_death_dead">Три провала. Герой пал. Перенести его в «Павшие»? Заметки и вещи сохранятся, вернуть можно из карточки.</string>
     <string name="me_death_mark_fallen">Отметить павшим</string>
     <string name="me_death_undo_failure">Снять провал</string>
-    <string name="me_fill_banner_title">Перенесите лист с бумаги</string>
+    <string name="me_fill_banner_title">Заполните лист персонажа</string>
     <string name="me_fill_banner_text">Бонусы, спасброски и навыки посчитаются из значений.</string>
     <string name="me_fill_banner_action">Начать с класса и уровня</string>
     <string name="me_sheet_section">Характеристики и навыки</string>
     <string name="me_help_skills_title">Характеристики и навыки</string>
-    <string name="me_help_skills_body">Впишите значения характеристик с бумажного листа, бонусы посчитаются сами. Нажмите на кружок, чтобы отметить владение: один раз владение, два раза компетентность. Нажмите на название, чтобы добавить поправку для предмета или черты.</string>
+    <string name="me_help_skills_body">Впишите значения характеристик, бонусы посчитаются сами. Нажмите на кружок, чтобы отметить владение: один раз владение, два раза компетентность. Нажмите на название, чтобы добавить поправку для предмета или черты.</string>
     <string name="me_inspiration">Вдохновение</string>
     <string name="me_search_description">Поиск навыка</string>
     <string name="me_search_placeholder">Навык или другое название</string>
@@ -1760,11 +1759,11 @@
     <string name="me_fill_title_3">Спасброски и навыки</string>
     <string name="me_fill_title_4">Хиты, КД и скорость</string>
     <string name="me_fill_class_label">Класс</string>
-    <string name="me_fill_class_placeholder">Как на листе, мультикласс через запятую</string>
+    <string name="me_fill_class_placeholder">Например, Воин</string>
     <string name="me_fill_subclass_label">Подкласс · необязательно</string>
     <string name="me_fill_subclass_placeholder">Например, Школа Воплощения</string>
     <string name="me_fill_level_label">Уровень</string>
-    <string name="me_fill_abilities_hint">Впишите значения с бумажного листа, от 1 до 30. Бонусы посчитаются сами.</string>
+    <string name="me_fill_abilities_hint">Впишите значения от 1 до 30. Бонусы посчитаются сами.</string>
     <string name="me_fill_proficiency_label">Бонус мастерства</string>
     <string name="me_fill_proficiency_hint">по уровню</string>
     <string name="me_fill_saves_label">Спасброски</string>
