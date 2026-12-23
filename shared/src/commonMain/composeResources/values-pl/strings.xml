@@ -1250,7 +1250,7 @@
     <string name="help_ds_fail_sub">Można oznaczyć jako poległego</string>
     <string name="help_ds_body">Naciśnięcie zaznaczonego kółka je czyści. Każde leczenie przywraca postaci przytomność.</string>
     <string name="help_ac_title">Klasa pancerza</string>
-    <string name="help_ac_body">KP wpisuje się ręcznie, jak na papierowej karcie: pancerz, tarcza i magia nie sumują się same. W wierszu „Źródło” możesz zapisać, z czego się składa.</string>
+    <string name="help_ac_body">KP wpisuje się ręcznie: pancerz, tarcza i magia nie sumują się same. W wierszu „Źródło” możesz zapisać, z czego się składa.</string>
     <string name="help_per_title">Pasywna percepcja</string>
     <string name="help_per_body">10 + twoja premia do Percepcji. MG porównuje ją ze Skradaniem wroga, gdy nie szukasz celowo. Niektóre edycje nazywają ją pasywną percepcją.</string>
     <string name="help_wallet_title">Sakiewka</string>
@@ -1667,12 +1667,12 @@
     <string name="me_death_dead">Trzy porażki. Bohater poległ. Przenieść go do „Poległych”? Notatki i przedmioty zostaną, a przywrócić go można z karty.</string>
     <string name="me_death_mark_fallen">Oznacz jako poległego</string>
     <string name="me_death_undo_failure">Usuń porażkę</string>
-    <string name="me_fill_banner_title">Przepisz kartę z papieru</string>
+    <string name="me_fill_banner_title">Wypełnij kartę postaci</string>
     <string name="me_fill_banner_text">Premie, rzuty obronne i umiejętności liczą się z wartości cech.</string>
     <string name="me_fill_banner_action">Zacznij od klasy i poziomu</string>
     <string name="me_sheet_section">Cechy i umiejętności</string>
     <string name="me_help_skills_title">Cechy i umiejętności</string>
-    <string name="me_help_skills_body">Wpisz wartości cech z papierowej karty, premie policzą się same. Naciśnij kółko, by zaznaczyć biegłość: raz to biegłość, dwa razy specjalizacja. Naciśnij nazwę, by dodać korektę za przedmiot lub atut.</string>
+    <string name="me_help_skills_body">Wpisz wartości cech, premie policzą się same. Naciśnij kółko, by zaznaczyć biegłość: raz to biegłość, dwa razy specjalizacja. Naciśnij nazwę, by dodać korektę za przedmiot lub atut.</string>
     <string name="me_inspiration">Inspiracja</string>
     <string name="me_search_description">Szukaj umiejętności</string>
     <string name="me_search_placeholder">Umiejętność lub inna nazwa</string>
@@ -1760,11 +1760,11 @@
     <string name="me_fill_title_3">Rzuty obronne i umiejętności</string>
     <string name="me_fill_title_4">Punkty wytrzymałości, KP i szybkość</string>
     <string name="me_fill_class_label">Klasa</string>
-    <string name="me_fill_class_placeholder">Jak na karcie, wiele klas po przecinku</string>
+    <string name="me_fill_class_placeholder">Na przykład Wojownik</string>
     <string name="me_fill_subclass_label">Podklasa · opcjonalnie</string>
     <string name="me_fill_subclass_placeholder">Na przykład Szkoła Wywoływania</string>
     <string name="me_fill_level_label">Poziom</string>
-    <string name="me_fill_abilities_hint">Wpisz wartości z papierowej karty, od 1 do 30. Premie policzą się same.</string>
+    <string name="me_fill_abilities_hint">Wpisz wartości od 1 do 30. Premie policzą się same.</string>
     <string name="me_fill_proficiency_label">Premia z biegłości</string>
     <string name="me_fill_proficiency_hint">z poziomu</string>
     <string name="me_fill_saves_label">Rzuty obronne</string>

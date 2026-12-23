@@ -57,6 +57,8 @@ fun NumberPadSheet(
     secondary: NumberPadAction? = null,
     // a quiet line under both buttons of a pad that has a [secondary] one
     secondaryNote: String? = null,
+    // the "+" key of a pad that sums several numbers
+    onPlus: (() -> Unit)? = null,
 ) {
     Column(
         modifier =
@@ -70,7 +72,7 @@ fun NumberPadSheet(
         NumberPadHeader(overline, title, onClose)
         modes?.invoke()
         NumberPadResultBlock(expr, result, rangeHint, accent)
-        NumberPadKeyGrid(onDigit, onBackspace, onClear)
+        NumberPadKeyGrid(onDigit, onBackspace, onClear, onPlus = onPlus)
         if (secondary == null) {
             FormPrimaryButton(text = applyLabel, onClick = onApply, enabled = applyEnabled)
         } else {

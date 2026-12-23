@@ -1208,7 +1208,7 @@
     <string name="help_ds_fail_sub">Can be marked as fallen</string>
     <string name="help_ds_body">Pressing a marked circle clears it. Any healing brings the character back to consciousness.</string>
     <string name="help_ac_title">Armor class</string>
-    <string name="help_ac_body">AC is entered by hand, as on a paper sheet: armor, shield and magic are not counted for you. The "Source" line lets you note for yourself what it is made of.</string>
+    <string name="help_ac_body">AC is entered by hand: armor, shield and magic are not counted for you. The "Source" line lets you note for yourself what it is made of.</string>
     <string name="help_per_title">Passive Perception</string>
     <string name="help_per_body">10 + your Perception bonus. The DM checks it against enemy Stealth when you are not searching on purpose. Some editions call it passive perception.</string>
     <string name="help_wallet_title">Wallet</string>
@@ -1589,12 +1589,12 @@
     <string name="me_death_dead">Three failures. The hero has fallen. Move them to “Fallen”? Notes and items stay, and you can bring them back from the card.</string>
     <string name="me_death_mark_fallen">Mark as fallen</string>
     <string name="me_death_undo_failure">Remove a failure</string>
-    <string name="me_fill_banner_title">Copy your sheet from paper</string>
+    <string name="me_fill_banner_title">Fill in your character sheet</string>
     <string name="me_fill_banner_text">Bonuses, saves and skills are counted from the scores.</string>
     <string name="me_fill_banner_action">Start with class and level</string>
     <string name="me_sheet_section">Abilities and skills</string>
     <string name="me_help_skills_title">Abilities and skills</string>
-    <string name="me_help_skills_body">Enter the ability scores from the paper sheet, the bonuses are counted for you. Press the circle to mark proficiency: once for proficient, twice for expertise. Press the name to add an adjustment for an item or a feat.</string>
+    <string name="me_help_skills_body">Enter the ability scores, the bonuses are counted for you. Press the circle to mark proficiency: once for proficient, twice for expertise. Press the name to add an adjustment for an item or a feat.</string>
     <string name="me_inspiration">Inspiration</string>
     <string name="me_search_description">Search for a skill</string>
     <string name="me_search_placeholder">A skill or another name</string>
@@ -1682,11 +1682,11 @@
     <string name="me_fill_title_3">Saves and skills</string>
     <string name="me_fill_title_4">Hit points, AC and speed</string>
     <string name="me_fill_class_label">Class</string>
-    <string name="me_fill_class_placeholder">As on the sheet, multiclass separated by commas</string>
+    <string name="me_fill_class_placeholder">For example, Fighter</string>
     <string name="me_fill_subclass_label">Subclass · optional</string>
     <string name="me_fill_subclass_placeholder">For example, School of Evocation</string>
     <string name="me_fill_level_label">Level</string>
-    <string name="me_fill_abilities_hint">Enter the scores from the paper sheet, 1 to 30. The bonuses are counted for you.</string>
+    <string name="me_fill_abilities_hint">Enter the scores, 1 to 30. The bonuses are counted for you.</string>
     <string name="me_fill_proficiency_label">Proficiency bonus</string>
     <string name="me_fill_proficiency_hint">from the level</string>
     <string name="me_fill_saves_label">Saving throws</string>

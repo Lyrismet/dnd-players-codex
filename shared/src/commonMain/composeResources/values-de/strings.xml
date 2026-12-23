@@ -1208,7 +1208,7 @@
     <string name="help_ds_fail_sub">Lässt sich als gefallen markieren</string>
     <string name="help_ds_body">Ein Tipp auf einen markierten Kreis löscht ihn. Jede Heilung bringt den Charakter wieder zu Bewusstsein.</string>
     <string name="help_ac_title">Rüstungsklasse</string>
-    <string name="help_ac_body">Die RK wird von Hand eingetragen, wie auf einem Papierbogen: Rüstung, Schild und Magie werden nicht für dich addiert. In der Zeile „Quelle“ kannst du dir notieren, woraus sie sich ergibt.</string>
+    <string name="help_ac_body">Die RK wird von Hand eingetragen: Rüstung, Schild und Magie werden nicht für dich addiert. In der Zeile „Quelle“ kannst du dir notieren, woraus sie sich ergibt.</string>
     <string name="help_per_title">Passive Wahrnehmung</string>
     <string name="help_per_body">10 + dein Wahrnehmungsbonus. Die SL vergleicht sie mit der Heimlichkeit der Gegner, wenn du nicht gezielt suchst. Manche Editionen nennen sie passive Wahrnehmung.</string>
     <string name="help_wallet_title">Geldbeutel</string>
@@ -1589,12 +1589,12 @@
     <string name="me_death_dead">Drei Fehlschläge. Der Held ist gefallen. In „Gefallene“ verschieben? Notizen und Gegenstände bleiben, und du kannst ihn über die Karte zurückholen.</string>
     <string name="me_death_mark_fallen">Als gefallen markieren</string>
     <string name="me_death_undo_failure">Einen Fehlschlag entfernen</string>
-    <string name="me_fill_banner_title">Übertrag deinen Papierbogen</string>
+    <string name="me_fill_banner_title">Füll deinen Charakterbogen aus</string>
     <string name="me_fill_banner_text">Boni, Rettungswürfe und Fertigkeiten werden aus den Werten berechnet.</string>
     <string name="me_fill_banner_action">Mit Klasse und Stufe beginnen</string>
     <string name="me_sheet_section">Attribute und Fertigkeiten</string>
     <string name="me_help_skills_title">Attribute und Fertigkeiten</string>
-    <string name="me_help_skills_body">Trage die Attributswerte vom Papierbogen ein, die Boni werden für dich berechnet. Tippe auf den Kreis, um Übung zu markieren: einmal für geübt, zweimal für Expertise. Tippe auf den Namen, um eine Anpassung für einen Gegenstand oder ein Talent hinzuzufügen.</string>
+    <string name="me_help_skills_body">Trage die Attributswerte ein, die Boni werden für dich berechnet. Tippe auf den Kreis, um Übung zu markieren: einmal für geübt, zweimal für Expertise. Tippe auf den Namen, um eine Anpassung für einen Gegenstand oder ein Talent hinzuzufügen.</string>
     <string name="me_inspiration">Inspiration</string>
     <string name="me_search_description">Fertigkeit suchen</string>
     <string name="me_search_placeholder">Eine Fertigkeit oder ein anderer Name</string>
@@ -1682,11 +1682,11 @@
     <string name="me_fill_title_3">Rettungswürfe und Fertigkeiten</string>
     <string name="me_fill_title_4">Trefferpunkte, RK und Bewegung</string>
     <string name="me_fill_class_label">Klasse</string>
-    <string name="me_fill_class_placeholder">Wie auf dem Bogen, Mehrfachklassen durch Kommas getrennt</string>
+    <string name="me_fill_class_placeholder">Zum Beispiel Kämpfer</string>
     <string name="me_fill_subclass_label">Unterklasse · optional</string>
     <string name="me_fill_subclass_placeholder">Zum Beispiel Schule der Hervorrufung</string>
     <string name="me_fill_level_label">Stufe</string>
-    <string name="me_fill_abilities_hint">Trage die Werte vom Papierbogen ein, 1 bis 30. Die Boni werden für dich berechnet.</string>
+    <string name="me_fill_abilities_hint">Trage die Werte ein, 1 bis 30. Die Boni werden für dich berechnet.</string>
     <string name="me_fill_proficiency_label">Übungsbonus</string>
     <string name="me_fill_proficiency_hint">aus der Stufe</string>
     <string name="me_fill_saves_label">Rettungswürfe</string>
