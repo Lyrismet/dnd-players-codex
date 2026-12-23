@@ -104,4 +104,18 @@ class HitPointsTest {
         assertEquals(30, full.hpMax)
         assertEquals(30, full.currentHp)
     }
+
+    @Test
+    fun `damage typed in a fight without a maximum sets the maximum and the hit points`() {
+        val after = CharacterVitals(hpMax = null, hpCurrent = null).hitInFight(HitPointMode.DAMAGE, 50)
+        assertEquals(50, after.hpMax)
+        assertEquals(50, after.hpCurrent)
+    }
+
+    @Test
+    fun `a fight keypad with a maximum changes only the hit points left`() {
+        val after = vitals.hitInFight(HitPointMode.DAMAGE, 5)
+        assertEquals(28, after.hpMax)
+        assertEquals(20, after.hpCurrent)
+    }
 }

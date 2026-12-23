@@ -143,6 +143,7 @@ class CodexPresenter(
     private val linkDismissals: LinkSuggestionDismissalRepository,
     npcMerge: NpcMergeRepository,
     sheetBackup: PartySheetBackup,
+    playerPicker: PlayerCharacterPicker,
 ) : Presenter<CodexState> {
     private val codexRepositories =
         CodexRepositories(
@@ -170,7 +171,7 @@ class CodexPresenter(
             imageCompressor,
             undoController,
             deletionPlanner,
-            PlayerCharacterPicker(partyRepository, appPreferencesRepository),
+            playerPicker,
         )
 
     // one collection per source the screen reads - a flat merge, not real complexity

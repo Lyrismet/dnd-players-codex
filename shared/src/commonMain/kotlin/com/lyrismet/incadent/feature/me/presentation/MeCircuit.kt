@@ -11,6 +11,7 @@ import com.lyrismet.incadent.feature.codex.domain.repository.CharacterSheetRepos
 import com.lyrismet.incadent.feature.codex.domain.repository.CharacterSpellRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
 import com.lyrismet.incadent.feature.codex.domain.repository.PartyRepository
+import com.lyrismet.incadent.feature.codex.presentation.party.PlayerCharacterPicker
 import com.lyrismet.incadent.feature.me.presentation.spells.SpellImportDeps
 import com.lyrismet.incadent.feature.session.domain.repository.SessionEntryRepository
 import com.lyrismet.incadent.feature.session.domain.repository.SessionNoteRepository
@@ -47,6 +48,7 @@ class MePresenterFactory(
     private val undoController: UndoController,
     private val appPreferencesRepository: AppPreferencesRepository,
     private val spellImport: SpellImportDeps,
+    private val picker: PlayerCharacterPicker,
 ) : Presenter.Factory {
     override fun create(
         screen: Screen,
@@ -70,6 +72,7 @@ class MePresenterFactory(
                     undoController,
                     appPreferencesRepository,
                     spellImport,
+                    picker,
                 )
             else -> null
         }

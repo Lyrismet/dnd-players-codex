@@ -1304,6 +1304,11 @@
     <string name="me_pick_title">Выберите своего персонажа</string>
     <string name="me_pick_search">Найти персонажа</string>
     <string name="me_pick_empty">Введите имя, чтобы создать персонажа</string>
+    <string name="me_pick_not_found">Ничего не найдено</string>
+    <string name="me_pick_create">Создать персонажа</string>
+    <string name="me_pick_create_named">Создать персонажа «%1$s»</string>
+    <string name="me_create_placeholder">Имя персонажа</string>
+    <string name="me_create_save">Создать</string>
     <string name="settings_follow_level_title">Автоподнятие уровня отряда</string>
     <string name="settings_follow_level_desc">Отряд подтягивается до вашего уровня</string>
 

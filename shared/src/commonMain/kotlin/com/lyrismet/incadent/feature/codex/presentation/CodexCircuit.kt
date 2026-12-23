@@ -13,6 +13,7 @@ import com.lyrismet.incadent.feature.codex.domain.repository.PartyRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.PartySheetBackup
 import com.lyrismet.incadent.feature.codex.domain.repository.QuestRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.SpeciesRepository
+import com.lyrismet.incadent.feature.codex.presentation.party.PlayerCharacterPicker
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatFactsSource
 import com.lyrismet.incadent.feature.session.domain.repository.SessionEntryRepository
 import com.lyrismet.incadent.feature.session.domain.repository.SessionNoteRepository
@@ -51,6 +52,7 @@ class CodexPresenterFactory(
     private val linkDismissals: LinkSuggestionDismissalRepository,
     private val npcMerge: NpcMergeRepository,
     private val sheetBackup: PartySheetBackup,
+    private val playerPicker: PlayerCharacterPicker,
 ) : Presenter.Factory {
     override fun create(
         screen: Screen,
@@ -77,6 +79,7 @@ class CodexPresenterFactory(
                     linkDismissals,
                     npcMerge,
                     sheetBackup,
+                    playerPicker,
                 )
             else -> null
         }

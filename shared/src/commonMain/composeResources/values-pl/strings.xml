@@ -1304,6 +1304,11 @@
     <string name="me_pick_title">Wybierz swoją postać</string>
     <string name="me_pick_search">Znajdź postać</string>
     <string name="me_pick_empty">Wpisz imię, by stworzyć postać</string>
+    <string name="me_pick_not_found">Nic nie znaleziono</string>
+    <string name="me_pick_create">Utwórz postać</string>
+    <string name="me_pick_create_named">Utwórz postać „%1$s”</string>
+    <string name="me_create_placeholder">Imię postaci</string>
+    <string name="me_create_save">Utwórz</string>
     <string name="settings_follow_level_title">Automatyczny awans drużyny</string>
     <string name="settings_follow_level_desc">Drużyna dogania twój poziom</string>
 
