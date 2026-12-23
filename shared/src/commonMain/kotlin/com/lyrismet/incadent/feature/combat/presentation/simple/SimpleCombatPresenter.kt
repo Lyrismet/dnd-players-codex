@@ -19,6 +19,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.CharacterVitals
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
 import com.lyrismet.incadent.feature.combat.domain.model.Combat
+import com.lyrismet.incadent.feature.combat.domain.model.Combatant
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatRepository
 import com.lyrismet.incadent.feature.combat.domain.round.SimpleFightEnd
 import com.lyrismet.incadent.feature.combat.domain.round.SimpleFightLine
@@ -162,15 +163,30 @@ class SimpleCombatPresenter(
                 -> hpDraft = draft?.typed(event)
                 CombatRoundEvent.HpPadClosed -> hpDraft = null
                 CombatRoundEvent.HpApplied ->
-                    if (draft != null && draft.expr.raw.isNotEmpty() && character != null) {
+                    draft?.takeIf { it.expr.raw.isNotEmpty() }?.let { d ->
                         hpDraft = null
-                        val amount = draft.expr.value()
+                        val amount = d.expr.value()
                         scope.launch {
-                            val first = character.withFirstFightHp(draft.mode, amount)
-                            if (first != null) {
-                                codexRepositories.partyRepository.upsert(first)
-                            } else {
-                                magicSources.sheets.updateVitals(character.id) { it.hit(draft.mode, amount) }
+                            when {
+                                character != null -> {
+                                    val first = character.withFirstFightHp(d.mode, amount)
+                                    if (first != null) {
+                                        codexRepositories.partyRepository.upsert(first)
+                                    } else {
+                                        magicSources.sheets.updateVitals(character.id) { it.hit(d.mode, amount) }
+                                    }
+                                }
+                                // the character was deleted, the fight keeps its own copy of the hit points
+                                member != null -> {
+                                    val after = member.vitals().hitInFight(d.mode, amount)
+                                    combatRepository.updateCombatant(
+                                        member.copy(
+                                            hpMax = after.hpMax,
+                                            hpCurrent = after.hpCurrent,
+                                            tempHp = after.tempHp,
+                                        ),
+                                    )
+                                }
                             }
                         }
                     }
@@ -211,21 +227,20 @@ class SimpleCombatPresenter(
         }
 
         val current = combat
-        if (current == null || member == null || character == null) return SimpleCombatState(eventSink = sink)
-        val shownVitals = vitals ?: CharacterVitals(hpMax = character.hpMax, hpCurrent = character.hpCurrent)
+        // a deleted character leaves the fight on the copy it keeps of the name and the hit points
+        if (current == null || member == null || party == null) return SimpleCombatState(eventSink = sink)
+        val shownVitals =
+            character?.let { vitals ?: CharacterVitals(hpMax = it.hpMax, hpCurrent = it.hpCurrent) } ?: member.vitals()
         return SimpleCombatState(
             isLoading = false,
             round = current.round,
             canGoBack = previousTurn(current.combatants, TurnPosition(current.round, current.turn)) != null,
-            name = character.name,
+            name = character?.name ?: member.name,
             characterLine =
-                characterLine(
-                    character.race,
-                    character.characterClass,
-                    character.subclass,
-                    character.level,
-                    character.classes,
-                ),
+                character
+                    ?.let {
+                        characterLine(it.race, it.characterClass, it.subclass, it.level, it.classes)
+                    }.orEmpty(),
             vitals = shownVitals,
             tags = panelTags(member, current.round),
             conditions = conditionGroups(member),
@@ -235,7 +250,7 @@ class SimpleCombatPresenter(
             spellsOpen = spellsOpen,
             resources = featureResources(resources),
             reactionAvailable = member.reactionAvailable,
-            hpPad = hpDraft?.let { SimpleHpPad(it.mode, padState(it, character.name, shownVitals)) },
+            hpPad = hpDraft?.let { SimpleHpPad(it.mode, padState(it, character?.name ?: member.name, shownVitals)) },
             markSheet = markSheetFor(markDraft.value, current),
             end = endStep,
             toast = toast.value,
@@ -264,6 +279,8 @@ class SimpleCombatPresenter(
         navigator.resetRoot(CombatListScreen)
     }
 }
+
+private fun Combatant.vitals() = CharacterVitals(hpMax = hpMax, hpCurrent = hpCurrent, tempHp = tempHp)
 
 /** the record to save when a number is typed before the maximum is known, null once it is set */
 internal fun PartyMember.withFirstFightHp(

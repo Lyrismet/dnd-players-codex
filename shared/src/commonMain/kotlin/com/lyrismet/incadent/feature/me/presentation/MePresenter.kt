@@ -59,9 +59,8 @@ internal class MePresenter(
     private val undoController: UndoController,
     private val appPreferencesRepository: AppPreferencesRepository,
     private val spellImport: SpellImportDeps,
+    private val picker: PlayerCharacterPicker,
 ) : Presenter<MeState> {
-    private val picker = PlayerCharacterPicker(partyRepository, appPreferencesRepository)
-
     private suspend fun followsPartyLevel() = appPreferencesRepository.observeFollowPartyLevel().first()
 
     @Suppress("LongMethod")
@@ -126,11 +125,12 @@ internal class MePresenter(
             )
         val latestScope by rememberUpdatedState(eventScope)
         val handler = rememberHandler(ui, actions, itemsController, { latestScope }, scope)
-        // a character made here opens straight on its sheet to be filled in
-        val hasCharacter = content is MeContent.Character
-        LaunchedEffect(hasCharacter, ui.fillPending) {
-            if (hasCharacter && ui.fillPending) {
-                ui.fillPending = false
+        // a character just made opens straight on its sheet to be filled in
+        val pendingFill by picker.pendingFill.collectAsState()
+        val shown = (content as? MeContent.Character)?.let { member?.id }
+        LaunchedEffect(shown, pendingFill) {
+            if (shown != null && shown == pendingFill) {
+                picker.fillOpened()
                 handler.handle(MeEvent.Sheet(SheetEvent.FillRequested))
             }
         }

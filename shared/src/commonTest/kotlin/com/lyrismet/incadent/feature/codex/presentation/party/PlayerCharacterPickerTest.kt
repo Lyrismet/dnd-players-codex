@@ -14,10 +14,13 @@ class PlayerCharacterPickerTest {
     fun `a created character joins the party as the player's own`() =
         runTest {
             val party = FakePartyRepository()
-            PlayerCharacterPicker(party, AppPreferencesRepositoryImpl(MapSettings())).create(this, "Кайра")
+            val picker = PlayerCharacterPicker(party, AppPreferencesRepositoryImpl(MapSettings()))
+            picker.create(this, "Кайра")
             advanceUntilIdle()
             val member = party.observeAll().first().single()
             assertEquals("Кайра" to true, member.name to member.isPlayerCharacter)
             assertEquals("", member.characterClass)
+            // the "me" screen opens this character's sheet to be filled in
+            assertEquals(member.id, picker.pendingFill.value)
         }
 }

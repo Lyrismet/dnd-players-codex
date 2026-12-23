@@ -1262,6 +1262,7 @@
     <string name="me_pick_title">Elige tu personaje</string>
     <string name="me_pick_search">Buscar un personaje</string>
     <string name="me_pick_empty">Escribe un nombre para crear un personaje</string>
+    <string name="me_pick_not_found">No se encontró nada</string>
     <string name="me_pick_create">Crear un personaje</string>
     <string name="me_pick_create_named">Crear el personaje «%1$s»</string>
     <string name="me_create_placeholder">Nombre del personaje</string>

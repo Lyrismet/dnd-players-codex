@@ -127,7 +127,7 @@ fun SimpleCombatUi(
 
 /** the bar pinned over the tabs with the hit points, the reaction and the round */
 @Composable
-private fun ActionPanel(state: SimpleCombatState) {
+internal fun ActionPanel(state: SimpleCombatState) {
     val send = state.eventSink
     Column(modifier = Modifier.fillMaxWidth().background(AppPalette.SurfaceFooter)) {
         AppDivider(color = AppPalette.BorderSubtle)
@@ -135,24 +135,35 @@ private fun ActionPanel(state: SimpleCombatState) {
             modifier = Modifier.fillMaxWidth().padding(start = 12.dp, top = 10.dp, end = 12.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            val damage = stringResource(Res.string.combat_simple_damage)
+            val heal = stringResource(Res.string.combat_simple_heal)
+            val reaction = stringResource(Res.string.combat_simple_reaction)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppButton(
-                    text = stringResource(Res.string.combat_simple_damage),
+                    text = damage,
                     onClick = { send(SimpleCombatEvent.HpOpened(HitPointMode.DAMAGE)) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(labelWeight(damage)),
                     tone = ButtonTone.Maroon,
                     size = ButtonSize.Large,
                 )
                 AppButton(
-                    text = stringResource(Res.string.combat_simple_heal),
+                    text = heal,
                     onClick = { send(SimpleCombatEvent.HpOpened(HitPointMode.HEAL)) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(labelWeight(heal)),
                     tone = ButtonTone.Emerald,
                     size = ButtonSize.Large,
                 )
-                ReactionButton(state.reactionAvailable, modifier = Modifier.weight(1f), onClick = {
-                    send(SimpleCombatEvent.ReactionToggled)
-                })
+                ReactionButton(
+                    reaction,
+                    state.reactionAvailable,
+                    modifier =
+                        Modifier.weight(
+                            labelWeight(reaction),
+                        ),
+                    onClick = {
+                        send(SimpleCombatEvent.ReactionToggled)
+                    },
+                )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val backLabel = stringResource(Res.string.combat_simple_back)
@@ -177,16 +188,22 @@ private fun ActionPanel(state: SimpleCombatState) {
     }
 }
 
+// the three buttons share the row by the length of their labels, a long one is not cut on a narrow screen
+private fun labelWeight(label: String): Float = label.length + LABEL_PADDING_CHARS
+
+private const val LABEL_PADDING_CHARS = 4f
+
 /** lit while the reaction of the round is still there, a spent one is struck through and gives it back on a press */
 @Composable
 private fun ReactionButton(
+    text: String,
     available: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spentLabel = stringResource(Res.string.combat_simple_reaction_spent)
     AppButton(
-        text = stringResource(Res.string.combat_simple_reaction),
+        text = text,
         onClick = onClick,
         modifier = if (available) modifier else modifier.semantics { contentDescription = spentLabel },
         tone = if (available) ButtonTone.Gold else ButtonTone.Neutral,

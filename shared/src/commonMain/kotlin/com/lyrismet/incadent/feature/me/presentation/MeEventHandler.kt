@@ -49,10 +49,7 @@ internal class MeEventHandler(
         val member = data.member
         val character = data.character
         when (event) {
-            is MeEvent.Picked -> {
-                ui.fillPending = false
-                picker.pick(scope, data.party, event.id)
-            }
+            is MeEvent.Picked -> picker.pick(scope, data.party, event.id)
             is MeEvent.TabSelected -> ui.tab = event.tab
             MeEvent.PopoverClosed -> ui.popover = null
             MeEvent.MenuToggled -> ui.menuOpen = !ui.menuOpen
@@ -68,7 +65,6 @@ internal class MeEventHandler(
         val name = ui.createName?.trim().orEmpty()
         if (name.isEmpty()) return
         ui.createName = null
-        ui.fillPending = true
         picker.create(scope, name)
     }
 
