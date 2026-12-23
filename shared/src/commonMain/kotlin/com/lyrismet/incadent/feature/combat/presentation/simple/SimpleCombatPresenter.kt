@@ -16,6 +16,7 @@ import com.lyrismet.incadent.core.toast.ToastMessage
 import com.lyrismet.incadent.core.toast.autoDismiss
 import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.feature.codex.domain.model.CharacterVitals
+import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
 import com.lyrismet.incadent.feature.combat.domain.model.Combat
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatRepository
@@ -165,16 +166,9 @@ class SimpleCombatPresenter(
                         hpDraft = null
                         val amount = draft.expr.value()
                         scope.launch {
-                            if (character.hpMax == null) {
-                                // the maximum lives in the party record, the vitals write does not carry it
-                                val after =
-                                    CharacterVitals(
-                                        character.hpMax,
-                                        character.hpCurrent,
-                                    ).hitInFight(draft.mode, amount)
-                                codexRepositories.partyRepository.upsert(
-                                    character.copy(hpMax = after.hpMax, hpCurrent = after.hpCurrent),
-                                )
+                            val first = character.withFirstFightHp(draft.mode, amount)
+                            if (first != null) {
+                                codexRepositories.partyRepository.upsert(first)
                             } else {
                                 magicSources.sheets.updateVitals(character.id) { it.hit(draft.mode, amount) }
                             }
@@ -269,6 +263,17 @@ class SimpleCombatPresenter(
         undoController.showPlain(getString(Res.string.combat_simple_saved, label)) { undo() }
         navigator.resetRoot(CombatListScreen)
     }
+}
+
+/** the record to save when a number is typed before the maximum is known, null once it is set */
+internal fun PartyMember.withFirstFightHp(
+    mode: HitPointMode,
+    amount: Int,
+): PartyMember? {
+    if (hpMax != null) return null
+    // the maximum lives in the party record, the vitals write does not carry it
+    val after = CharacterVitals(hpMax, hpCurrent).hitInFight(mode, amount)
+    return copy(hpMax = after.hpMax, hpCurrent = after.hpCurrent)
 }
 
 @Composable
