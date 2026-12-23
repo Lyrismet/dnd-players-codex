@@ -1141,7 +1141,6 @@
     <string name="codex_party_chronicle_damage">daño infligido</string>
     <string name="codex_party_revive">Devolver a la vida</string>
     <string name="creature_type_unspecified">tipo sin definir</string>
-    <string name="codex_party_default_class">Aventurero</string>
     <string name="combat_prep_create_npc">+ Crear PNJ “%1$s”</string>
     <string name="combat_prep_create_species">+ Crear especie “%1$s”</string>
     <string name="combat_prep_create_species_hint">varios iguales: %1$s ×3 — una ficha del bestiario</string>

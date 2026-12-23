@@ -1141,7 +1141,6 @@
     <string name="codex_party_chronicle_damage">Schaden verursacht</string>
     <string name="codex_party_revive">Wiederbeleben</string>
     <string name="creature_type_unspecified">Typ nicht festgelegt</string>
-    <string name="codex_party_default_class">Abenteurer</string>
     <string name="combat_prep_create_npc">+ NSC „%1$s“ anlegen</string>
     <string name="combat_prep_create_species">+ Spezies „%1$s“ anlegen</string>
     <string name="combat_prep_create_species_hint">mehrere gleiche: %1$s ×3 — ein Eintrag im Bestiarium</string>

@@ -1183,7 +1183,6 @@
     <string name="codex_party_chronicle_damage">урона нанесено</string>
     <string name="codex_party_revive">Вернуть к жизни</string>
     <string name="creature_type_unspecified">тип не указан</string>
-    <string name="codex_party_default_class">Искатель приключений</string>
     <string name="combat_prep_create_npc">+ Создать NPC «%1$s»</string>
     <string name="combat_prep_create_species">+ Создать вид «%1$s»</string>
     <string name="combat_prep_create_species_hint">несколько одинаковых: %1$s ×3 — запись в бестиарии</string>

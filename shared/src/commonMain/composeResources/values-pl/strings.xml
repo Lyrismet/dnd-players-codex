@@ -1183,7 +1183,6 @@
     <string name="codex_party_chronicle_damage">zadane obrażenia</string>
     <string name="codex_party_revive">Przywróć do życia</string>
     <string name="creature_type_unspecified">typ nieustalony</string>
-    <string name="codex_party_default_class">Poszukiwacz przygód</string>
     <string name="combat_prep_create_npc">+ Dodaj NPC „%1$s”</string>
     <string name="combat_prep_create_species">+ Dodaj gatunek „%1$s”</string>
     <string name="combat_prep_create_species_hint">kilka takich samych: %1$s ×3 — karta w bestiariuszu</string>

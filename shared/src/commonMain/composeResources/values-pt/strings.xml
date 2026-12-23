@@ -1141,7 +1141,6 @@
     <string name="codex_party_chronicle_damage">dano causado</string>
     <string name="codex_party_revive">Trazer de volta à vida</string>
     <string name="creature_type_unspecified">tipo não definido</string>
-    <string name="codex_party_default_class">Aventureiro</string>
     <string name="combat_prep_create_npc">+ Criar NPC “%1$s”</string>
     <string name="combat_prep_create_species">+ Criar espécie “%1$s”</string>
     <string name="combat_prep_create_species_hint">vários iguais: %1$s ×3 — uma ficha do bestiário</string>

@@ -1141,7 +1141,6 @@
     <string name="codex_party_chronicle_damage">damage dealt</string>
     <string name="codex_party_revive">Bring back to life</string>
     <string name="creature_type_unspecified">type not set</string>
-    <string name="codex_party_default_class">Adventurer</string>
     <string name="combat_prep_create_npc">+ Create NPC “%1$s”</string>
     <string name="combat_prep_create_species">+ Create species “%1$s”</string>
     <string name="combat_prep_create_species_hint">several alike: %1$s ×3 — a bestiary record</string>
