@@ -48,6 +48,8 @@ sealed interface MeContent {
     data class Pick(
         val options: List<MePickOption>,
         val readOnly: Boolean,
+        // the name typed for a new character, null while its sheet is closed
+        val createName: String? = null,
     ) : MeContent
 
     data class Character(
@@ -301,6 +303,17 @@ sealed interface MeEvent : CircuitUiEvent {
     data class Picked(
         val id: Long,
     ) : MeEvent
+
+    data object CreateClicked : MeEvent
+
+    data class CreateNameChanged(
+        val name: String,
+    ) : MeEvent
+
+    data object CreateDismissed : MeEvent
+
+    /** a new character of this player, its sheet opens to be filled in */
+    data object Created : MeEvent
 
     data class TabSelected(
         val tab: MeTab,

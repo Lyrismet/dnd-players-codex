@@ -1262,6 +1262,10 @@
     <string name="me_pick_title">Wähle deinen Charakter</string>
     <string name="me_pick_search">Charakter suchen</string>
     <string name="me_pick_empty">Gib einen Namen ein, um einen Charakter zu erstellen</string>
+    <string name="me_pick_create">Charakter erstellen</string>
+    <string name="me_pick_create_named">Charakter „%1$s“ erstellen</string>
+    <string name="me_create_placeholder">Name des Charakters</string>
+    <string name="me_create_save">Erstellen</string>
     <string name="settings_follow_level_title">Automatischer Stufenaufstieg der Gruppe</string>
     <string name="settings_follow_level_desc">Die Gruppe zieht mit deiner Stufe gleich</string>
 

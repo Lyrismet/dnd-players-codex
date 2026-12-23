@@ -3,6 +3,7 @@ package com.lyrismet.incadent.feature.codex.presentation.party
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import com.lyrismet.incadent.feature.codex.domain.repository.PartyRepository
+import com.lyrismet.incadent.feature.codex.domain.repository.quickPartyMember
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -18,6 +19,14 @@ class PlayerCharacterPicker(
     ) {
         val chosen = party.find { it.id == id } ?: return
         scope.launch { partyRepository.upsert(chosen.copy(isPlayerCharacter = true)) }
+    }
+
+    /** a new character that is the player's own from the start, named and filled in on the "me" screen */
+    fun create(
+        scope: CoroutineScope,
+        name: String,
+    ) {
+        scope.launch { partyRepository.upsert(quickPartyMember(name).copy(isPlayerCharacter = true)) }
     }
 
     fun hideBanner(campaignId: String?) {

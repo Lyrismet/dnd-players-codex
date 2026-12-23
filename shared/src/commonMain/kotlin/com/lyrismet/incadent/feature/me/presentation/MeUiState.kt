@@ -36,6 +36,8 @@ internal class MeUiState(
     var query by mutableStateOf("")
     var popover by mutableStateOf<MeTile?>(null)
     var menuOpen by mutableStateOf(false)
+    var createName by mutableStateOf<String?>(null)
+    var fillPending by mutableStateOf(false)
     var edit by mutableStateOf<MeOverlay?>(null)
     var hitPad by mutableStateOf<HitPad?>(null)
     var featDraft by mutableStateOf<CharacterFeat?>(null)

@@ -18,6 +18,7 @@ internal fun CodexEvent.writesCampaignData(): Boolean =
         CodexEvent.EntityDeleteCancelled,
         -> false
         is CodexEvent.PlayerPicked,
+        is CodexEvent.PlayerCreated,
         is CodexEvent.QuickEdit,
         CodexEvent.AddEntryClicked,
         is CodexEvent.EmptyActionClicked,

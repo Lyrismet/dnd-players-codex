@@ -9,6 +9,7 @@ import com.lyrismet.incadent.domain.model.EntityKind
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.campaign_player_level_format
+import incadent.shared.generated.resources.me_pick_create_named
 import incadent.shared.generated.resources.me_pick_empty
 import incadent.shared.generated.resources.me_pick_search
 import incadent.shared.generated.resources.me_pick_title
@@ -44,6 +45,7 @@ fun playerCharacterPickState(party: List<PartyMember>): PlayerCharacterPickState
 fun PlayerCharacterPickSheet(
     state: PlayerCharacterPickState,
     onPick: (Long) -> Unit,
+    onCreate: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     AppSelectSheet(
@@ -55,13 +57,14 @@ fun PlayerCharacterPickSheet(
                 multiHint = "",
                 clearLabel = null,
                 doneLabel = { "" },
-                createLabel = null,
+                createLabel = { name -> stringResource(Res.string.me_pick_create_named, name) },
             ),
         options = state.options,
         selectedIds = emptySet(),
         multi = false,
         onConfirm = { ids -> ids.firstOrNull()?.let(onPick) },
         onDismiss = onDismiss,
+        onCreate = { name, _ -> onCreate(name) },
         leadingIcon = EntityKind.PARTY.icon(),
     )
 }

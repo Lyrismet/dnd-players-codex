@@ -112,7 +112,7 @@ internal class MePresenter(
         val content =
             when {
                 list == null -> MeContent.Loading
-                member == null -> MeContent.Pick(pickOptions(list), readOnly)
+                member == null -> MeContent.Pick(pickOptions(list), readOnly, ui.createName)
                 else -> characterContent ?: MeContent.Loading
             }
         val eventScope =
@@ -126,6 +126,14 @@ internal class MePresenter(
             )
         val latestScope by rememberUpdatedState(eventScope)
         val handler = rememberHandler(ui, actions, itemsController, { latestScope }, scope)
+        // a character made here opens straight on its sheet to be filled in
+        val hasCharacter = content is MeContent.Character
+        LaunchedEffect(hasCharacter, ui.fillPending) {
+            if (hasCharacter && ui.fillPending) {
+                ui.fillPending = false
+                handler.handle(MeEvent.Sheet(SheetEvent.FillRequested))
+            }
+        }
         val eventSink =
             remember(handler, analytics) {
                 { event: MeEvent ->

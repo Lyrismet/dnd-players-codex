@@ -43,6 +43,7 @@ import com.lyrismet.incadent.feature.me.domain.HitPointMode
 import com.lyrismet.incadent.feature.me.domain.currentHp
 import com.lyrismet.incadent.feature.me.domain.featureResources
 import com.lyrismet.incadent.feature.me.domain.hit
+import com.lyrismet.incadent.feature.me.domain.hitInFight
 import com.lyrismet.incadent.feature.me.presentation.vitals.characterLine
 import com.lyrismet.incadent.feature.session.domain.repository.SessionEntryRepository
 import com.lyrismet.incadent.feature.session.domain.repository.SessionNoteRepository
@@ -160,10 +161,23 @@ class SimpleCombatPresenter(
                 -> hpDraft = draft?.typed(event)
                 CombatRoundEvent.HpPadClosed -> hpDraft = null
                 CombatRoundEvent.HpApplied ->
-                    if (draft != null && draft.expr.raw.isNotEmpty() && characterId != null) {
+                    if (draft != null && draft.expr.raw.isNotEmpty() && character != null) {
                         hpDraft = null
+                        val amount = draft.expr.value()
                         scope.launch {
-                            magicSources.sheets.updateVitals(characterId) { it.hit(draft.mode, draft.expr.value()) }
+                            if (character.hpMax == null) {
+                                // the maximum lives in the party record, the vitals write does not carry it
+                                val after =
+                                    CharacterVitals(
+                                        character.hpMax,
+                                        character.hpCurrent,
+                                    ).hitInFight(draft.mode, amount)
+                                codexRepositories.partyRepository.upsert(
+                                    character.copy(hpMax = after.hpMax, hpCurrent = after.hpCurrent),
+                                )
+                            } else {
+                                magicSources.sheets.updateVitals(character.id) { it.hit(draft.mode, amount) }
+                            }
                         }
                     }
                 else -> Unit

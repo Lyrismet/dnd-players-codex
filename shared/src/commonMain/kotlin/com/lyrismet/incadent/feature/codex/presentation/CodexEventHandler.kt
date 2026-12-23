@@ -84,6 +84,10 @@ internal class CodexEventHandler(
                 fields.playerPickOpen.value = false
                 playerPicker.pick(scope, records.parties, event.id)
             }
+            is CodexEvent.PlayerCreated -> {
+                fields.playerPickOpen.value = false
+                playerPicker.create(scope, event.name)
+            }
             is CodexEvent.TabSelected -> fields.activeTab.value = event.tab
             is CodexEvent.NpcModeSelected -> fields.npcMode.value = event.mode
             is CodexEvent.PartyModeSelected -> fields.partyMode.value = event.mode

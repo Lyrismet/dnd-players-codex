@@ -1262,6 +1262,10 @@
     <string name="me_pick_title">Pick your character</string>
     <string name="me_pick_search">Find a character</string>
     <string name="me_pick_empty">Type a name to create a character</string>
+    <string name="me_pick_create">Create a character</string>
+    <string name="me_pick_create_named">Create character “%1$s”</string>
+    <string name="me_create_placeholder">Character name</string>
+    <string name="me_create_save">Create</string>
     <string name="settings_follow_level_title">Auto level-up for the party</string>
     <string name="settings_follow_level_desc">The party catches up to your level</string>
 
