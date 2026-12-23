@@ -1339,6 +1339,10 @@
     <string name="settings_data_undo_import_text">Записи и заметки из последнего импорта уберутся, изменённое вернётся. Всё, что вы правили после импорта в этих записях, пропадёт.</string>
     <string name="settings_data_undo_import_confirm">Отменить импорт</string>
     <string name="settings_data_undo_import_done">Импорт отменён</string>
+    <string name="settings_data_cloud_title">Облачная копия без фото</string>
+    <string name="settings_data_cloud_over_hint">Копия Android не обновляется: данных больше 25 МБ, без фото копия станет меньше</string>
+    <string name="settings_data_cloud_no_photos_hint">Фото остаются на телефоне, в копию Android они не входят</string>
+    <string name="settings_data_cloud_still_over_hint">Копия Android не обновляется: данных больше 25 МБ даже без фото, сохраните кампанию файлом</string>
     <string name="exchange_field_name">Название</string>
     <string name="exchange_field_description">Описание</string>
     <string name="exchange_field_status">Статус</string>

@@ -11,6 +11,7 @@ import com.lyrismet.incadent.core.analytics.action
 import com.lyrismet.incadent.core.errors.rememberGuardedScope
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.core.preferences.SessionNumbering
+import com.lyrismet.incadent.core.review.ReviewPrompt
 import com.lyrismet.incadent.core.toast.ToastMessage
 import com.lyrismet.incadent.core.toast.autoDismiss
 import com.lyrismet.incadent.core.undo.UndoController
@@ -112,6 +113,7 @@ class CombatResultsPresenter(
     sheets: CharacterSheetRepository,
     private val appPreferencesRepository: AppPreferencesRepository,
     private val undo: UndoController,
+    private val review: ReviewPrompt,
 ) : Presenter<CombatResultsState> {
     private val saver =
         ResultsSaver(combatRepository, sessionNoteRepository, hitObservations, codexRepositories, sheets)
@@ -152,7 +154,7 @@ class CombatResultsPresenter(
             ResultsHandler(
                 ResultsContext(current, outcome, entries, checklist, words, screen.readOnly),
                 drafts,
-                ResultsActions(navigator, combatRepository, saver, undo, scope),
+                ResultsActions(navigator, combatRepository, saver, undo, review, scope),
             )
         val target = resultsTarget(current, sessions, numbering)
         return CombatResultsState(
@@ -219,11 +221,13 @@ private class ResultsContext(
     val readOnly: Boolean,
 )
 
+@Suppress("LongParameterList")
 private class ResultsActions(
     val navigator: Navigator,
     val combats: CombatRepository,
     val saver: ResultsSaver,
     val undo: UndoController,
+    val review: ReviewPrompt,
     val scope: CoroutineScope,
 )
 
@@ -277,7 +281,7 @@ private class ResultsHandler(
                     now(),
                 )
             val note = if (ticked.isEmpty()) context.words.savedPlain else context.words.savedCodex
-            actions.undo.show(context.words.savedTitle, note) { saved.undo() }
+            actions.undo.show(context.words.savedTitle, note, onKept = actions.review::ask) { saved.undo() }
             actions.navigator.resetRoot(CombatListScreen)
             actions.navigator.goTo(SessionDetailScreen(saved.sessionId))
         }

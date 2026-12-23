@@ -14,6 +14,7 @@ import com.lyrismet.incadent.core.designsystem.component.CellSize
 import com.lyrismet.incadent.core.designsystem.component.CellTone
 import com.lyrismet.incadent.core.preferences.AccentColor
 import com.lyrismet.incadent.core.preferences.AppLanguage
+import com.lyrismet.incadent.core.preferences.CloudCopy
 import com.lyrismet.incadent.core.preferences.MagicColor
 import com.lyrismet.incadent.core.preferences.MentionStyle
 import com.lyrismet.incadent.core.preferences.SessionNumbering
@@ -46,10 +47,33 @@ class SettingsScreenshotTest {
         }
     }
 
+    @Test
+    fun `cloud copy over the limit in every state`() {
+        listOf(
+            "over" to CloudCopy(overLimit = true),
+            "no_photos" to CloudCopy(withoutPhotos = true),
+            "still_over" to CloudCopy(overLimit = true, withoutPhotos = true),
+        ).forEach { (name, copy) ->
+            captureRoboImage("settings/settings_cloud_$name.png") { Settings(cloudCopy = copy) }
+        }
+    }
+
+    // the longest texts of the row, one golden per language
+    @Test
+    fun `cloud copy still over the limit in every new language`() {
+        AppLanguage.entries.filter { it != AppLanguage.RUSSIAN }.forEach { language ->
+            RuntimeEnvironment.setQualifiers("+${language.tag}")
+            captureRoboImage("settings/settings_cloud_lang_${language.tag}.png") {
+                Settings(language = language, cloudCopy = CloudCopy(overLimit = true, withoutPhotos = true))
+            }
+        }
+    }
+
     @Composable
     private fun Settings(
         accent: AccentColor = AccentColor.GOLD,
         language: AppLanguage = AppLanguage.RUSSIAN,
+        cloudCopy: CloudCopy = CloudCopy(),
     ) {
         AppTheme(accent) {
             SettingsUi(
@@ -67,6 +91,7 @@ class SettingsScreenshotTest {
                     pinnedPhraseCount = 3,
                     frequentPhraseCount = 5,
                     phraseSheet = null,
+                    cloudCopy = cloudCopy,
                 ),
             )
         }

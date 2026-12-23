@@ -1,6 +1,7 @@
 package com.lyrismet.incadent.feature.combat.presentation.simple
 
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
+import com.lyrismet.incadent.core.review.ReviewPrompt
 import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.feature.codex.domain.repository.CharacterResourceRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.CharacterSheetRepository
@@ -36,6 +37,7 @@ class SimpleCombatPresenterFactory(
     private val sessionEntryRepository: SessionEntryRepository,
     private val appPreferencesRepository: AppPreferencesRepository,
     private val undoController: UndoController,
+    private val review: ReviewPrompt,
     private val spellRepository: CharacterSpellRepository,
     private val resourceRepository: CharacterResourceRepository,
     private val sheetRepository: CharacterSheetRepository,
@@ -57,6 +59,7 @@ class SimpleCombatPresenterFactory(
                     sessionEntryRepository,
                     appPreferencesRepository,
                     undoController,
+                    review,
                     MagicSources(spellRepository, resourceRepository, sheetRepository, spellImport),
                 )
             else -> null

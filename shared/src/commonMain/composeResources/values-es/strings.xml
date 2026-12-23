@@ -1297,6 +1297,10 @@
     <string name="settings_data_undo_import_text">Se quitan las fichas y notas de la última importación y se restaura lo que cambió. Lo que editaste en esas fichas desde entonces se pierde.</string>
     <string name="settings_data_undo_import_confirm">Deshacer la importación</string>
     <string name="settings_data_undo_import_done">Importación deshecha</string>
+    <string name="settings_data_cloud_title">Copia en la nube sin fotos</string>
+    <string name="settings_data_cloud_over_hint">La copia de Android no se actualiza: los datos superan 25 MB, sin fotos la copia ocupa menos</string>
+    <string name="settings_data_cloud_no_photos_hint">Las fotos se quedan en el teléfono y no entran en la copia de Android</string>
+    <string name="settings_data_cloud_still_over_hint">La copia de Android no se actualiza: los datos superan 25 MB incluso sin fotos, guarda la campaña en un archivo</string>
     <string name="exchange_field_name">Nombre</string>
     <string name="exchange_field_description">Descripción</string>
     <string name="exchange_field_status">Estado</string>

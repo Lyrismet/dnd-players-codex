@@ -4,6 +4,7 @@ import com.lyrismet.incadent.core.appinfo.UpdateStatus
 import com.lyrismet.incadent.core.language.LanguageSheetEvent
 import com.lyrismet.incadent.core.preferences.AccentColor
 import com.lyrismet.incadent.core.preferences.AppLanguage
+import com.lyrismet.incadent.core.preferences.CloudCopy
 import com.lyrismet.incadent.core.preferences.MagicColor
 import com.lyrismet.incadent.core.preferences.MentionStyle
 import com.lyrismet.incadent.core.preferences.SessionNumbering
@@ -41,6 +42,7 @@ data class SettingsState(
     val phraseSheet: PhraseSheetState?,
     val canUndoImport: Boolean = false,
     val undoImportPrompt: Boolean = false,
+    val cloudCopy: CloudCopy = CloudCopy(),
     val eventSink: (SettingsEvent) -> Unit = {},
 ) : CircuitUiState
 
@@ -85,6 +87,10 @@ sealed interface SettingsEvent : CircuitUiEvent {
 
     data class FollowPartyLevelToggled(
         val follow: Boolean,
+    ) : SettingsEvent
+
+    data class CloudCopyWithoutPhotosToggled(
+        val withoutPhotos: Boolean,
     ) : SettingsEvent
 
     data object UpdateRequested : SettingsEvent

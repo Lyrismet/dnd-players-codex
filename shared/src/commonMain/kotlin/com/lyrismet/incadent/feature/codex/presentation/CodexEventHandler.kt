@@ -190,7 +190,7 @@ internal class CodexEventHandler(
         val plan = deletionPlanner.planFor(ref, records, labels.entityType) ?: return
         scope.launch {
             plan.delete()
-            undoController.show(labels.undoDeletedTitle, plan.subtitle, plan.restore)
+            undoController.show(labels.undoDeletedTitle, plan.subtitle, onUndo = plan.restore)
         }
     }
 }

@@ -1,0 +1,16 @@
+# v9.4 шаг 3. После "Сохранить в сессию" плашку отмены ничего не закрывает: окно оценки приходит только после неё
+# данные не меняются: "Отменить" возвращает бой; сценарий работает, только если упрощённый бой уже идёт
+appId: com.lyrismet.incadent
+name: v9.4 шаг 3. Сохранить бой и отменить
+---
+- launchApp
+- tapOn: "Бой|Combat"
+- runFlow:
+    when:
+      visible: "⚡ Реакция|⚡ Reaction"
+    commands:
+      - tapOn: "Завершить бой|End combat"
+      - tapOn: "Сохранить в сессию|Save to the session"
+      - assertVisible: "Бой записан в сессию.*|Combat saved to session.*"
+      - tapOn: "Отменить|Undo"
+      - assertVisible: "⚡ Реакция|⚡ Reaction"

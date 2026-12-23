@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older - only the database with its photos and the app settings travel, incadent_cloud.db is the light copy IncadentBackupAgent makes for the cloud -->
+<full-backup-content>
+    <include domain="database" path="incadent_campaigns.db" />
+    <include domain="database" path="incadent_campaigns.db-wal" />
+    <include domain="database" path="incadent_cloud.db" />
+    <include domain="sharedpref" path="dnd_players_codex_settings.xml" />
+</full-backup-content>
