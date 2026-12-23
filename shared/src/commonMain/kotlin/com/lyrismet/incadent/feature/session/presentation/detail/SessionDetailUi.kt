@@ -188,7 +188,7 @@ private fun SessionFeed(
         }
     }
     RevealNote(listState, state.items, state.selectedEntryId)
-    RevealNote(listState, state.items, state.writtenEntryId)
+    RevealNote(listState, state.items, state.writtenEntryId, fromTop = true)
     // tracks whether this highlight request ever found its target, reset whenever a new one starts
     var focusResolved by remember { mutableStateOf(false) }
     LaunchedEffect(state.highlightedEntryId) {

@@ -30,15 +30,20 @@ internal fun FollowEndOnResize(
     }
 }
 
+// a tapped note stays under the finger, [fromTop] also brings back the beginning of a note cut by the top edge
 @Composable
 internal fun RevealNote(
     listState: LazyListState,
     items: List<SessionFeedItem>,
     noteId: Long?,
+    fromTop: Boolean = false,
 ) {
     LaunchedEffect(noteId) {
         val index = items.indexOfFirst { it is SessionFeedItem.Note && it.entry.id == noteId }
-        if (index >= 0) listState.revealItem(index)
+        if (index < 0) return@LaunchedEffect
+        val isCut = listState.layoutInfo.visibleItemsInfo.any { it.index == index && it.offset < 0 }
+        if (fromTop && isCut) listState.animateScrollToItem(index)
+        listState.revealItem(index)
     }
 }
 
