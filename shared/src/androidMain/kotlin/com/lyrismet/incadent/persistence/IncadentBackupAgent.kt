@@ -12,6 +12,7 @@ import com.lyrismet.incadent.core.preferences.KEY_CLOUD_COPY_OVER_LIMIT
 import com.lyrismet.incadent.core.preferences.KEY_CLOUD_COPY_WITHOUT_PHOTOS
 import com.lyrismet.incadent.core.preferences.SETTINGS_FILE_NAME
 import java.io.File
+import java.io.IOException
 
 private const val LOG_COMPONENT = "Backup"
 
@@ -26,21 +27,22 @@ class IncadentBackupAgent : BackupAgent() {
             super.onFullBackup(data)
             return
         }
-        // the system reports the limit again right after this pass if the copy is still too big
-        saveOverLimit(false)
         val withoutPhotos = settings.getBoolean(KEY_CLOUD_COPY_WITHOUT_PHOTOS, false)
-        val built =
-            runCatching { buildCloudCopy(getDatabasePath(DATABASE_NAME), copy, withoutPhotos) }
-                .onFailure { AppLog.error(LOG_COMPONENT, "light copy failed, the full database goes instead", it) }
-                .isSuccess
-        if (built) {
+        val failure =
+            runCatching { buildCloudCopy(getDatabasePath(DATABASE_NAME), copy, withoutPhotos) }.exceptionOrNull()
+        if (failure == null) {
+            // a warning goes away only for a copy that fits, a pass cut short must not hide it
+            if (data.fits(copy)) saveOverLimit(false)
             fullBackupFile(copy, data)
             fullBackupFile(File(dataDir, "shared_prefs/$SETTINGS_FILE_NAME.xml"), data)
-        } else {
             deleteDatabase(CLOUD_DATABASE_NAME)
-            super.onFullBackup(data)
+            return
         }
+        AppLog.error(LOG_COMPONENT, "light copy failed", failure)
         deleteDatabase(CLOUD_DATABASE_NAME)
+        // the full database has the photos the player left out, so nothing is sent until the next pass
+        if (withoutPhotos) throw IOException(failure)
+        super.onFullBackup(data)
     }
 
     override fun onQuotaExceeded(
@@ -80,3 +82,7 @@ class IncadentBackupAgent : BackupAgent() {
 private fun FullBackupDataOutput.isDeviceTransfer(): Boolean =
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
         transportFlags and BackupAgent.FLAG_DEVICE_TO_DEVICE_TRANSFER != 0
+
+// before Android 8 the quota is unknown, the system still reports a copy that is over it
+private fun FullBackupDataOutput.fits(copy: File): Boolean =
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.O || copy.length() < quota

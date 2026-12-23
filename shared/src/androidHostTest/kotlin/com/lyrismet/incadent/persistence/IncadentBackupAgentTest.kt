@@ -1,17 +1,22 @@
 package com.lyrismet.incadent.persistence
 
 import android.app.Application
+import android.app.backup.FullBackupDataOutput
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
 import com.lyrismet.incadent.core.preferences.KEY_CLOUD_COPY_OVER_LIMIT
+import com.lyrismet.incadent.core.preferences.KEY_CLOUD_COPY_WITHOUT_PHOTOS
+import com.lyrismet.incadent.core.preferences.SETTINGS_FILE_NAME
 import com.lyrismet.incadent.core.preferences.SettingsFactory
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import java.io.File
+import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -95,5 +100,52 @@ class IncadentBackupAgentTest {
         Robolectric.setupBackupAgent(IncadentBackupAgent::class.java).onQuotaExceeded(2, 1)
 
         assertTrue(SettingsFactory(context).createSettings().getBoolean(KEY_CLOUD_COPY_OVER_LIMIT, false))
+    }
+
+    @Test
+    fun `the warning stays for a copy over the quota and goes away for one that fits`() {
+        writeNpc()
+        val settings = SettingsFactory(context).createSettings()
+        settings.putBoolean(KEY_CLOUD_COPY_OVER_LIMIT, true)
+        // Robolectric leaves it empty, the system compares every path with it
+        context.applicationInfo.nativeLibraryDir = "/lib"
+        val agent = Robolectric.setupBackupAgent(IncadentBackupAgent::class.java)
+
+        agent.onFullBackup(outputWithQuota(1))
+        assertTrue(settings.getBoolean(KEY_CLOUD_COPY_OVER_LIMIT, false))
+
+        agent.onFullBackup(outputWithQuota(Long.MAX_VALUE))
+        assertFalse(settings.getBoolean(KEY_CLOUD_COPY_OVER_LIMIT, false))
+    }
+
+    @Test
+    fun `a failed copy without photos sends nothing instead of the full database`() {
+        SettingsFactory(context).createSettings().putBoolean(KEY_CLOUD_COPY_WITHOUT_PHOTOS, true)
+        val agent = Robolectric.setupBackupAgent(IncadentBackupAgent::class.java)
+
+        // there is no database file yet, so the light copy cannot be built
+        assertFailsWith<IOException> { agent.onFullBackup(outputWithQuota(Long.MAX_VALUE)) }
+    }
+
+    // the constructor is hidden from the SDK, only the system creates the output
+    private fun outputWithQuota(quota: Long): FullBackupDataOutput =
+        FullBackupDataOutput::class.java.getDeclaredConstructor(Long::class.java).newInstance(quota)
+
+    // a file the rules do not name is silently left out of the copy and is not restored from it
+    @Test
+    fun `every section of the backup rules names the files of the app`() {
+        val rules = File("../androidApp/src/main/res/xml")
+        val sections =
+            listOf(
+                "backup_rules.xml" to "full-backup-content",
+                "data_extraction_rules.xml" to "cloud-backup",
+                "data_extraction_rules.xml" to "device-transfer",
+            )
+        val expected = setOf(DATABASE_NAME, "$DATABASE_NAME-wal", CLOUD_DATABASE_NAME, "$SETTINGS_FILE_NAME.xml")
+
+        sections.forEach { (file, section) ->
+            val body = File(rules, file).readText().substringAfter("<$section>").substringBefore("</$section>")
+            assertEquals(expected, Regex("path=\"(.+?)\"").findAll(body).map { it.groupValues[1] }.toSet(), section)
+        }
     }
 }
