@@ -12,6 +12,11 @@ import com.russhwolf.settings.MapSettings
 internal class TestDatabase(
     campaignId: String = FIRST_CAMPAIGN,
 ) {
+    init {
+        // a robolectric test has its own class loader, the driver registered by the plain tests is not visible there
+        Class.forName("org.sqlite.JDBC")
+    }
+
     val database: AppDatabase =
         JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
             .also { AppDatabase.Schema.create(it) }

@@ -137,6 +137,8 @@ fun SettingsUi(
                         onExportClick = { sink(SettingsEvent.CampaignSheet(CampaignSheetEvent.ExportCurrentClicked)) },
                         onImportClick = pickFile,
                         onUndoImportClick = { sink(SettingsEvent.UndoImportRequested) }.takeIf { state.canUndoImport },
+                        cloudCopy = state.cloudCopy,
+                        onWithoutPhotosToggle = { sink(SettingsEvent.CloudCopyWithoutPhotosToggled(it)) },
                     )
                     DiarySection(
                         numbering = state.numbering,

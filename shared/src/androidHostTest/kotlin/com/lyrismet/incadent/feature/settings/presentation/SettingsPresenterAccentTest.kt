@@ -1,6 +1,5 @@
 package com.lyrismet.incadent.feature.settings.presentation
 
-import app.cash.turbine.ReceiveTurbine
 import com.lyrismet.incadent.core.appinfo.LatestVersionSource
 import com.lyrismet.incadent.core.appinfo.UpdatePolicy
 import com.lyrismet.incadent.core.appinfo.VersionNumber
@@ -11,6 +10,9 @@ import com.lyrismet.incadent.core.preferences.AccentColor
 import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepositoryImpl
 import com.lyrismet.incadent.core.preferences.AppearanceRepositoryImpl
+import com.lyrismet.incadent.core.preferences.CloudCopy
+import com.lyrismet.incadent.core.preferences.CloudCopyRepositoryImpl
+import com.lyrismet.incadent.core.preferences.KEY_CLOUD_COPY_OVER_LIMIT
 import com.lyrismet.incadent.core.preferences.LanguageRepository
 import com.lyrismet.incadent.core.preferences.MagicColor
 import com.lyrismet.incadent.core.swipehint.SwipeHintReplayController
@@ -28,6 +30,7 @@ import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignExchange
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
 import com.lyrismet.incadent.feature.phrases.domain.repository.PhraseSnippetRepository
 import com.lyrismet.incadent.feature.session.presentation.detail.FakeSessionEntryRepository
+import com.lyrismet.incadent.testing.awaitUntil
 import com.lyrismet.incadent.testing.withAndroidLocals
 import com.russhwolf.settings.MapSettings
 import com.slack.circuit.test.test
@@ -43,6 +46,7 @@ import kotlin.test.assertEquals
 @RunWith(RobolectricTestRunner::class)
 class SettingsPresenterAccentTest {
     private val appearance = AppearanceRepositoryImpl(MapSettings())
+    private val cloudCopy = CloudCopyRepositoryImpl(MapSettings(KEY_CLOUD_COPY_OVER_LIMIT to true))
 
     private fun presenter(): SettingsPresenter {
         val settings = MapSettings()
@@ -50,6 +54,7 @@ class SettingsPresenterAccentTest {
             languageRepository = RussianOnly,
             appPreferencesRepository = AppPreferencesRepositoryImpl(settings),
             appearanceRepository = appearance,
+            cloudCopyRepository = cloudCopy,
             swipeHintReplayController = SwipeHintReplayController(),
             phraseSnippetRepository = NoPhrases,
             sessionEntryRepository = FakeSessionEntryRepository(),
@@ -120,6 +125,19 @@ class SettingsPresenterAccentTest {
 
                 awaitUntil { it.magicSheet == null }
                 assertEquals(MagicColor.ARCANA, appearance.observeMagicColor().first())
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `leaving the photos out of the cloud copy takes the warning away and putting them back returns it`() =
+        runTest {
+            presenter().withAndroidLocals().test {
+                awaitUntil { it.cloudCopy == CloudCopy(overLimit = true, withoutPhotos = false) }
+                    .eventSink(SettingsEvent.CloudCopyWithoutPhotosToggled(true))
+                awaitUntil { it.cloudCopy == CloudCopy(overLimit = false, withoutPhotos = true) }
+                    .eventSink(SettingsEvent.CloudCopyWithoutPhotosToggled(false))
+                awaitUntil { it.cloudCopy == CloudCopy(overLimit = true, withoutPhotos = false) }
                 cancelAndIgnoreRemainingEvents()
             }
         }
@@ -200,11 +218,4 @@ private object NoExchange : CampaignExchangeRepository {
     override fun observeCanUndoLastImport(campaignId: String): Flow<Boolean> = flowOf(false)
 
     override suspend fun undoLastImport(campaignId: String) = Unit
-}
-
-private suspend fun ReceiveTurbine<SettingsState>.awaitUntil(check: (SettingsState) -> Boolean): SettingsState {
-    while (true) {
-        val state = awaitItem()
-        if (check(state)) return state
-    }
 }

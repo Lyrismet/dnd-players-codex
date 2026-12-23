@@ -1339,6 +1339,10 @@
     <string name="settings_data_undo_import_text">Karty i notatki z ostatniego importu zostaną usunięte, a to, co zmienił, przywrócone. Twoje późniejsze zmiany w tych kartach przepadną.</string>
     <string name="settings_data_undo_import_confirm">Cofnij import</string>
     <string name="settings_data_undo_import_done">Import cofnięty</string>
+    <string name="settings_data_cloud_title">Kopia w chmurze bez zdjęć</string>
+    <string name="settings_data_cloud_over_hint">Kopia Androida nie jest aktualizowana: dane przekraczają 25 MB, bez zdjęć kopia będzie mniejsza</string>
+    <string name="settings_data_cloud_no_photos_hint">Zdjęcia zostają w telefonie i nie trafiają do kopii Androida</string>
+    <string name="settings_data_cloud_still_over_hint">Kopia Androida nie jest aktualizowana: dane przekraczają 25 MB nawet bez zdjęć, zapisz kampanię w pliku</string>
     <string name="exchange_field_name">Nazwa</string>
     <string name="exchange_field_description">Opis</string>
     <string name="exchange_field_status">Status</string>

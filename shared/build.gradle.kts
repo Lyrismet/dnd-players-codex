@@ -62,6 +62,7 @@ kotlin {
             implementation(libs.sqldelight.android.driver)
             implementation(libs.androidx.activity.compose)
             implementation(libs.ktor.client.okhttp)
+            implementation(libs.play.review)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)

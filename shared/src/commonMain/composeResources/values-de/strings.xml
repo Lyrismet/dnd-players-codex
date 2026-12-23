@@ -1297,6 +1297,10 @@
     <string name="settings_data_undo_import_text">Die Einträge und Notizen des letzten Imports werden entfernt und was er geändert hat, wird wiederhergestellt. Was du seitdem an diesen Einträgen bearbeitet hast, geht verloren.</string>
     <string name="settings_data_undo_import_confirm">Import rückgängig machen</string>
     <string name="settings_data_undo_import_done">Import rückgängig gemacht</string>
+    <string name="settings_data_cloud_title">Cloud-Kopie ohne Fotos</string>
+    <string name="settings_data_cloud_over_hint">Die Android-Kopie wird nicht aktualisiert: Die Daten sind größer als 25 MB, ohne Fotos wird die Kopie kleiner</string>
+    <string name="settings_data_cloud_no_photos_hint">Fotos bleiben auf dem Handy und fehlen in der Android-Kopie</string>
+    <string name="settings_data_cloud_still_over_hint">Die Android-Kopie wird nicht aktualisiert: Die Daten sind auch ohne Fotos größer als 25 MB, sichere die Kampagne als Datei</string>
     <string name="exchange_field_name">Name</string>
     <string name="exchange_field_description">Beschreibung</string>
     <string name="exchange_field_status">Status</string>

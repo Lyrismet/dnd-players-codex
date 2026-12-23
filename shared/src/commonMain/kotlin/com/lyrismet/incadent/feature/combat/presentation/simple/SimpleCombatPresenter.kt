@@ -12,6 +12,7 @@ import com.lyrismet.incadent.core.calc.CalcExpression
 import com.lyrismet.incadent.core.errors.rememberGuardedScope
 import com.lyrismet.incadent.core.format.orDash
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
+import com.lyrismet.incadent.core.review.ReviewPrompt
 import com.lyrismet.incadent.core.toast.ToastMessage
 import com.lyrismet.incadent.core.toast.autoDismiss
 import com.lyrismet.incadent.core.undo.UndoController
@@ -102,6 +103,7 @@ class SimpleCombatPresenter(
     private val sessionEntryRepository: SessionEntryRepository,
     private val appPreferencesRepository: AppPreferencesRepository,
     private val undoController: UndoController,
+    private val review: ReviewPrompt,
     private val magicSources: MagicSources,
 ) : Presenter<SimpleCombatState> {
     private val editLock = Mutex()
@@ -275,7 +277,7 @@ class SimpleCombatPresenter(
                 .first()
                 .sessionNumberLabels(numbering)[sessionId]
                 .orEmpty()
-        undoController.showPlain(getString(Res.string.combat_simple_saved, label)) { undo() }
+        undoController.showPlain(getString(Res.string.combat_simple_saved, label), onKept = review::ask) { undo() }
         navigator.resetRoot(CombatListScreen)
     }
 }

@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
+import app.cash.turbine.ReceiveTurbine
 import com.lyrismet.incadent.core.navigation.LocalOverlayNavigator
 import com.lyrismet.incadent.core.navigation.OverlayNavigator
 import com.slack.circuit.runtime.CircuitUiState
@@ -27,5 +28,13 @@ fun <S : CircuitUiState> Presenter<S>.withAndroidLocals(): Presenter<S> {
                 LocalDensity provides Density(context),
                 LocalOverlayNavigator provides overlay,
             ) { delegate.present() }
+    }
+}
+
+/** skips the states of a presenter under test until one passes the [check] */
+suspend fun <T> ReceiveTurbine<T>.awaitUntil(check: (T) -> Boolean): T {
+    while (true) {
+        val state = awaitItem()
+        if (check(state)) return state
     }
 }

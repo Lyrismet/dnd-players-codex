@@ -21,6 +21,8 @@ import com.lyrismet.incadent.core.preferences.AccentColor
 import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.core.preferences.AppearanceRepository
+import com.lyrismet.incadent.core.preferences.CloudCopy
+import com.lyrismet.incadent.core.preferences.CloudCopyRepository
 import com.lyrismet.incadent.core.preferences.DEFAULT_FOLLOW_PARTY_LEVEL
 import com.lyrismet.incadent.core.preferences.LanguageRepository
 import com.lyrismet.incadent.core.preferences.MagicColor
@@ -51,6 +53,7 @@ class SettingsPresenter(
     private val languageRepository: LanguageRepository,
     private val appPreferencesRepository: AppPreferencesRepository,
     private val appearanceRepository: AppearanceRepository,
+    private val cloudCopyRepository: CloudCopyRepository,
     private val swipeHintReplayController: SwipeHintReplayController,
     private val phraseSnippetRepository: PhraseSnippetRepository,
     private val sessionEntryRepository: SessionEntryRepository,
@@ -78,6 +81,7 @@ class SettingsPresenter(
         val followPartyLevel by appPreferencesRepository.observeFollowPartyLevel().collectAsState(
             initial = DEFAULT_FOLLOW_PARTY_LEVEL,
         )
+        val cloudCopy by remember { cloudCopyRepository.observe() }.collectAsState(initial = CloudCopy())
         val updateStatus by produceState<UpdateStatus>(UpdateStatus.Unknown) {
             value = updatePolicy.statusOf(VersionNumber.parse(versionName), latestVersionSource.latest())
         }
@@ -119,6 +123,7 @@ class SettingsPresenter(
             phraseSheet = phrases.sheetState(pinnedPhrases, frequentPhrases),
             canUndoImport = canUndoImport,
             undoImportPrompt = undoPrompt,
+            cloudCopy = cloudCopy,
         ) { event ->
             analytics.action("Settings", event)
             when (event) {
@@ -151,6 +156,8 @@ class SettingsPresenter(
                 }
                 SettingsEvent.MagicDismissed -> magicSheet = null
                 is SettingsEvent.FollowPartyLevelToggled -> appPreferencesRepository.setFollowPartyLevel(event.follow)
+                is SettingsEvent.CloudCopyWithoutPhotosToggled ->
+                    cloudCopyRepository.setWithoutPhotos(event.withoutPhotos)
                 SettingsEvent.SwipeHintsShowRequested -> {
                     // the row teaches the swipe-to-delete/edit peek, not the unrelated hold-to-edit pin card
                     appPreferencesRepository.setSessionListSwipeHintState(SwipeHintState.PENDING)

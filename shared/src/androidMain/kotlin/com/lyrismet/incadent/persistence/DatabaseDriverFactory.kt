@@ -6,6 +6,12 @@ import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import com.lyrismet.incadent.db.AppDatabase
 
+private const val LEGACY_DATABASE_NAME = "dnd_players_codex.db"
+
+// both names are listed in the backup rules of androidApp
+internal const val DATABASE_NAME = "incadent_campaigns.db"
+internal const val CLOUD_DATABASE_NAME = "incadent_cloud.db"
+
 actual class DatabaseDriverFactory(
     private val context: Context,
 ) {
@@ -31,10 +37,5 @@ actual class DatabaseDriverFactory(
                     }
                 },
         )
-    }
-
-    private companion object {
-        const val LEGACY_DATABASE_NAME = "dnd_players_codex.db"
-        const val DATABASE_NAME = "incadent_campaigns.db"
     }
 }

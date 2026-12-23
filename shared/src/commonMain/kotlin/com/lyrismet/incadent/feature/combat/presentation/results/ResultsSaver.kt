@@ -18,7 +18,7 @@ import com.lyrismet.incadent.feature.session.domain.repository.SessionNoteReposi
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDateTime
 
-/** the session the results went to and the one step that takes every codex change back */
+/** the session the results went to and the one step that takes every codex change back and reopens the fight */
 internal class SavedResults(
     val sessionId: Long,
     val undo: suspend () -> Unit,
@@ -46,7 +46,11 @@ internal class ResultsSaver(
         val sessionId = sessionNoteRepository.sessionForFight(combat.sessionNoteId, newSessionTitle, now)
         combatRepository.attachToSession(combat.id, sessionId)
         combatRepository.finish(combat.id, outcome, now)
-        return SavedResults(sessionId) { rollbacks.asReversed().forEach { it() } }
+        return SavedResults(sessionId) {
+            rollbacks.asReversed().forEach { it() }
+            // last, the sheet writes its hit points into a fight that is going on
+            combatRepository.reopen(combat.id, combat.sessionNoteId)
+        }
     }
 
     private suspend fun writePartyHp(

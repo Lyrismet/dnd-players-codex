@@ -27,6 +27,8 @@ import com.lyrismet.incadent.core.preferences.AccentColor
 import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.core.preferences.MagicColor
 import com.lyrismet.incadent.core.preferences.MentionStyle
+import com.lyrismet.incadent.core.review.ReviewPrompt
+import com.lyrismet.incadent.core.review.rememberReviewRequest
 import com.lyrismet.incadent.di.AppGraph
 import com.lyrismet.incadent.feature.campaign.presentation.CampaignLibraryScreen
 import com.lyrismet.incadent.feature.campaign.presentation.exchange.ImportScreen
@@ -67,6 +69,8 @@ fun App(
         delay(SPLASH_FADE_MILLIS.toLong().milliseconds)
         splashPhase = SplashPhase.GONE
     }
+
+    ReviewEffect(graph.reviewPrompt)
 
     // null until the first emission - the splash covers it, so the library never flashes before the tabs
     val campaigns by graph.campaignRepository.observeAll().collectAsState(initial = null)
@@ -131,6 +135,19 @@ private fun ExchangeOverlay(
     }
     val open = overlay.top ?: return
     key(open) { CircuitContent(open, onNavEvent = { if (it is NavEvent.Pop) overlay.pop() }) }
+}
+
+/** opens the rating window of the store once a saved fight asked for it */
+@Composable
+private fun ReviewEffect(prompt: ReviewPrompt) {
+    val requested by prompt.requested.collectAsState()
+    val request = rememberReviewRequest()
+    LaunchedEffect(requested) {
+        if (requested) {
+            prompt.onHandled()
+            request()
+        }
+    }
 }
 
 /** the round of the fight in progress, shown over the combat tab */
