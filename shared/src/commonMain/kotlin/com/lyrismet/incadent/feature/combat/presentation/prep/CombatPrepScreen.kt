@@ -126,6 +126,9 @@ data class HpPadState(
     val canApply: Boolean,
     // the two-way switch between hit points and temporary hit points, one-way pads leave it out
     val modesVisible: Boolean = true,
+    // the terms typed with "+", shown above the sum, only on a pad that has the "+" key
+    val expr: String = "",
+    val withPlus: Boolean = false,
 )
 
 sealed interface CombatPrepEvent : CircuitUiEvent {
