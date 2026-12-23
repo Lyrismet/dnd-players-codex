@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 private const val ENTRY_PREVIEW_LENGTH = 60
 
 /** the note composer's draft, the entry being edited and the entry whose action row is open, with what they do */
+@Suppress("LongParameterList") // the controller is built from the presenter state once
 internal class SessionDraftController(
     private val sessionNoteId: Long,
     private val entryRepository: SessionEntryRepository,
@@ -30,6 +31,8 @@ internal class SessionDraftController(
     val draft: MutableState<TextFieldValue>,
     val editingEntryId: MutableState<Long?>,
     val selectedEntryId: MutableState<Long?>,
+    // the note whose edit was just saved, it shows fresh ink
+    private val onWrite: (Long) -> Unit = {},
 ) {
     private var sending = false
 
@@ -98,6 +101,7 @@ internal class SessionDraftController(
             try {
                 if (editingId != null) {
                     entryRepository.update(editingId, body)
+                    onWrite(editingId)
                 } else {
                     entryRepository.add(sessionNoteId, body)
                 }

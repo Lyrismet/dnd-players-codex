@@ -3,7 +3,6 @@ package com.lyrismet.incadent.feature.session.presentation.detail
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -59,6 +58,9 @@ import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.ButtonTone
 import com.lyrismet.incadent.core.designsystem.component.icons.AppIcons
+import com.lyrismet.incadent.core.designsystem.component.inkBar
+import com.lyrismet.incadent.core.designsystem.component.inkTextColor
+import com.lyrismet.incadent.core.designsystem.component.rememberFreshInk
 import com.lyrismet.incadent.core.designsystem.component.tapOrQuickHold
 import com.lyrismet.incadent.feature.codex.presentation.summary.EntityRef
 import com.lyrismet.incadent.feature.mention.domain.DeletedMention
@@ -76,7 +78,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val ENTRY_COLLAPSE_ANIMATION_DURATION_MS = 220
 private const val ENTRY_REMOVAL_GRACE_MS = 1000L
-private const val FOCUS_FADE_DURATION_MS = 600
 
 // top and bottom edges converge on the center as the row collapses, Gmail-delete-style, not a one-sided slide
 private fun entryCollapseExit() =
@@ -91,7 +92,7 @@ internal fun SessionEntryRow(
     entry: SessionEntryItem,
     isSelected: Boolean,
     isEditing: Boolean,
-    isHighlighted: Boolean,
+    isInked: Boolean,
     onClick: () -> Unit,
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
@@ -102,6 +103,7 @@ internal fun SessionEntryRow(
     val haptics = LocalHapticFeedback.current
     // collapses in place first, Gmail-style, instead of just vanishing once the entry is actually deleted
     var isRemoving by remember { mutableStateOf(false) }
+    val ink = rememberFreshInk(isInked)
     val currentOnDeleteClick by rememberUpdatedState(onDeleteClick)
     LaunchedEffect(isRemoving) {
         if (isRemoving) {
@@ -120,13 +122,14 @@ internal fun SessionEntryRow(
         modifier = modifier,
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().focusFlash(isHighlighted),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             EntryTimeColumn(timeLabel = entry.timeLabel, edited = entry.edited)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f).inkBar(ink)) {
                 SessionEntryBody(
                     segments = entry.segments,
+                    textColor = inkTextColor(AppPalette.TextPrimary, ink),
                     onMentionClick = onMentionClick,
                     mentionActions = mentionActions,
                     modifier =
@@ -204,31 +207,6 @@ private fun EntryActionButtons(
             tone = ButtonTone.Maroon,
             size = ButtonSize.Medium,
             leading = { color -> Text("✕", fontSize = AppFontSize.Small, color = color) },
-        )
-    }
-}
-
-// the related-note jump flashes a gold plate that reaches 6dp past the note, then fades out over 600 ms
-// fill and border are the same gold at two fixed alphas, so one progress value drives both instead of
-// animating two independent Color states for what is visually a single fade
-@Composable
-private fun Modifier.focusFlash(isHighlighted: Boolean): Modifier {
-    val progress by animateFloatAsState(
-        targetValue = if (isHighlighted) 1f else 0f,
-        animationSpec = tween(FOCUS_FADE_DURATION_MS),
-    )
-    val gold = AppPalette.Gold
-    return drawBehind {
-        val topLeft = Offset(-6.dp.toPx(), -6.dp.toPx())
-        val plateSize = Size(size.width + 12.dp.toPx(), size.height + 12.dp.toPx())
-        val radius = CornerRadius(12.dp.toPx())
-        drawRoundRect(gold.copy(alpha = 0.13f * progress), topLeft, plateSize, radius)
-        drawRoundRect(
-            gold.copy(alpha = 0.55f * progress),
-            topLeft,
-            plateSize,
-            radius,
-            style = Stroke(width = 1.dp.toPx()),
         )
     }
 }
@@ -363,6 +341,7 @@ private fun Modifier.dottedUnderline(): Modifier {
 @Composable
 private fun SessionEntryBody(
     segments: List<SessionEntrySegment>,
+    textColor: Color,
     onMentionClick: (EntityRef) -> Unit,
     mentionActions: EntryMentionActions,
     modifier: Modifier = Modifier,
@@ -381,7 +360,7 @@ private fun SessionEntryBody(
                         // a full-width empty item forces the flow onto a fresh line for each newline in the note
                         if (lineIndex > 0) Spacer(Modifier.fillMaxWidth())
                         line.split(' ').forEach { word ->
-                            if (word.isNotEmpty()) Text(word, style = textStyle, color = AppPalette.TextPrimary)
+                            if (word.isNotEmpty()) Text(word, style = textStyle, color = textColor)
                         }
                     }
                 }
@@ -390,7 +369,7 @@ private fun SessionEntryBody(
                     Text(
                         segment.text,
                         style = textStyle,
-                        color = AppPalette.TextPrimary,
+                        color = textColor,
                         modifier =
                             Modifier
                                 .dottedUnderline()
