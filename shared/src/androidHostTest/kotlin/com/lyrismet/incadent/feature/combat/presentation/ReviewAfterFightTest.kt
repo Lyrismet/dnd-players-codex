@@ -3,7 +3,6 @@ package com.lyrismet.incadent.feature.combat.presentation
 import com.lyrismet.incadent.core.analytics.NoOpAnalyticsTracker
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepositoryImpl
 import com.lyrismet.incadent.core.review.ReviewPrompt
-import com.lyrismet.incadent.core.review.ReviewStage
 import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.feature.codex.data.CharacterResourceRepositoryImpl
 import com.lyrismet.incadent.feature.codex.data.CharacterSheetRepositoryImpl
@@ -19,12 +18,15 @@ import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
 import com.lyrismet.incadent.feature.codex.domain.repository.SpellImporter
 import com.lyrismet.incadent.feature.combat.data.CombatRepositoryImpl
 import com.lyrismet.incadent.feature.combat.data.HitObservationRepositoryImpl
+import com.lyrismet.incadent.feature.combat.domain.model.CombatPhase
 import com.lyrismet.incadent.feature.combat.domain.model.CombatSide
 import com.lyrismet.incadent.feature.combat.domain.model.CombatState
 import com.lyrismet.incadent.feature.combat.domain.model.Combatant
+import com.lyrismet.incadent.feature.combat.presentation.list.CombatListScreen
 import com.lyrismet.incadent.feature.combat.presentation.results.CombatResultsEvent
 import com.lyrismet.incadent.feature.combat.presentation.results.CombatResultsPresenter
 import com.lyrismet.incadent.feature.combat.presentation.results.CombatResultsScreen
+import com.lyrismet.incadent.feature.combat.presentation.round.CombatRoundScreen
 import com.lyrismet.incadent.feature.combat.presentation.round.MagicSources
 import com.lyrismet.incadent.feature.combat.presentation.simple.SimpleCombatEvent
 import com.lyrismet.incadent.feature.combat.presentation.simple.SimpleCombatPresenter
@@ -45,6 +47,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** "Сохранить в сессию" of both kinds of a fight leads to the review once the undo bar is gone */
 @RunWith(RobolectricTestRunner::class)
@@ -65,7 +69,7 @@ class ReviewAfterFightTest {
             NpcMergeRepositoryImpl(db.database, db.current, npcs),
         )
     private val preferences = AppPreferencesRepositoryImpl(MapSettings())
-    private val review = ReviewPrompt()
+    private val review = ReviewPrompt(MapSettings())
 
     private suspend fun fight(): Long {
         val id = combats.create(null, LocalDateTime.parse("2026-12-20T21:00"))
@@ -90,9 +94,9 @@ class ReviewAfterFightTest {
 
     private suspend fun assertAskedAfterBar(undo: UndoController) {
         undo.current.filterNotNull().first()
-        assertEquals(ReviewStage.IDLE, review.stage.value)
+        assertFalse(review.requested.value)
         undo.dismiss()
-        assertEquals(ReviewStage.REQUESTED, review.stage.value)
+        assertTrue(review.requested.value)
     }
 
     @Test
@@ -100,22 +104,26 @@ class ReviewAfterFightTest {
         runTest {
             val undo = UndoController(backgroundScope)
             val screen = CombatResultsScreen(fight())
-            val presenter =
-                CombatResultsPresenter(
-                    screen,
-                    FakeNavigator(screen),
-                    combats,
-                    notes,
-                    HitObservationRepositoryImpl(db.database, db.current),
-                    codex,
-                    sheets,
-                    preferences,
-                    undo,
-                    review,
-                )
-            presenter.withAndroidLocals().test {
+            resultsPresenter(screen, FakeNavigator(screen), undo).withAndroidLocals().test {
                 awaitUntil { it.loaded }.eventSink(CombatResultsEvent.SaveClicked)
                 assertAskedAfterBar(undo)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `undo after the results opens the fight again and asks nothing`() =
+        runTest {
+            val undo = UndoController(backgroundScope)
+            val screen = CombatResultsScreen(fight())
+            val navigator = FakeNavigator(screen)
+            resultsPresenter(screen, navigator, undo).withAndroidLocals().test {
+                awaitUntil { it.loaded }.eventSink(CombatResultsEvent.SaveClicked)
+                assertEquals(CombatListScreen, navigator.awaitResetRoot().newRoot)
+                undo.undo()
+                assertEquals(CombatRoundScreen(screen.combatId), navigator.awaitResetRoot().newRoot)
+                assertEquals(CombatPhase.ONGOING, combats.observe(screen.combatId).first()?.phase)
+                assertFalse(review.requested.value)
                 cancelAndIgnoreRemainingEvents()
             }
         }
@@ -130,6 +138,23 @@ class ReviewAfterFightTest {
                 cancelAndIgnoreRemainingEvents()
             }
         }
+
+    private fun resultsPresenter(
+        screen: CombatResultsScreen,
+        navigator: FakeNavigator,
+        undo: UndoController,
+    ) = CombatResultsPresenter(
+        screen,
+        navigator,
+        combats,
+        notes,
+        HitObservationRepositoryImpl(db.database, db.current),
+        codex,
+        sheets,
+        preferences,
+        undo,
+        review,
+    )
 
     private fun simplePresenter(
         id: Long,

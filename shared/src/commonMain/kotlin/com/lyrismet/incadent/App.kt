@@ -28,7 +28,6 @@ import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.core.preferences.MagicColor
 import com.lyrismet.incadent.core.preferences.MentionStyle
 import com.lyrismet.incadent.core.review.ReviewPrompt
-import com.lyrismet.incadent.core.review.ReviewStage
 import com.lyrismet.incadent.core.review.rememberReviewRequest
 import com.lyrismet.incadent.di.AppGraph
 import com.lyrismet.incadent.feature.campaign.presentation.CampaignLibraryScreen
@@ -141,10 +140,10 @@ private fun ExchangeOverlay(
 /** opens the rating window of the store once a saved fight asked for it */
 @Composable
 private fun ReviewEffect(prompt: ReviewPrompt) {
-    val stage by prompt.stage.collectAsState()
+    val requested by prompt.requested.collectAsState()
     val request = rememberReviewRequest()
-    LaunchedEffect(stage) {
-        if (stage == ReviewStage.REQUESTED) {
+    LaunchedEffect(requested) {
+        if (requested) {
             prompt.onHandled()
             request()
         }

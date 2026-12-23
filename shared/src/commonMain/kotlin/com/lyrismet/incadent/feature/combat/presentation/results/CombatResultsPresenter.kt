@@ -28,6 +28,7 @@ import com.lyrismet.incadent.feature.combat.domain.results.fightDuration
 import com.lyrismet.incadent.feature.combat.domain.round.autoOutcome
 import com.lyrismet.incadent.feature.combat.presentation.combatSessionTarget
 import com.lyrismet.incadent.feature.combat.presentation.list.CombatListScreen
+import com.lyrismet.incadent.feature.combat.presentation.round.CombatRoundScreen
 import com.lyrismet.incadent.feature.combat.presentation.summary.fightDurationText
 import com.lyrismet.incadent.feature.combat.presentation.summary.summaryOf
 import com.lyrismet.incadent.feature.session.domain.model.SessionNote
@@ -281,7 +282,10 @@ private class ResultsHandler(
                     now(),
                 )
             val note = if (ticked.isEmpty()) context.words.savedPlain else context.words.savedCodex
-            actions.undo.show(context.words.savedTitle, note, onKept = actions.review::ask) { saved.undo() }
+            actions.undo.show(context.words.savedTitle, note, onKept = actions.review::ask) {
+                saved.undo()
+                actions.navigator.resetRoot(CombatRoundScreen(context.combat.id))
+            }
             actions.navigator.resetRoot(CombatListScreen)
             actions.navigator.goTo(SessionDetailScreen(saved.sessionId))
         }
