@@ -10,7 +10,11 @@ name: v9.4 шаг 3. Сохранить бой и отменить
       visible: "⚡ Реакция|⚡ Reaction"
     commands:
       - tapOn: "Завершить бой|End combat"
-      - tapOn: "Сохранить в сессию|Save to the session"
+      - tapOn:
+          text: "Сохранить в сессию|Save to the session"
+          waitToSettleTimeoutMs: 100
       - assertVisible: "Бой записан в сессию.*|Combat saved to session.*"
-      - tapOn: "Отменить|Undo"
+      # "Отменить" нажимается по точке: плашка живёт 5 секунд, поиск кнопки на движущемся экране не успевает
+      - tapOn:
+          point: "88%,72%"
       - assertVisible: "⚡ Реакция|⚡ Reaction"
