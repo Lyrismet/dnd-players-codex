@@ -37,12 +37,15 @@ import com.lyrismet.incadent.feature.session.data.SessionEntryRepositoryImpl
 import com.lyrismet.incadent.feature.session.data.SessionNoteRepositoryImpl
 import com.lyrismet.incadent.persistence.TestDatabase
 import com.lyrismet.incadent.testing.awaitUntil
+import com.lyrismet.incadent.testing.testOnOneThread
 import com.lyrismet.incadent.testing.withAndroidLocals
 import com.russhwolf.settings.MapSettings
 import com.slack.circuit.test.FakeNavigator
-import com.slack.circuit.test.test
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.plus
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
 import org.junit.runner.RunWith
@@ -94,6 +97,9 @@ class ReviewAfterFightTest {
         return id
     }
 
+    // the virtual clock of the test skips the five seconds of the bar while the database answers
+    private fun TestScope.undoOnRealClock() = UndoController(backgroundScope + Dispatchers.Default)
+
     private suspend fun assertAskedAfterBar(undo: UndoController) {
         undo.current.filterNotNull().first()
         assertFalse(review.requested.value)
@@ -104,9 +110,9 @@ class ReviewAfterFightTest {
     @Test
     fun `saving the results asks for the review`() =
         runTest {
-            val undo = UndoController(backgroundScope)
+            val undo = undoOnRealClock()
             val screen = CombatResultsScreen(fight())
-            resultsPresenter(screen, FakeNavigator(screen), undo).withAndroidLocals().test {
+            resultsPresenter(screen, FakeNavigator(screen), undo).withAndroidLocals().testOnOneThread {
                 awaitUntil { it.loaded }.eventSink(CombatResultsEvent.SaveClicked)
                 assertAskedAfterBar(undo)
                 cancelAndIgnoreRemainingEvents()
@@ -116,10 +122,10 @@ class ReviewAfterFightTest {
     @Test
     fun `undo after the results opens the fight again and asks nothing`() =
         runTest {
-            val undo = UndoController(backgroundScope)
+            val undo = undoOnRealClock()
             val screen = CombatResultsScreen(fight())
             val navigator = FakeNavigator(screen)
-            resultsPresenter(screen, navigator, undo).withAndroidLocals().test {
+            resultsPresenter(screen, navigator, undo).withAndroidLocals().testOnOneThread {
                 awaitUntil { it.loaded }.eventSink(CombatResultsEvent.SaveClicked)
                 assertEquals(CombatListScreen, navigator.awaitResetRoot().newRoot)
                 undo.undo()
@@ -133,8 +139,8 @@ class ReviewAfterFightTest {
     @Test
     fun `saving a simple fight asks for the review`() =
         runTest {
-            val undo = UndoController(backgroundScope)
-            simplePresenter(fight(), undo).withAndroidLocals().test {
+            val undo = undoOnRealClock()
+            simplePresenter(fight(), undo).withAndroidLocals().testOnOneThread {
                 awaitUntil { !it.isLoading }.eventSink(SimpleCombatEvent.SaveClicked)
                 assertAskedAfterBar(undo)
                 cancelAndIgnoreRemainingEvents()
@@ -145,7 +151,7 @@ class ReviewAfterFightTest {
     @Test
     fun `the d20 button of a simple fight opens the dice sheet and closing hides it`() =
         runTest {
-            simplePresenter(fight(), UndoController(backgroundScope)).withAndroidLocals().test {
+            simplePresenter(fight(), undoOnRealClock()).withAndroidLocals().testOnOneThread {
                 awaitUntil { !it.isLoading && it.dice == null }.eventSink(SimpleCombatEvent.DiceOpened)
                 checkNotNull(awaitUntil { it.dice != null }.dice).eventSink(DiceEvent.Closed)
                 awaitUntil { it.dice == null }
