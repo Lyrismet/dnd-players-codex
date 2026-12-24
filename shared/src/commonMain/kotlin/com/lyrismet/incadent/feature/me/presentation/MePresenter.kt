@@ -10,6 +10,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import com.lyrismet.incadent.core.analytics.LocalAnalyticsTracker
 import com.lyrismet.incadent.core.analytics.action
+import com.lyrismet.incadent.core.dice.DiceHistory
 import com.lyrismet.incadent.core.portrait.ImageCompressor
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.core.preferences.HoldHintState
@@ -28,7 +29,6 @@ import com.lyrismet.incadent.feature.codex.domain.repository.CharacterRestReposi
 import com.lyrismet.incadent.feature.codex.domain.repository.CharacterSheetRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.CharacterSpellRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
-import com.lyrismet.incadent.feature.codex.domain.repository.PartyRepository
 import com.lyrismet.incadent.feature.codex.presentation.item.ItemsController
 import com.lyrismet.incadent.feature.codex.presentation.item.rememberItemsController
 import com.lyrismet.incadent.feature.codex.presentation.party.PlayerCharacterPicker
@@ -45,7 +45,6 @@ import kotlinx.coroutines.flow.first
 /** loads the character marked "me" with its sheet and turns every press of the screen into a write */
 @Suppress("LongParameterList")
 internal class MePresenter(
-    private val partyRepository: PartyRepository,
     private val sheetRepository: CharacterSheetRepository,
     private val resourceRepository: CharacterResourceRepository,
     private val spellRepository: CharacterSpellRepository,
@@ -60,7 +59,10 @@ internal class MePresenter(
     private val appPreferencesRepository: AppPreferencesRepository,
     private val spellImport: SpellImportDeps,
     private val picker: PlayerCharacterPicker,
+    private val diceHistory: DiceHistory,
 ) : Presenter<MeState> {
+    private val partyRepository = codexRepositories.partyRepository
+
     private suspend fun followsPartyLevel() = appPreferencesRepository.observeFollowPartyLevel().first()
 
     @Suppress("LongMethod")
@@ -87,9 +89,11 @@ internal class MePresenter(
             }
         val itemsController = rememberItemsController(codexRepositories.itemRepository, undoController)
         val live = if (member != null) rememberLiveSession() else null
-        // the open level belongs to one character, the next one starts closed
+        // the open level and the open tile with its throw belong to one character, the next one starts closed
         LaunchedEffect(member?.id) {
             ui.spells.reset()
+            ui.popover = null
+            ui.initiativeRoll = null
         }
         val holdHint by appPreferencesRepository.observeHoldHintState().collectAsState(initial = HoldHintState.SEEN)
         val undo by undoController.current.collectAsState()
@@ -179,7 +183,19 @@ internal class MePresenter(
         val feats = remember { MeFeatsHandler(ui, featRepository, undoController, scope) }
         val portrait = remember { MePortraitHandler(ui, partyRepository, imageCompressor, scope) }
         return remember {
-            MeEventHandler(latestScope, ui, actions, counters, picker, things, spells, feats, portrait, scope)
+            MeEventHandler(
+                latestScope,
+                ui,
+                actions,
+                counters,
+                picker,
+                things,
+                spells,
+                feats,
+                portrait,
+                diceHistory,
+                scope,
+            )
         }
     }
 

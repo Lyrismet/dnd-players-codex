@@ -38,6 +38,7 @@ import com.lyrismet.incadent.core.designsystem.component.SegmentedTab
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.component.icons.DieIcon
 import com.lyrismet.incadent.core.designsystem.numeral
+import com.lyrismet.incadent.core.format.joinWithDot
 import com.lyrismet.incadent.core.format.signed
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.dice_bonus
@@ -267,7 +268,7 @@ private fun HistoryRow(
     val roll = row.roll
     val separate = roll.d20Results
     val numbers = separate?.let { listOfNotNull(it, roll.restLine).joinToString(" · ") } ?: roll.numbers
-    val formula =
+    val rolled =
         if (separate != null) {
             listOfNotNull(
                 bonusToEach(roll.pool.d20Formula, roll.pool.bonus),
@@ -276,6 +277,7 @@ private fun HistoryRow(
         } else {
             roll.pool.formula
         }
+    val formula = joinWithDot(roll.label?.let { stringResource(it) }.orEmpty(), rolled)
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

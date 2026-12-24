@@ -1602,7 +1602,7 @@
     <string name="me_fill_banner_action">Empezar por clase y nivel</string>
     <string name="me_sheet_section">Características y habilidades</string>
     <string name="me_help_skills_title">Características y habilidades</string>
-    <string name="me_help_skills_body">Escribe las puntuaciones de característica; los bonificadores se calculan solos. Pulsa el círculo para marcar la competencia: una vez, competente; dos, pericia. Pulsa el nombre para añadir un ajuste por un objeto o una dote.</string>
+    <string name="me_help_skills_body">Escribe las puntuaciones de característica; los bonificadores se calculan solos. Pulsa el círculo para marcar la competencia: una vez, competente; dos, pericia. Pulsa el nombre para tirar un d20 o añadir un ajuste por un objeto o una dote.</string>
     <string name="me_inspiration">Inspiración</string>
     <string name="me_search_description">Buscar una habilidad</string>
     <string name="me_search_placeholder">Una habilidad u otro nombre</string>
@@ -1667,8 +1667,14 @@
     <string name="me_save_proficiency">Competencia en la salvación</string>
     <string name="me_skill_overline">Habilidad</string>
     <string name="me_skill_adjustment">Ajuste</string>
-    <string name="me_skill_adjustment_hint">Por objetos y dotes, se suma al bonificador de la habilidad.</string>
-    <string name="me_skill_bonus">Bonificador de habilidad</string>
+    <string name="me_roll_button">Tirar %1$s</string>
+    <string name="me_roll_again">Otra vez</string>
+    <string name="me_roll_save_strength">Tirada de salvación de Fuerza</string>
+    <string name="me_roll_save_dexterity">Tirada de salvación de Destreza</string>
+    <string name="me_roll_save_constitution">Tirada de salvación de Constitución</string>
+    <string name="me_roll_save_intelligence">Tirada de salvación de Inteligencia</string>
+    <string name="me_roll_save_wisdom">Tirada de salvación de Sabiduría</string>
+    <string name="me_roll_save_charisma">Tirada de salvación de Carisma</string>
     <string name="me_sheet_overline">Mi personaje</string>
     <string name="me_ac_title">Clase de armadura</string>
     <string name="me_ac_from_label">De dónde · para ti</string>

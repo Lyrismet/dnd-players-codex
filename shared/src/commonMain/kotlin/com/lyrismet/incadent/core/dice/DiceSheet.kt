@@ -54,9 +54,7 @@ fun presentDiceSheet(
                     is DiceEvent.BonusStepped -> table = table.withBonus(event.delta)
                     DiceEvent.Rolled ->
                         if (!table.pool.isEmpty) {
-                            val roll = table.pool.roll(random, clock.now())
-                            history.add(roll)
-                            table = table.rolled(roll)
+                            table = table.rolled(history.roll(table.pool, random = random, clock = clock))
                         }
                     DiceEvent.Reset -> table = table.reset()
                     DiceEvent.HistoryCleared -> history.clear()

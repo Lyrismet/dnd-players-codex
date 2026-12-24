@@ -1602,7 +1602,7 @@
     <string name="me_fill_banner_action">Start with class and level</string>
     <string name="me_sheet_section">Abilities and skills</string>
     <string name="me_help_skills_title">Abilities and skills</string>
-    <string name="me_help_skills_body">Enter the ability scores, the bonuses are counted for you. Press the circle to mark proficiency: once for proficient, twice for expertise. Press the name to add an adjustment for an item or a feat.</string>
+    <string name="me_help_skills_body">Enter the ability scores, the bonuses are counted for you. Press the circle to mark proficiency: once for proficient, twice for expertise. Press the name to roll a d20 or to add an adjustment for an item or a feat.</string>
     <string name="me_inspiration">Inspiration</string>
     <string name="me_search_description">Search for a skill</string>
     <string name="me_search_placeholder">A skill or another name</string>
@@ -1667,8 +1667,14 @@
     <string name="me_save_proficiency">Saving throw proficiency</string>
     <string name="me_skill_overline">Skill</string>
     <string name="me_skill_adjustment">Adjustment</string>
-    <string name="me_skill_adjustment_hint">For items and feats, added to the skill bonus.</string>
-    <string name="me_skill_bonus">Skill bonus</string>
+    <string name="me_roll_button">Roll %1$s</string>
+    <string name="me_roll_again">Again</string>
+    <string name="me_roll_save_strength">Strength saving throw</string>
+    <string name="me_roll_save_dexterity">Dexterity saving throw</string>
+    <string name="me_roll_save_constitution">Constitution saving throw</string>
+    <string name="me_roll_save_intelligence">Intelligence saving throw</string>
+    <string name="me_roll_save_wisdom">Wisdom saving throw</string>
+    <string name="me_roll_save_charisma">Charisma saving throw</string>
     <string name="me_sheet_overline">My character</string>
     <string name="me_ac_title">Armor class</string>
     <string name="me_ac_from_label">Where from · for yourself</string>

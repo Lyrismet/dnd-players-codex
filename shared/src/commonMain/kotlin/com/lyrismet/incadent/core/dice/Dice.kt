@@ -1,6 +1,7 @@
 package com.lyrismet.incadent.core.dice
 
 import com.lyrismet.incadent.core.format.MINUS
+import org.jetbrains.compose.resources.StringResource
 import kotlin.random.Random
 import kotlin.time.Instant
 
@@ -69,11 +70,15 @@ data class DicePool(
         )
 }
 
-/** one throw, [values] in the order of the pool */
+/** one d20 with the [bonus] of the sheet, a bonus not known yet adds nothing */
+fun d20Check(bonus: Int?): DicePool = DicePool(mapOf(Die.D20 to 1), bonus ?: 0)
+
+/** one throw, [values] in the order of the pool, [label] names the check it was made for */
 data class DiceRoll(
     val pool: DicePool,
     val values: List<Int>,
     val at: Instant,
+    val label: StringResource? = null,
 ) {
     private val dice: List<Die> get() = pool.counts.flatMap { (die, count) -> List(count) { die } }
     private val d20Values: List<Int> get() = values.filterIndexed { i, _ -> dice[i] == Die.D20 }

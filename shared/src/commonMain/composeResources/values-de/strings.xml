@@ -1602,7 +1602,7 @@
     <string name="me_fill_banner_action">Mit Klasse und Stufe beginnen</string>
     <string name="me_sheet_section">Attribute und Fertigkeiten</string>
     <string name="me_help_skills_title">Attribute und Fertigkeiten</string>
-    <string name="me_help_skills_body">Trage die Attributswerte ein, die Boni werden für dich berechnet. Tippe auf den Kreis, um Übung zu markieren: einmal für geübt, zweimal für Expertise. Tippe auf den Namen, um eine Anpassung für einen Gegenstand oder ein Talent hinzuzufügen.</string>
+    <string name="me_help_skills_body">Trage die Attributswerte ein, die Boni werden für dich berechnet. Tippe auf den Kreis, um Übung zu markieren: einmal für geübt, zweimal für Expertise. Tippe auf den Namen, um einen d20 zu würfeln oder eine Anpassung für einen Gegenstand oder ein Talent hinzuzufügen.</string>
     <string name="me_inspiration">Inspiration</string>
     <string name="me_search_description">Fertigkeit suchen</string>
     <string name="me_search_placeholder">Eine Fertigkeit oder ein anderer Name</string>
@@ -1667,8 +1667,14 @@
     <string name="me_save_proficiency">Übung im Rettungswurf</string>
     <string name="me_skill_overline">Fertigkeit</string>
     <string name="me_skill_adjustment">Anpassung</string>
-    <string name="me_skill_adjustment_hint">Für Gegenstände und Talente, wird zum Fertigkeitsbonus addiert.</string>
-    <string name="me_skill_bonus">Fertigkeitsbonus</string>
+    <string name="me_roll_button">%1$s würfeln</string>
+    <string name="me_roll_again">Nochmal</string>
+    <string name="me_roll_save_strength">Stärkerettungswurf</string>
+    <string name="me_roll_save_dexterity">Geschicklichkeitsrettungswurf</string>
+    <string name="me_roll_save_constitution">Konstitutionsrettungswurf</string>
+    <string name="me_roll_save_intelligence">Intelligenzrettungswurf</string>
+    <string name="me_roll_save_wisdom">Weisheitsrettungswurf</string>
+    <string name="me_roll_save_charisma">Charismarettungswurf</string>
     <string name="me_sheet_overline">Mein Charakter</string>
     <string name="me_ac_title">Rüstungsklasse</string>
     <string name="me_ac_from_label">Woher · für dich</string>

@@ -1,5 +1,6 @@
 package com.lyrismet.incadent.core.dice
 
+import com.lyrismet.incadent.core.format.MINUS
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -115,6 +116,18 @@ class DiceTest {
         assertEquals(DICE_HISTORY_SIZE, rolls.size)
         assertEquals(DICE_HISTORY_SIZE + 4L, rolls.first().at.toEpochMilliseconds())
         assertEquals(5L, rolls.last().at.toEpochMilliseconds())
+    }
+
+    @Test
+    fun `a check of the sheet is one d20 with its bonus`() {
+        val history = DiceHistory()
+        val roll = history.roll(d20Check(5), random = FixedRolls(12))
+        assertEquals(17, roll.total)
+        assertEquals("12 + 5", roll.numbers)
+        assertEquals("d20 + 5", roll.pool.formula)
+        assertEquals(listOf(roll), history.rolls.value)
+        assertEquals("d20", d20Check(null).formula)
+        assertEquals("d20 $MINUS 1", d20Check(-1).formula)
     }
 
     @Test
