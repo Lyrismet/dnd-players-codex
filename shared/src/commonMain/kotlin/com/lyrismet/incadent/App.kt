@@ -77,9 +77,7 @@ fun App(
 
     // null until the first emission - the splash covers it, so the library never flashes before the tabs
     val campaigns by graph.campaignRepository.observeAll().collectAsState(initial = null)
-    val currentCampaignId by graph.campaignRepository
-        .observeCurrent()
-        .map { it?.id }
+    val currentCampaignId by remember { graph.campaignRepository.observeCurrent().map { it?.id } }
         .collectAsState(initial = null)
 
     // circuit and tab state sit above AppEnvironment - its key() recomposes everything below on a language change.

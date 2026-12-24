@@ -46,6 +46,8 @@ dependencies {
 
 android {
     namespace = "com.lyrismet.incadent"
+    // lint also scans the shared module, where almost all the code lives
+    lint { checkDependencies = true }
     compileSdk =
         libs.versions.android.compileSdk
             .get()
