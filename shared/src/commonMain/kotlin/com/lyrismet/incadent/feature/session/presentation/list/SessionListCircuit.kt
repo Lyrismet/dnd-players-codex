@@ -8,6 +8,7 @@ import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignReposito
 import com.lyrismet.incadent.feature.codex.domain.repository.CharacterSheetRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatFactsSource
+import com.lyrismet.incadent.feature.combat.domain.repository.CombatRepository
 import com.lyrismet.incadent.feature.session.domain.DowntimeLedger
 import com.lyrismet.incadent.feature.session.domain.repository.DowntimeRepository
 import com.lyrismet.incadent.feature.session.domain.repository.SessionEntryRepository
@@ -42,6 +43,7 @@ class SessionListPresenterFactory(
     private val imageCompressor: ImageCompressor,
     private val downtimeRepository: DowntimeRepository,
     private val sheetRepository: CharacterSheetRepository,
+    private val combatRepository: CombatRepository,
 ) : Presenter.Factory {
     override fun create(
         screen: Screen,
@@ -63,6 +65,7 @@ class SessionListPresenterFactory(
                     imageCompressor,
                     downtimeRepository,
                     DowntimeLedger(sheetRepository, codexRepositories.itemRepository),
+                    combatRepository,
                 )
             else -> null
         }

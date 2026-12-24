@@ -14,6 +14,7 @@ import com.lyrismet.incadent.feature.mention.domain.dedupeKey
 import com.lyrismet.incadent.feature.mention.domain.parseMentions
 import com.lyrismet.incadent.feature.mention.presentation.toChipItem
 import com.lyrismet.incadent.feature.session.domain.model.SessionEntry
+import com.lyrismet.incadent.feature.session.domain.sessionDays
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.session_detail_meeting_separator_format
 import kotlinx.datetime.LocalDate
@@ -44,7 +45,7 @@ internal fun buildFeed(
         }
     if (slots.isEmpty()) return emptyList()
     val language = currentAppLanguage()
-    val distinctDays = remember(slots, sessionStartDay) { slots.distinctDays(sessionStartDay) }
+    val distinctDays = remember(slots, sessionStartDay) { sessionDays(sessionStartDay, slots.map { it.at.date }) }
     val isMultiDay = distinctDays.size > 1
     // one label per day, read here because resources can only be read while composing
     val separatorLabels =
@@ -72,9 +73,6 @@ internal fun buildFeed(
         feed
     }
 }
-
-private fun List<FeedSlot>.distinctDays(sessionStartDay: LocalDate?): List<LocalDate> =
-    (listOfNotNull(sessionStartDay) + map { it.at.date }).distinct().sorted()
 
 internal fun SessionEntry.toItem(candidates: MentionIndex): SessionEntryItem {
     // only a note that was sent or edited and not decided on yet is searched for words without "@"

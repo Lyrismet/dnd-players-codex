@@ -4,6 +4,7 @@ import com.lyrismet.incadent.feature.mention.domain.MentionEntity
 import com.lyrismet.incadent.feature.mention.domain.MentionIndex
 import com.lyrismet.incadent.feature.mention.domain.MentionSegment
 import com.lyrismet.incadent.feature.mention.domain.parseMentions
+import com.lyrismet.incadent.feature.mention.domain.shownText
 import com.lyrismet.incadent.feature.session.domain.sessionNumberLabels
 
 private const val SNIPPET_MAX_LENGTH = 110
@@ -53,13 +54,6 @@ private fun plainTextSnippet(
     body: String,
     candidates: MentionIndex,
 ): String {
-    val plain =
-        parseMentions(body, candidates).joinToString("") { segment ->
-            when (segment) {
-                is MentionSegment.Text -> segment.text
-                is MentionSegment.Mention -> segment.entity.name
-                is MentionSegment.AutoMatch -> segment.text
-            }
-        }
+    val plain = parseMentions(body, candidates).joinToString("") { it.shownText() }
     return if (plain.length > SNIPPET_MAX_LENGTH) plain.take(SNIPPET_MAX_LENGTH - 1) + "…" else plain
 }

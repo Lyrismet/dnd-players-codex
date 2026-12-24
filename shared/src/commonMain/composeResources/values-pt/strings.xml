@@ -2171,6 +2171,15 @@
     <string name="session_list_edit_add_past">+ Sessão</string>
     <string name="session_list_edit_between_format">+ Entre as sessões %1$s e %2$s</string>
     <string name="session_list_edit_handle_description">Mover a sessão</string>
+    <string name="session_search_placeholder">Buscar nas notas</string>
+    <string name="session_search_day_format">DIA %1$d</string>
+    <string name="session_search_empty_title">Nada encontrado</string>
+    <string name="session_search_empty_text">Nenhuma nota corresponde a “%1$s”.</string>
+    <string name="session_search_empty_reset">Limpar busca</string>
+    <plurals name="session_search_found">
+        <item quantity="one">Resultado: %1$d nota</item>
+        <item quantity="other">Resultado: %1$d notas</item>
+    </plurals>
     <string name="me_spells_import_button">Importar por link</string>
     <string name="me_spells_import_title">Importar por link</string>
     <string name="me_spells_import_link">Link</string>
