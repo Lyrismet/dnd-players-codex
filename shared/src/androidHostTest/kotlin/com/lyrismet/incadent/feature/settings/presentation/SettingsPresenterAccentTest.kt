@@ -10,6 +10,9 @@ import com.lyrismet.incadent.core.preferences.AccentColor
 import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepositoryImpl
 import com.lyrismet.incadent.core.preferences.AppearanceRepositoryImpl
+import com.lyrismet.incadent.core.preferences.CloudCopy
+import com.lyrismet.incadent.core.preferences.CloudCopyRepositoryImpl
+import com.lyrismet.incadent.core.preferences.KEY_CLOUD_COPY_OVER_LIMIT
 import com.lyrismet.incadent.core.preferences.LanguageRepository
 import com.lyrismet.incadent.core.preferences.MagicColor
 import com.lyrismet.incadent.core.swipehint.SwipeHintReplayController
@@ -50,8 +53,9 @@ import kotlin.test.assertEquals
 @RunWith(RobolectricTestRunner::class)
 class SettingsPresenterAccentTest {
     private val appearance = AppearanceRepositoryImpl(MapSettings())
+    private val cloudCopy = CloudCopyRepositoryImpl(MapSettings(KEY_CLOUD_COPY_OVER_LIMIT to true))
 
-    private fun presenter(): SettingsPresenter = settingsPresenter(appearance)
+    private fun presenter(): SettingsPresenter = settingsPresenter(appearance, cloudCopy = cloudCopy)
 
     @Test
     fun `picking a colour and applying it saves the accent`() =
@@ -114,6 +118,19 @@ class SettingsPresenterAccentTest {
                 cancelAndIgnoreRemainingEvents()
             }
         }
+
+    @Test
+    fun `leaving the photos out of the cloud copy takes the warning away and putting them back returns it`() =
+        runTest {
+            presenter().withAndroidLocals().test {
+                awaitUntil { it.cloudCopy == CloudCopy(overLimit = true, withoutPhotos = false) }
+                    .eventSink(SettingsEvent.CloudCopyWithoutPhotosToggled(true))
+                awaitUntil { it.cloudCopy == CloudCopy(overLimit = false, withoutPhotos = true) }
+                    .eventSink(SettingsEvent.CloudCopyWithoutPhotosToggled(false))
+                awaitUntil { it.cloudCopy == CloudCopy(overLimit = true, withoutPhotos = false) }
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
 }
 
 internal fun settingsPresenter(
@@ -122,11 +139,13 @@ internal fun settingsPresenter(
     entitlements: EntitlementRepository = NoRights,
     sync: FakeSyncRepository = FakeSyncRepository(),
     campaigns: CampaignRepository = NoCampaigns,
+    cloudCopy: CloudCopyRepositoryImpl = CloudCopyRepositoryImpl(MapSettings()),
 ): SettingsPresenter =
     SettingsPresenter(
         languageRepository = RussianOnly,
         appPreferencesRepository = AppPreferencesRepositoryImpl(MapSettings()),
         appearanceRepository = appearance,
+        cloudCopyRepository = cloudCopy,
         swipeHintReplayController = SwipeHintReplayController(),
         phraseSnippetRepository = NoPhrases,
         sessionEntryRepository = FakeSessionEntryRepository(),
@@ -152,7 +171,7 @@ internal object NoRights : EntitlementRepository {
     override fun observeCanCreateRooms(): Flow<Boolean> = flowOf(false)
 }
 
-private object NoPhrases : PhraseSnippetRepository {
+internal object NoPhrases : PhraseSnippetRepository {
     override fun observeAll(): Flow<List<String>> = flowOf(emptyList())
 
     override suspend fun add(text: String) = Unit

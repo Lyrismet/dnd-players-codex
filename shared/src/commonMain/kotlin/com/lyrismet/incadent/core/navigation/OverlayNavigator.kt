@@ -31,8 +31,7 @@ fun rememberOverlayNavigator(
     stays: (Screen) -> Boolean,
 ): OverlayNavigator {
     val overlay = remember { OverlayNavigator() }
-    remember(campaignId) { overlay.keepOnly(stays) }
-    return overlay
+    return remember(campaignId) { overlay.apply { keepOnly(stays) } }
 }
 
 /** where a presenter opens a screen over the app, the app root provides it */

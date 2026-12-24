@@ -44,6 +44,16 @@ fun CharacterVitals.hit(
     }
 }
 
+/** a number typed on a fight keypad, while the maximum is unset it becomes both the maximum and the hit points left */
+fun CharacterVitals.hitInFight(
+    mode: HitPointMode,
+    amount: Int,
+): CharacterVitals {
+    if (hpMax != null) return hit(mode, amount)
+    val set = hit(HitPointMode.MAX, amount)
+    return if (set.hpMax == null) this else set.copy(hpCurrent = set.hpMax)
+}
+
 /** where a character on zero hit points stands in the death saves */
 enum class DeathSaveState { DYING, STABLE, DEAD }
 

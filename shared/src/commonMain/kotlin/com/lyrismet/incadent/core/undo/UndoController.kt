@@ -37,6 +37,8 @@ data class UndoAction(
     val title: String,
     val subtitle: String,
     val onUndo: suspend () -> Unit,
+    // runs once the bar is gone without an undo, by the timer or a swipe
+    val onKept: () -> Unit = {},
     val followUp: UndoFollowUp? = null,
     // a bar of something made keeps its icon after the follow-up is taken away
     val kind: UndoKind = if (followUp != null) UndoKind.Made else UndoKind.Deleted,
@@ -58,14 +60,16 @@ class UndoController(
     fun show(
         title: String,
         subtitle: String,
+        onKept: () -> Unit = {},
         onUndo: suspend () -> Unit,
-    ) = open(UndoAction(title, subtitle, onUndo))
+    ) = open(UndoAction(title, subtitle, onUndo, onKept))
 
     /** the bar of one line with no icon, a fight written into a session */
     fun showPlain(
         title: String,
+        onKept: () -> Unit = {},
         onUndo: suspend () -> Unit,
-    ) = open(UndoAction(title, "", onUndo, kind = UndoKind.Plain))
+    ) = open(UndoAction(title, "", onUndo, onKept, kind = UndoKind.Plain))
 
     /** the bar of a spent slot or use, a check instead of the bin */
     fun showSpent(
@@ -80,7 +84,7 @@ class UndoController(
         subtitle: String,
         followUp: UndoFollowUp?,
         onUndo: suspend () -> Unit,
-    ) = open(UndoAction(title, subtitle, onUndo, followUp, UndoKind.Made))
+    ) = open(UndoAction(title, subtitle, onUndo, followUp = followUp, kind = UndoKind.Made))
 
     private fun open(action: UndoAction) {
         dismissJob?.cancel()
@@ -89,21 +93,26 @@ class UndoController(
             scope.launch {
                 delay(UNDO_WINDOW)
                 _current.value = null
+                action.onKept()
             }
+    }
+
+    // takes the bar off together with its timer and hands over what it held
+    private fun close(): UndoAction? {
+        val action = _current.value ?: return null
+        dismissJob?.cancel()
+        _current.value = null
+        return action
     }
 
     /** closes the bar without undoing and runs the follow-up button */
     fun followUp() {
-        val action = _current.value ?: return
-        dismissJob?.cancel()
-        _current.value = null
-        action.followUp?.onClick?.invoke()
+        close()?.followUp?.onClick?.invoke()
     }
 
     /** the bar is swiped away, nothing is undone and no follow-up runs */
     fun dismiss() {
-        dismissJob?.cancel()
-        _current.value = null
+        close()?.onKept?.invoke()
     }
 
     /** takes the follow-up button off the bar when the screen that can act on it is gone, undo itself stays */
@@ -112,9 +121,7 @@ class UndoController(
     }
 
     fun undo() {
-        val action = _current.value ?: return
-        dismissJob?.cancel()
-        _current.value = null
+        val action = close() ?: return
         // a failed restore must not crash the app from the shared scope
         scope.launch {
             runCatching { action.onUndo() }.onFailure { failure ->

@@ -107,7 +107,7 @@ internal fun SessionEntryRow(
     entry: SessionEntryItem,
     isSelected: Boolean,
     isEditing: Boolean,
-    isHighlighted: Boolean,
+    isInked: Boolean,
     remote: RemoteMark,
     inRoom: Boolean,
     onClick: () -> Unit,
@@ -127,7 +127,7 @@ internal fun SessionEntryRow(
     val shown = remember { MutableTransitionState(remote != RemoteMark.Arrived || still) }
     shown.targetState = !isRemoving
     // the ink of another player's change follows the unfolding
-    val ink = rememberFreshInk(isHighlighted || (remote != RemoteMark.None && shown.isIdle && shown.currentState))
+    val ink = rememberFreshInk(isInked || (remote != RemoteMark.None && shown.isIdle && shown.currentState))
     val currentOnDeleteClick by rememberUpdatedState(onDeleteClick)
     LaunchedEffect(isRemoving) {
         if (isRemoving) {
@@ -397,10 +397,10 @@ private fun Modifier.dottedUnderline(): Modifier {
 @Composable
 private fun SessionEntryBody(
     segments: List<SessionEntrySegment>,
+    textColor: Color,
     onMentionClick: (EntityRef) -> Unit,
     mentionActions: EntryMentionActions,
     modifier: Modifier = Modifier,
-    textColor: Color = AppPalette.TextPrimary,
 ) {
     val textStyle = MaterialTheme.typography.bodyLarge.copy(lineHeight = 24.75.sp)
     FlowRow(
@@ -425,7 +425,7 @@ private fun SessionEntryBody(
                     Text(
                         segment.text,
                         style = textStyle,
-                        color = AppPalette.TextPrimary,
+                        color = textColor,
                         modifier =
                             Modifier
                                 .dottedUnderline()

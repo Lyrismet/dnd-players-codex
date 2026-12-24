@@ -1262,6 +1262,11 @@
     <string name="me_pick_title">Escolha seu personagem</string>
     <string name="me_pick_search">Buscar um personagem</string>
     <string name="me_pick_empty">Digite um nome para criar um personagem</string>
+    <string name="me_pick_not_found">Nada encontrado</string>
+    <string name="me_pick_create">Criar personagem</string>
+    <string name="me_pick_create_named">Criar o personagem «%1$s»</string>
+    <string name="me_create_placeholder">Nome do personagem</string>
+    <string name="me_create_save">Criar</string>
     <string name="settings_follow_level_title">Nível automático do grupo</string>
     <string name="settings_follow_level_desc">O grupo acompanha o seu nível</string>
 
@@ -1292,6 +1297,10 @@
     <string name="settings_data_undo_import_text">As fichas e notas da última importação são removidas e o que ela mudou é restaurado. O que você editou nessas fichas desde então se perde.</string>
     <string name="settings_data_undo_import_confirm">Desfazer a importação</string>
     <string name="settings_data_undo_import_done">Importação desfeita</string>
+    <string name="settings_data_cloud_title">Cópia na nuvem sem fotos</string>
+    <string name="settings_data_cloud_over_hint">A cópia do Android não está sendo atualizada: os dados passam de 25 MB, sem fotos a cópia fica menor</string>
+    <string name="settings_data_cloud_no_photos_hint">As fotos ficam no celular e não entram na cópia do Android</string>
+    <string name="settings_data_cloud_still_over_hint">A cópia do Android não está sendo atualizada: os dados passam de 25 MB mesmo sem fotos, salve a campanha em um arquivo</string>
     <string name="exchange_field_name">Nome</string>
     <string name="exchange_field_description">Descrição</string>
     <string name="exchange_field_status">Status</string>
@@ -2162,6 +2171,15 @@
     <string name="session_list_edit_add_past">+ Sessão</string>
     <string name="session_list_edit_between_format">+ Entre as sessões %1$s e %2$s</string>
     <string name="session_list_edit_handle_description">Mover a sessão</string>
+    <string name="session_search_placeholder">Buscar nas notas</string>
+    <string name="session_search_day_format">DIA %1$d</string>
+    <string name="session_search_empty_title">Nada encontrado</string>
+    <string name="session_search_empty_text">Nenhuma nota corresponde a “%1$s”.</string>
+    <string name="session_search_empty_reset">Limpar busca</string>
+    <plurals name="session_search_found">
+        <item quantity="one">Resultado: %1$d nota</item>
+        <item quantity="other">Resultado: %1$d notas</item>
+    </plurals>
     <string name="me_spells_import_button">Importar por link</string>
     <string name="me_spells_import_title">Importar por link</string>
     <string name="me_spells_import_link">Link</string>
@@ -2361,8 +2379,6 @@
     <string name="session_remote_edit_show">Ver</string>
     <string name="session_remote_edit_hint">Seu texto no campo não foi alterado. Se você salvar, ele passa a ser o atual e esta edição vira a versão anterior.</string>
     <string name="session_remote_edit_continue">Continuar escrevendo</string>
-    <string name="me_pick_create">Criar personagem</string>
-    <string name="me_pick_create_named">Criar o personagem «%1$s»</string>
     <string name="character_export_contents">%1$s · ficha, magia, recursos e itens</string>
     <string name="room_leave_body_character">A sala sairá deste telefone. Suas notas ficam nela com a sua assinatura, e o cartão de %1$s, marcado «fora da sala». Você pode voltar com um código novo.</string>
     <string name="room_leave_export_text">Primeiro você pode exportar para um arquivo: a ficha do personagem some junto com a sala.</string>

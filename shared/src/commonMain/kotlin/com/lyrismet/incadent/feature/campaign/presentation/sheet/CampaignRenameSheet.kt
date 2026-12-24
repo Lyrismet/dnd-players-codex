@@ -1,15 +1,7 @@
 package com.lyrismet.incadent.feature.campaign.presentation.sheet
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.unit.dp
-import com.lyrismet.incadent.core.designsystem.component.AppBottomSheet
-import com.lyrismet.incadent.core.designsystem.component.AppNameInput
-import com.lyrismet.incadent.core.designsystem.component.AppSheetColumn
-import com.lyrismet.incadent.core.designsystem.component.AppSheetHeader
-import com.lyrismet.incadent.core.designsystem.component.FormPrimaryButton
-import com.lyrismet.incadent.feature.campaign.presentation.sheet.savableCampaignName
+import com.lyrismet.incadent.core.designsystem.component.AppNameSheet
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.settings_rename_placeholder
 import incadent.shared.generated.resources.settings_rename_save
@@ -25,26 +17,15 @@ fun CampaignRenameSheet(
     onSave: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val canSave = savableCampaignName(draft) != null
-    AppBottomSheet(onDismissRequest = onDismiss) {
-        AppSheetColumn(spacing = 14.dp, scroll = true, header = {
-            AppSheetHeader(
-                overline = stringResource(Res.string.settings_section_campaign),
-                title = stringResource(Res.string.settings_rename_title),
-                onClose = onDismiss,
-            )
-        }) {
-            AppNameInput(
-                name = draft,
-                onNameChange = onDraftChange,
-                placeholder = stringResource(Res.string.settings_rename_placeholder),
-                onDone = { if (canSave) onSave() },
-            )
-            FormPrimaryButton(
-                text = stringResource(Res.string.settings_rename_save),
-                onClick = onSave,
-                enabled = canSave,
-            )
-        }
-    }
+    AppNameSheet(
+        overline = stringResource(Res.string.settings_section_campaign),
+        title = stringResource(Res.string.settings_rename_title),
+        name = draft,
+        onNameChange = onDraftChange,
+        placeholder = stringResource(Res.string.settings_rename_placeholder),
+        saveLabel = stringResource(Res.string.settings_rename_save),
+        canSave = savableCampaignName(draft) != null,
+        onSave = onSave,
+        onDismiss = onDismiss,
+    )
 }

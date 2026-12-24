@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -22,9 +23,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
+import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.AppLoader
+import com.lyrismet.incadent.core.designsystem.component.AppSearchField
 import com.lyrismet.incadent.core.designsystem.component.AppToast
 import com.lyrismet.incadent.core.designsystem.component.EmptyState
 import com.lyrismet.incadent.core.designsystem.component.EmptyStateAction
@@ -62,6 +65,7 @@ import incadent.shared.generated.resources.session_list_empty_button
 import incadent.shared.generated.resources.session_list_empty_title
 import incadent.shared.generated.resources.session_list_new_session_button
 import incadent.shared.generated.resources.session_list_title
+import incadent.shared.generated.resources.session_search_placeholder
 import incadent.shared.generated.resources.swipe_hint_delete_only_title
 import incadent.shared.generated.resources.swipe_hint_dismiss
 import incadent.shared.generated.resources.swipe_hint_sessions_subtitle
@@ -143,42 +147,27 @@ private fun SessionListBody(
     state: SessionListState,
     swipeHintPeekOffsetPx: () -> Float,
 ) {
+    // kept above the search results, clearing the search returns to the same place of the diary
+    val listState = rememberLazyListState()
     Column(modifier = Modifier.fillMaxSize()) {
-        ScreenHeader(
-            overline = state.campaignName,
-            title = stringResource(Res.string.session_list_title),
-            overlineContent = {
-                CampaignHeaderPills(
-                    name = state.campaignName,
-                    contentDescription = stringResource(Res.string.campaign_switcher_description),
-                    roomMark = state.roomMark,
-                    onEvent = { state.eventSink(SessionListEvent.CampaignSheet(it)) },
-                    muted = state.campaignArchived,
-                )
-            },
-            titleTrailingContent =
-                if (!state.campaignArchived && (state.liveSession != null || state.sessions.isNotEmpty())) {
-                    {
-                        EditModeButton(
-                            state.editing,
-                        ) { state.eventSink(SessionListEvent.Order(SessionOrderEvent.EditToggled)) }
-                    }
-                } else {
-                    null
-                },
-            overlineTrailingContent = {
-                if (!state.campaignArchived && !state.editing) {
-                    AppButton(
-                        text = stringResource(Res.string.session_list_new_session_button),
-                        onClick = { state.eventSink(SessionListEvent.NewSessionClicked) },
-                    )
-                }
-            },
-        )
+        SessionListHeader(state)
         CampaignNotice(state)
-        if (state.isLoading) {
+        if (state.noteSearch.available) {
+            AppSearchField(
+                query = state.noteSearch.query,
+                onQueryChange = { state.eventSink(SessionListEvent.SearchQueryChanged(it)) },
+                placeholder = stringResource(Res.string.session_search_placeholder),
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                height = 44.dp,
+                textSize = AppFontSize.Large,
+            )
+        }
+        val found = state.noteSearch.results
+        if (found != null) {
+            NoteSearchResultsList(found, state.eventSink)
+        } else if (state.isLoading) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { AppLoader() }
-        } else if (state.liveSession == null && state.sessions.isEmpty()) {
+        } else if (!state.hasSessions) {
             EmptyState(
                 title = stringResource(Res.string.session_list_empty_title),
                 text = stringResource(Res.string.session_list_empty),
@@ -192,18 +181,53 @@ private fun SessionListBody(
                     },
             )
         } else {
-            SessionListContent(state, swipeHintPeekOffsetPx)
+            SessionListContent(state, listState, swipeHintPeekOffsetPx)
         }
     }
 }
 
 @Composable
+private fun SessionListHeader(state: SessionListState) {
+    ScreenHeader(
+        overline = state.campaignName,
+        title = stringResource(Res.string.session_list_title),
+        overlineContent = {
+            CampaignHeaderPills(
+                name = state.campaignName,
+                contentDescription = stringResource(Res.string.campaign_switcher_description),
+                roomMark = state.roomMark,
+                onEvent = { state.eventSink(SessionListEvent.CampaignSheet(it)) },
+                muted = state.campaignArchived,
+            )
+        },
+        titleTrailingContent =
+            if (state.hasSessions && !state.campaignArchived && !state.noteSearch.active) {
+                {
+                    EditModeButton(
+                        state.editing,
+                    ) { state.eventSink(SessionListEvent.Order(SessionOrderEvent.EditToggled)) }
+                }
+            } else {
+                null
+            },
+        overlineTrailingContent = {
+            if (!state.campaignArchived && !state.editing) {
+                AppButton(
+                    text = stringResource(Res.string.session_list_new_session_button),
+                    onClick = { state.eventSink(SessionListEvent.NewSessionClicked) },
+                )
+            }
+        },
+    )
+}
+
+@Composable
 private fun SessionListContent(
     state: SessionListState,
+    listState: LazyListState,
     swipeHintPeekOffsetPx: () -> Float,
     modifier: Modifier = Modifier,
 ) {
-    val listState = rememberLazyListState()
     val drag = remember { SessionDrag() }
     val reorderState = rememberReorderableLazyListState(listState) { from, to -> drag.move(from.key, to.key) }
     // the dates are saved in a moment, then what is listed is what the drag showed

@@ -18,7 +18,7 @@ Viewing the graph: run `./gradlew :shared:generateAndroidMainMetroGraphHtml -Pme
 
 ## Verification status
 
-Verification status: `:shared:compileAndroidMain`, `:androidApp:compileDebugKotlin`, `detekt`, `ktlintFormat`, `:shared:testAndroidHostTest` and `:shared:iosSimulatorArm64Test` pass on a Mac; CI (`pr-checks.yml`) runs the Android compile, ktlint, detekt, the Android host tests and the Firestore rules tests on the emulator. The iOS app itself (Metro graph at launch, camera and gallery) still has to be smoke-tested on a device or simulator by the owner after Metro or platform changes.
+Verification status: `:shared:compileAndroidMain`, `:androidApp:compileDebugKotlin`, `detekt`, `ktlintFormat`, `:shared:testAndroidHostTest` and `:shared:iosSimulatorArm64Test` pass on a Mac; CI (`pr-checks.yml`) runs the Android compile, ktlint, detekt, cpd, the migration check (`verifySqlDelightMigration`), Android Lint (`:androidApp:lintDebug`, which also scans `shared`), the Android host tests and the Firestore rules tests on the emulator. The iOS app itself (Metro graph at launch, camera and gallery) still has to be smoke-tested on a device or simulator by the owner after Metro or platform changes.
 
 ## Firebase sharing
 

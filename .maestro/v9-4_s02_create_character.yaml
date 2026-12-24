@@ -1,0 +1,17 @@
+# v9.4 шаг 2. "Создать персонажа" на "Я" сразу открывает ввод имени, без шита выбора с поиском
+# данные не меняются: шит закрывается без "Создать"; сценарий работает, только если своего персонажа ещё нет
+appId: com.lyrismet.incadent
+name: v9.4 шаг 2. Создать персонажа
+---
+- launchApp
+- tapOn: "Я|Me"
+- runFlow:
+    when:
+      visible: "Выберите своего персонажа|Pick your character"
+    commands:
+      - tapOn: "Создать персонажа|Create a character"
+      - assertVisible: "Имя персонажа|Character name"
+      - assertNotVisible: "Найти персонажа|Find a character"
+      - tapOn:
+          point: "50%,8%"
+      - assertNotVisible: "Имя персонажа|Character name"

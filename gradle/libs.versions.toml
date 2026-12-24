@@ -28,6 +28,7 @@ ktor = "3.6.1"
 metro = "1.4.5"
 material3 = "1.12.0-alpha03"
 multiplatformSettings = "1.3.0"
+play-review = "2.0.2"
 reorderable = "3.1.0"
 robolectric = "4.18.1"
 roborazzi = "1.81.0"
@@ -46,6 +47,7 @@ ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
 ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
+play-review = { module = "com.google.android.play:review", version.ref = "play-review" }
 reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
 multiplatform-settings = { module = "com.russhwolf:multiplatform-settings", version.ref = "multiplatformSettings" }
 multiplatform-settings-coroutines = { module = "com.russhwolf:multiplatform-settings-coroutines", version.ref = "multiplatformSettings" }
@@ -96,6 +98,7 @@ androidApplication = { id = "com.android.application", version.ref = "agp" }
 firebaseCrashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebase-crashlytics-plugin" }
 googleServices = { id = "com.google.gms.google-services", version.ref = "google-services" }
 androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+androidLint = { id = "com.android.lint", version.ref = "agp" }
 composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
 composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }

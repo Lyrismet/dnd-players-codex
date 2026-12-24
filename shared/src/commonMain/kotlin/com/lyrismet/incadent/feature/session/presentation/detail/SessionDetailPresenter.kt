@@ -13,6 +13,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import com.lyrismet.incadent.core.analytics.LocalAnalyticsTracker
 import com.lyrismet.incadent.core.analytics.action
 import com.lyrismet.incadent.core.change.rememberFreshChange
+import com.lyrismet.incadent.core.designsystem.component.FreshInkDuration
 import com.lyrismet.incadent.core.errors.ReportFailures
 import com.lyrismet.incadent.core.errors.rememberGuardedScope
 import com.lyrismet.incadent.core.format.toDisplayDate
@@ -88,14 +89,11 @@ import incadent.shared.generated.resources.session_text_actors_species
 import incadent.shared.generated.resources.session_text_actors_title
 import incadent.shared.generated.resources.session_text_intros_named
 import incadent.shared.generated.resources.session_text_intros_plain
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration.Companion.milliseconds
 
-private val HIGHLIGHT_DURATION = 2800.milliseconds
 private const val PHRASE_STRIP_SIZE = 8
 
 @Suppress("LongParameterList")
@@ -159,19 +157,16 @@ class SessionDetailPresenter(
         val currentNote = allSessions.find { it.id == screen.sessionNoteId }
         val numberLabel = allSessions.sessionNumberLabels(numbering)[screen.sessionNoteId]
 
-        val highlightedEntryId = remember { mutableStateOf(screen.focusEntryId) }
+        val writtenEntryId = remember(screen.sessionNoteId) { mutableStateOf<Long?>(null) }
         val fields =
             rememberFields(
                 parties.firstOrNull { it.isPlayerCharacter }?.level,
                 parties.any { it.isPlayerCharacter },
                 rememberEntityChangeReporter(undoController),
-            ) { highlightedEntryId.value = it }
-        LaunchedEffect(highlightedEntryId.value) {
-            if (highlightedEntryId.value != null) {
-                delay(HIGHLIGHT_DURATION)
-                highlightedEntryId.value = null
-            }
-        }
+            ) { writtenEntryId.value = it }
+        val highlightedEntryId = remember { mutableStateOf(screen.focusEntryId) }
+        highlightedEntryId.autoDismiss(FreshInkDuration)
+        writtenEntryId.autoDismiss(FreshInkDuration)
         fields.toast.autoDismiss()
         ReportFailures(failure.value, onReport = { failure.value = null }, known = rememberPlaceFailureText()) {
             fields.toast.value =
@@ -218,7 +213,7 @@ class SessionDetailPresenter(
             }
         val authorship = remember(entries, people) { entryAuthorship(entries, people) }
         val remote =
-            rememberFreshChange(loadedEntries, RemoteNotes(), HIGHLIGHT_DURATION) { before, after ->
+            rememberFreshChange(loadedEntries, RemoteNotes(), FreshInkDuration) { before, after ->
                 remoteNotes(before, after, people?.myUid)
             }
         TrackRemoteEdit(remote, editingEntryId.value, fields.remoteEditor)
@@ -300,6 +295,7 @@ class SessionDetailPresenter(
                 highlightedEntryId = highlightedEntryId.value,
                 remote = remote,
                 inRoom = people != null,
+                writtenEntryId = writtenEntryId.value,
                 focusIndex = focusIndex,
             )
         val textSource =

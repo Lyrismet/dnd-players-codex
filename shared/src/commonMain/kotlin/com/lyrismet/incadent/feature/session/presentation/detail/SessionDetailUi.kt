@@ -188,11 +188,8 @@ private fun SessionFeed(
             }
         }
     }
-    LaunchedEffect(state.selectedEntryId) {
-        val id = state.selectedEntryId ?: return@LaunchedEffect
-        val index = state.items.indexOfFirst { it is SessionFeedItem.Note && it.entry.id == id }
-        if (index >= 0) listState.revealItem(index)
-    }
+    RevealNote(listState, state.items, state.selectedEntryId)
+    RevealNote(listState, state.items, state.writtenEntryId, fromTop = true)
     // tracks whether this highlight request ever found its target, reset whenever a new one starts
     var focusResolved by remember { mutableStateOf(false) }
     LaunchedEffect(state.highlightedEntryId) {
@@ -220,7 +217,7 @@ private fun NoteRow(
         entry = entry,
         isSelected = state.selectedEntryId == entry.id,
         isEditing = state.editingEntryId == entry.id,
-        isHighlighted = state.highlightedEntryId == entry.id,
+        isInked = entry.id == state.highlightedEntryId || entry.id == state.writtenEntryId,
         remote = state.remote.markOf(entry.id),
         inRoom = state.inRoom,
         onClick = { send(SessionDetailEvent.EntryClicked(entry.id)) },

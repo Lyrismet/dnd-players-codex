@@ -140,6 +140,7 @@ class SessionDraftControllerTest {
         runTest {
             val existing = entry(1, "старый текст")
             val withEntry = FakeSessionEntryRepository(listOf(existing))
+            var written: Long? = null
             val composer =
                 SessionDraftController(
                     3,
@@ -148,6 +149,7 @@ class SessionDraftControllerTest {
                     mutableStateOf(TextFieldValue("")),
                     mutableStateOf<Long?>(null),
                     mutableStateOf<Long?>(null),
+                    onWrite = { written = it },
                 )
 
             composer.edit(1, listOf(existing))
@@ -156,6 +158,7 @@ class SessionDraftControllerTest {
             composer.submit(this, listOf(existing), MentionIndex.EMPTY)
             testScheduler.advanceUntilIdle()
             assertEquals(false, withEntry.all.single().edited)
+            assertNull(written)
 
             composer.edit(1, listOf(existing))
             composer.draft.value = TextFieldValue("новый текст")
@@ -163,6 +166,7 @@ class SessionDraftControllerTest {
             testScheduler.advanceUntilIdle()
             assertEquals("новый текст", withEntry.all.single().body)
             assertEquals(true, withEntry.all.single().edited)
+            assertEquals(1L, written)
         }
 
     @Test

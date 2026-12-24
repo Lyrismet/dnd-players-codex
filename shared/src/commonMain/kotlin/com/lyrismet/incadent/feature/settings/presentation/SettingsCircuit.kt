@@ -6,6 +6,7 @@ import com.lyrismet.incadent.core.appinfo.UpdatePolicy
 import com.lyrismet.incadent.core.file.ImportSource
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.core.preferences.AppearanceRepository
+import com.lyrismet.incadent.core.preferences.CloudCopyRepository
 import com.lyrismet.incadent.core.preferences.LanguageRepository
 import com.lyrismet.incadent.core.swipehint.SwipeHintReplayController
 import com.lyrismet.incadent.feature.campaign.domain.repository.AuthRepository
@@ -37,6 +38,7 @@ class SettingsPresenterFactory(
     private val languageRepository: LanguageRepository,
     private val appPreferencesRepository: AppPreferencesRepository,
     private val appearanceRepository: AppearanceRepository,
+    private val cloudCopyRepository: CloudCopyRepository,
     private val swipeHintReplayController: SwipeHintReplayController,
     private val phraseSnippetRepository: PhraseSnippetRepository,
     private val sessionEntryRepository: SessionEntryRepository,
@@ -61,6 +63,7 @@ class SettingsPresenterFactory(
                     languageRepository,
                     appPreferencesRepository,
                     appearanceRepository,
+                    cloudCopyRepository,
                     swipeHintReplayController,
                     phraseSnippetRepository,
                     sessionEntryRepository,

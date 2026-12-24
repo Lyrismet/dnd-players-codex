@@ -113,6 +113,8 @@ data class SessionFeedState(
     val remote: RemoteNotes = RemoteNotes(),
     // the feed of a shared room, its time column is wider to hold the author's name
     val inRoom: Boolean = false,
+    // a note edited here, it shows fresh ink too but does not hold the list the way a jump does
+    val writtenEntryId: Long? = null,
     // feed position the list scrolls to while the highlight is active - null once the entry is not in the feed yet
     val focusIndex: Int? = null,
 )

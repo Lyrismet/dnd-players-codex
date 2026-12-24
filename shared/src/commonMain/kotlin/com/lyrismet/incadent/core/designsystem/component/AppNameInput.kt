@@ -50,3 +50,31 @@ fun AppNameInput(
         keyboardActions = KeyboardActions(onDone = { onDone() }),
     )
 }
+
+/** a sheet that only names something, save is disabled and refused while [canSave] is false */
+@Composable
+fun AppNameSheet(
+    title: String,
+    name: String,
+    onNameChange: (String) -> Unit,
+    placeholder: String,
+    saveLabel: String,
+    canSave: Boolean,
+    onSave: () -> Unit,
+    onDismiss: () -> Unit,
+    overline: String? = null,
+) {
+    AppBottomSheet(onDismissRequest = onDismiss) {
+        AppSheetColumn(spacing = 14.dp, scroll = true, header = {
+            AppSheetHeader(overline = overline, title = title, onClose = onDismiss)
+        }) {
+            AppNameInput(
+                name = name,
+                onNameChange = onNameChange,
+                placeholder = placeholder,
+                onDone = { if (canSave) onSave() },
+            )
+            FormPrimaryButton(text = saveLabel, onClick = onSave, enabled = canSave)
+        }
+    }
+}

@@ -1262,6 +1262,11 @@
     <string name="me_pick_title">Pick your character</string>
     <string name="me_pick_search">Find a character</string>
     <string name="me_pick_empty">Type a name to create a character</string>
+    <string name="me_pick_not_found">Nothing found</string>
+    <string name="me_pick_create">Create a character</string>
+    <string name="me_pick_create_named">Create character “%1$s”</string>
+    <string name="me_create_placeholder">Character name</string>
+    <string name="me_create_save">Create</string>
     <string name="settings_follow_level_title">Auto level-up for the party</string>
     <string name="settings_follow_level_desc">The party catches up to your level</string>
 
@@ -1292,6 +1297,10 @@
     <string name="settings_data_undo_import_text">The entries and notes of the last import are removed and what it changed is restored. Anything you edited in those entries since is lost.</string>
     <string name="settings_data_undo_import_confirm">Undo the import</string>
     <string name="settings_data_undo_import_done">Import undone</string>
+    <string name="settings_data_cloud_title">Cloud copy without photos</string>
+    <string name="settings_data_cloud_over_hint">The Android copy is not being updated: the data is over 25 MB, the copy is smaller without photos</string>
+    <string name="settings_data_cloud_no_photos_hint">Photos stay on the phone and are left out of the Android copy</string>
+    <string name="settings_data_cloud_still_over_hint">The Android copy is not being updated: the data is over 25 MB even without photos, save the campaign as a file</string>
     <string name="exchange_field_name">Name</string>
     <string name="exchange_field_description">Description</string>
     <string name="exchange_field_status">Status</string>
@@ -2162,6 +2171,15 @@
     <string name="session_list_edit_add_past">+ Session</string>
     <string name="session_list_edit_between_format">+ Between sessions %1$s and %2$s</string>
     <string name="session_list_edit_handle_description">Move the session</string>
+    <string name="session_search_placeholder">Search notes</string>
+    <string name="session_search_day_format">DAY %1$d</string>
+    <string name="session_search_empty_title">Nothing found</string>
+    <string name="session_search_empty_text">No notes match “%1$s”.</string>
+    <string name="session_search_empty_reset">Clear search</string>
+    <plurals name="session_search_found">
+        <item quantity="one">Found: %1$d note</item>
+        <item quantity="other">Found: %1$d notes</item>
+    </plurals>
     <string name="me_spells_import_button">Import by link</string>
     <string name="me_spells_import_title">Import by link</string>
     <string name="me_spells_import_link">Link</string>
@@ -2359,8 +2377,6 @@
     <string name="session_remote_edit_show">Show</string>
     <string name="session_remote_edit_hint">Your text in the input is untouched. If you save it, it becomes the current one and this edit becomes the previous version.</string>
     <string name="session_remote_edit_continue">Keep writing</string>
-    <string name="me_pick_create">Create a character</string>
-    <string name="me_pick_create_named">Create character “%1$s”</string>
     <string name="character_export_contents">%1$s · sheet, magic, resources and items</string>
     <string name="room_leave_body_character">The room will be removed from this phone. Your notes stay in it, signed with your name, and the card of %1$s stays marked “left”. You can come back with a new code.</string>
     <string name="room_leave_export_text">You can export to a file first: the character sheet goes away together with the room.</string>

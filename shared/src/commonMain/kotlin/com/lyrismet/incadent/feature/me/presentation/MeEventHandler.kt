@@ -50,18 +50,22 @@ internal class MeEventHandler(
         val character = data.character
         when (event) {
             is MeEvent.Picked -> picker.pick(scope, data.party, event.id)
-            MeEvent.CreateClicked -> ui.createOpen = true
-            MeEvent.CreateDismissed -> ui.createOpen = false
-            is MeEvent.Created -> {
-                ui.createOpen = false
-                ui.fillPending = true
-                picker.create(scope, event.name)
-            }
             is MeEvent.TabSelected -> ui.tab = event.tab
             MeEvent.PopoverClosed -> ui.popover = null
             MeEvent.MenuToggled -> ui.menuOpen = !ui.menuOpen
+            MeEvent.CreateClicked -> ui.createName = ""
+            is MeEvent.CreateNameChanged -> ui.createName = event.name
+            MeEvent.CreateDismissed -> ui.createName = null
+            MeEvent.Created -> create()
             else -> if (member != null && character != null) handleCharacter(event, member, character, data)
         }
+    }
+
+    private fun create() {
+        val name = ui.createName?.trim().orEmpty()
+        if (name.isEmpty()) return
+        ui.createName = null
+        picker.create(scope, name)
     }
 
     private fun handleCharacter(
@@ -349,6 +353,7 @@ private fun MeEvent.writes(): Boolean =
         MeEvent.PopoverClosed,
         MeEvent.MenuToggled,
         MeEvent.CreateClicked,
+        is MeEvent.CreateNameChanged,
         MeEvent.CreateDismissed,
         -> false
         is MeEvent.TileTapped -> tile == MeTile.ARMOR_CLASS || tile == MeTile.SPEED
