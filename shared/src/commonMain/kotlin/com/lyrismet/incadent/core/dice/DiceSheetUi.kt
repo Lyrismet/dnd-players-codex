@@ -113,7 +113,8 @@ private fun ColumnScope.RollTab(
     table: DiceTable,
     send: (DiceEvent) -> Unit,
 ) {
-    table.last?.let { ResultCard(it, Modifier.alpha(if (table.faded) FADED_ALPHA else 1f)) }
+    val throwing = rememberDiceThrowing(table.last)
+    throwing.landed?.let { ResultCard(it, Modifier.alpha(if (table.faded) FADED_ALPHA else 1f)) }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Die.entries.forEach { die -> DieRow(die, table.pool.counts[die] ?: 0, send) }
     }
@@ -145,23 +146,26 @@ private fun ColumnScope.RollTab(
             removesAtOne = false,
         )
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        AppButton(
-            text = stringResource(Res.string.dice_reset),
-            onClick = { send(DiceEvent.Reset) },
-            tone = ButtonTone.Neutral,
-            variant = ButtonVariant.Ghost,
-            size = ButtonSize.Primary,
-            leading = { color -> Text("↺", color = color, fontSize = AppFontSize.Large) },
-        )
-        AppButton(
-            text = stringResource(Res.string.dice_roll),
-            onClick = { send(DiceEvent.Rolled) },
-            modifier = Modifier.weight(1f),
-            variant = ButtonVariant.Solid,
-            size = ButtonSize.Primary,
-            enabled = !table.pool.isEmpty,
-        )
+    Box {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            AppButton(
+                text = stringResource(Res.string.dice_reset),
+                onClick = { send(DiceEvent.Reset) },
+                tone = ButtonTone.Neutral,
+                variant = ButtonVariant.Ghost,
+                size = ButtonSize.Primary,
+                leading = { color -> Text("↺", color = color, fontSize = AppFontSize.Large) },
+            )
+            AppButton(
+                text = stringResource(Res.string.dice_roll),
+                onClick = { send(DiceEvent.Rolled) },
+                modifier = Modifier.weight(1f).throwsFrom(throwing),
+                variant = ButtonVariant.Solid,
+                size = ButtonSize.Primary,
+                enabled = !table.pool.isEmpty,
+            )
+        }
+        DiceThrowOverlay(throwing)
     }
 }
 

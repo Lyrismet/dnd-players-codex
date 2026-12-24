@@ -80,7 +80,8 @@ data class DiceRoll(
     val at: Instant,
     val label: StringResource? = null,
 ) {
-    private val dice: List<Die> get() = pool.counts.flatMap { (die, count) -> List(count) { die } }
+    /** the die of every value */
+    val dice: List<Die> get() = pool.counts.flatMap { (die, count) -> List(count) { die } }
     private val d20Values: List<Int> get() = values.filterIndexed { i, _ -> dice[i] == Die.D20 }
     private val restValues: List<Int> get() = values.filterIndexed { i, _ -> dice[i] != Die.D20 }
 
