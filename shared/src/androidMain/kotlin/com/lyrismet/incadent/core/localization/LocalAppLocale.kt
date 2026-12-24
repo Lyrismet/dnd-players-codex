@@ -6,6 +6,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import java.util.Locale
 
+// the app sets the default locale itself in provides, and a language change recomposes everything below
+@Suppress("NonObservableLocale")
 actual object LocalAppLocale {
     private var default: Locale? = null
 

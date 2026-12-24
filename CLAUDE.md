@@ -54,7 +54,7 @@ Adding a feature (checklist):
 3. `<Feature>Circuit.kt` with the presenter factory, ui factory and screen registration, copied from a reference file above.
 4. Nothing else to register: contributions are collected by the graph. A missing binding is a compile error naming the missing type.
 
-Verification status: `:shared:compileAndroidMain`, `:androidApp:compileDebugKotlin`, `detekt`, `ktlintFormat`, `:shared:testAndroidHostTest` and `:shared:iosSimulatorArm64Test` pass on a Mac; CI (`pr-checks.yml`) runs the Android compile, ktlint, detekt and the Android host tests. The iOS app itself (Metro graph at launch, camera and gallery) still has to be smoke-tested on a device or simulator by the owner after Metro or platform changes.
+Verification status: `:shared:compileAndroidMain`, `:androidApp:compileDebugKotlin`, `detekt`, `ktlintFormat`, `:shared:testAndroidHostTest` and `:shared:iosSimulatorArm64Test` pass on a Mac; CI (`pr-checks.yml`) runs the Android compile, ktlint, detekt, cpd, the migration check (`verifySqlDelightMigration`), Android Lint (`:androidApp:lintDebug`, which also scans `shared`) and the Android host tests. The iOS app itself (Metro graph at launch, camera and gallery) still has to be smoke-tested on a device or simulator by the owner after Metro or platform changes.
 
 ### Planned: Firebase sharing (online sync of the local data)
 Everything stored locally today (sessions, notes, NPCs, quests, locations, party, tags) will later be shared online through Firebase. Rules so today's code does not block that:
