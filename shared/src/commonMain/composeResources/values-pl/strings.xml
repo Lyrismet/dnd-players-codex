@@ -1680,7 +1680,7 @@
     <string name="me_fill_banner_action">Zacznij od klasy i poziomu</string>
     <string name="me_sheet_section">Cechy i umiejętności</string>
     <string name="me_help_skills_title">Cechy i umiejętności</string>
-    <string name="me_help_skills_body">Wpisz wartości cech, premie policzą się same. Naciśnij kółko, by zaznaczyć biegłość: raz to biegłość, dwa razy specjalizacja. Naciśnij nazwę, by dodać korektę za przedmiot lub atut.</string>
+    <string name="me_help_skills_body">Wpisz wartości cech, premie policzą się same. Naciśnij kółko, by zaznaczyć biegłość: raz to biegłość, dwa razy specjalizacja. Naciśnij nazwę, by rzucić d20 lub dodać korektę za przedmiot lub atut.</string>
     <string name="me_inspiration">Inspiracja</string>
     <string name="me_search_description">Szukaj umiejętności</string>
     <string name="me_search_placeholder">Umiejętność lub inna nazwa</string>
@@ -1745,8 +1745,14 @@
     <string name="me_save_proficiency">Biegłość w rzucie obronnym</string>
     <string name="me_skill_overline">Umiejętność</string>
     <string name="me_skill_adjustment">Korekta</string>
-    <string name="me_skill_adjustment_hint">Za przedmioty i atuty, dodaje się do premii umiejętności.</string>
-    <string name="me_skill_bonus">Premia umiejętności</string>
+    <string name="me_roll_button">Rzuć %1$s</string>
+    <string name="me_roll_again">Jeszcze raz</string>
+    <string name="me_roll_save_strength">Rzut obronny na Siłę</string>
+    <string name="me_roll_save_dexterity">Rzut obronny na Zręczność</string>
+    <string name="me_roll_save_constitution">Rzut obronny na Kondycję</string>
+    <string name="me_roll_save_intelligence">Rzut obronny na Inteligencję</string>
+    <string name="me_roll_save_wisdom">Rzut obronny na Mądrość</string>
+    <string name="me_roll_save_charisma">Rzut obronny na Charyzmę</string>
     <string name="me_sheet_overline">Moja postać</string>
     <string name="me_ac_title">Klasa pancerza</string>
     <string name="me_ac_from_label">Skąd · dla siebie</string>

@@ -7,6 +7,8 @@ import androidx.compose.ui.Modifier
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppTheme
+import incadent.shared.generated.resources.Res
+import incadent.shared.generated.resources.sheet_skill_athletics
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -64,6 +66,7 @@ class DiceSheetScreenshotTest {
             listOf(
                 DiceHistoryRow(Thrown, 0),
                 DiceHistoryRow(roll(DicePool().stepped(Die.D20, 5).withBonus(10), 13, 5, 18, 2, 9), 1),
+                DiceHistoryRow(roll(d20Check(5), 12).copy(label = Res.string.sheet_skill_athletics), 1),
                 DiceHistoryRow(roll(DicePool().stepped(Die.D20, 1), 14), 1),
                 DiceHistoryRow(roll(DicePool().stepped(Die.D6, 2).withBonus(3), 5, 1), 4),
                 DiceHistoryRow(roll(DicePool().stepped(Die.D12, 1).withBonus(-2), 7), 75),
