@@ -1,6 +1,7 @@
 package com.lyrismet.incadent.feature.combat.presentation
 
 import com.lyrismet.incadent.core.analytics.NoOpAnalyticsTracker
+import com.lyrismet.incadent.core.dice.DiceEvent
 import com.lyrismet.incadent.core.dice.DiceHistory
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepositoryImpl
 import com.lyrismet.incadent.core.review.ReviewPrompt
@@ -136,6 +137,18 @@ class ReviewAfterFightTest {
             simplePresenter(fight(), undo).withAndroidLocals().test {
                 awaitUntil { !it.isLoading }.eventSink(SimpleCombatEvent.SaveClicked)
                 assertAskedAfterBar(undo)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    // the real simple fight wires the dice sheet, the sheet itself is tested in DiceSheetPresenterTest
+    @Test
+    fun `the d20 button of a simple fight opens the dice sheet and closing hides it`() =
+        runTest {
+            simplePresenter(fight(), UndoController(backgroundScope)).withAndroidLocals().test {
+                awaitUntil { !it.isLoading && it.dice == null }.eventSink(SimpleCombatEvent.DiceOpened)
+                checkNotNull(awaitUntil { it.dice != null }.dice).eventSink(DiceEvent.Closed)
+                awaitUntil { it.dice == null }
                 cancelAndIgnoreRemainingEvents()
             }
         }
