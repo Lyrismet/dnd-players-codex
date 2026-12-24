@@ -8,7 +8,9 @@ import com.lyrismet.incadent.feature.codex.presentation.quickedit.QuickEditState
 import com.lyrismet.incadent.feature.codex.presentation.quickedit.QuickEditUiEvent
 import com.lyrismet.incadent.feature.codex.presentation.summary.EntitySheetEvent
 import com.lyrismet.incadent.feature.codex.presentation.summary.EntitySummaryItem
+import com.lyrismet.incadent.feature.mention.domain.MentionSegment
 import com.lyrismet.incadent.feature.mention.presentation.MentionChipItem
+import com.lyrismet.incadent.feature.session.domain.NoteQuery
 import com.lyrismet.incadent.feature.session.presentation.list.downtime.DowntimeCard
 import com.lyrismet.incadent.feature.session.presentation.list.downtime.DowntimeEvent
 import com.lyrismet.incadent.feature.session.presentation.list.downtime.DowntimeSheetState
@@ -42,11 +44,50 @@ data class SessionListState(
     // the label of each place of the diary by date, the oldest first - what a session is called once it is moved there
     val positionLabels: List<String> = emptyList(),
     val downtimeSheet: DowntimeSheetState = DowntimeSheetState.Hidden,
+    val noteSearch: NoteSearchState = NoteSearchState(),
     val toast: ToastMessage? = null,
     // the archive row the one-time swipe-to-delete hint peeks on - always delete-only, sessions have no swipe-edit
     val swipeHintTarget: SwipeHintTarget<Long>? = null,
     val eventSink: (SessionListEvent) -> Unit = {},
-) : CircuitUiState
+) : CircuitUiState {
+    val hasSessions: Boolean get() = liveSession != null || sessions.isNotEmpty()
+}
+
+/** the notes search over the list, the field shows once there is more than one session and not in the edit mode */
+data class NoteSearchState(
+    val available: Boolean = false,
+    val query: String = "",
+    // null while nothing is searched, then the list shows the sessions
+    val results: NoteSearchResults? = null,
+    // the notes to search have not arrived yet
+    val isLoading: Boolean = false,
+) {
+    val active: Boolean get() = query.isNotBlank()
+}
+
+data class NoteSearchResults(
+    // the query these are the answer to, the field may already hold a newer one
+    val query: String,
+    val words: NoteQuery,
+    val days: List<FoundDayItem>,
+) {
+    val noteCount: Int get() = days.sumOf { it.notes.size }
+}
+
+/** the found notes of one day of a session under one heading */
+data class FoundDayItem(
+    val sessionId: Long,
+    val numberLabel: String,
+    val title: String,
+    val day: Int,
+    val notes: List<FoundNoteItem>,
+)
+
+data class FoundNoteItem(
+    val entryId: Long,
+    val timeLabel: String,
+    val segments: List<MentionSegment>,
+)
 
 /** pre-formatted for direct rendering - the Ui never touches a domain model or does formatting itself */
 data class SessionListItem(
@@ -93,6 +134,16 @@ sealed interface SessionListEvent : CircuitUiEvent {
     /** a press of the edit mode of the list */
     data class Order(
         val event: SessionOrderEvent,
+    ) : SessionListEvent
+
+    data class SearchQueryChanged(
+        val query: String,
+    ) : SessionListEvent
+
+    /** a note the search found was tapped */
+    data class FoundNoteClicked(
+        val sessionId: Long,
+        val entryId: Long,
     ) : SessionListEvent
 
     data class SessionClicked(

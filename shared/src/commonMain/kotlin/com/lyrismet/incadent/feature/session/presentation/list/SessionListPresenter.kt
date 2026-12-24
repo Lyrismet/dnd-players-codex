@@ -1,6 +1,7 @@
 package com.lyrismet.incadent.feature.session.presentation.list
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +43,7 @@ import com.lyrismet.incadent.feature.codex.presentation.summary.selectedEntitySu
 import com.lyrismet.incadent.feature.codex.presentation.summary.withFullPhoto
 import com.lyrismet.incadent.feature.codex.presentation.summary.writesCampaignData
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatFactsSource
+import com.lyrismet.incadent.feature.combat.domain.repository.CombatRepository
 import com.lyrismet.incadent.feature.mention.domain.MentionIndex
 import com.lyrismet.incadent.feature.mention.domain.mentionEntitiesFrom
 import com.lyrismet.incadent.feature.mention.domain.mentionsIn
@@ -60,6 +62,7 @@ import com.lyrismet.incadent.feature.session.presentation.list.downtime.Downtime
 import com.lyrismet.incadent.feature.session.presentation.list.downtime.rememberDowntimeHost
 import com.lyrismet.incadent.feature.session.presentation.route.SessionDetailScreen
 import com.lyrismet.incadent.feature.session.presentation.route.sessionEntryOpener
+import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import incadent.shared.generated.resources.Res
@@ -94,6 +97,7 @@ class SessionListPresenter(
     private val imageCompressor: ImageCompressor,
     private val downtimeRepository: DowntimeRepository,
     private val downtimeLedger: DowntimeLedger,
+    private val combatRepository: CombatRepository,
 ) : Presenter<SessionListState> {
     // one collection per source the screen reads plus the rename wiring - a flat merge, not real complexity
     @Suppress("LongMethod")
@@ -102,7 +106,8 @@ class SessionListPresenter(
         val analytics = LocalAnalyticsTracker.current
         val loadedSessions by sessionNoteRepository.observeAll().collectAsState(initial = null)
         val sessions = loadedSessions.orEmpty()
-        val allEntries by sessionEntryRepository.observeAll().collectAsState(initial = emptyList())
+        val loadedEntries by sessionEntryRepository.observeAll().collectAsState(initial = null)
+        val allEntries = loadedEntries.orEmpty()
         val codex = collectSessionCodexLists(codexRepositories, combatFactsSource)
         val npcs = codex.npcs
         val locations = codex.locations
@@ -147,6 +152,20 @@ class SessionListPresenter(
             remember(campaignArchived) {
                 SessionOrderHandler(editing, newSessionId, sessionNoteRepository, campaignArchived)
             }
+
+        val isEditing = editing.value && !campaignArchived
+        // retained so the results are still there on the way back from a found note
+        val searchQuery = rememberRetained { mutableStateOf("") }
+        val noteSearch =
+            rememberNoteSearch(
+                searchQuery.value,
+                available = sessions.size > 1 && !isEditing,
+                sessions,
+                loadedEntries,
+                candidates,
+                numbering,
+                combatRepository,
+            )
 
         val liveNote = sessions.firstOrNull { it.isLive }
         val liveEntriesFlow: Flow<List<SessionEntry>> =
@@ -232,6 +251,7 @@ class SessionListPresenter(
                 isBlocked =
                     selectedEntity != null ||
                         campaignHost.sheet != CampaignSheetState.Hidden ||
+                        noteSearch.active ||
                         !isTabSelected,
             )
 
@@ -239,7 +259,7 @@ class SessionListPresenter(
             remember(sessions.size, numbering) { (1..sessions.size).map { sessionNumberLabel(it, numbering) } }
 
         return SessionListState(
-            isLoading = loadedSessions == null,
+            isLoading = loadedSessions == null || noteSearch.isLoading,
             campaignName = campaignHost.current?.name.orEmpty(),
             campaignArchived = campaignArchived,
             campaignId = campaignHost.current?.id,
@@ -262,9 +282,10 @@ class SessionListPresenter(
                     undoAction = undoAction,
                 ),
             downtimes = downtime.cards,
-            editing = editing.value && !campaignArchived,
+            editing = isEditing,
             positionLabels = positionLabels,
             downtimeSheet = downtime.sheet,
+            noteSearch = noteSearch,
             toast = toast.value,
             swipeHintTarget = swipeHintTarget,
         ) { event ->
@@ -282,6 +303,7 @@ class SessionListPresenter(
                 campaignArchived,
                 downtime.handler,
                 orderHandler,
+                searchQuery,
             )
         }
     }
@@ -331,10 +353,14 @@ class SessionListPresenter(
         campaignArchived: Boolean,
         downtime: DowntimeHandler,
         order: SessionOrderHandler,
+        searchQuery: MutableState<String>,
     ) {
         when (event) {
             SessionListEvent.NewSessionClicked -> if (!campaignArchived) startSession(scope, newSessionTitle)
 
+            is SessionListEvent.SearchQueryChanged -> searchQuery.value = event.query
+            is SessionListEvent.FoundNoteClicked ->
+                navigator.sessionEntryOpener().invoke(event.sessionId, event.entryId)
             is SessionListEvent.SessionClicked -> navigator.goTo(SessionDetailScreen(event.id))
             is SessionListEvent.DeleteSessionClicked ->
                 if (!campaignArchived) onDeleteSessionClicked(event.id, sessions, undoDeletedTitle, scope, numbering)

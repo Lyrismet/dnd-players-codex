@@ -2261,6 +2261,17 @@
     <string name="session_list_edit_add_past">+ Sesja</string>
     <string name="session_list_edit_between_format">+ Między sesjami %1$s i %2$s</string>
     <string name="session_list_edit_handle_description">Przenieś sesję</string>
+    <string name="session_search_placeholder">Szukaj w notatkach</string>
+    <string name="session_search_day_format">DZIEŃ %1$d</string>
+    <string name="session_search_empty_title">Nic nie znaleziono</string>
+    <string name="session_search_empty_text">Żadna notatka nie pasuje do „%1$s”.</string>
+    <string name="session_search_empty_reset">Wyczyść wyszukiwanie</string>
+    <plurals name="session_search_found">
+        <item quantity="one">Znaleziono: %1$d notatka</item>
+        <item quantity="few">Znaleziono: %1$d notatki</item>
+        <item quantity="many">Znaleziono: %1$d notatek</item>
+        <item quantity="other">Znaleziono: %1$d notatki</item>
+    </plurals>
     <string name="me_spells_import_button">Importuj z linku</string>
     <string name="me_spells_import_title">Importuj z linku</string>
     <string name="me_spells_import_link">Link</string>
