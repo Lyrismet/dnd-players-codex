@@ -25,7 +25,7 @@ class LinkSuggestionInteractions(
     ) {
         scope.launch {
             val restore = entityWriteLock.withLock { link(offer) } ?: return@launch
-            undoController.show(offer.doneTitle, offer.doneSubtitle, restore)
+            undoController.show(offer.doneTitle, offer.doneSubtitle, onUndo = restore)
         }
     }
 

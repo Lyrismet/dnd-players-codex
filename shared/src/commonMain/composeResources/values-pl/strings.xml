@@ -1304,6 +1304,11 @@
     <string name="me_pick_title">Wybierz swoją postać</string>
     <string name="me_pick_search">Znajdź postać</string>
     <string name="me_pick_empty">Wpisz imię, by stworzyć postać</string>
+    <string name="me_pick_not_found">Nic nie znaleziono</string>
+    <string name="me_pick_create">Utwórz postać</string>
+    <string name="me_pick_create_named">Utwórz postać „%1$s”</string>
+    <string name="me_create_placeholder">Imię postaci</string>
+    <string name="me_create_save">Utwórz</string>
     <string name="settings_follow_level_title">Automatyczny awans drużyny</string>
     <string name="settings_follow_level_desc">Drużyna dogania twój poziom</string>
 
@@ -1334,6 +1339,10 @@
     <string name="settings_data_undo_import_text">Karty i notatki z ostatniego importu zostaną usunięte, a to, co zmienił, przywrócone. Twoje późniejsze zmiany w tych kartach przepadną.</string>
     <string name="settings_data_undo_import_confirm">Cofnij import</string>
     <string name="settings_data_undo_import_done">Import cofnięty</string>
+    <string name="settings_data_cloud_title">Kopia w chmurze bez zdjęć</string>
+    <string name="settings_data_cloud_over_hint">Kopia Androida nie jest aktualizowana: dane przekraczają 25 MB, bez zdjęć kopia będzie mniejsza</string>
+    <string name="settings_data_cloud_no_photos_hint">Zdjęcia zostają w telefonie i nie trafiają do kopii Androida</string>
+    <string name="settings_data_cloud_still_over_hint">Kopia Androida nie jest aktualizowana: dane przekraczają 25 MB nawet bez zdjęć, zapisz kampanię w pliku</string>
     <string name="exchange_field_name">Nazwa</string>
     <string name="exchange_field_description">Opis</string>
     <string name="exchange_field_status">Status</string>
@@ -2252,6 +2261,17 @@
     <string name="session_list_edit_add_past">+ Sesja</string>
     <string name="session_list_edit_between_format">+ Między sesjami %1$s i %2$s</string>
     <string name="session_list_edit_handle_description">Przenieś sesję</string>
+    <string name="session_search_placeholder">Szukaj w notatkach</string>
+    <string name="session_search_day_format">DZIEŃ %1$d</string>
+    <string name="session_search_empty_title">Nic nie znaleziono</string>
+    <string name="session_search_empty_text">Żadna notatka nie pasuje do „%1$s”.</string>
+    <string name="session_search_empty_reset">Wyczyść wyszukiwanie</string>
+    <plurals name="session_search_found">
+        <item quantity="one">Znaleziono: %1$d notatka</item>
+        <item quantity="few">Znaleziono: %1$d notatki</item>
+        <item quantity="many">Znaleziono: %1$d notatek</item>
+        <item quantity="other">Znaleziono: %1$d notatki</item>
+    </plurals>
     <string name="me_spells_import_button">Importuj z linku</string>
     <string name="me_spells_import_title">Importuj z linku</string>
     <string name="me_spells_import_link">Link</string>
@@ -2455,8 +2475,6 @@
     <string name="session_remote_edit_show">Pokaż</string>
     <string name="session_remote_edit_hint">Twój tekst w polu pozostał nietknięty. Jeśli go zapiszesz, stanie się bieżący, a ta edycja stanie się poprzednią wersją.</string>
     <string name="session_remote_edit_continue">Pisz dalej</string>
-    <string name="me_pick_create">Utwórz postać</string>
-    <string name="me_pick_create_named">Utwórz postać „%1$s”</string>
     <string name="character_export_contents">%1$s · karta, magia, zasoby i przedmioty</string>
     <string name="room_leave_body_character">Pokój zniknie z tego telefonu. Twoje notatki zostaną w nim z twoim podpisem, a karta %1$s z oznaczeniem „poza pokojem”. Możesz wrócić z nowym kodem.</string>
     <string name="room_leave_export_text">Najpierw możesz wyeksportować do pliku: karta postaci zniknie razem z pokojem.</string>

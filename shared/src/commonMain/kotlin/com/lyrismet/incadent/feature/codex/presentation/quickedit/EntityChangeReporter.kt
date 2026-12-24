@@ -25,7 +25,7 @@ fun rememberEntityChangeReporter(undoController: UndoController): suspend (Entit
                 } else {
                     title + changedSuffix
                 }
-            undoController.show(shown, change.subtitle(), change.restore)
+            undoController.show(shown, change.subtitle(), onUndo = change.restore)
         }
     }
 }

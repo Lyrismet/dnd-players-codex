@@ -20,13 +20,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.component.AppButton
+import com.lyrismet.incadent.core.designsystem.component.AppNameSheet
 import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.component.icons.entity.AppEntityIcon
 import com.lyrismet.incadent.core.designsystem.component.icons.entity.EntityIcons
-import com.lyrismet.incadent.feature.codex.presentation.party.PlayerCharacterPickSheet
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.campaign_player_level_format
+import incadent.shared.generated.resources.me_create_placeholder
+import incadent.shared.generated.resources.me_create_save
 import incadent.shared.generated.resources.me_pick_create
 import incadent.shared.generated.resources.me_pick_screen_text
 import incadent.shared.generated.resources.me_pick_title
@@ -75,11 +77,15 @@ internal fun MePickUi(
             )
         }
     }
-    content.create?.let { sheet ->
-        PlayerCharacterPickSheet(
-            state = sheet,
-            onPick = { onEvent(MeEvent.Picked(it)) },
-            onCreate = { onEvent(MeEvent.Created(it)) },
+    content.createName?.let { name ->
+        AppNameSheet(
+            title = stringResource(Res.string.me_pick_create),
+            name = name,
+            onNameChange = { onEvent(MeEvent.CreateNameChanged(it)) },
+            placeholder = stringResource(Res.string.me_create_placeholder),
+            saveLabel = stringResource(Res.string.me_create_save),
+            canSave = name.isNotBlank(),
+            onSave = { onEvent(MeEvent.Created) },
             onDismiss = { onEvent(MeEvent.CreateDismissed) },
         )
     }

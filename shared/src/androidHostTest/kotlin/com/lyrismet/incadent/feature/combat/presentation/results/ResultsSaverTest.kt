@@ -172,6 +172,40 @@ class ResultsSaverTest {
         }
 
     @Test
+    fun `undo brings the fight back as it was`() =
+        runTest {
+            val memberId =
+                codex.partyRepository.upsert(
+                    PartyMember(0, "Кира", "", "", null, "", true, PartyPresence.IN, 20, 20, ""),
+                )
+            val (combatId, _) = fight(null)
+            val hero =
+                Combatant(
+                    0,
+                    "Кира",
+                    CombatSide.PARTY,
+                    null,
+                    null,
+                    memberId,
+                    true,
+                    CombatState.WHOLE,
+                    1,
+                    0,
+                    0,
+                    hpCurrent = 15,
+                    hpMax = 20,
+                )
+            combats.addCombatant(combatId, hero)
+            val before = assertNotNull(combats.observe(combatId).first())
+
+            saver.save(before, CombatOutcome.VICTORY, emptyList(), "Новая", now).undo()
+
+            // the rolled back hit points of the codex must not get into the fight
+            assertEquals(before.copy(phase = CombatPhase.ONGOING), combats.observe(combatId).first())
+            assertEquals(20, codex.partyRepository.getById(memberId)?.hpCurrent)
+        }
+
+    @Test
     fun `an ally kept as an npc is a friend and undo removes it`() =
         runTest {
             val (combatId, _) = fight(null)

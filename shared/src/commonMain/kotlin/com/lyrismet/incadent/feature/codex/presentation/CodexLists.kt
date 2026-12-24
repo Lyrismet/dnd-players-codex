@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -35,9 +37,9 @@ private val LIST_CONTENT_PADDING = PaddingValues(start = 16.dp, top = 2.dp, end 
 @Composable
 internal fun CodexLazyColumn(
     modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
     content: LazyListScope.() -> Unit,
 ) {
-    val listState = rememberLazyListState()
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxSize().scrollEdgeFade(listState),
@@ -57,7 +59,15 @@ private fun <T> CodexGroupedList(
     header: (@Composable () -> Unit)? = null,
     itemContent: @Composable (T) -> Unit,
 ) {
-    CodexLazyColumn(modifier) {
+    val listState = rememberLazyListState()
+    val hasHeader = header != null
+    // a header put above the first card would open scrolled past, the list keeps its first card in place
+    LaunchedEffect(hasHeader) {
+        if (hasHeader && listState.firstVisibleItemIndex <= 1 && listState.firstVisibleItemScrollOffset == 0) {
+            listState.scrollToItem(0)
+        }
+    }
+    CodexLazyColumn(modifier, listState) {
         if (header != null) item(key = "header") { header() }
         groups.forEachIndexed { index, group ->
             val toggleId = group.toggleId

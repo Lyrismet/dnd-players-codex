@@ -1304,6 +1304,11 @@
     <string name="me_pick_title">Выберите своего персонажа</string>
     <string name="me_pick_search">Найти персонажа</string>
     <string name="me_pick_empty">Введите имя, чтобы создать персонажа</string>
+    <string name="me_pick_not_found">Ничего не найдено</string>
+    <string name="me_pick_create">Создать персонажа</string>
+    <string name="me_pick_create_named">Создать персонажа «%1$s»</string>
+    <string name="me_create_placeholder">Имя персонажа</string>
+    <string name="me_create_save">Создать</string>
     <string name="settings_follow_level_title">Автоподнятие уровня отряда</string>
     <string name="settings_follow_level_desc">Отряд подтягивается до вашего уровня</string>
 
@@ -1334,6 +1339,10 @@
     <string name="settings_data_undo_import_text">Записи и заметки из последнего импорта уберутся, изменённое вернётся. Всё, что вы правили после импорта в этих записях, пропадёт.</string>
     <string name="settings_data_undo_import_confirm">Отменить импорт</string>
     <string name="settings_data_undo_import_done">Импорт отменён</string>
+    <string name="settings_data_cloud_title">Облачная копия без фото</string>
+    <string name="settings_data_cloud_over_hint">Копия Android не обновляется: данных больше 25 МБ, без фото копия станет меньше</string>
+    <string name="settings_data_cloud_no_photos_hint">Фото остаются на телефоне, в копию Android они не входят</string>
+    <string name="settings_data_cloud_still_over_hint">Копия Android не обновляется: данных больше 25 МБ даже без фото, сохраните кампанию файлом</string>
     <string name="exchange_field_name">Название</string>
     <string name="exchange_field_description">Описание</string>
     <string name="exchange_field_status">Статус</string>
@@ -2252,6 +2261,17 @@
     <string name="session_list_edit_add_past">+ Сессия</string>
     <string name="session_list_edit_between_format">+ Между сессиями %1$s и %2$s</string>
     <string name="session_list_edit_handle_description">Перенести сессию</string>
+    <string name="session_search_placeholder">Поиск по заметкам</string>
+    <string name="session_search_day_format">ДЕНЬ %1$d</string>
+    <string name="session_search_empty_title">Ничего не найдено</string>
+    <string name="session_search_empty_text">По запросу «%1$s» заметок нет.</string>
+    <string name="session_search_empty_reset">Сбросить поиск</string>
+    <plurals name="session_search_found">
+        <item quantity="one">Найдено: %1$d заметка</item>
+        <item quantity="few">Найдено: %1$d заметки</item>
+        <item quantity="many">Найдено: %1$d заметок</item>
+        <item quantity="other">Найдено: %1$d заметки</item>
+    </plurals>
     <string name="me_spells_import_button">Импорт по ссылке</string>
     <string name="me_spells_import_title">Импорт по ссылке</string>
     <string name="me_spells_import_link">Ссылка</string>
@@ -2455,8 +2475,6 @@
     <string name="session_remote_edit_show">Показать</string>
     <string name="session_remote_edit_hint">Ваш текст в поле ввода не тронут. Если сохраните его, он станет текущим, а эта правка станет прежней версией.</string>
     <string name="session_remote_edit_continue">Продолжить писать</string>
-    <string name="me_pick_create">Создать персонажа</string>
-    <string name="me_pick_create_named">Создать персонажа «%1$s»</string>
     <string name="character_export_contents">%1$s · лист, магия, ресурсы и вещи</string>
     <string name="room_leave_body_character">Комната пропадёт с этого телефона. Ваши заметки останутся в ней с вашей подписью, карточка %1$s — с меткой «не в комнате». Вернуться можно по новому коду.</string>
     <string name="room_leave_export_text">Сначала можно сделать экспорт в файл: лист персонажа пропадёт вместе с комнатой.</string>

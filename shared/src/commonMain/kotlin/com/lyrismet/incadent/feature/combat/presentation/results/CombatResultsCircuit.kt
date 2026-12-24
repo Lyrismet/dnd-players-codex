@@ -1,6 +1,7 @@
 package com.lyrismet.incadent.feature.combat.presentation.results
 
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
+import com.lyrismet.incadent.core.review.ReviewPrompt
 import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.feature.codex.domain.repository.CharacterSheetRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
@@ -33,6 +34,7 @@ class CombatResultsPresenterFactory(
     private val sheets: CharacterSheetRepository,
     private val appPreferencesRepository: AppPreferencesRepository,
     private val undoController: UndoController,
+    private val review: ReviewPrompt,
 ) : Presenter.Factory {
     override fun create(
         screen: Screen,
@@ -51,6 +53,7 @@ class CombatResultsPresenterFactory(
                     sheets,
                     appPreferencesRepository,
                     undoController,
+                    review,
                 )
             else -> null
         }

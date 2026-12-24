@@ -22,14 +22,10 @@ import com.lyrismet.incadent.feature.codex.presentation.summary.FakePartyReposit
 import com.lyrismet.incadent.feature.codex.presentation.summary.FakeQuestRepository
 import com.lyrismet.incadent.feature.codex.presentation.summary.FakeSpeciesRepository
 import com.lyrismet.incadent.feature.combat.domain.preparation.FakeCombatRepository
-import com.lyrismet.incadent.feature.combat.domain.repository.CombatFactsSource
-import com.lyrismet.incadent.feature.combat.domain.results.CombatFacts
-import com.lyrismet.incadent.feature.phrases.domain.repository.PhraseSnippetRepository
 import com.lyrismet.incadent.feature.session.domain.model.SessionEntry
-import com.lyrismet.incadent.feature.session.domain.model.SessionNote
-import com.lyrismet.incadent.feature.session.domain.repository.SessionNoteRepository
 import com.lyrismet.incadent.feature.session.presentation.route.SessionDetailScreen
 import com.lyrismet.incadent.feature.settings.presentation.NoCampaigns
+import com.lyrismet.incadent.feature.settings.presentation.NoPhrases
 import com.lyrismet.incadent.testing.awaitUntil
 import com.lyrismet.incadent.testing.withAndroidLocals
 import com.russhwolf.settings.MapSettings
@@ -52,38 +48,9 @@ private val evening = LocalDateTime(2026, 1, 1, 20, 0)
 
 private val SessionDetailState.noteCount get() = feed.items.count { it is SessionFeedItem.Note }
 
-private object OneSession : SessionNoteRepository {
-    override fun observeAll(): Flow<List<SessionNote>> = flowOf(listOf(SessionNote(NOTE_ID, "Буря", evening, null)))
-
-    override suspend fun getById(id: Long): SessionNote? = null
-
-    override suspend fun upsert(sessionNote: SessionNote): Long = NOTE_ID
-
-    override suspend fun delete(id: Long) = Unit
-
-    override suspend fun setDates(dates: Map<Long, LocalDateTime>) = Unit
-
-    override suspend fun makeOnlyLive(
-        id: Long,
-        now: LocalDateTime,
-    ) = Unit
-}
-
 private object RoomCampaign : CampaignRepository by NoCampaigns {
     override fun observeCurrent(): Flow<Campaign?> =
         flowOf(Campaign("c1", "Пепел", CampaignStatus.LIVE, 0, null, null, room = CampaignRoom("room-1", true)))
-}
-
-private object NoPhrases : PhraseSnippetRepository {
-    override fun observeAll(): Flow<List<String>> = flowOf(emptyList())
-
-    override suspend fun add(text: String) = Unit
-
-    override suspend fun remove(text: String) = Unit
-}
-
-private object NoFacts : CombatFactsSource {
-    override fun observe(): Flow<CombatFacts> = flowOf(CombatFacts.EMPTY)
 }
 
 // another player's note and edit arriving in a room feed, the way the sync writes them in

@@ -11,6 +11,7 @@ import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.campaign_player_level_format
 import incadent.shared.generated.resources.me_pick_create_named
 import incadent.shared.generated.resources.me_pick_empty
+import incadent.shared.generated.resources.me_pick_not_found
 import incadent.shared.generated.resources.me_pick_search
 import incadent.shared.generated.resources.me_pick_title
 import org.jetbrains.compose.resources.stringResource
@@ -53,7 +54,8 @@ fun PlayerCharacterPickSheet(
             AppSelectTexts(
                 title = stringResource(Res.string.me_pick_title),
                 searchPlaceholder = stringResource(Res.string.me_pick_search),
-                emptyText = stringResource(Res.string.me_pick_empty),
+                emptyText = stringResource(Res.string.me_pick_not_found),
+                emptyHint = stringResource(Res.string.me_pick_empty),
                 multiHint = "",
                 clearLabel = null,
                 doneLabel = { "" },

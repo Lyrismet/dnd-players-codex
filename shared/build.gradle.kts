@@ -83,6 +83,7 @@ kotlin {
             implementation(libs.androidx.credentials)
             implementation(libs.androidx.credentials.play.services)
             implementation(libs.googleid)
+            implementation(libs.play.review)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)

@@ -59,7 +59,10 @@ internal fun FollowEndOnResize(
     focusResolved: Boolean,
 ) {
     val followEnd by rememberUpdatedState(
-        state.highlightedEntryId == null && !focusResolved && state.selectedEntryId == null,
+        state.highlightedEntryId == null &&
+            !focusResolved &&
+            state.selectedEntryId == null &&
+            state.writtenEntryId == null,
     )
     LaunchedEffect(listState) {
         snapshotFlow { listState.layoutInfo.viewportSize.height }.collect {
@@ -69,8 +72,25 @@ internal fun FollowEndOnResize(
     }
 }
 
+// a tapped note stays under the finger, [fromTop] also brings back the beginning of a note cut by the top edge
+@Composable
+internal fun RevealNote(
+    listState: LazyListState,
+    items: List<SessionFeedItem>,
+    noteId: Long?,
+    fromTop: Boolean = false,
+) {
+    LaunchedEffect(noteId) {
+        val index = items.indexOfFirst { it is SessionFeedItem.Note && it.entry.id == noteId }
+        if (index < 0) return@LaunchedEffect
+        val isCut = listState.layoutInfo.visibleItemsInfo.any { it.index == index && it.offset < 0 }
+        if (fromTop && isCut) listState.animateScrollToItem(index)
+        listState.revealItem(index)
+    }
+}
+
 // the buttons of a selected note grow it downwards, so the list follows its size until the whole note shows
-internal suspend fun LazyListState.revealItem(index: Int) {
+private suspend fun LazyListState.revealItem(index: Int) {
     if (layoutInfo.visibleItemsInfo.none { it.index == index }) animateScrollToItem(index)
     // the flow never ends on its own, so the follow is bounded and a user drag is left alone
     withTimeoutOrNull(REVEAL_FOLLOW_MILLIS) {
