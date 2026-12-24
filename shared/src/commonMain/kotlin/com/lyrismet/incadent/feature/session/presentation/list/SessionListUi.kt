@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -129,6 +130,8 @@ private fun SessionListBody(
     state: SessionListState,
     swipeHintPeekOffsetPx: () -> Float,
 ) {
+    // kept above the search results, clearing the search returns to the same place of the diary
+    val listState = rememberLazyListState()
     Column(modifier = Modifier.fillMaxSize()) {
         SessionListHeader(state)
         val campaignId = state.campaignId
@@ -167,7 +170,7 @@ private fun SessionListBody(
                     },
             )
         } else {
-            SessionListContent(state, swipeHintPeekOffsetPx)
+            SessionListContent(state, listState, swipeHintPeekOffsetPx)
         }
     }
 }
@@ -209,10 +212,10 @@ private fun SessionListHeader(state: SessionListState) {
 @Composable
 private fun SessionListContent(
     state: SessionListState,
+    listState: LazyListState,
     swipeHintPeekOffsetPx: () -> Float,
     modifier: Modifier = Modifier,
 ) {
-    val listState = rememberLazyListState()
     val drag = remember { SessionDrag() }
     val reorderState = rememberReorderableLazyListState(listState) { from, to -> drag.move(from.key, to.key) }
     // the dates are saved in a moment, then what is listed is what the drag showed
