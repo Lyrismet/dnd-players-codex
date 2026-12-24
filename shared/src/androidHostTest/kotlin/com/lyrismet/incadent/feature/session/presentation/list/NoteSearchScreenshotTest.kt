@@ -7,6 +7,7 @@ import com.lyrismet.incadent.feature.codex.domain.model.NpcStatus
 import com.lyrismet.incadent.feature.mention.domain.MentionEntity
 import com.lyrismet.incadent.feature.mention.domain.MentionSegment
 import com.lyrismet.incadent.feature.session.domain.NoteQuery
+import com.lyrismet.incadent.testing.WithEmbeddedScreens
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -34,15 +35,17 @@ class NoteSearchScreenshotTest {
         search: NoteSearchState,
     ) {
         captureRoboImage("session/$name.png") {
-            AppTheme {
-                SessionListUi(
-                    SessionListState(
-                        campaignName = "Тени над Бродом",
-                        sessions = sessions,
-                        isLoading = false,
-                        noteSearch = search,
-                    ),
-                )
+            WithEmbeddedScreens {
+                AppTheme {
+                    SessionListUi(
+                        SessionListState(
+                            campaignName = "Тени над Бродом",
+                            sessions = sessions,
+                            isLoading = false,
+                            noteSearch = search,
+                        ),
+                    )
+                }
             }
         }
     }
