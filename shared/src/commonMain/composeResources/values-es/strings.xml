@@ -2225,6 +2225,9 @@
     <string name="dice_bonus">Bonificador</string>
     <string name="dice_bonus_less">Bajar el bonificador</string>
     <string name="dice_bonus_more">Subir el bonificador</string>
+    <string name="dice_bonus_hint_total">a la suma</string>
+    <string name="dice_bonus_hint_each">a cada d20</string>
+    <string name="dice_bonus_hint_mixed">a cada d20 y a la suma del resto</string>
     <string name="dice_die_less">Quitar %1$s</string>
     <string name="dice_die_more">Añadir %1$s</string>
     <string name="dice_reset">Restablecer</string>

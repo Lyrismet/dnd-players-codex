@@ -2225,6 +2225,9 @@
     <string name="dice_bonus">Bonus</string>
     <string name="dice_bonus_less">Bonus senken</string>
     <string name="dice_bonus_more">Bonus erhöhen</string>
+    <string name="dice_bonus_hint_total">auf die Summe</string>
+    <string name="dice_bonus_hint_each">auf jeden d20</string>
+    <string name="dice_bonus_hint_mixed">auf jeden d20 und auf die Summe der übrigen</string>
     <string name="dice_die_less">%1$s entfernen</string>
     <string name="dice_die_more">%1$s hinzufügen</string>
     <string name="dice_reset">Zurücksetzen</string>

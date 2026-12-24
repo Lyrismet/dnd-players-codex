@@ -19,12 +19,15 @@ name: v9.4 шаг 6. Шит кубиков
       - tapOn: "Увеличить бонус|Raise the bonus"
       - tapOn: "Увеличить бонус|Raise the bonus"
       - assertVisible: "\\+3"
+      - assertVisible: "к сумме|to the total"
       - tapOn: "Бросить|Roll dice"
       # под итогом выпавшие числа и бонус в порядке набора
       - assertVisible: "\\d \\+ \\d \\+ \\d \\+ \\d \\+ 3"
       # два d20 бросаются отдельно, бонус к каждому, остальные кубики складываются
       - tapOn: "Добавить d20|Add d20"
       - tapOn: "Добавить d20|Add d20"
+      # подпись под бонусом объясняет, куда он идёт
+      - assertVisible: "к каждому d20 и к сумме остальных|to each d20 and to the total of the rest"
       - tapOn: "Бросить|Roll dice"
       - assertVisible: "\\d+ · \\d+, к каждому \\+3|\\d+ · \\d+, \\+3 to each"
       - assertVisible: "d8 \\+ 2d6 \\+ d4 \\+ 3 = \\d+"

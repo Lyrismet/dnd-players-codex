@@ -30,6 +30,7 @@ import com.lyrismet.incadent.core.designsystem.component.AppSegmentedTabs
 import com.lyrismet.incadent.core.designsystem.component.AppSheetColumn
 import com.lyrismet.incadent.core.designsystem.component.AppSheetHeader
 import com.lyrismet.incadent.core.designsystem.component.AppStepper
+import com.lyrismet.incadent.core.designsystem.component.AppTitleSubtitle
 import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.ButtonTone
 import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
@@ -41,6 +42,9 @@ import com.lyrismet.incadent.core.format.signed
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.dice_bonus
 import incadent.shared.generated.resources.dice_bonus_each_line
+import incadent.shared.generated.resources.dice_bonus_hint_each
+import incadent.shared.generated.resources.dice_bonus_hint_mixed
+import incadent.shared.generated.resources.dice_bonus_hint_total
 import incadent.shared.generated.resources.dice_bonus_less
 import incadent.shared.generated.resources.dice_bonus_more
 import incadent.shared.generated.resources.dice_die_less
@@ -114,11 +118,19 @@ private fun ColumnScope.RollTab(
     }
     AppDivider(color = AppPalette.BorderSubtle)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = stringResource(Res.string.dice_bonus),
-            modifier = Modifier.weight(1f),
-            color = AppPalette.TextPrimary,
-            fontSize = AppFontSize.Large,
+        val pool = table.pool
+        AppTitleSubtitle(
+            title = stringResource(Res.string.dice_bonus),
+            subtitle =
+                stringResource(
+                    when {
+                        pool.rest != null -> Res.string.dice_bonus_hint_mixed
+                        pool.separateD20 -> Res.string.dice_bonus_hint_each
+                        else -> Res.string.dice_bonus_hint_total
+                    },
+                ),
+            modifier = Modifier.weight(1f).padding(end = 8.dp),
+            maxLines = 2,
         )
         AppStepper(
             count = table.pool.bonus,

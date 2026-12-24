@@ -2317,6 +2317,9 @@
     <string name="dice_bonus">Бонус</string>
     <string name="dice_bonus_less">Уменьшить бонус</string>
     <string name="dice_bonus_more">Увеличить бонус</string>
+    <string name="dice_bonus_hint_total">к сумме</string>
+    <string name="dice_bonus_hint_each">к каждому d20</string>
+    <string name="dice_bonus_hint_mixed">к каждому d20 и к сумме остальных</string>
     <string name="dice_die_less">Убрать %1$s</string>
     <string name="dice_die_more">Добавить %1$s</string>
     <string name="dice_reset">Сбросить</string>

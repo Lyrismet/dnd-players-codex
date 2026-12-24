@@ -2317,6 +2317,9 @@
     <string name="dice_bonus">Premia</string>
     <string name="dice_bonus_less">Zmniejsz premię</string>
     <string name="dice_bonus_more">Zwiększ premię</string>
+    <string name="dice_bonus_hint_total">do sumy</string>
+    <string name="dice_bonus_hint_each">do każdej d20</string>
+    <string name="dice_bonus_hint_mixed">do każdej d20 i do sumy pozostałych</string>
     <string name="dice_die_less">Usuń %1$s</string>
     <string name="dice_die_more">Dodaj %1$s</string>
     <string name="dice_reset">Wyczyść</string>
