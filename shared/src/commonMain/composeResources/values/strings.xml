@@ -2311,4 +2311,22 @@
     <string name="appearance_magic_frost">Иней</string>
     <string name="appearance_magic_gold">Золото</string>
     <string name="appearance_magic_silver">Серебро</string>
+    <string name="dice_title">Кубики</string>
+    <string name="dice_tab_roll">Бросок</string>
+    <string name="dice_tab_history">История</string>
+    <string name="dice_bonus">Бонус</string>
+    <string name="dice_bonus_less">Уменьшить бонус</string>
+    <string name="dice_bonus_more">Увеличить бонус</string>
+    <string name="dice_die_less">Убрать %1$s</string>
+    <string name="dice_die_more">Добавить %1$s</string>
+    <string name="dice_reset">Сбросить</string>
+    <string name="dice_roll">Бросить</string>
+    <string name="dice_history_clear">Очистить историю</string>
+    <string name="dice_history_empty">Бросков пока нет</string>
+    <string name="dice_just_now">Только что</string>
+    <string name="dice_minutes_ago">%1$d мин</string>
+    <string name="dice_hours_ago">%1$d ч</string>
+    <string name="dice_list_button">Кубики</string>
+    <string name="dice_combat_open">Бросить кубики</string>
+    <string name="dice_simple_button">Кубики</string>
 </resources>

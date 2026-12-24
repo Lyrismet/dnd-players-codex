@@ -1,5 +1,6 @@
 package com.lyrismet.incadent.feature.combat.presentation.list
 
+import com.lyrismet.incadent.core.dice.DiceHistory
 import com.lyrismet.incadent.core.file.ImportSource
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
@@ -35,6 +36,7 @@ class CombatListPresenterFactory(
     private val importSource: ImportSource,
     private val sheets: CharacterSheetRepository,
     private val resources: CharacterResourceRepository,
+    private val diceHistory: DiceHistory,
 ) : Presenter.Factory {
     override fun create(
         screen: Screen,
@@ -53,6 +55,7 @@ class CombatListPresenterFactory(
                     importSource,
                     sheets,
                     resources,
+                    diceHistory,
                 )
             else -> null
         }

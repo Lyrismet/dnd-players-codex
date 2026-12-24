@@ -1,0 +1,71 @@
+package com.lyrismet.incadent.core.dice
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.lyrismet.incadent.core.designsystem.AppPalette
+import com.lyrismet.incadent.core.designsystem.AppTheme
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import kotlin.test.Test
+import kotlin.time.Instant
+
+private val AT = Instant.fromEpochMilliseconds(0)
+
+private fun roll(
+    pool: DicePool,
+    vararg values: Int,
+) = DiceRoll(pool, values.toList(), AT)
+
+private val Picked =
+    DicePool()
+        .stepped(Die.D8, 1)
+        .stepped(Die.D6, 2)
+        .stepped(Die.D4, 1)
+        .withBonus(3)
+private val Thrown = roll(Picked, 6, 4, 2, 3)
+
+// the sheet body, the bottom sheet itself opens in its own window the capture does not see
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "ru-w411dp-h891dp-xhdpi")
+class DiceSheetScreenshotTest {
+    @Test
+    fun `the throw tab with its total`() {
+        captureRoboImage("dice/dice_roll.png") { Sheet(DiceSheetState(table = DiceTable(Picked, Thrown))) }
+    }
+
+    @Test
+    fun `the card fades once the dice change`() {
+        val table = DiceTable(Picked, Thrown).stepped(Die.D20, 1)
+        captureRoboImage("dice/dice_roll_faded.png") { Sheet(DiceSheetState(table = table)) }
+    }
+
+    @Test
+    fun `the empty throw tab`() {
+        captureRoboImage("dice/dice_empty.png") { Sheet(DiceSheetState()) }
+    }
+
+    @Test
+    fun `the history tab`() {
+        val history =
+            listOf(
+                DiceHistoryRow(Thrown, 0),
+                DiceHistoryRow(roll(DicePool().stepped(Die.D20, 1), 14), 1),
+                DiceHistoryRow(roll(DicePool().stepped(Die.D6, 2).withBonus(3), 5, 1), 4),
+                DiceHistoryRow(roll(DicePool().stepped(Die.D12, 1).withBonus(-2), 7), 75),
+            )
+        captureRoboImage("dice/dice_history.png") { Sheet(DiceSheetState(tab = DiceTab.HISTORY, history = history)) }
+    }
+
+    @Composable
+    private fun Sheet(state: DiceSheetState) {
+        AppTheme {
+            Box(Modifier.background(AppPalette.Surface)) { DiceSheetBody(state) }
+        }
+    }
+}

@@ -37,11 +37,14 @@ import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.AppSegmentedTabs
 import com.lyrismet.incadent.core.designsystem.component.AppTextInput
 import com.lyrismet.incadent.core.designsystem.component.AppTextInputStyle
+import com.lyrismet.incadent.core.designsystem.component.ButtonSize
 import com.lyrismet.incadent.core.designsystem.component.ButtonTone
 import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
 import com.lyrismet.incadent.core.designsystem.component.FormFieldLabel
 import com.lyrismet.incadent.core.designsystem.component.SegmentedTab
 import com.lyrismet.incadent.core.designsystem.component.appCard
+import com.lyrismet.incadent.core.designsystem.component.icons.DieIcon
+import com.lyrismet.incadent.core.dice.Die
 import com.lyrismet.incadent.feature.combat.domain.model.ConditionGroup
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.combat_mark_add
@@ -53,6 +56,7 @@ import incadent.shared.generated.resources.combat_mark_none
 import incadent.shared.generated.resources.combat_mark_remove
 import incadent.shared.generated.resources.combat_panel_remove
 import incadent.shared.generated.resources.combat_panel_side_title
+import incadent.shared.generated.resources.dice_combat_open
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
@@ -249,11 +253,18 @@ internal fun ConditionChip(
 }
 
 @Composable
-internal fun MoreTab(
+internal fun ColumnScope.MoreTab(
     panel: RoundPanel,
     send: (CombatRoundEvent) -> Unit,
 ) {
     val more = panel.more
+    AppButton(
+        text = stringResource(Res.string.dice_combat_open),
+        onClick = { send(CombatRoundEvent.DiceOpened) },
+        modifier = Modifier.fillMaxWidth(),
+        size = ButtonSize.Large,
+        leading = { tint -> DieIcon(Die.D20.sides, tint = tint) },
+    )
     more.identity?.let { IdentityBlock(it, send) }
     more.naming?.let { NamingField(it, send) }
     more.stances?.let { stances ->

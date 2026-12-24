@@ -2219,4 +2219,22 @@
     <string name="appearance_magic_frost">Frost</string>
     <string name="appearance_magic_gold">Gold</string>
     <string name="appearance_magic_silver">Silver</string>
+    <string name="dice_title">Dice</string>
+    <string name="dice_tab_roll">Roll</string>
+    <string name="dice_tab_history">History</string>
+    <string name="dice_bonus">Bonus</string>
+    <string name="dice_bonus_less">Lower the bonus</string>
+    <string name="dice_bonus_more">Raise the bonus</string>
+    <string name="dice_die_less">Remove %1$s</string>
+    <string name="dice_die_more">Add %1$s</string>
+    <string name="dice_reset">Reset</string>
+    <string name="dice_roll">Roll dice</string>
+    <string name="dice_history_clear">Clear history</string>
+    <string name="dice_history_empty">No rolls yet</string>
+    <string name="dice_just_now">Just now</string>
+    <string name="dice_minutes_ago">%1$d min</string>
+    <string name="dice_hours_ago">%1$d h</string>
+    <string name="dice_list_button">Dice</string>
+    <string name="dice_combat_open">Roll dice</string>
+    <string name="dice_simple_button">Dice</string>
 </resources>

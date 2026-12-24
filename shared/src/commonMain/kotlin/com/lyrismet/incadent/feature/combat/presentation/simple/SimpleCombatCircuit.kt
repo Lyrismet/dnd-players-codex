@@ -1,5 +1,6 @@
 package com.lyrismet.incadent.feature.combat.presentation.simple
 
+import com.lyrismet.incadent.core.dice.DiceHistory
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.core.review.ReviewPrompt
 import com.lyrismet.incadent.core.undo.UndoController
@@ -42,6 +43,7 @@ class SimpleCombatPresenterFactory(
     private val resourceRepository: CharacterResourceRepository,
     private val sheetRepository: CharacterSheetRepository,
     private val spellImport: SpellImportDeps,
+    private val diceHistory: DiceHistory,
 ) : Presenter.Factory {
     override fun create(
         screen: Screen,
@@ -61,6 +63,7 @@ class SimpleCombatPresenterFactory(
                     undoController,
                     review,
                     MagicSources(spellRepository, resourceRepository, sheetRepository, spellImport),
+                    diceHistory,
                 )
             else -> null
         }

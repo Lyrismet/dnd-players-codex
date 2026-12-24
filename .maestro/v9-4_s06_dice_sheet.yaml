@@ -1,0 +1,32 @@
+# v9.4 шаг 6. Шит кубиков: d8 + 2d6 + d4 и бонус +3, "Бросить", "Сбросить" и "История"
+# данные не меняются: бросок живёт только в памяти; вход из "Боёв" или из упрощённого боя, в подробном бою сценарий ничего не делает
+appId: com.lyrismet.incadent
+name: v9.4 шаг 6. Шит кубиков
+---
+- launchApp
+- tapOn: "Бой|Combat"
+- runFlow:
+    when:
+      visible: "Кубики|Dice"
+    commands:
+      - tapOn: "Кубики|Dice"
+      - assertVisible: "Бросок|Roll"
+      - tapOn: "Добавить d8|Add d8"
+      - tapOn: "Добавить d6|Add d6"
+      - tapOn: "Добавить d6|Add d6"
+      - tapOn: "Добавить d4|Add d4"
+      - tapOn: "Увеличить бонус|Raise the bonus"
+      - tapOn: "Увеличить бонус|Raise the bonus"
+      - tapOn: "Увеличить бонус|Raise the bonus"
+      - assertVisible: "\\+3"
+      - tapOn: "Бросить|Roll dice"
+      # под итогом выпавшие числа и бонус в порядке набора
+      - assertVisible: "\\d \\+ \\d \\+ \\d \\+ \\d \\+ 3"
+      - tapOn: "Сбросить|Reset"
+      - assertNotVisible: "Убрать d8|Remove d8"
+      - assertNotVisible: "\\d \\+ \\d \\+ \\d \\+ \\d \\+ 3"
+      - tapOn: "История|History"
+      - assertVisible: "d8 \\+ 2d6 \\+ d4 \\+ 3"
+      - assertVisible: "Только что|Just now"
+      - back
+      - assertNotVisible: "d8 \\+ 2d6 \\+ d4 \\+ 3"

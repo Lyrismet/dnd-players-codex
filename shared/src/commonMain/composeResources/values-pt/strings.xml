@@ -2219,4 +2219,22 @@
     <string name="appearance_magic_frost">Gelo</string>
     <string name="appearance_magic_gold">Ouro</string>
     <string name="appearance_magic_silver">Prata</string>
+    <string name="dice_title">Dados</string>
+    <string name="dice_tab_roll">Rolagem</string>
+    <string name="dice_tab_history">Histórico</string>
+    <string name="dice_bonus">Bônus</string>
+    <string name="dice_bonus_less">Diminuir o bônus</string>
+    <string name="dice_bonus_more">Aumentar o bônus</string>
+    <string name="dice_die_less">Remover %1$s</string>
+    <string name="dice_die_more">Adicionar %1$s</string>
+    <string name="dice_reset">Zerar</string>
+    <string name="dice_roll">Rolar</string>
+    <string name="dice_history_clear">Limpar histórico</string>
+    <string name="dice_history_empty">Nenhuma rolagem ainda</string>
+    <string name="dice_just_now">Agora mesmo</string>
+    <string name="dice_minutes_ago">%1$d min</string>
+    <string name="dice_hours_ago">%1$d h</string>
+    <string name="dice_list_button">Dados</string>
+    <string name="dice_combat_open">Rolar dados</string>
+    <string name="dice_simple_button">Dados</string>
 </resources>

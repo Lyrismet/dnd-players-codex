@@ -1,6 +1,7 @@
 package com.lyrismet.incadent.feature.combat.presentation
 
 import com.lyrismet.incadent.core.analytics.NoOpAnalyticsTracker
+import com.lyrismet.incadent.core.dice.DiceHistory
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepositoryImpl
 import com.lyrismet.incadent.core.review.ReviewPrompt
 import com.lyrismet.incadent.core.undo.UndoController
@@ -175,6 +176,7 @@ class ReviewAfterFightTest {
             sheets,
             SpellImportDeps(NoImport, NoOpAnalyticsTracker),
         ),
+        DiceHistory(),
     )
 }
 

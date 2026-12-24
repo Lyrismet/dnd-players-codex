@@ -1,5 +1,6 @@
 package com.lyrismet.incadent.feature.combat.presentation.round
 
+import com.lyrismet.incadent.core.dice.DiceSheetState
 import com.lyrismet.incadent.core.toast.ToastMessage
 import com.lyrismet.incadent.domain.model.EntityKind
 import com.lyrismet.incadent.feature.codex.domain.model.DamageState
@@ -90,6 +91,7 @@ data class CombatRoundState(
     val featuresSheet: FeaturesSheet? = null,
     val linkSheet: LinkSheet? = null,
     val toast: ToastMessage? = null,
+    val dice: DiceSheetState? = null,
     val eventSink: (CombatRoundEvent) -> Unit = {},
 ) : CircuitUiState
 
@@ -387,6 +389,8 @@ sealed interface CombatRoundEvent : CircuitUiEvent {
     ) : CombatRoundEvent
 
     data object RemoveClicked : CombatRoundEvent
+
+    data object DiceOpened : CombatRoundEvent
 
     /** the block and the sheet of the features, the shields and the facts, of the chosen participant */
     sealed interface FeaturesEvent : CombatRoundEvent

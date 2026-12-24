@@ -38,6 +38,9 @@ import com.lyrismet.incadent.core.designsystem.component.ConfirmationDialog
 import com.lyrismet.incadent.core.designsystem.component.OverlineStyle
 import com.lyrismet.incadent.core.designsystem.component.SectionOverline
 import com.lyrismet.incadent.core.designsystem.component.floatingBarAnchor
+import com.lyrismet.incadent.core.designsystem.component.icons.DieIcon
+import com.lyrismet.incadent.core.dice.DiceSheetUi
+import com.lyrismet.incadent.core.dice.Die
 import com.lyrismet.incadent.feature.combat.presentation.round.CombatRoundEvent
 import com.lyrismet.incadent.feature.combat.presentation.round.ConditionsBody
 import com.lyrismet.incadent.feature.combat.presentation.round.MarkSheetUi
@@ -64,6 +67,7 @@ import incadent.shared.generated.resources.combat_simple_next
 import incadent.shared.generated.resources.combat_simple_reaction
 import incadent.shared.generated.resources.combat_simple_reaction_spent
 import incadent.shared.generated.resources.combat_simple_resources
+import incadent.shared.generated.resources.dice_simple_button
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -165,26 +169,41 @@ internal fun ActionPanel(state: SimpleCombatState) {
                     },
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val backLabel = stringResource(Res.string.combat_simple_back)
-                AppButton(
-                    text = "‹",
-                    onClick = { send(SimpleCombatEvent.PreviousRound) },
-                    modifier = Modifier.width(56.dp).semantics { contentDescription = backLabel },
-                    tone = ButtonTone.Neutral,
-                    variant = ButtonVariant.Ghost,
-                    size = ButtonSize.Large,
-                    enabled = state.canGoBack,
-                )
-                AppButton(
-                    text = stringResource(Res.string.combat_simple_next, state.round + 1),
-                    onClick = { send(SimpleCombatEvent.NextRound) },
-                    modifier = Modifier.weight(1f),
-                    variant = ButtonVariant.Solid,
-                    size = ButtonSize.Large,
-                )
-            }
+            RoundRow(state)
         }
+    }
+}
+
+/** "‹", the dice and the next round */
+@Composable
+private fun RoundRow(state: SimpleCombatState) {
+    val send = state.eventSink
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val backLabel = stringResource(Res.string.combat_simple_back)
+        AppButton(
+            text = "‹",
+            onClick = { send(SimpleCombatEvent.PreviousRound) },
+            modifier = Modifier.width(56.dp).semantics { contentDescription = backLabel },
+            tone = ButtonTone.Neutral,
+            variant = ButtonVariant.Ghost,
+            size = ButtonSize.Large,
+            enabled = state.canGoBack,
+        )
+        val diceLabel = stringResource(Res.string.dice_simple_button)
+        AppButton(
+            text = "",
+            onClick = { send(SimpleCombatEvent.DiceOpened) },
+            modifier = Modifier.width(56.dp).semantics { contentDescription = diceLabel },
+            size = ButtonSize.Large,
+            leading = { tint -> DieIcon(Die.D20.sides, tint = tint, size = 24.dp) },
+        )
+        AppButton(
+            text = stringResource(Res.string.combat_simple_next, state.round + 1),
+            onClick = { send(SimpleCombatEvent.NextRound) },
+            modifier = Modifier.weight(1f),
+            variant = ButtonVariant.Solid,
+            size = ButtonSize.Large,
+        )
     }
 }
 
@@ -217,6 +236,7 @@ private fun ReactionButton(
 private fun SimpleSheets(state: SimpleCombatState) {
     val send = state.eventSink
     val round = { event: CombatRoundEvent -> send(SimpleCombatEvent.Round(event)) }
+    state.dice?.let { DiceSheetUi(it) }
     state.hpPad?.let {
         val title = if (it.mode == HitPointMode.HEAL) Res.string.combat_simple_heal else Res.string.combat_simple_damage
         RoundHpPad(it.pad, round, overline = stringResource(title))
