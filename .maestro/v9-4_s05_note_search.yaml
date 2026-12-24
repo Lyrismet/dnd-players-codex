@@ -24,5 +24,6 @@ name: v9.4 шаг 5. Поиск по заметкам
           commands:
             - tapOn:
                 text: "[0-9]{2}:[0-9]{2}.*"
+                below: "Найдено: .*|Found: .*"
                 index: 0
             - assertVisible: "‹.*"
