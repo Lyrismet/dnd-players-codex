@@ -40,18 +40,15 @@ Rules for code:
 - Platform-specific wiring (`DatabaseDriverFactory`, `SettingsFactory`, `ImageCompressor`) stays behind `expect`/`actual` and enters the graph through the factory inputs or `DataBindings`.
 - `domain` stays framework-free: no Metro annotations in any `domain` package. Annotations go on `data`, `presentation` and `core` classes.
 
-
 Adding a feature (checklist):
 1. Screen, State, Event, Presenter, Ui as described in the Circuit boundary section.
 2. A repository: interface in `feature/<f>/domain/repository`, implementation in `feature/<f>/data` annotated `@Inject @SingleIn(AppScope::class) @ContributesBinding(AppScope::class)`.
 3. `<Feature>Circuit.kt` with the presenter factory, ui factory and screen registration, copied from a reference file above.
 4. Nothing else to register: contributions are collected by the graph. A missing binding is a compile error naming the missing type.
 
-
 ### Firebase sharing (v9.5)
 - Local-first: SQLDelight stays the source of truth and the only thing Presenters read, sync writes into the same database. Remote access lives behind its own interfaces in `feature/<f>/data/remote`, never inside an existing `*RepositoryImpl`, and Firebase types never leave `data/remote`.
 - New or changed tables keep sync metadata possible (global ids, `updatedAt`, soft delete, owning campaign). Details and open decisions: `docs/ARCHITECTURE_NOTES.md`, "Firebase sharing".
-
 
 ### Engineering & Architecture Principles
 - **OOP & Clean Code**: Design modular, maintainable, and loosely coupled components. Encapsulate business logic cleanly.

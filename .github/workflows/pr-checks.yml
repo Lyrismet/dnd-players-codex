@@ -82,6 +82,12 @@ jobs:
       - name: Copy-paste
         run: ./gradlew :shared:cpd --no-daemon
 
+      - name: Database migrations
+        run: ./gradlew :shared:verifySqlDelightMigration --no-daemon
+
+      - name: Android Lint
+        run: ./gradlew :androidApp:lintDebug --no-daemon
+
       - name: Unit tests
         run: ./gradlew :shared:testAndroidHostTest --no-daemon
 
@@ -96,4 +102,5 @@ jobs:
             **/build/reports/tests/**
             **/build/outputs/roborazzi/**
             **/build/reports/cpd/**
+            **/build/reports/lint-results-*
           if-no-files-found: ignore

@@ -619,7 +619,7 @@
     <string name="combat_summary_overline">ИТОГИ РАУНДА</string>
     <string name="combat_summary_title">Раунд %1$d</string>
     <string name="combat_summary_title_now">Раунд %1$d · сейчас</string>
-    <string name="combat_summary_hint">Мастер назвал сопротивление после удара? Тап по слагаемому.</string>
+    <string name="combat_summary_hint">Мастер назвал сопротивление после удара? Нажмите на слагаемое.</string>
     <string name="combat_summary_empty">В этом раунде урона не было</string>
     <string name="combat_summary_hit">%1$s · удар %2$d</string>
     <string name="combat_summary_state_down">упал</string>
