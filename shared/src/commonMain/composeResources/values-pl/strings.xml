@@ -2311,4 +2311,26 @@
     <string name="appearance_magic_frost">Szron</string>
     <string name="appearance_magic_gold">Złoto</string>
     <string name="appearance_magic_silver">Srebro</string>
+    <string name="dice_title">Kości</string>
+    <string name="dice_tab_roll">Rzut</string>
+    <string name="dice_tab_history">Historia</string>
+    <string name="dice_bonus">Premia</string>
+    <string name="dice_bonus_less">Zmniejsz premię</string>
+    <string name="dice_bonus_more">Zwiększ premię</string>
+    <string name="dice_bonus_hint_total">do sumy</string>
+    <string name="dice_bonus_hint_each">do każdej d20</string>
+    <string name="dice_bonus_hint_mixed">do każdej d20 i do sumy pozostałych</string>
+    <string name="dice_die_less">Usuń %1$s</string>
+    <string name="dice_die_more">Dodaj %1$s</string>
+    <string name="dice_reset">Wyczyść</string>
+    <string name="dice_roll">Rzuć</string>
+    <string name="dice_history_clear">Wyczyść historię</string>
+    <string name="dice_history_empty">Nie ma jeszcze rzutów</string>
+    <string name="dice_just_now">Przed chwilą</string>
+    <string name="dice_minutes_ago">%1$d min</string>
+    <string name="dice_hours_ago">%1$d godz.</string>
+    <string name="dice_list_button">Kości</string>
+    <string name="dice_combat_open">Rzuć kośćmi</string>
+    <string name="dice_simple_button">Kości</string>
+    <string name="dice_bonus_each_line">%1$s, %2$s do każdej</string>
 </resources>

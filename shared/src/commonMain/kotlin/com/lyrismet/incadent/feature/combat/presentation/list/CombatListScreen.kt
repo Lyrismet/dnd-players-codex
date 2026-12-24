@@ -1,5 +1,6 @@
 package com.lyrismet.incadent.feature.combat.presentation.list
 
+import com.lyrismet.incadent.core.dice.DiceSheetState
 import com.lyrismet.incadent.core.toast.ToastMessage
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetEvent
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetState
@@ -27,6 +28,7 @@ data class CombatListState(
     // "Какой бой?" is open, the simple fight needs the player's own character
     val modeSheet: CombatModeSheet? = null,
     val toast: ToastMessage? = null,
+    val dice: DiceSheetState? = null,
     val eventSink: (CombatListEvent) -> Unit = {},
 ) : CircuitUiState
 
@@ -82,6 +84,8 @@ sealed interface CombatListEvent : CircuitUiEvent {
     data object ResetConfirmed : CombatListEvent
 
     data object ResetDismissed : CombatListEvent
+
+    data object DiceOpened : CombatListEvent
 
     data class CampaignSheet(
         val event: CampaignSheetEvent,

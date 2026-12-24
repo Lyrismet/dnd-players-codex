@@ -1,6 +1,7 @@
 package com.lyrismet.incadent.core.format
 
-private const val MINUS = '−'
+// the true minus sign, not the hyphen
+internal const val MINUS = '−'
 
 /** a number with its sign, "+2" and "−1" with a true minus, a missing one is a dash */
 fun Int?.signed(): String =

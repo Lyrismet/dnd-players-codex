@@ -2219,4 +2219,26 @@
     <string name="appearance_magic_frost">Escarcha</string>
     <string name="appearance_magic_gold">Oro</string>
     <string name="appearance_magic_silver">Plata</string>
+    <string name="dice_title">Dados</string>
+    <string name="dice_tab_roll">Tirada</string>
+    <string name="dice_tab_history">Historial</string>
+    <string name="dice_bonus">Bonificador</string>
+    <string name="dice_bonus_less">Bajar el bonificador</string>
+    <string name="dice_bonus_more">Subir el bonificador</string>
+    <string name="dice_bonus_hint_total">a la suma</string>
+    <string name="dice_bonus_hint_each">a cada d20</string>
+    <string name="dice_bonus_hint_mixed">a cada d20 y a la suma del resto</string>
+    <string name="dice_die_less">Quitar %1$s</string>
+    <string name="dice_die_more">Añadir %1$s</string>
+    <string name="dice_reset">Restablecer</string>
+    <string name="dice_roll">Tirar</string>
+    <string name="dice_history_clear">Borrar historial</string>
+    <string name="dice_history_empty">Aún no hay tiradas</string>
+    <string name="dice_just_now">Ahora mismo</string>
+    <string name="dice_minutes_ago">%1$d min</string>
+    <string name="dice_hours_ago">%1$d h</string>
+    <string name="dice_list_button">Dados</string>
+    <string name="dice_combat_open">Tirar dados</string>
+    <string name="dice_simple_button">Dados</string>
+    <string name="dice_bonus_each_line">%1$s, %2$s a cada uno</string>
 </resources>

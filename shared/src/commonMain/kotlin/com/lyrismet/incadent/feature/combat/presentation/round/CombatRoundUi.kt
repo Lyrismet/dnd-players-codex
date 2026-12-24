@@ -57,6 +57,7 @@ import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
 import com.lyrismet.incadent.core.designsystem.component.SectionOverline
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.component.floatingBarAnchor
+import com.lyrismet.incadent.core.dice.DiceSheetUi
 import com.lyrismet.incadent.feature.codex.presentation.form.ClassSelectSheet
 import com.lyrismet.incadent.feature.codex.presentation.form.CodexEntryFormSheet
 import com.lyrismet.incadent.feature.codex.presentation.form.FormDensity
@@ -128,6 +129,7 @@ fun CombatRoundUi(
     }
     state.calc?.let { CalcSheet(it, send) }
     state.summary?.let { SummarySheet(it, send) }
+    state.dice?.let { DiceSheetUi(it) }
     state.promotion?.let { PromotionSheetUi(it, send) }
     FieldSheets(state, send)
     state.classSheet?.let {

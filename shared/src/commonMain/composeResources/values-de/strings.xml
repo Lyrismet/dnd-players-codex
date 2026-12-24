@@ -2219,4 +2219,26 @@
     <string name="appearance_magic_frost">Frost</string>
     <string name="appearance_magic_gold">Gold</string>
     <string name="appearance_magic_silver">Silber</string>
+    <string name="dice_title">Würfel</string>
+    <string name="dice_tab_roll">Wurf</string>
+    <string name="dice_tab_history">Verlauf</string>
+    <string name="dice_bonus">Bonus</string>
+    <string name="dice_bonus_less">Bonus senken</string>
+    <string name="dice_bonus_more">Bonus erhöhen</string>
+    <string name="dice_bonus_hint_total">auf die Summe</string>
+    <string name="dice_bonus_hint_each">auf jeden d20</string>
+    <string name="dice_bonus_hint_mixed">auf jeden d20 und auf die Summe der übrigen</string>
+    <string name="dice_die_less">%1$s entfernen</string>
+    <string name="dice_die_more">%1$s hinzufügen</string>
+    <string name="dice_reset">Zurücksetzen</string>
+    <string name="dice_roll">Würfeln</string>
+    <string name="dice_history_clear">Verlauf löschen</string>
+    <string name="dice_history_empty">Noch keine Würfe</string>
+    <string name="dice_just_now">Gerade eben</string>
+    <string name="dice_minutes_ago">%1$d Min.</string>
+    <string name="dice_hours_ago">%1$d Std.</string>
+    <string name="dice_list_button">Würfel</string>
+    <string name="dice_combat_open">Würfeln</string>
+    <string name="dice_simple_button">Würfel</string>
+    <string name="dice_bonus_each_line">%1$s, %2$s auf jeden</string>
 </resources>
