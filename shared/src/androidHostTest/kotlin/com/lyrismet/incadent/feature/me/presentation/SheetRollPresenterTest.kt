@@ -123,6 +123,27 @@ class SheetRollPresenterTest {
         }
 
     @Test
+    fun `another character does not get the throw of the one before`() =
+        onSheet {
+            val next = party.upsert(Aria.copy(name = "Bram", isPlayerCharacter = false))
+            val sink = awaitCharacter()
+            sink(MeEvent.TileTapped(MeTile.INITIATIVE))
+            sink(MeEvent.InitiativeRolled)
+            awaitUntil { it.character()?.initiativeRoll != null }
+            sink(MeEvent.Menu(MenuAction.NOT_MINE))
+            awaitUntil { it.content is MeContent.Pick }
+            sink(MeEvent.Picked(next))
+            awaitUntil {
+                it.character()?.let { me ->
+                    me.name == "Bram" &&
+                        me.popover == null &&
+                        me.initiativeRoll == null
+                } ==
+                    true
+            }
+        }
+
+    @Test
     fun `an empty sheet throws a plain d20`() =
         onSheet(filled = false) {
             val sink = awaitCharacter { true }

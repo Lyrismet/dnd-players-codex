@@ -89,9 +89,11 @@ internal class MePresenter(
             }
         val itemsController = rememberItemsController(codexRepositories.itemRepository, undoController)
         val live = if (member != null) rememberLiveSession() else null
-        // the open level belongs to one character, the next one starts closed
+        // the open level and the open tile with its throw belong to one character, the next one starts closed
         LaunchedEffect(member?.id) {
             ui.spells.reset()
+            ui.popover = null
+            ui.initiativeRoll = null
         }
         val holdHint by appPreferencesRepository.observeHoldHintState().collectAsState(initial = HoldHintState.SEEN)
         val undo by undoController.current.collectAsState()
