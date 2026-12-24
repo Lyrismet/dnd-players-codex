@@ -1,0 +1,17 @@
+# v9.4 шаг 4. "Связанные заметки" открывают сессию на своей заметке, карточка места закрыта
+# данные не меняются; сценарий работает, только если у места "Пещера Клык" есть заметка
+# чернила живут 3 секунды, их вид держит SessionFreshInkScreenshotTest, а запуск и гашение SessionFreshInkPresenterTest
+appId: com.lyrismet.incadent
+name: v9.4 шаг 4. Свежие чернила
+---
+- launchApp
+- tapOn: "Кодекс|Codex"
+- tapOn: "Места.*|Places.*"
+- runFlow:
+    when:
+      visible: "Пещера Клык"
+    commands:
+      - tapOn: "Пещера Клык"
+      - tapOn: ".*открыть сессию.*|.*open session.*"
+      - assertNotVisible: "Связанные заметки|Related notes"
+      - assertVisible: "‹.*"

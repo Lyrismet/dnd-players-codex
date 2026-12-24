@@ -150,7 +150,7 @@ private object RussianOnly : LanguageRepository {
     override fun setLanguage(language: AppLanguage) = Unit
 }
 
-private object NoPhrases : PhraseSnippetRepository {
+internal object NoPhrases : PhraseSnippetRepository {
     override fun observeAll(): Flow<List<String>> = flowOf(emptyList())
 
     override suspend fun add(text: String) = Unit
@@ -162,7 +162,7 @@ private object NoLatestVersion : LatestVersionSource {
     override suspend fun latest(): VersionNumber? = null
 }
 
-private object NoCampaigns : CampaignRepository {
+internal object NoCampaigns : CampaignRepository {
     override fun observeAll(): Flow<List<Campaign>> = flowOf(emptyList())
 
     override fun observeCurrent(): Flow<Campaign?> = flowOf(null)

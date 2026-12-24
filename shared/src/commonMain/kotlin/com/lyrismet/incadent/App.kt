@@ -17,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import com.lyrismet.incadent.core.analytics.LocalAnalyticsTracker
 import com.lyrismet.incadent.core.designsystem.AppTheme
+import com.lyrismet.incadent.core.designsystem.component.LocalReduceMotion
+import com.lyrismet.incadent.core.designsystem.component.systemReduceMotion
 import com.lyrismet.incadent.core.file.ImportSource
 import com.lyrismet.incadent.core.localization.AppEnvironment
 import com.lyrismet.incadent.core.localization.customAppLocale
@@ -48,6 +50,7 @@ private const val SPLASH_FADE_MILLIS = 450
 private enum class SplashPhase { VISIBLE, FADING, GONE }
 
 /** composition root - wires locale, theme and the Circuit instance, then hands off to the navigation shell */
+@Suppress("LongMethod") // the root reads every app-wide source once
 @Composable
 fun App(
     graph: AppGraph,
@@ -93,6 +96,7 @@ fun App(
                     LocalOverlayNavigator provides overlay,
                     LocalTabSwitcher provides { tab -> tabs.selectedTabIndex.value = tab.ordinal },
                     LocalAnalyticsTracker provides graph.analytics,
+                    LocalReduceMotion provides systemReduceMotion(),
                 ) {
                     AppTheme(accent, magic) {
                         Box(modifier = modifier.fillMaxSize()) {

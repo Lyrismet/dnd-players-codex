@@ -81,6 +81,8 @@ data class SessionFeedState(
     val selectedEntryId: Long? = null,
     val editingEntryId: Long? = null,
     val highlightedEntryId: Long? = null,
+    // a note edited here, it shows fresh ink too but does not hold the list the way a jump does
+    val writtenEntryId: Long? = null,
     // feed position the list scrolls to while the highlight is active - null once the entry is not in the feed yet
     val focusIndex: Int? = null,
 )
