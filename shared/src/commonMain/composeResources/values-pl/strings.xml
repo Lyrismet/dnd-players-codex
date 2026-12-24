@@ -2329,4 +2329,5 @@
     <string name="dice_list_button">Kości</string>
     <string name="dice_combat_open">Rzuć kośćmi</string>
     <string name="dice_simple_button">Kości</string>
+    <string name="dice_bonus_each_line">%1$s, %2$s do każdej</string>
 </resources>

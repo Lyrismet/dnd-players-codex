@@ -46,6 +46,14 @@ class DiceSheetScreenshotTest {
     }
 
     @Test
+    fun `five attacks each with the bonus`() {
+        val pool = DicePool().stepped(Die.D20, 5).withBonus(10)
+        captureRoboImage("dice/dice_roll_d20.png") {
+            Sheet(DiceSheetState(table = DiceTable(pool, roll(pool, 13, 5, 18, 2, 9))))
+        }
+    }
+
+    @Test
     fun `the empty throw tab`() {
         captureRoboImage("dice/dice_empty.png") { Sheet(DiceSheetState()) }
     }
@@ -55,6 +63,7 @@ class DiceSheetScreenshotTest {
         val history =
             listOf(
                 DiceHistoryRow(Thrown, 0),
+                DiceHistoryRow(roll(DicePool().stepped(Die.D20, 5).withBonus(10), 13, 5, 18, 2, 9), 1),
                 DiceHistoryRow(roll(DicePool().stepped(Die.D20, 1), 14), 1),
                 DiceHistoryRow(roll(DicePool().stepped(Die.D6, 2).withBonus(3), 5, 1), 4),
                 DiceHistoryRow(roll(DicePool().stepped(Die.D12, 1).withBonus(-2), 7), 75),

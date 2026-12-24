@@ -40,6 +40,7 @@ import com.lyrismet.incadent.core.designsystem.numeral
 import com.lyrismet.incadent.core.format.signed
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.dice_bonus
+import incadent.shared.generated.resources.dice_bonus_each_line
 import incadent.shared.generated.resources.dice_bonus_less
 import incadent.shared.generated.resources.dice_bonus_more
 import incadent.shared.generated.resources.dice_die_less
@@ -59,6 +60,7 @@ import org.jetbrains.compose.resources.stringResource
 private const val FADED_ALPHA = 0.4f
 private const val MINUTES_IN_HOUR = 60
 private val ResultSize = 48.sp
+private val SeparateResultSize = 30.sp
 private val HistoryTotalSize = 28.sp
 
 /** renders the dice sheet with its throw and history tabs */
@@ -163,14 +165,19 @@ private fun ResultCard(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(text = roll.total.toString(), color = AppPalette.TextHeading, style = AppText.numeral(ResultSize))
-        roll.numbers?.let {
-            Text(
-                text = it,
-                color = AppPalette.TextMuted,
-                fontSize = AppFontSize.Medium,
-                textAlign = TextAlign.Center,
-            )
+        val separate = roll.d20Results
+        Text(
+            text = separate ?: roll.total.toString(),
+            color = AppPalette.TextHeading,
+            style = AppText.numeral(if (separate != null) SeparateResultSize else ResultSize),
+            textAlign = TextAlign.Center,
+        )
+        val shown = if (separate != null) roll.d20Numbers?.let { bonusToEach(it, roll.pool.bonus) } else roll.numbers
+        shown?.let {
+            Text(text = it, color = AppPalette.TextMuted, fontSize = AppFontSize.Medium, textAlign = TextAlign.Center)
+        }
+        roll.restLine?.let {
+            Text(text = it, color = AppPalette.TextPrimary, fontSize = AppFontSize.Medium, textAlign = TextAlign.Center)
         }
     }
 }
@@ -246,32 +253,52 @@ private fun HistoryRow(
     latest: Boolean,
 ) {
     val roll = row.roll
-    val numbers = roll.numbers
+    val separate = roll.d20Results
+    val numbers = separate?.let { listOfNotNull(it, roll.restLine).joinToString(" · ") } ?: roll.numbers
+    val formula =
+        if (separate != null) {
+            listOfNotNull(
+                bonusToEach(roll.pool.d20Formula, roll.pool.bonus),
+                roll.pool.rest?.formula,
+            ).joinToString(" · ")
+        } else {
+            roll.pool.formula
+        }
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(modifier = Modifier.widthIn(min = 44.dp), contentAlignment = Alignment.Center) {
-            Text(
-                text = roll.total.toString(),
-                color = if (latest) AppPalette.TextHeading else AppPalette.TextMuted,
-                style = AppText.numeral(HistoryTotalSize),
-            )
+        // separate attacks have no total, their results take the whole line
+        if (separate == null) {
+            Box(modifier = Modifier.widthIn(min = 44.dp), contentAlignment = Alignment.Center) {
+                Text(
+                    text = roll.total.toString(),
+                    color = if (latest) AppPalette.TextHeading else AppPalette.TextMuted,
+                    style = AppText.numeral(HistoryTotalSize),
+                )
+            }
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = numbers ?: roll.pool.formula,
+                text = numbers ?: formula,
                 color = if (latest) AppPalette.TextPrimary else AppPalette.TextMuted,
                 fontSize = AppFontSize.Medium,
             )
             if (numbers != null) {
-                Text(text = roll.pool.formula, color = AppPalette.TextSecondary, fontSize = AppFontSize.Small)
+                Text(text = formula, color = AppPalette.TextSecondary, fontSize = AppFontSize.Small)
             }
         }
         Text(text = ageLabel(row.minutesAgo), color = AppPalette.TextSecondary, fontSize = AppFontSize.Small)
     }
 }
+
+// "5d20, к каждому +10", separate d20 each get the bonus
+@Composable
+private fun bonusToEach(
+    line: String,
+    bonus: Int,
+): String = if (bonus == 0) line else stringResource(Res.string.dice_bonus_each_line, line, bonus.signed())
 
 @Composable
 private fun ageLabel(minutes: Long): String =

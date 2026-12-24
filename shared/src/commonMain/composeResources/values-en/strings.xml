@@ -2237,4 +2237,5 @@
     <string name="dice_list_button">Dice</string>
     <string name="dice_combat_open">Roll dice</string>
     <string name="dice_simple_button">Dice</string>
+    <string name="dice_bonus_each_line">%1$s, %2$s to each</string>
 </resources>

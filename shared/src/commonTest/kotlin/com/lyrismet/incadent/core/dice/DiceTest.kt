@@ -124,4 +124,29 @@ class DiceTest {
         history.clear()
         assertTrue(history.rolls.value.isEmpty())
     }
+
+    @Test
+    fun `several d20 are separate rolls each with the bonus`() {
+        val roll = pool(Die.D20 to 5).withBonus(10).roll(FixedRolls(13, 5, 18, 2, 9), AT)
+        assertEquals("23 · 15 · 28 · 12 · 19", roll.d20Results)
+        assertEquals("13 · 5 · 18 · 2 · 9", roll.d20Numbers)
+        assertEquals("5d20", roll.pool.d20Formula)
+        assertNull(roll.numbers)
+        assertNull(roll.restLine)
+    }
+
+    @Test
+    fun `a lone d20 is summed with its bonus as before`() {
+        val roll = pool(Die.D20 to 1).withBonus(10).roll(FixedRolls(13), AT)
+        assertNull(roll.d20Results)
+        assertEquals(23, roll.total)
+        assertEquals("13 + 10", roll.numbers)
+    }
+
+    @Test
+    fun `other dice beside the d20 are summed with the bonus once`() {
+        val roll = pool(Die.D6 to 2, Die.D20 to 1).withBonus(3).roll(FixedRolls(4, 2, 11), AT)
+        assertEquals("14", roll.d20Results)
+        assertEquals("2d6 + 3 = 9", roll.restLine)
+    }
 }
