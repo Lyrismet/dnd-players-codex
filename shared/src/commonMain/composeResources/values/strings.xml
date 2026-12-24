@@ -2261,6 +2261,17 @@
     <string name="session_list_edit_add_past">+ Сессия</string>
     <string name="session_list_edit_between_format">+ Между сессиями %1$s и %2$s</string>
     <string name="session_list_edit_handle_description">Перенести сессию</string>
+    <string name="session_search_placeholder">Поиск по заметкам</string>
+    <string name="session_search_day_format">ДЕНЬ %1$d</string>
+    <string name="session_search_empty_title">Ничего не найдено</string>
+    <string name="session_search_empty_text">По запросу «%1$s» заметок нет.</string>
+    <string name="session_search_empty_reset">Сбросить поиск</string>
+    <plurals name="session_search_found">
+        <item quantity="one">Найдено: %1$d заметка</item>
+        <item quantity="few">Найдено: %1$d заметки</item>
+        <item quantity="many">Найдено: %1$d заметок</item>
+        <item quantity="other">Найдено: %1$d заметки</item>
+    </plurals>
     <string name="me_spells_import_button">Импорт по ссылке</string>
     <string name="me_spells_import_title">Импорт по ссылке</string>
     <string name="me_spells_import_link">Ссылка</string>

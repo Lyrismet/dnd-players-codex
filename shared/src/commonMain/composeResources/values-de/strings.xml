@@ -2171,6 +2171,15 @@
     <string name="session_list_edit_add_past">+ Sitzung</string>
     <string name="session_list_edit_between_format">+ Zwischen den Sitzungen %1$s und %2$s</string>
     <string name="session_list_edit_handle_description">Sitzung verschieben</string>
+    <string name="session_search_placeholder">Notizen durchsuchen</string>
+    <string name="session_search_day_format">TAG %1$d</string>
+    <string name="session_search_empty_title">Nichts gefunden</string>
+    <string name="session_search_empty_text">Keine Notizen passen zu „%1$s“.</string>
+    <string name="session_search_empty_reset">Suche leeren</string>
+    <plurals name="session_search_found">
+        <item quantity="one">Gefunden: %1$d Notiz</item>
+        <item quantity="other">Gefunden: %1$d Notizen</item>
+    </plurals>
     <string name="me_spells_import_button">Per Link importieren</string>
     <string name="me_spells_import_title">Per Link importieren</string>
     <string name="me_spells_import_link">Link</string>

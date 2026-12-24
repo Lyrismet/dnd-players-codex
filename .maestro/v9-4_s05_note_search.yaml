@@ -1,0 +1,29 @@
+# v9.4 шаг 5. поиск по заметкам в списке сессий, пустой ответ и сброс, переход из найденной заметки в сессию
+# данные не меняются; сценарий работает, только если в кампании больше одной сессии
+appId: com.lyrismet.incadent
+name: v9.4 шаг 5. Поиск по заметкам
+---
+- launchApp
+- tapOn: "Сессии|Sessions"
+- runFlow:
+    when:
+      visible: "Поиск по заметкам|Search notes"
+    commands:
+      - tapOn: "Поиск по заметкам|Search notes"
+      - inputText: "qqzzxx"
+      - assertVisible: "Ничего не найдено|Nothing found"
+      - assertNotVisible: "Изменить|Edit"
+      - tapOn: "Сбросить поиск|Clear search"
+      - assertVisible: "Изменить|Edit"
+      # цифра, потому что Maestro не печатает кириллицу; переход проверяется, если она есть в заметках
+      - tapOn: "Поиск по заметкам|Search notes"
+      - inputText: "3"
+      - runFlow:
+          when:
+            visible: "Найдено: .*|Found: .*"
+          commands:
+            - tapOn:
+                text: "[0-9]{2}:[0-9]{2}.*"
+                below: "Найдено: .*|Found: .*"
+                index: 0
+            - assertVisible: "‹.*"

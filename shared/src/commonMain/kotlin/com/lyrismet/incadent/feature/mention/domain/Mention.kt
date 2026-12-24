@@ -163,6 +163,14 @@ sealed interface MentionSegment {
     ) : MentionSegment
 }
 
+/** the segment as it reads on screen, a mention by the name its record has now */
+internal fun MentionSegment.shownText(): String =
+    when (this) {
+        is MentionSegment.Text -> text
+        is MentionSegment.Mention -> entity.name
+        is MentionSegment.AutoMatch -> text
+    }
+
 /** splits [text] on mention tokens, [autoMatch] also finds the bare whole-word names of records that are unique */
 fun parseMentions(
     text: String,
