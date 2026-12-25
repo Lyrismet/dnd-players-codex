@@ -5,6 +5,12 @@ import androidx.compose.runtime.remember
 import com.lyrismet.incadent.feature.codex.domain.model.Ability
 import com.lyrismet.incadent.feature.codex.domain.model.Skill
 import incadent.shared.generated.resources.Res
+import incadent.shared.generated.resources.me_roll_save_charisma
+import incadent.shared.generated.resources.me_roll_save_constitution
+import incadent.shared.generated.resources.me_roll_save_dexterity
+import incadent.shared.generated.resources.me_roll_save_intelligence
+import incadent.shared.generated.resources.me_roll_save_strength
+import incadent.shared.generated.resources.me_roll_save_wisdom
 import incadent.shared.generated.resources.sheet_ability_charisma
 import incadent.shared.generated.resources.sheet_ability_constitution
 import incadent.shared.generated.resources.sheet_ability_dexterity
@@ -82,6 +88,17 @@ internal fun Ability.nameRes(): StringResource =
         Ability.INTELLIGENCE -> Res.string.sheet_ability_intelligence
         Ability.WISDOM -> Res.string.sheet_ability_wisdom
         Ability.CHARISMA -> Res.string.sheet_ability_charisma
+    }
+
+/** "Strength saving throw", the whole phrase per ability so every language declines it its own way */
+internal fun Ability.saveRes(): StringResource =
+    when (this) {
+        Ability.STRENGTH -> Res.string.me_roll_save_strength
+        Ability.DEXTERITY -> Res.string.me_roll_save_dexterity
+        Ability.CONSTITUTION -> Res.string.me_roll_save_constitution
+        Ability.INTELLIGENCE -> Res.string.me_roll_save_intelligence
+        Ability.WISDOM -> Res.string.me_roll_save_wisdom
+        Ability.CHARISMA -> Res.string.me_roll_save_charisma
     }
 
 /** every name a skill is found by, lowercase, for the search of the sheet */

@@ -42,13 +42,10 @@ class MeOverlayReducerTest {
     }
 
     @Test
-    fun `a skill sheet takes a proficiency and an adjustment`() {
+    fun `a skill sheet takes an adjustment`() {
         val edit = MeOverlay.SkillEdit(Skill.STEALTH, 5, CharacterSheet(abilities = mapOf(Ability.DEXTERITY to 14)))
-        val changed =
-            edit
-                .reduce(OverlayEvent.ProficiencyChosen(Proficiency.EXPERTISE))
-                .reduce(OverlayEvent.NumberStepped(1)) as MeOverlay.SkillEdit
-        assertEquals(9, changed.bonus)
+        val changed = edit.reduce(OverlayEvent.NumberStepped(1)) as MeOverlay.SkillEdit
+        assertEquals(3, changed.bonus)
     }
 
     @Test

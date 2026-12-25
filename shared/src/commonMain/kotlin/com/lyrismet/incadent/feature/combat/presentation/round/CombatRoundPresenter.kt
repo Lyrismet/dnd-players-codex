@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.lyrismet.incadent.core.analytics.LocalAnalyticsTracker
 import com.lyrismet.incadent.core.analytics.action
+import com.lyrismet.incadent.core.dice.DiceHistory
+import com.lyrismet.incadent.core.dice.presentDiceSheet
 import com.lyrismet.incadent.core.errors.rememberGuardedScope
 import com.lyrismet.incadent.core.portrait.ImageCompressor
 import com.lyrismet.incadent.core.toast.ToastMessage
@@ -208,6 +210,7 @@ class CombatRoundPresenter(
     private val imageCompressor: ImageCompressor,
     private val undoController: UndoController,
     private val magicSources: MagicSources,
+    private val diceHistory: DiceHistory,
 ) : Presenter<CombatRoundState> {
     private val editLock = Mutex()
 
@@ -223,6 +226,7 @@ class CombatRoundPresenter(
         val failedText = stringResource(Res.string.error_action_failed)
         val scope = rememberGuardedScope { toast.value = ToastMessage(failedText) }
 
+        val dice = presentDiceSheet(diceHistory)
         val current = data.combat
         val ordered = current?.combatants?.inTurnOrder().orEmpty()
         val mover = ordered.getOrNull(current?.turn ?: 0) ?: ordered.firstOrNull()
@@ -383,13 +387,14 @@ class CombatRoundPresenter(
                 }
                 is CombatRoundEvent.VulnerabilityChanged ->
                     shieldEditing.change(drafts.selected.value, ShieldChange.Set(event.type, event.state))
+                CombatRoundEvent.DiceOpened -> dice.open()
                 else -> handler.onEvent(event, snapshot, nameOf)
             }
         }
 
         if (current == null) return CombatRoundState(eventSink = sink)
         val view = RoundView(data, current, ordered, mover, ownIds, speciesOf, resistances, form, magic)
-        return view.render(drafts, toast.value, sink)
+        return view.render(drafts, toast.value, sink).copy(dice = dice.state)
     }
 }
 

@@ -72,7 +72,7 @@ Each screen under `feature/<f>/presentation/` is four files — see `feature/ses
 
 ### Tests
 - `commonTest` holds pure logic and presenter-side controllers on fakes (`InMemoryStore`, `Fake*Repository`); `androidHostTest` holds what needs the JVM: repositories on an in-memory SQLite (`TestDatabase`) and `ArchitectureTest`. Run `:shared:testAndroidHostTest` and `:shared:iosSimulatorArm64Test`.
-- Controllers and pure mappers get a test next to them. Presenter logic gets a `circuit-test` test in `androidHostTest` under the Robolectric runner, wrapped in `withAndroidLocals()` (`testing/AndroidPresenter.kt`) so `stringResource` and the overlay navigator work, see `SettingsPresenterAccentTest`. A `DispatcherProvider` is still not added until a consumer needs it.
+- Controllers and pure mappers get a test next to them. Presenter logic gets a `circuit-test` test in `androidHostTest` under the Robolectric runner, wrapped in `withAndroidLocals()` (`testing/AndroidPresenter.kt`) so `stringResource` and the overlay navigator work, and run with `testOnOneThread` instead of circuit's `test` (database flows race on several threads), see `SettingsPresenterAccentTest`. A `DispatcherProvider` is still not added until a consumer needs it.
 - Screens get a Roborazzi screenshot test in `androidHostTest` (see `SettingsScreenshotTest`). A normal test run compares against the goldens in `shared/src/androidHostTest/screenshots/`, `-ProborazziRecord` rewrites them after an intended design change; look at every new golden before staging it.
 - Player paths are Maestro flows in `.maestro/` (`MAESTRO_CLI_NO_ANALYTICS=1 maestro test .maestro` against the emulator), never `clearState`. What each step must leave behind: `docs/RULES.md`, "Готовность задачи", point 11.
 

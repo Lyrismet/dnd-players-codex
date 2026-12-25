@@ -71,6 +71,7 @@ internal fun buildMeCharacter(
         resources = featureResources(resources),
         breakdown = figures.breakdown,
         popover = ui.popover,
+        initiativeRoll = ui.initiativeRoll,
         // one sheet at a time, the first open one in this order wins
         overlay =
             ui.overlay(vitals)
