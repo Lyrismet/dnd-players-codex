@@ -65,8 +65,15 @@ private val SeparateTotalSize = 30.sp
 private val ManyTotalsSize = 20.sp
 private const val MANY_TOTALS = 4
 private const val MANY_BESIDE_REST = 2
+
+// longer lists of numbers would push the buttons off the screen, the dice on the table show them anyway
+private const val MOST_NUMBERS = 24
+private const val MOST_D20_NUMBERS = 10
+private const val MOST_NUMBERS_BESIDE = 6
+private const val WIDE_PART = 2f
 private val TotalHeight = 72.dp
 private val TwoTotalsHeight = 104.dp
+private val ManyTotalsHeight = 132.dp
 private const val LINE_RATIO = 1.25f
 
 /** what lies on the table of the dice sheet, kept above the tabs so the dice are still there after the history */
@@ -203,7 +210,13 @@ internal fun DiceTrayUi(
     ) {
         TrayTable(table, tray, onRemove)
         // room for the total is kept from the start, so the sheet does not move when the dice stop
-        val room = if (table.pool.rest == null) TotalHeight else TwoTotalsHeight
+        val manyD20 = (table.pool.counts[Die.D20] ?: 0) > MOST_D20_NUMBERS
+        val room =
+            when {
+                table.pool.rest == null -> if (manyD20) TwoTotalsHeight else TotalHeight
+                manyD20 -> ManyTotalsHeight
+                else -> TwoTotalsHeight
+            }
         Box(Modifier.fillMaxWidth().heightIn(min = room), contentAlignment = Alignment.BottomStart) {
             tray.landed?.let { TrayTotal(it, Modifier.alpha(if (table.faded) FADED_ALPHA else 1f)) }
         }
@@ -325,7 +338,7 @@ private fun TrayTotal(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BigNumber(roll.total.toString(), TotalSize)
-            roll.numbers?.let {
+            roll.numbers?.takeIf { roll.values.size <= MOST_NUMBERS }?.let {
                 Text(
                     text = it,
                     modifier = Modifier.weight(1f),
@@ -337,13 +350,20 @@ private fun TrayTotal(
         }
     } else if (rest != null) {
         val many = (roll.pool.counts[Die.D20] ?: 0) > MANY_BESIDE_REST
-        TwoTotals(roll, rest, if (many) ManyTotalsSize else SeparateTotalSize, AppPalette.TextHeading, inside)
+        TwoTotals(
+            roll,
+            rest,
+            if (many) ManyTotalsSize else SeparateTotalSize,
+            AppPalette.TextHeading,
+            inside,
+            MOST_NUMBERS_BESIDE,
+        )
     } else {
         Column(inside) {
             val many = (roll.pool.counts[Die.D20] ?: 0) > MANY_TOTALS
             BigNumber(separate, if (many) ManyTotalsSize else SeparateTotalSize)
             // without a bonus the d20 show the very same numbers
-            if (roll.pool.bonus != 0) {
+            if (roll.pool.bonus != 0 && roll.values.size <= MOST_D20_NUMBERS) {
                 roll.d20Numbers?.let {
                     Text(bonusToEach(it, roll.pool.bonus), color = AppPalette.TextMuted, fontSize = AppFontSize.Medium)
                 }
@@ -352,7 +372,7 @@ private fun TrayTotal(
     }
 }
 
-/** the d20 of a [roll] and the sum of its other dice side by side, each named by its dice */
+/** the d20 of a [roll] and the sum of its other dice side by side, up to [mostNumbers] dice are listed one by one */
 @Composable
 internal fun TwoTotals(
     roll: DiceRoll,
@@ -360,19 +380,22 @@ internal fun TwoTotals(
     size: TextUnit,
     color: Color,
     modifier: Modifier = Modifier,
+    mostNumbers: Int = Int.MAX_VALUE,
 ) {
     val bonus = roll.pool.bonus
     val d20 = roll.pool.counts[Die.D20] ?: 0
     val shown = roll.d20Numbers.orEmpty()
     val d20Line =
         when {
-            bonus == 0 -> null
+            bonus == 0 || d20 > mostNumbers -> null
             d20 == 1 -> joinWithBonus(listOf(shown), bonus)
             else -> bonusToEach(shown, bonus)
         }
+    val restLine = rest.numbers?.takeIf { rest.values.size <= mostNumbers }
+    val d20Part = if (d20 > MANY_TOTALS) WIDE_PART else 1f
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        NamedTotal(roll.pool.d20Formula, roll.d20Results.orEmpty(), d20Line, size, color, Modifier.weight(1f))
-        NamedTotal(rest.pool.formula, rest.total.toString(), rest.numbers, size, color, Modifier.weight(1f))
+        NamedTotal(roll.pool.d20Formula, roll.d20Results.orEmpty(), d20Line, size, color, Modifier.weight(d20Part))
+        NamedTotal(rest.pool.formula, rest.total.toString(), restLine, size, color, Modifier.weight(1f))
     }
 }
 

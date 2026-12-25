@@ -72,6 +72,15 @@ class DiceSheetScreenshotTest {
     }
 
     @Test
+    fun `a big mixed pool leaves the buttons on the screen`() {
+        val pool = DicePool(mapOf(Die.D20 to 20, Die.D6 to 20), 5)
+        val values = IntArray(20) { it * 7 % 20 + 1 } + IntArray(20) { it * 5 % 6 + 1 }
+        captureRoboImage("dice/dice_roll_mixed_many.png") {
+            Sheet(DiceSheetState(table = DiceTable(pool, roll(pool, *values))))
+        }
+    }
+
+    @Test
     fun `picked dice wait on the table`() {
         captureRoboImage("dice/dice_picked.png") { Sheet(DiceSheetState(table = DiceTable(Picked))) }
     }
