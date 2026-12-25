@@ -3,10 +3,10 @@ package com.lyrismet.incadent.core.dice
 import androidx.compose.runtime.Composable
 import app.cash.turbine.ReceiveTurbine
 import com.lyrismet.incadent.testing.awaitUntil
+import com.lyrismet.incadent.testing.testOnOneThread
 import com.lyrismet.incadent.testing.withAndroidLocals
 import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.presenter.Presenter
-import com.slack.circuit.test.test
 import kotlinx.coroutines.test.runTest
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -55,7 +55,7 @@ class DiceSheetPresenterTest {
     @Test
     fun `a throw shows its total on the card and goes to the history`() =
         runTest {
-            HostPresenter(history).withAndroidLocals().test {
+            HostPresenter(history).withAndroidLocals().testOnOneThread {
                 awaitItem().open()
                 sheet().eventSink(DiceEvent.DieStepped(Die.D8, 1))
                 sheet { !it.table.pool.isEmpty }.eventSink(DiceEvent.BonusStepped(1))
@@ -72,7 +72,7 @@ class DiceSheetPresenterTest {
     @Test
     fun `reset clears the table and keeps the history`() =
         runTest {
-            HostPresenter(history).withAndroidLocals().test {
+            HostPresenter(history).withAndroidLocals().testOnOneThread {
                 awaitItem().open()
                 sheet().eventSink(DiceEvent.DieStepped(Die.D20, 1))
                 sheet { !it.table.pool.isEmpty }.eventSink(DiceEvent.Rolled)
@@ -87,7 +87,7 @@ class DiceSheetPresenterTest {
     @Test
     fun `an empty table does not throw`() =
         runTest {
-            HostPresenter(history).withAndroidLocals().test {
+            HostPresenter(history).withAndroidLocals().testOnOneThread {
                 awaitItem().open()
                 val empty = sheet()
                 empty.eventSink(DiceEvent.Rolled)
@@ -101,7 +101,7 @@ class DiceSheetPresenterTest {
     @Test
     fun `closing hides the sheet and another screen sees the same history`() =
         runTest {
-            HostPresenter(history).withAndroidLocals().test {
+            HostPresenter(history).withAndroidLocals().testOnOneThread {
                 awaitItem().open()
                 sheet().eventSink(DiceEvent.DieStepped(Die.D6, 2))
                 sheet { !it.table.pool.isEmpty }.eventSink(DiceEvent.Rolled)
@@ -109,7 +109,7 @@ class DiceSheetPresenterTest {
                 assertNull(awaitUntil { it.dice == null }.dice)
                 cancelAndIgnoreRemainingEvents()
             }
-            HostPresenter(history).withAndroidLocals().test {
+            HostPresenter(history).withAndroidLocals().testOnOneThread {
                 awaitItem().open()
                 val other = sheet()
                 assertEquals(listOf(12), other.history.map { it.roll.total })
