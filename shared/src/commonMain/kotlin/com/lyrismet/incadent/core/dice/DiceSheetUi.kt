@@ -114,7 +114,11 @@ private fun ColumnScope.RollTab(
     send: (DiceEvent) -> Unit,
 ) {
     val throwing = rememberDiceThrowing(table.last)
-    throwing.landed?.let { ResultCard(it, Modifier.alpha(if (table.faded) FADED_ALPHA else 1f)) }
+    throwing.landed?.let {
+        // the total of the throw before is out of date while new dice fly
+        val outdated = table.faded || it != table.last
+        ResultCard(it, Modifier.alpha(if (outdated) FADED_ALPHA else 1f))
+    }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Die.entries.forEach { die -> DieRow(die, table.pool.counts[die] ?: 0, send) }
     }

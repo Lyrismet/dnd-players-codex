@@ -3,8 +3,12 @@ package com.lyrismet.incadent.core.dice
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -107,6 +111,8 @@ private fun ThrowWindow(
     ) {
         val clock = remember { ThrowClock() }
         val dim = AppPalette.Scrim
+        // the keyboard is left out, it hides when the dice fly and must not change the table
+        val tableInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
         var origin by remember { mutableStateOf<Offset?>(null) }
         Box(
             Modifier
@@ -116,7 +122,7 @@ private fun ThrowWindow(
                 .drawBehind { drawRect(dim, alpha = DIM_ALPHA * (clock.seconds / DIM_SECONDS).coerceAtMost(1f)) },
         ) {
             BoxWithConstraints(
-                Modifier.fillMaxSize().safeDrawingPadding().onGloballyPositioned {
+                Modifier.fillMaxSize().windowInsetsPadding(tableInsets).onGloballyPositioned {
                     if (origin == null) origin = throwing.hand - it.positionOnScreen()
                 },
             ) {
@@ -125,7 +131,8 @@ private fun ThrowWindow(
                     val side =
                         dieSize(roll.values.size, width, height, with(LocalDensity.current) { LargestDie.toPx() })
                     val thrown =
-                        remember(roll) {
+                        // a turned phone gets its own throw, the old path may end outside of the new window
+                        remember(roll, constraints) {
                             val space = ThrowSpace(side, width, height, start.x, start.y)
                             throwDice(roll.values.size, space, Random(roll.hashCode()))
                         }
