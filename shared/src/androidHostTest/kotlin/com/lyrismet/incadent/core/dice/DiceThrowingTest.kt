@@ -7,10 +7,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withCompositionLocals
 import com.lyrismet.incadent.core.designsystem.component.LocalReduceMotion
 import com.lyrismet.incadent.testing.awaitUntil
+import com.lyrismet.incadent.testing.testOnOneThread
 import com.lyrismet.incadent.testing.withAndroidLocals
 import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.presenter.Presenter
-import com.slack.circuit.test.test
 import kotlinx.coroutines.test.runTest
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -48,7 +48,7 @@ class DiceThrowingTest {
     fun `the card waits for the dice and keeps the roll before`() =
         runTest {
             roll = d20(7)
-            Card(still = false).withAndroidLocals().test {
+            Card(still = false).withAndroidLocals().testOnOneThread {
                 assertEquals(d20(7), awaitItem().landed)
                 roll = d20(12)
                 val flying = awaitUntil { it.flying != null }
@@ -63,7 +63,7 @@ class DiceThrowingTest {
     @Test
     fun `less motion shows the result at once`() =
         runTest {
-            Card(still = true).withAndroidLocals().test {
+            Card(still = true).withAndroidLocals().testOnOneThread {
                 assertNull(awaitItem().landed)
                 roll = d20(12)
                 assertNull(awaitUntil { it.landed == d20(12) }.flying)
@@ -75,7 +75,7 @@ class DiceThrowingTest {
     fun `reset clears the card without a throw`() =
         runTest {
             roll = d20(7)
-            Card(still = false).withAndroidLocals().test {
+            Card(still = false).withAndroidLocals().testOnOneThread {
                 assertEquals(d20(7), awaitItem().landed)
                 roll = null
                 assertNull(awaitUntil { it.landed == null }.flying)
