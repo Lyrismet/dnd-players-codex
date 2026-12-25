@@ -41,6 +41,17 @@ class DiceThrowTest {
         }
 
     @Test
+    fun `the side that ends up on top has the value and the others have other numbers of the die`() =
+        Die.entries.forEach { die ->
+            (1..die.sides).forEach { value ->
+                val numbers = sideNumbers(die, value)
+                assertEquals(value, numbers.first())
+                assertTrue(numbers.all { it in 1..die.sides })
+                assertEquals(minOf(numbers.size, die.sides), numbers.distinct().size, "$die $numbers")
+            }
+        }
+
+    @Test
     fun `dice at rest keep apart and stay on the table`() =
         everyThrow { thrown, count ->
             val side = dieSize(count, WIDTH, HEIGHT, LARGEST)

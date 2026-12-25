@@ -1,6 +1,5 @@
 package com.lyrismet.incadent.core.dice
 
-import androidx.compose.animation.core.EaseOutBack
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -23,6 +22,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppText
@@ -38,13 +38,15 @@ private const val LIFT_BY_HEIGHT = 0.4f
 private const val SHOWN_FROM = 0.02f
 private const val SIDE_CORNER = 0.22f
 private const val SHARP_CORNER = 0.1f
-private const val GLYPH_SHARE = 0.77f
+private const val GLYPH_SHARE = 0.9f
+
+// the number is what the throw is watched for, so it is larger than on the small icon
+private const val NUMBER_SHARE = 1.25f
+private const val THREE_DIGITS_SHARE = 0.66f
 private const val LIGHT_FLAT = 0.55f
 
-private const val BADGE_RADIUS = 0.2f
-private const val BADGE_CENTRE = 0.42f
-private const val BADGE_TEXT = 0.22f
-private const val BADGE_POP_SECONDS = 0.2f
+// shares no divisor with a d6 and larger dice, so their six sides get six different numbers
+private const val NEXT_SIDE = 7
 private const val LIGHT_FROM_LEFT = 0.35f
 private const val LIGHT_FROM_TOP = 0.5f
 private const val FAR_SIDE = 0.4f
@@ -60,7 +62,7 @@ internal fun DiceThrowCanvas(
     seconds: () -> Float,
     modifier: Modifier = Modifier,
 ) {
-    val faces = rememberFaces(roll, side)
+    val sides = rememberSides(roll, side)
     val colors =
         DieColors(
             side = AppPalette.Surface,
@@ -68,7 +70,6 @@ internal fun DiceThrowCanvas(
             dark = AppPalette.Scrim,
             line = AppPalette.GoldBright,
             edge = AppPalette.Gold.copy(alpha = 0.35f),
-            badge = AppPalette.Gold,
         )
     Canvas(modifier.fillMaxSize()) {
         val now = seconds()
@@ -79,12 +80,7 @@ internal fun DiceThrowCanvas(
                 .sortedBy { (_, pose) -> pose.height }
         shown.forEach { (_, pose) -> drawShadow(pose, side, colors.dark) }
         shown.forEach { (index, pose) ->
-            val face = faces[index]
-            drawDie(pose, side, face, colors)
-            val sinceRest = (now - thrown.dice[index].restsAt) / BADGE_POP_SECONDS
-            if (sinceRest > 0f) {
-                drawBadge(pose, side, face, colors, EaseOutBack.transform(sinceRest.coerceAtMost(1f)))
-            }
+            drawDie(pose, side, sides[index], colors)
         }
     }
 }
@@ -95,42 +91,45 @@ private class DieColors(
     val dark: Color,
     val line: Color,
     val edge: Color,
-    val badge: Color,
 )
 
-private class DieFace(
+private class DieSide(
     val glyph: DieGlyph,
-    val label: TextLayoutResult,
-    val value: TextLayoutResult,
+    val number: TextLayoutResult,
 )
 
 // the numbers follow the size of the die and not the font scale of the phone
 @Composable
-private fun rememberFaces(
+private fun rememberSides(
     roll: DiceRoll,
     side: Float,
-): List<DieFace> {
+): List<List<DieSide>> {
     val measurer = rememberTextMeasurer(cacheSize = 0)
     val density = LocalDensity.current
-    val valueStyle =
-        AppText
-            .numeral(with(density) { (side * BADGE_TEXT).toSp() }, FontWeight.ExtraBold)
-            .copy(color = AppPalette.Background)
-    val labelColor = AppPalette.GoldBright
+    val style = AppText.numeral(TextUnit.Unspecified, FontWeight.ExtraBold).copy(color = AppPalette.GoldBright)
     return remember(roll, side) {
-        val labels =
-            roll.pool.counts.keys.associateWith { die ->
-                val glyph = dieGlyph(die.sides)
-                val size = with(density) { (side * GLYPH_SHARE * glyph.textSize / DIE_VIEWBOX).toSp() }
-                glyph to measurer.measure(glyph.label, valueStyle.copy(fontSize = size, color = labelColor))
-            }
-        val values = roll.values.distinct().associateWith { measurer.measure(it.toString(), valueStyle) }
+        val measured = mutableMapOf<Pair<Die, Int>, TextLayoutResult>()
         roll.dice.zip(roll.values) { die, value ->
-            val (glyph, label) = labels.getValue(die)
-            DieFace(glyph, label, values.getValue(value))
+            val glyph = dieGlyph(die.sides)
+            sideNumbers(die, value).map { number ->
+                val label =
+                    measured.getOrPut(die to number) {
+                        val text = number.toString()
+                        val share = NUMBER_SHARE * if (text.length > 2) THREE_DIGITS_SHARE else 1f
+                        val size = side * GLYPH_SHARE * share * glyph.textSize / DIE_VIEWBOX
+                        measurer.measure(text, style.copy(fontSize = with(density) { size.toSp() }))
+                    }
+                DieSide(glyph, label)
+            }
         }
     }
 }
+
+/** the numbers in the order of [DieTurn.sides], the first side is the one that ends up on top and has the [value] */
+internal fun sideNumbers(
+    die: Die,
+    value: Int,
+): List<Int> = DieTurn.sides.indices.map { (value - 1 + it * NEXT_SIDE) % die.sides + 1 }
 
 // the higher a die flies the wider and fainter its shadow is
 private fun DrawScope.drawShadow(
@@ -158,7 +157,7 @@ private fun DrawScope.drawShadow(
 private fun DrawScope.drawDie(
     pose: DiePose,
     side: Float,
-    face: DieFace,
+    sides: List<DieSide>,
     colors: DieColors,
 ) {
     val size = side * (1f + GROWS_BY_HEIGHT * pose.height.coerceAtLeast(0f))
@@ -170,10 +169,10 @@ private fun DrawScope.drawDie(
         )
     translate(centre.x, centre.y) {
         DieTurn.sides
-            .map { pose.turn * it }
-            .filter { it[2, 2] > SHOWN_FROM }
-            .sortedBy { it[2, 2] }
-            .forEach { drawSide(it, size, corner, face, colors) }
+            .mapIndexed { index, turned -> pose.turn * turned to sides[index] }
+            .filter { (turn, _) -> turn[2, 2] > SHOWN_FROM }
+            .sortedBy { (turn, _) -> turn[2, 2] }
+            .forEach { (turn, dieSide) -> drawSide(turn, size, corner, dieSide, colors) }
     }
 }
 
@@ -187,7 +186,7 @@ private fun DrawScope.drawSide(
     turn: DieTurn,
     size: Float,
     corner: CornerRadius,
-    face: DieFace,
+    dieSide: DieSide,
     colors: DieColors,
 ) {
     val matrix =
@@ -204,7 +203,7 @@ private fun DrawScope.drawSide(
         val square = Size(size, size)
         drawRoundRect(sideColor(turn, colors), topLeft, square, corner)
         drawRoundRect(colors.edge, topLeft, square, corner, Stroke(1.dp.toPx()))
-        val glyph = face.glyph
+        val glyph = dieSide.glyph
         val unit = size * GLYPH_SHARE / DIE_VIEWBOX
         withTransform({
             scale(unit, unit, Offset.Zero)
@@ -212,9 +211,9 @@ private fun DrawScope.drawSide(
         }) {
             drawDieOutline(glyph, colors.line)
         }
-        val text = face.label.size
+        val text = dieSide.number.size
         drawText(
-            face.label,
+            dieSide.number,
             topLeft =
                 Offset(
                     -text.width / 2f,
@@ -234,24 +233,5 @@ private fun sideColor(
         lerp(colors.dark, colors.side, FAR_SIDE + (1f - FAR_SIDE) * light / LIGHT_FLAT)
     } else {
         lerp(colors.side, colors.lit, (light - LIGHT_FLAT) / (1f - LIGHT_FLAT))
-    }
-}
-
-// the value a die shows, it pops up when the die stops and never turns with it
-private fun DrawScope.drawBadge(
-    pose: DiePose,
-    side: Float,
-    face: DieFace,
-    colors: DieColors,
-    pop: Float,
-) {
-    val centre = middle(pose, side) + Offset(side, side) * BADGE_CENTRE
-    scale(pop, centre) {
-        val text = face.value.size
-        val radius = side * BADGE_RADIUS
-        // a hundred is wider than the circle
-        val half = maxOf(radius, text.width / 2f + radius / 3)
-        drawRoundRect(colors.badge, centre - Offset(half, radius), Size(half * 2, radius * 2), CornerRadius(radius))
-        drawText(face.value, topLeft = centre - Offset(text.width / 2f, text.height / 2f))
     }
 }

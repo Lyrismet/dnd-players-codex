@@ -8,7 +8,7 @@ import kotlin.random.Random
 /** how far from straight a die may lie, its number has to stay readable */
 internal const val MAX_REST_TILT_DEGREES = 8f
 
-/** the circle a die keeps for itself, a rounded side turned any way and its value badge fit inside */
+/** the circle a die keeps for itself, a rounded side turned any way fits inside */
 internal const val DIE_REACH = 0.7f
 
 private const val STEPS_PER_SECOND = 240

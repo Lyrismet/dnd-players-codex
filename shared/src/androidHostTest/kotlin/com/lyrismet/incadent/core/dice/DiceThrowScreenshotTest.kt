@@ -32,7 +32,7 @@ class DiceThrowScreenshotTest {
         capture("dice/throw_flight.png", mixed, listOf(3, 5, 8, 10, 11, 17, 100), 0.45f)
 
     @Test
-    fun `dice at rest show their values in the corner`() =
+    fun `dice at rest show their values on the top side`() =
         capture("dice/throw_rest.png", mixed, listOf(3, 5, 8, 10, 11, 17, 100), 9f)
 
     @Test
