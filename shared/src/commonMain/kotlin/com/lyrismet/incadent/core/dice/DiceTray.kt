@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -63,6 +64,9 @@ private val TotalSize = 48.sp
 private val SeparateTotalSize = 30.sp
 private val ManyTotalsSize = 20.sp
 private const val MANY_TOTALS = 4
+private const val MANY_BESIDE_REST = 2
+private val TotalHeight = 72.dp
+private val TwoTotalsHeight = 104.dp
 private const val LINE_RATIO = 1.25f
 
 /** what lies on the table of the dice sheet, kept above the tabs so the dice are still there after the history */
@@ -198,7 +202,9 @@ internal fun DiceTrayUi(
             .border(1.dp, AppPalette.Border, AppShapes.Card),
     ) {
         TrayTable(table, tray, onRemove)
-        Box(Modifier.fillMaxWidth().heightIn(min = 72.dp), contentAlignment = Alignment.BottomStart) {
+        // room for the total is kept from the start, so the sheet does not move when the dice stop
+        val room = if (table.pool.rest == null) TotalHeight else TwoTotalsHeight
+        Box(Modifier.fillMaxWidth().heightIn(min = room), contentAlignment = Alignment.BottomStart) {
             tray.landed?.let { TrayTotal(it, Modifier.alpha(if (table.faded) FADED_ALPHA else 1f)) }
         }
     }
@@ -311,6 +317,7 @@ private fun TrayTotal(
 ) {
     val inside = modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
     val separate = roll.d20Results
+    val rest = roll.rest
     if (separate == null) {
         Row(
             inside,
@@ -328,6 +335,9 @@ private fun TrayTotal(
                 )
             }
         }
+    } else if (rest != null) {
+        val many = (roll.pool.counts[Die.D20] ?: 0) > MANY_BESIDE_REST
+        TwoTotals(roll, rest, if (many) ManyTotalsSize else SeparateTotalSize, AppPalette.TextHeading, inside)
     } else {
         Column(inside) {
             val many = (roll.pool.counts[Die.D20] ?: 0) > MANY_TOTALS
@@ -338,17 +348,55 @@ private fun TrayTotal(
                     Text(bonusToEach(it, roll.pool.bonus), color = AppPalette.TextMuted, fontSize = AppFontSize.Medium)
                 }
             }
-            roll.restLine?.let { Text(it, color = AppPalette.TextPrimary, fontSize = AppFontSize.Medium) }
         }
     }
+}
+
+/** the d20 of a [roll] and the sum of its other dice side by side, each named by its dice */
+@Composable
+internal fun TwoTotals(
+    roll: DiceRoll,
+    rest: DiceRoll,
+    size: TextUnit,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    val bonus = roll.pool.bonus
+    val d20 = roll.pool.counts[Die.D20] ?: 0
+    val shown = roll.d20Numbers.orEmpty()
+    val d20Line =
+        when {
+            bonus == 0 -> null
+            d20 == 1 -> joinWithBonus(listOf(shown), bonus)
+            else -> bonusToEach(shown, bonus)
+        }
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        NamedTotal(roll.pool.d20Formula, roll.d20Results.orEmpty(), d20Line, size, color, Modifier.weight(1f))
+        NamedTotal(rest.pool.formula, rest.total.toString(), rest.numbers, size, color, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun NamedTotal(
+    dice: String,
+    total: String,
+    numbers: String?,
+    size: TextUnit,
+    color: Color,
+    modifier: Modifier = Modifier,
+) = Column(modifier) {
+    Text(dice, color = AppPalette.TextMuted, fontSize = AppFontSize.Medium)
+    BigNumber(total, size, color)
+    numbers?.let { Text(it, color = AppPalette.TextMuted, fontSize = AppFontSize.Medium) }
 }
 
 @Composable
 private fun BigNumber(
     text: String,
     size: TextUnit,
+    color: Color = AppPalette.TextHeading,
 ) = Text(
     text = text,
-    color = AppPalette.TextHeading,
+    color = color,
     style = AppText.numeral(size).copy(lineHeight = size * LINE_RATIO),
 )

@@ -72,6 +72,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val MINUTES_IN_HOUR = 60
 private val HistoryTotalSize = 28.sp
+private val HistoryTwoTotalsSize = 20.sp
 
 /** renders the dice sheet with its throw and history tabs */
 @Composable
@@ -274,16 +275,9 @@ private fun HistoryRow(
 ) {
     val roll = row.roll
     val separate = roll.d20Results
-    val numbers = separate?.let { listOfNotNull(it, roll.restLine).joinToString(" · ") } ?: roll.numbers
-    val rolled =
-        if (separate != null) {
-            listOfNotNull(
-                bonusToEach(roll.pool.d20Formula, roll.pool.bonus),
-                roll.pool.rest?.formula,
-            ).joinToString(" · ")
-        } else {
-            roll.pool.formula
-        }
+    val rest = roll.rest
+    val numbers = separate ?: roll.numbers
+    val rolled = if (separate != null) bonusToEach(roll.pool.d20Formula, roll.pool.bonus) else roll.pool.formula
     val formula = joinWithDot(roll.label?.let { stringResource(it) }.orEmpty(), rolled)
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
@@ -300,14 +294,19 @@ private fun HistoryRow(
                 )
             }
         }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = numbers ?: formula,
-                color = if (latest) AppPalette.TextPrimary else AppPalette.TextMuted,
-                fontSize = AppFontSize.Medium,
-            )
-            if (numbers != null) {
-                Text(text = formula, color = AppPalette.TextSecondary, fontSize = AppFontSize.Small)
+        if (rest != null) {
+            val color = if (latest) AppPalette.TextHeading else AppPalette.TextMuted
+            TwoTotals(roll, rest, HistoryTwoTotalsSize, color, Modifier.weight(1f))
+        } else {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = numbers ?: formula,
+                    color = if (latest) AppPalette.TextPrimary else AppPalette.TextMuted,
+                    fontSize = AppFontSize.Medium,
+                )
+                if (numbers != null) {
+                    Text(text = formula, color = AppPalette.TextSecondary, fontSize = AppFontSize.Small)
+                }
             }
         }
         Text(text = ageLabel(row.minutesAgo), color = AppPalette.TextSecondary, fontSize = AppFontSize.Small)
