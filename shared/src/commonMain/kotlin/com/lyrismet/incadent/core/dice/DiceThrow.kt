@@ -1,6 +1,8 @@
 package com.lyrismet.incadent.core.dice
 
 import kotlin.math.PI
+import kotlin.math.atan2
+import kotlin.math.ceil
 import kotlin.math.min
 import kotlin.math.sqrt
 import kotlin.random.Random
@@ -16,6 +18,8 @@ private const val STEPS_PER_FRAME = 2
 internal const val STEP = 1f / STEPS_PER_SECOND
 private const val MAX_STEPS = STEPS_PER_SECOND * 6
 private const val TABLE_FILL = 0.5f
+private const val ROW_STEP = 1.3f
+private const val STRAIGHTEN_SECONDS = 0.2f
 
 /** where a die is at one moment, [x] and [y] are its middle on the table and [height] is over its resting place */
 internal class DiePose(
@@ -23,16 +27,26 @@ internal class DiePose(
     val y: Float,
     val height: Float,
     val turn: DieTurn,
-)
+) {
+    /** how far the die is turned on the table from the nearest straight position */
+    val tilt: Float get() = lean(atan2(turn[1, 0], turn[0, 0]))
+}
 
-/** the whole path of one die, it lies still from [restsAt] seconds on */
+/** the whole path of one die, it lies still from [restsAt] seconds on, a [lifted] one lay on the table before */
 internal class ThrownDie(
     val restsAt: Float,
     val leavesAt: Float,
     private val frames: List<DiePath>,
     private val toRest: DieTurn,
     private val yawShift: Float,
+    private val lifted: Boolean,
 ) {
+    fun seenAt(seconds: Float): Boolean = lifted || seconds >= leavesAt
+
+    // a lifted die starts just as it lay and takes the turn that makes it stop straight while it goes up
+    private fun shiftAt(seconds: Float): Float =
+        if (lifted) yawShift * ((seconds - leavesAt) / STRAIGHTEN_SECONDS).coerceIn(0f, 1f) else yawShift
+
     fun poseAt(seconds: Float): DiePose {
         val at = (seconds * STEPS_PER_SECOND / STEPS_PER_FRAME).coerceIn(0f, frames.lastIndex.toFloat())
         val from = frames[at.toInt()]
@@ -44,7 +58,9 @@ internal class ThrownDie(
             x = between(DiePath::x),
             y = between(DiePath::y),
             height = between(DiePath::z) - 0.5f,
-            turn = turnOf(between(DiePath::yaw) + yawShift, between(DiePath::tipX), between(DiePath::tipY)) * toRest,
+            turn =
+                turnOf(between(DiePath::yaw) + shiftAt(seconds), between(DiePath::tipX), between(DiePath::tipY)) *
+                    toRest,
         )
     }
 }
@@ -79,6 +95,26 @@ internal fun dieSize(
         ),
     )
 
+/** [count] dice waiting for a throw in straight rows in the middle of the table, lengths are in sides of a die */
+internal fun diceInRows(
+    count: Int,
+    width: Float,
+    height: Float,
+): List<DiePose> {
+    val inRow = min(count, (width / ROW_STEP).toInt()).coerceAtLeast(1)
+    val rows = ceil(count / inRow.toFloat()).toInt()
+    return List(count) {
+        val row = it / inRow
+        val here = min(inRow, count - row * inRow)
+        DiePose(
+            x = width / 2 + (it % inRow - (here - 1) / 2f) * ROW_STEP,
+            y = height / 2 + (row - (rows - 1) / 2f) * ROW_STEP,
+            height = 0f,
+            turn = DieTurn.flat(0f),
+        )
+    }
+}
+
 /** the table with walls and the place of the hand over it, [side] is the size of a die the lengths are counted in */
 internal class ThrowSpace(
     val side: Float,
@@ -96,15 +132,16 @@ internal class ThrowSpace(
 /**
  * throws [count] dice over the [space]. Gravity, hits, friction and knocks are played out ahead in small steps, the
  * values are known before, so a die may stop on any of its sides and the whole path is turned to have the right one up
- * and nearly straight
+ * and nearly straight. Dice that are [lying] on the table jump up from there, without them they fly out of the hand
  */
 internal fun throwDice(
     count: Int,
     space: ThrowSpace,
     random: Random,
+    lying: List<DiePose> = emptyList(),
 ): DiceThrow {
     val table = ThrowTable(space, random)
-    val bodies = List(count) { table.takeInHand(it, count) }
+    val bodies = List(count) { if (lying.isEmpty()) table.takeInHand(it, count) else table.lift(lying[it]) }
     val paths = bodies.map { mutableListOf(it.path()) }
     var step = 0
     while (step < MAX_STEPS && !table.settled(bodies)) {

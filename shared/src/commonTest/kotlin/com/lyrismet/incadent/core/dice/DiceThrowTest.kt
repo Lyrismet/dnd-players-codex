@@ -13,6 +13,7 @@ import kotlin.test.assertTrue
 private const val WIDTH = 411f
 private const val HEIGHT = 840f
 private const val LARGEST = 60f
+private const val TRAY_WIDTH = 369f
 private const val LONG_AFTER = 99f
 
 class DiceThrowTest {
@@ -100,4 +101,45 @@ class DiceThrowTest {
         assertEquals(path(5), path(5))
         assertNotEquals(path(5), path(6))
     }
+
+    @Test
+    fun `dice in rows fit on the table and keep apart`() =
+        everyTray { count, width, height ->
+            val dice = diceInRows(count, width, height)
+            assertEquals(count, dice.size)
+            dice.forEachIndexed { i, a ->
+                assertTrue(a.x in 0.5f..width - 0.5f && a.y in 0.5f..height - 0.5f, "$count ${a.x} ${a.y}")
+                dice.drop(i + 1).forEach { b -> assertTrue(maxOf(abs(a.x - b.x), abs(a.y - b.y)) > 1.2f) }
+            }
+        }
+
+    @Test
+    fun `lying dice jump up from their places and land apart inside of a small table`() =
+        everyTray { count, width, height ->
+            val rows = diceInRows(count, width, height)
+            repeat(if (count > 40) 2 else 25) { seed ->
+                val thrown = throwDice(count, ThrowSpace(1f, width, height, 0f, 0f), Random(seed), rows)
+                assertTrue(thrown.seconds in 0.4f..3f, "$count dice ${thrown.seconds}")
+                val rest = thrown.dice.map { it.poseAt(LONG_AFTER) }
+                thrown.dice.forEachIndexed { i, die ->
+                    val start = die.poseAt(0f)
+                    assertTrue(hypot(start.x - rows[i].x, start.y - rows[i].y) < 0.3f && abs(start.height) < 0.2f)
+                    assertTrue(die.seenAt(0f))
+                    assertTrue((0..60).maxOf { die.poseAt(it / 30f).height } > 0.8f)
+                    assertEquals(1f, rest[i].turn[2, 2], 0.0001f)
+                    rest.drop(i + 1).forEach { b ->
+                        assertTrue(hypot(rest[i].x - b.x, rest[i].y - b.y) >= 2 * DIE_REACH - 0.001f)
+                    }
+                }
+            }
+        }
+
+    // the low and the high table of the dice sheet
+    private fun everyTray(check: (Int, Float, Float) -> Unit) =
+        listOf(186f to 1..9, 364f to 10..140).forEach { (height, counts) ->
+            for (count in counts.filter { it < 24 || it % 58 == 24 }) {
+                val side = dieSize(count, TRAY_WIDTH, height, LARGEST)
+                check(count, TRAY_WIDTH / side, height / side)
+            }
+        }
 }

@@ -45,8 +45,11 @@ private const val NANOS = 1_000_000_000f
 private const val TEMPO = 1.15f
 private const val DIM_ALPHA = 0.6f
 private const val DIM_SECONDS = 0.12f
-private const val READ_SECONDS = 0.7f
+private const val READ_SECONDS = 1.5f
 private const val FADE_SECONDS = 0.18f
+
+/** the time of a throw after so many [nanos] of a real one */
+internal fun throwSeconds(nanos: Long): Float = nanos / NANOS * TEMPO
 
 /** what a screen with a throw shows, [landed] is the roll it may show now and stays the one before while dice fly */
 class DiceThrowing internal constructor(
@@ -134,7 +137,7 @@ private fun ThrowWindow(
                         // a turned phone gets its own throw, the old path may end outside of the new window
                         remember(roll, constraints) {
                             val space = ThrowSpace(side, width, height, start.x, start.y)
-                            throwDice(roll.values.size, space, Random(roll.hashCode()))
+                            throwDice(roll.values.size, space, Random(roll.seed))
                         }
                     PlayThrow(roll, thrown, clock, throwing)
                     DiceThrowCanvas(roll, thrown, side, { clock.seconds })
@@ -161,7 +164,7 @@ private fun PlayThrow(
     LaunchedEffect(thrown) {
         val start = withFrameNanos { it }
 
-        fun at(nanos: Long) = (nanos - start) / NANOS * TEMPO
+        fun at(nanos: Long) = throwSeconds(nanos - start)
         val readUntil = thrown.seconds + READ_SECONDS
         while (clock.seconds < readUntil) withFrameNanos { clock.seconds = at(it) }
         throwing.landed = roll

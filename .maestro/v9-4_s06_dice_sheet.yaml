@@ -32,7 +32,6 @@ name: v9.4 шаг 6. Шит кубиков
       - assertVisible: "\\d+ · \\d+, к каждому \\+3|\\d+ · \\d+, \\+3 to each"
       - assertVisible: "d8 \\+ 2d6 \\+ d4 \\+ 3 = \\d+"
       - tapOn: "Сбросить|Reset"
-      - assertNotVisible: "Убрать d8|Remove d8"
       - assertNotVisible: "\\d \\+ \\d \\+ \\d \\+ \\d \\+ 3"
       - tapOn: "История|History"
       - assertVisible: "d8 \\+ 2d6 \\+ d4 \\+ 3"

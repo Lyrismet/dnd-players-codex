@@ -82,6 +82,10 @@ data class DiceRoll(
 ) {
     /** the die of every value */
     val dice: List<Die> get() = pool.counts.flatMap { (die, count) -> List(count) { die } }
+
+    /** the same roll is always thrown the same way, a hash of the pool would differ from launch to launch */
+    val seed: Int get() = values.hashCode() xor at.hashCode()
+
     private val d20Values: List<Int> get() = values.filterIndexed { i, _ -> dice[i] == Die.D20 }
     private val restValues: List<Int> get() = values.filterIndexed { i, _ -> dice[i] != Die.D20 }
 

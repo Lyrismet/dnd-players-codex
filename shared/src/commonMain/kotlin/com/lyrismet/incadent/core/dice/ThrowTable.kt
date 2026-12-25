@@ -18,6 +18,13 @@ private const val AIM_TOP = 0.22f
 private const val AIM_BOTTOM = 0.72f
 private const val CROWD = 24
 
+// dice that already lie on the table jump up one after another
+private const val LIFT_DELAY = 0.12f
+private const val LIFT_SECONDS = 0.4f
+private const val MIN_LIFT = 12f
+private const val MAX_LIFT = 17f
+private const val LYING_HEIGHT = 0.5f
+
 // the table
 private const val IMPACT_SPEED = 1.4f
 private const val HARD_IMPACT = 12f
@@ -62,6 +69,7 @@ internal class ThrownBody(
     var x: Float,
     var y: Float,
     val leavesAt: Float,
+    private val lifted: Boolean = false,
 ) {
     var z = HAND_HEIGHT
     var vx = 0f
@@ -120,12 +128,13 @@ internal class ThrownBody(
             frames = path,
             toRest = turnOf(yaw + shift, tipX, tipY).inverse() * DieTurn.flat(tilt),
             yawShift = shift,
+            lifted = lifted,
         )
     }
 }
 
 // how far an angle is from the nearest quarter turn, where a side lies flat
-private fun lean(angle: Float): Float = angle - round(angle / QUARTER_TURN) * QUARTER_TURN
+internal fun lean(angle: Float): Float = angle - round(angle / QUARTER_TURN) * QUARTER_TURN
 
 // how strongly a tilted die falls back onto its nearest side, a bit weaker on the very edge but never balanced there
 private fun fall(angle: Float): Float {
@@ -164,10 +173,32 @@ internal class ThrowTable(
         body.yaw = random.nextFloat() * FULL_TURN
         body.tipX = random.nextFloat() * FULL_TURN
         body.tipY = random.nextFloat() * FULL_TURN
+        spin(body)
+        return body
+    }
+
+    // every die jumps from its own place towards a new one, flat as it lay
+    fun lift(from: DiePose): ThrownBody {
+        val body =
+            ThrownBody(
+                x = inside(from.x, space.width),
+                y = inside(from.y, space.height),
+                leavesAt = random.nextFloat() * LIFT_DELAY,
+                lifted = true,
+            )
+        body.z = LYING_HEIGHT + from.height.coerceAtLeast(0f)
+        body.vx = (random.between(0f, space.width) - body.x) / LIFT_SECONDS
+        body.vy = (random.between(0f, space.height) - body.y) / LIFT_SECONDS
+        body.vz = random.between(MIN_LIFT, MAX_LIFT)
+        body.yaw = from.tilt
+        spin(body)
+        return body
+    }
+
+    private fun spin(body: ThrownBody) {
         body.yawSpin = random.sign() * random.between(MIN_YAW_SPIN, MAX_YAW_SPIN)
         body.spinX = random.sign() * random.between(MIN_TIP_SPIN, MAX_TIP_SPIN)
         body.spinY = random.sign() * random.between(MIN_TIP_SPIN, MAX_TIP_SPIN)
-        return body
     }
 
     fun advance(
@@ -199,7 +230,10 @@ internal class ThrowTable(
         fly(body)
         // the yaw never changes how high a die stands
         val support = (DieTurn.aroundX(body.tipX) * DieTurn.aroundY(body.tipY)).support
-        if (body.z <= support) touch(body, support)
+        if (body.z <= support) {
+            // a die that jumps up turns over its corner, the table must not catch it
+            if (body.landed || body.vz <= 0f) touch(body, support) else body.z = support
+        }
         walls(body)
     }
 

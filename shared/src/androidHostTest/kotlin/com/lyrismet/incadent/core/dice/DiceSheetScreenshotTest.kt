@@ -42,7 +42,7 @@ class DiceSheetScreenshotTest {
     }
 
     @Test
-    fun `the card fades once the dice change`() {
+    fun `the total fades once the dice change`() {
         val table = DiceTable(Picked, Thrown).stepped(Die.D20, 1)
         captureRoboImage("dice/dice_roll_faded.png") { Sheet(DiceSheetState(table = table)) }
     }
@@ -52,6 +52,20 @@ class DiceSheetScreenshotTest {
         val pool = DicePool().stepped(Die.D20, 5).withBonus(10)
         captureRoboImage("dice/dice_roll_d20.png") {
             Sheet(DiceSheetState(table = DiceTable(pool, roll(pool, 13, 5, 18, 2, 9))))
+        }
+    }
+
+    @Test
+    fun `picked dice wait on the table`() {
+        captureRoboImage("dice/dice_picked.png") { Sheet(DiceSheetState(table = DiceTable(Picked))) }
+    }
+
+    @Test
+    fun `many dice make the table grow`() {
+        val pool = DicePool().stepped(Die.D6, 16).stepped(Die.D8, 8)
+        val values = IntArray(24) { it * 5 % 6 + 1 }
+        captureRoboImage("dice/dice_many.png") {
+            Sheet(DiceSheetState(table = DiceTable(pool, roll(pool, *values))))
         }
     }
 

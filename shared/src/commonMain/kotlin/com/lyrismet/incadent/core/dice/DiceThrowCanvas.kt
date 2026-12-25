@@ -3,6 +3,7 @@ package com.lyrismet.incadent.core.dice
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -44,6 +46,7 @@ private const val GLYPH_SHARE = 0.9f
 private const val NUMBER_SHARE = 1.25f
 private const val THREE_DIGITS_SHARE = 0.66f
 private const val LIGHT_FLAT = 0.55f
+private const val FADED_LINE = 0.6f
 
 // shares no divisor with a d6 and larger dice, so their six sides get six different numbers
 private const val NEXT_SIDE = 7
@@ -61,28 +64,71 @@ internal fun DiceThrowCanvas(
     side: Float,
     seconds: () -> Float,
     modifier: Modifier = Modifier,
+    faded: Boolean = false,
 ) {
-    val sides = rememberSides(roll, side)
-    val colors =
-        DieColors(
-            side = AppPalette.Surface,
-            lit = AppPalette.SurfaceElevated,
-            dark = AppPalette.Scrim,
-            line = AppPalette.GoldBright,
-            edge = AppPalette.Gold.copy(alpha = 0.35f),
-        )
+    val style = numberStyle(faded)
+    val sides = rememberSides(roll, side, style)
+    val colors = dieColors(style.color)
     Canvas(modifier.fillMaxSize()) {
         val now = seconds()
         val shown =
             thrown.dice.indices
-                .filter { now >= thrown.dice[it].leavesAt }
+                .filter { thrown.dice[it].seenAt(now) }
                 .map { it to thrown.dice[it].poseAt(now) }
                 .sortedBy { (_, pose) -> pose.height }
         shown.forEach { (_, pose) -> drawShadow(pose, side, colors.dark) }
-        shown.forEach { (index, pose) ->
-            drawDie(pose, side, sides[index], colors)
+        shown.forEach { (index, pose) -> drawDie(pose, side, sides[index], colors) }
+    }
+}
+
+/** dice picked for a throw, each shows what kind it is by its highest number */
+@Composable
+internal fun WaitingDiceCanvas(
+    pool: DicePool,
+    side: Float,
+    modifier: Modifier = Modifier,
+    spots: () -> Map<TrayDie, Spot>,
+) {
+    val measurer = rememberTextMeasurer(cacheSize = 0)
+    val density = LocalDensity.current
+    val style = numberStyle(faded = true)
+    val colors = dieColors(style.color)
+    val sides =
+        remember(pool.counts.keys, side) {
+            Die.entries.associateWith { die ->
+                val glyph = dieGlyph(die.sides)
+                val size = with(density) { (side * GLYPH_SHARE * glyph.textSize / DIE_VIEWBOX).toSp() }
+                List(DieTurn.sides.size) { DieSide(glyph, measurer.measure(glyph.label, style.copy(fontSize = size))) }
+            }
+        }
+    Canvas(modifier.fillMaxSize()) {
+        spots().forEach { (die, spot) ->
+            // the numbers are measured for the size the die ends with
+            scale(spot.side / side, spot.centre) {
+                val pose = DiePose(spot.centre.x / side, spot.centre.y / side, 0f, DieTurn.flat(0f))
+                drawShadow(pose, side, colors.dark)
+                drawDie(pose, side, sides.getValue(die.die), colors)
+            }
         }
     }
+}
+
+@Composable
+@ReadOnlyComposable
+private fun dieColors(line: Color) =
+    DieColors(
+        side = AppPalette.Surface,
+        lit = AppPalette.SurfaceElevated,
+        dark = AppPalette.Scrim,
+        line = line,
+        edge = AppPalette.Gold.copy(alpha = 0.35f),
+    )
+
+@Composable
+@ReadOnlyComposable
+private fun numberStyle(faded: Boolean): TextStyle {
+    val color = if (faded) lerp(AppPalette.Surface, AppPalette.GoldBright, FADED_LINE) else AppPalette.GoldBright
+    return AppText.numeral(TextUnit.Unspecified, FontWeight.ExtraBold).copy(color = color)
 }
 
 private class DieColors(
@@ -103,11 +149,11 @@ private class DieSide(
 private fun rememberSides(
     roll: DiceRoll,
     side: Float,
+    style: TextStyle,
 ): List<List<DieSide>> {
     val measurer = rememberTextMeasurer(cacheSize = 0)
     val density = LocalDensity.current
-    val style = AppText.numeral(TextUnit.Unspecified, FontWeight.ExtraBold).copy(color = AppPalette.GoldBright)
-    return remember(roll, side) {
+    return remember(roll, side, style) {
         val measured = mutableMapOf<Pair<Die, Int>, TextLayoutResult>()
         roll.dice.zip(roll.values) { die, value ->
             val glyph = dieGlyph(die.sides)

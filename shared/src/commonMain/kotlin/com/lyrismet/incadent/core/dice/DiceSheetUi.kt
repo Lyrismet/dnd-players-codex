@@ -1,20 +1,27 @@
 package com.lyrismet.incadent.core.dice
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -23,6 +30,7 @@ import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
 import com.lyrismet.incadent.core.designsystem.AppText
+import com.lyrismet.incadent.core.designsystem.centeredLine
 import com.lyrismet.incadent.core.designsystem.component.AppBottomSheet
 import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.AppDivider
@@ -62,10 +70,7 @@ import incadent.shared.generated.resources.dice_tab_roll
 import incadent.shared.generated.resources.dice_title
 import org.jetbrains.compose.resources.stringResource
 
-private const val FADED_ALPHA = 0.4f
 private const val MINUTES_IN_HOUR = 60
-private val ResultSize = 48.sp
-private val SeparateResultSize = 30.sp
 private val HistoryTotalSize = 28.sp
 
 /** renders the dice sheet with its throw and history tabs */
@@ -78,6 +83,7 @@ fun DiceSheetUi(state: DiceSheetState) {
 @Composable
 internal fun DiceSheetBody(state: DiceSheetState) {
     val send = state.eventSink
+    val tray = remember { DiceTray(state.table.last) }
     AppSheetColumn(
         scroll = true,
         header = {
@@ -102,7 +108,7 @@ internal fun DiceSheetBody(state: DiceSheetState) {
             modifier = Modifier.fillMaxWidth(),
         )
         when (state.tab) {
-            DiceTab.ROLL -> RollTab(state.table, send)
+            DiceTab.ROLL -> RollTab(state.table, tray, send)
             DiceTab.HISTORY -> HistoryTab(state.history, send)
         }
     }
@@ -111,18 +117,13 @@ internal fun DiceSheetBody(state: DiceSheetState) {
 @Composable
 private fun ColumnScope.RollTab(
     table: DiceTable,
+    tray: DiceTray,
     send: (DiceEvent) -> Unit,
 ) {
-    val throwing = rememberDiceThrowing(table.last)
-    throwing.landed?.let {
-        // the total of the throw before is out of date while new dice fly
-        val outdated = table.faded || it != table.last
-        ResultCard(it, Modifier.alpha(if (outdated) FADED_ALPHA else 1f))
+    DiceTrayUi(table, tray, onRemove = { send(DiceEvent.DieStepped(it, -1)) })
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Die.entries.forEach { die -> DieButton(die, table.pool.counts[die] ?: 0, send, Modifier.weight(1f)) }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Die.entries.forEach { die -> DieRow(die, table.pool.counts[die] ?: 0, send) }
-    }
-    AppDivider(color = AppPalette.BorderSubtle)
     Row(verticalAlignment = Alignment.CenterVertically) {
         val pool = table.pool
         AppTitleSubtitle(
@@ -150,89 +151,87 @@ private fun ColumnScope.RollTab(
             removesAtOne = false,
         )
     }
-    Box {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            AppButton(
-                text = stringResource(Res.string.dice_reset),
-                onClick = { send(DiceEvent.Reset) },
-                tone = ButtonTone.Neutral,
-                variant = ButtonVariant.Ghost,
-                size = ButtonSize.Primary,
-                leading = { color -> Text("↺", color = color, fontSize = AppFontSize.Large) },
-            )
-            AppButton(
-                text = stringResource(Res.string.dice_roll),
-                onClick = { send(DiceEvent.Rolled) },
-                modifier = Modifier.weight(1f).throwsFrom(throwing),
-                variant = ButtonVariant.Solid,
-                size = ButtonSize.Primary,
-                enabled = !table.pool.isEmpty,
-            )
-        }
-        DiceThrowOverlay(throwing)
-    }
-}
-
-@Composable
-private fun ResultCard(
-    roll: DiceRoll,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .appCard(shape = AppShapes.Field, border = AppPalette.Gold.copy(alpha = 0.6f))
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        val separate = roll.d20Results
-        Text(
-            text = separate ?: roll.total.toString(),
-            color = AppPalette.TextHeading,
-            style = AppText.numeral(if (separate != null) SeparateResultSize else ResultSize),
-            textAlign = TextAlign.Center,
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        AppButton(
+            text = stringResource(Res.string.dice_reset),
+            onClick = { send(DiceEvent.Reset) },
+            tone = ButtonTone.Neutral,
+            variant = ButtonVariant.Ghost,
+            size = ButtonSize.Primary,
+            leading = { color -> Text("↺", color = color, fontSize = AppFontSize.Large) },
         )
-        val shown = if (separate != null) roll.d20Numbers?.let { bonusToEach(it, roll.pool.bonus) } else roll.numbers
-        shown?.let {
-            Text(text = it, color = AppPalette.TextMuted, fontSize = AppFontSize.Medium, textAlign = TextAlign.Center)
-        }
-        roll.restLine?.let {
-            Text(text = it, color = AppPalette.TextPrimary, fontSize = AppFontSize.Medium, textAlign = TextAlign.Center)
-        }
+        AppButton(
+            text = stringResource(Res.string.dice_roll),
+            onClick = { send(DiceEvent.Rolled) },
+            modifier = Modifier.weight(1f),
+            variant = ButtonVariant.Solid,
+            size = ButtonSize.Primary,
+            enabled = !table.pool.isEmpty,
+        )
     }
 }
 
+/** a press puts one more [die] on the table, a hold takes one back */
 @Composable
-private fun DieRow(
+private fun DieButton(
     die: Die,
     count: Int,
     send: (DiceEvent) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val picked = count > 0
-    Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    val add = stringResource(Res.string.dice_die_more, die.label)
+    Box(modifier) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(62.dp)
+                    .appCard(
+                        shape = AppShapes.Field,
+                        background = if (picked) AppPalette.Gold.copy(alpha = 0.08f) else AppPalette.SurfacePopover,
+                        border = if (picked) AppPalette.Gold.copy(alpha = 0.55f) else AppPalette.Border,
+                    ).combinedClickable(
+                        onLongClickLabel = stringResource(Res.string.dice_die_less, die.label),
+                        onLongClick = { if (picked) send(DiceEvent.DieStepped(die, -1)) },
+                        onClick = { send(DiceEvent.DieStepped(die, 1)) },
+                    ).semantics { contentDescription = add },
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+        ) {
+            DieIcon(
+                die.sides,
+                tint = if (picked) AppPalette.GoldBright else AppPalette.TextSecondary,
+                size = 26.dp,
+            )
+            Text(
+                text = die.label,
+                color = if (picked) AppPalette.TextHeading else AppPalette.TextMuted,
+                fontSize = AppFontSize.Small,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+            )
+        }
+        if (picked) DieCount(count, Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-6).dp))
+    }
+}
+
+@Composable
+private fun DieCount(
+    count: Int,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier
+            .defaultMinSize(minWidth = 20.dp, minHeight = 20.dp)
+            .background(AppPalette.Gold, CircleShape)
+            .padding(horizontal = 5.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        DieIcon(die.sides, tint = if (picked) AppPalette.GoldBright else AppPalette.TextTertiary)
         Text(
-            text = die.label,
-            modifier = Modifier.weight(1f),
-            color = if (picked) AppPalette.TextPrimary else AppPalette.TextSecondary,
-            fontSize = AppFontSize.Large,
-            fontWeight = if (picked) FontWeight.SemiBold else FontWeight.Medium,
-        )
-        AppStepper(
-            count = count,
-            onDecrease = { send(DiceEvent.DieStepped(die, -1)) },
-            onIncrease = { send(DiceEvent.DieStepped(die, 1)) },
-            decreaseDescription = stringResource(Res.string.dice_die_less, die.label),
-            increaseDescription = stringResource(Res.string.dice_die_more, die.label),
-            canIncrease = count < MAX_DICE_OF_A_KIND,
-            tiles = true,
-            removesAtOne = false,
-            plusOnlyAtZero = true,
+            text = count.toString(),
+            color = AppPalette.Background,
+            style = AppText.numeral(AppFontSize.Small, FontWeight.ExtraBold).centeredLine(),
         )
     }
 }
@@ -317,7 +316,7 @@ private fun HistoryRow(
 
 // "5d20, к каждому +10", separate d20 each get the bonus
 @Composable
-private fun bonusToEach(
+internal fun bonusToEach(
     line: String,
     bonus: Int,
 ): String = if (bonus == 0) line else stringResource(Res.string.dice_bonus_each_line, line, bonus.signed())
