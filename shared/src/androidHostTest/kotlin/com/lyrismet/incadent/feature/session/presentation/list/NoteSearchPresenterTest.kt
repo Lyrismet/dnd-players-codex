@@ -26,10 +26,10 @@ import com.lyrismet.incadent.feature.session.presentation.route.SessionDetailScr
 import com.lyrismet.incadent.feature.settings.presentation.NoCampaigns
 import com.lyrismet.incadent.persistence.TestDatabase
 import com.lyrismet.incadent.testing.awaitUntil
+import com.lyrismet.incadent.testing.testOnOneThread
 import com.lyrismet.incadent.testing.withAndroidLocals
 import com.russhwolf.settings.MapSettings
 import com.slack.circuit.test.FakeNavigator
-import com.slack.circuit.test.test
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -90,7 +90,7 @@ class NoteSearchPresenterTest {
     fun `a single session offers no search`() =
         runTest {
             session(1)
-            presenter(backgroundScope).withAndroidLocals().test {
+            presenter(backgroundScope).withAndroidLocals().testOnOneThread {
                 assertFalse(awaitUntil { it.sessions.size == 1 }.noteSearch.available)
                 cancelAndIgnoreRemainingEvents()
             }
@@ -103,7 +103,7 @@ class NoteSearchPresenterTest {
             session(2)
             val hit = entries.add(old, "У трактирщика есть ключ")
             entries.add(old, "Спали до утра")
-            presenter(backgroundScope).withAndroidLocals().test {
+            presenter(backgroundScope).withAndroidLocals().testOnOneThread {
                 awaitUntil { it.noteSearch.available }.eventSink(SessionListEvent.SearchQueryChanged("трак"))
                 val found =
                     awaitUntil {
@@ -136,7 +136,7 @@ class NoteSearchPresenterTest {
             entries.add(old, "ключ")
             val fightDay = LocalDateTime(2026, 1, 2, 20, 0)
             combats.finish(combats.create(old, fightDay), CombatOutcome.VICTORY, fightDay)
-            presenter(backgroundScope).withAndroidLocals().test {
+            presenter(backgroundScope).withAndroidLocals().testOnOneThread {
                 awaitUntil { it.noteSearch.available }.eventSink(SessionListEvent.SearchQueryChanged("ключ"))
                 val found = awaitUntil { it.noteSearch.results != null }.noteSearch.results
                 // the session began on the 1st, the fight ended on the 2nd and the note is of today
@@ -150,7 +150,7 @@ class NoteSearchPresenterTest {
         runTest {
             session(1)
             session(2)
-            presenter(backgroundScope).withAndroidLocals().test {
+            presenter(backgroundScope).withAndroidLocals().testOnOneThread {
                 val toggle = SessionListEvent.Order(SessionOrderEvent.EditToggled)
                 awaitUntil { it.noteSearch.available }.eventSink(toggle)
                 val editing = awaitUntil { it.editing }
