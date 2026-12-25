@@ -8,11 +8,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
+import app.cash.molecule.RecompositionMode
+import app.cash.molecule.moleculeFlow
 import app.cash.turbine.ReceiveTurbine
+import app.cash.turbine.test
 import com.lyrismet.incadent.core.navigation.LocalOverlayNavigator
 import com.lyrismet.incadent.core.navigation.OverlayNavigator
 import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.presenter.Presenter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 
 /** gives a presenter under test the locals the app root provides, run it with the robolectric runner */
 fun <S : CircuitUiState> Presenter<S>.withAndroidLocals(overlay: OverlayNavigator = OverlayNavigator()): Presenter<S> {
@@ -29,6 +35,13 @@ fun <S : CircuitUiState> Presenter<S>.withAndroidLocals(overlay: OverlayNavigato
             ) { delegate.present() }
     }
 }
+
+/** like circuit's test but composes on one thread as the app does, several flows of the database race without it */
+suspend fun <S : CircuitUiState> Presenter<S>.testOnOneThread(block: suspend ReceiveTurbine<S>.() -> Unit) =
+    moleculeFlow(RecompositionMode.Immediate) { present() }
+        .flowOn(Dispatchers.Default.limitedParallelism(1))
+        .distinctUntilChanged()
+        .test(validate = { block() })
 
 /** skips the states of a presenter under test until one passes the [check] */
 suspend fun <T> ReceiveTurbine<T>.awaitUntil(check: (T) -> Boolean): T {

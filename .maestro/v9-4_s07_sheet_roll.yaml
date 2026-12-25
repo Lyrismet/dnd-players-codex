@@ -1,0 +1,46 @@
+# v9.4 шаг 7. Бросок навыка, спасброска и инициативы с листа "Я" и их строки в истории кубиков
+# данные не меняются: шиты закрываются без "Готово"; без своего персонажа или в архиве сценарий ничего не бросает
+appId: com.lyrismet.incadent
+name: v9.4 шаг 7. Бросок с листа
+---
+- launchApp
+- tapOn: "Я|Me"
+- runFlow:
+    when:
+      visible: "Инициатива|Initiative|Иниц\\.|Init\\."
+    commands:
+      - tapOn: "Лист|Sheet"
+      - tapOn: "Инициатива|Initiative|Иниц\\.|Init\\."
+      - tapOn: "Бросить d20.*|Roll d20.*"
+      - assertVisible: "Ещё|Again"
+      - tapOn: "Ещё|Again"
+      - tapOn:
+          text: "Инициатива|Initiative|Иниц\\.|Init\\."
+          index: 0
+      - assertNotVisible: "Ещё|Again"
+      - scrollUntilVisible:
+          element: "Атлетика|Athletics"
+      - tapOn: "Атлетика|Athletics"
+      # владение ставит только кружок на листе
+      - assertNotVisible: "компетентность|expertise"
+      - tapOn: "Бросить d20.*|Roll d20.*"
+      - assertVisible: "Ещё|Again"
+      - back
+      - tapOn:
+          text: "Спасбросок|Saving throw"
+          index: 0
+      - assertVisible: "Спасбросок .+|.+ saving throw"
+      - tapOn: "Бросить d20.*|Roll d20.*"
+      - assertVisible: "Ещё|Again"
+      - back
+      - tapOn: "Бой|Combat"
+      - runFlow:
+          when:
+            visible: "Кубики|Dice"
+          commands:
+            - tapOn: "Кубики|Dice"
+            - tapOn: "История.*|History.*"
+            - assertVisible: "Атлетика · d20.*|Athletics · d20.*"
+            - assertVisible: "Спасбросок .+ · d20.*|.+ saving throw · d20.*"
+            - assertVisible: "Инициатива · d20.*|Initiative · d20.*"
+            - back
