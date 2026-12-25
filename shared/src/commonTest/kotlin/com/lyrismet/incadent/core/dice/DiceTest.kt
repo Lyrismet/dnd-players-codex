@@ -5,6 +5,7 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
@@ -145,7 +146,7 @@ class DiceTest {
         assertEquals("13 · 5 · 18 · 2 · 9", roll.d20Numbers)
         assertEquals("5d20", roll.pool.d20Formula)
         assertNull(roll.numbers)
-        assertNull(roll.restLine)
+        assertNull(roll.rest)
     }
 
     @Test
@@ -160,6 +161,9 @@ class DiceTest {
     fun `other dice beside the d20 are summed with the bonus once`() {
         val roll = pool(Die.D6 to 2, Die.D20 to 1).withBonus(3).roll(FixedRolls(4, 2, 11), AT)
         assertEquals("14", roll.d20Results)
-        assertEquals("2d6 + 3 = 9", roll.restLine)
+        val rest = assertNotNull(roll.rest)
+        assertEquals("2d6 + 3", rest.pool.formula)
+        assertEquals("4 + 2 + 3", rest.numbers)
+        assertEquals(9, rest.total)
     }
 }

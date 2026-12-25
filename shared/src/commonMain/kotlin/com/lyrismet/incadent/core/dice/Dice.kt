@@ -80,7 +80,12 @@ data class DiceRoll(
     val at: Instant,
     val label: StringResource? = null,
 ) {
-    private val dice: List<Die> get() = pool.counts.flatMap { (die, count) -> List(count) { die } }
+    /** the die of every value */
+    val dice: List<Die> get() = pool.counts.flatMap { (die, count) -> List(count) { die } }
+
+    /** the same roll is always thrown the same way, a hash of the pool would differ from launch to launch */
+    val seed: Int get() = values.hashCode() xor at.hashCode()
+
     private val d20Values: List<Int> get() = values.filterIndexed { i, _ -> dice[i] == Die.D20 }
     private val restValues: List<Int> get() = values.filterIndexed { i, _ -> dice[i] != Die.D20 }
 
@@ -93,8 +98,8 @@ data class DiceRoll(
     /** what the d20 showed, "13 · 5 · 18", null when the pool is summed */
     val d20Numbers: String? get() = if (pool.separateD20) d20Values.joinToString(SEPARATE) else null
 
-    /** the other dice beside separate d20, "2d6 + 3 = 12", null when there are none */
-    val restLine: String? get() = pool.rest?.let { "${it.formula} = ${restValues.sum() + it.bonus}" }
+    /** the other dice beside separate d20 as a summed roll of their own, null when there are none */
+    val rest: DiceRoll? get() = pool.rest?.let { copy(pool = it, values = restValues) }
 
     /** "6 + 4 + 2 + 3 + 3", null for separate d20 and for a lone die without a bonus whose number is the total */
     val numbers: String?
@@ -131,7 +136,7 @@ private fun term(
     count: Int,
 ): String = if (count == 1) die.label else "$count${die.label}"
 
-private fun joinWithBonus(
+internal fun joinWithBonus(
     parts: List<String>,
     bonus: Int,
 ): String =

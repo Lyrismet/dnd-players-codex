@@ -1,6 +1,7 @@
 package com.lyrismet.incadent.feature.me.presentation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,9 +27,14 @@ import com.lyrismet.incadent.core.designsystem.component.ButtonVariant
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.component.icons.DieIcon
 import com.lyrismet.incadent.core.designsystem.numeral
+import com.lyrismet.incadent.core.dice.DicePool
 import com.lyrismet.incadent.core.dice.DiceRoll
+import com.lyrismet.incadent.core.dice.DiceThrowOverlay
+import com.lyrismet.incadent.core.dice.DiceThrowing
 import com.lyrismet.incadent.core.dice.Die
 import com.lyrismet.incadent.core.dice.d20Check
+import com.lyrismet.incadent.core.dice.rememberDiceThrowing
+import com.lyrismet.incadent.core.dice.throwsFrom
 import com.lyrismet.incadent.core.format.signed
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.me_roll_again
@@ -45,11 +51,25 @@ internal fun CheckRoll(
     onRoll: () -> Unit,
 ) {
     val check = d20Check(bonus)
-    if (roll?.pool != check) {
+    val throwing = rememberDiceThrowing(roll)
+    Box {
+        CheckResult(check, throwing, onRoll)
+        DiceThrowOverlay(throwing)
+    }
+}
+
+@Composable
+private fun CheckResult(
+    check: DicePool,
+    throwing: DiceThrowing,
+    onRoll: () -> Unit,
+) {
+    val landed = throwing.landed
+    if (landed?.pool != check) {
         AppButton(
             text = stringResource(Res.string.me_roll_button, check.formula),
             onClick = onRoll,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().throwsFrom(throwing),
             variant = ButtonVariant.Solid,
             size = ButtonSize.Primary,
             leading = { tint -> DieIcon(Die.D20.sides, tint = tint, size = 22.dp) },
@@ -66,12 +86,13 @@ internal fun CheckRoll(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(roll.total.toString(), style = AppText.numeral(48.sp), color = AppPalette.TextHeading)
-            roll.numbers?.let { Text(it, color = AppPalette.TextMuted, fontSize = AppFontSize.Medium) }
+            Text(landed.total.toString(), style = AppText.numeral(48.sp), color = AppPalette.TextHeading)
+            landed.numbers?.let { Text(it, color = AppPalette.TextMuted, fontSize = AppFontSize.Medium) }
         }
         AppButton(
             text = stringResource(Res.string.me_roll_again),
             onClick = onRoll,
+            modifier = Modifier.throwsFrom(throwing),
             height = 42.dp,
             leading = { tint -> DieIcon(Die.D20.sides, tint = tint, size = 18.dp) },
         )

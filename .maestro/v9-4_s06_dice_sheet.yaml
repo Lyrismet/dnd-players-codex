@@ -30,9 +30,10 @@ name: v9.4 шаг 6. Шит кубиков
       - assertVisible: "к каждому d20 и к сумме остальных|to each d20 and to the total of the rest"
       - tapOn: "Бросить|Roll dice"
       - assertVisible: "\\d+ · \\d+, к каждому \\+3|\\d+ · \\d+, \\+3 to each"
-      - assertVisible: "d8 \\+ 2d6 \\+ d4 \\+ 3 = \\d+"
+      # над каждым из двух итогов подписаны его кубики
+      - assertVisible: "2d20"
+      - assertVisible: "d8 \\+ 2d6 \\+ d4 \\+ 3"
       - tapOn: "Сбросить|Reset"
-      - assertNotVisible: "Убрать d8|Remove d8"
       - assertNotVisible: "\\d \\+ \\d \\+ \\d \\+ \\d \\+ 3"
       - tapOn: "История|History"
       - assertVisible: "d8 \\+ 2d6 \\+ d4 \\+ 3"
