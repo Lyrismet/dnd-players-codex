@@ -56,4 +56,26 @@ class DateFormattingTest {
         assertEquals("19. MÄR", day.toShortDayMonthUpper(AppLanguage.GERMAN))
         assertEquals("19 MAR", day.toShortDayMonthUpper(AppLanguage.POLISH))
     }
+
+    @Test
+    fun `a range writes what both days share once`() {
+        val first = LocalDate(2026, 11, 28)
+        val last = LocalDate(2026, 11, 29)
+        assertEquals("28 ноября 2026", displayDateRange(first, first, AppLanguage.RUSSIAN))
+        assertEquals("28–29 ноября 2026", displayDateRange(first, last, AppLanguage.RUSSIAN))
+        assertEquals("28–29 listopada 2026", displayDateRange(first, last, AppLanguage.POLISH))
+        assertEquals("November 28–29, 2026", displayDateRange(first, last, AppLanguage.ENGLISH))
+        assertEquals("28.–29. November 2026", displayDateRange(first, last, AppLanguage.GERMAN))
+        assertEquals("28–29 de noviembre de 2026", displayDateRange(first, last, AppLanguage.SPANISH))
+    }
+
+    @Test
+    fun `a range over months or years names both`() {
+        val first = LocalDate(2026, 11, 28)
+        assertEquals("28 ноября – 2 декабря 2026", displayDateRange(first, LocalDate(2026, 12, 2), AppLanguage.RUSSIAN))
+        assertEquals(
+            "28 ноября 2026 – 28 ноября 2027",
+            displayDateRange(first, LocalDate(2027, 11, 28), AppLanguage.RUSSIAN),
+        )
+    }
 }

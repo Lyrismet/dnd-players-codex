@@ -114,4 +114,17 @@ class PartyClassesTest {
             normalizedClassesText(listOf(cleric, fighter).encodeClasses()),
         )
     }
+
+    @Test
+    fun `the class goes with its level and without the subclass`() {
+        val template = "{level} ур."
+        assertEquals("Жрец 7 ур.", member("Жрец", "Домен Света", 7).classWithLevel(template))
+        assertEquals("Жрец", member("Жрец").classWithLevel(template))
+        assertEquals("", member().classWithLevel(template))
+        val several =
+            member(
+                "Жрец",
+            ).copy(classes = listOf(PartyClass("Жрец", "Домен Света", 3), PartyClass("Воин", "", 2)))
+        assertEquals("Жрец 3 ур. / Воин 2 ур.", several.classWithLevel(template))
+    }
 }

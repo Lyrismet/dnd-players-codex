@@ -2247,4 +2247,23 @@
     <string name="dice_combat_open">Rolar dados</string>
     <string name="dice_simple_button">Dados</string>
     <string name="dice_bonus_each_line">%1$s, %2$s em cada</string>
+    <string name="share_image_tab_text">Como texto</string>
+    <string name="share_image_tab_image">Como imagem</string>
+    <string name="share_image_fight_title">Compartilhar combate</string>
+    <string name="share_image_fight_overline">Combate · %1$s</string>
+    <string name="share_image_col_taken">SOFREU</string>
+    <string name="share_image_col_healed">CUROU</string>
+    <string name="share_image_more">e mais %1$d</string>
+    <string name="share_image_mentions">Principais menções</string>
+    <string name="share_image_fights">Combates da sessão · %1$d</string>
+    <string name="share_image_fight_top">mais dano: %1$s · %2$d</string>
+    <string name="share_image_failed">Não foi possível enviar a imagem. Tente de novo.</string>
+    <plurals name="share_image_days">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="other">%1$d dias</item>
+    </plurals>
+    <plurals name="share_image_notes">
+        <item quantity="one">%1$d nota</item>
+        <item quantity="other">%1$d notas</item>
+    </plurals>
 </resources>

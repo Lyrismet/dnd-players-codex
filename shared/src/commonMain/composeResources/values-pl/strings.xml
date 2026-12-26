@@ -2339,4 +2339,27 @@
     <string name="dice_combat_open">Rzuć kośćmi</string>
     <string name="dice_simple_button">Kości</string>
     <string name="dice_bonus_each_line">%1$s, %2$s do każdej</string>
+    <string name="share_image_tab_text">Jako tekst</string>
+    <string name="share_image_tab_image">Jako obraz</string>
+    <string name="share_image_fight_title">Udostępnij walkę</string>
+    <string name="share_image_fight_overline">Walka · %1$s</string>
+    <string name="share_image_col_taken">DOSTAŁ</string>
+    <string name="share_image_col_healed">LECZYŁ</string>
+    <string name="share_image_more">i jeszcze %1$d</string>
+    <string name="share_image_mentions">Główne wzmianki</string>
+    <string name="share_image_fights">Walki sesji · %1$d</string>
+    <string name="share_image_fight_top">najwięcej obrażeń: %1$s · %2$d</string>
+    <string name="share_image_failed">Nie udało się wysłać obrazu. Spróbuj ponownie.</string>
+    <plurals name="share_image_days">
+        <item quantity="one">%1$d dzień</item>
+        <item quantity="few">%1$d dni</item>
+        <item quantity="many">%1$d dni</item>
+        <item quantity="other">%1$d dnia</item>
+    </plurals>
+    <plurals name="share_image_notes">
+        <item quantity="one">%1$d notatka</item>
+        <item quantity="few">%1$d notatki</item>
+        <item quantity="many">%1$d notatek</item>
+        <item quantity="other">%1$d notatki</item>
+    </plurals>
 </resources>
