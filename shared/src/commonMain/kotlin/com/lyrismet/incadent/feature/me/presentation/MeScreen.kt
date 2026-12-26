@@ -1,5 +1,6 @@
 package com.lyrismet.incadent.feature.me.presentation
 
+import com.lyrismet.incadent.core.dice.DiceRoll
 import com.lyrismet.incadent.core.portrait.CropRect
 import com.lyrismet.incadent.core.portrait.PhotoCropDraft
 import com.lyrismet.incadent.domain.model.Photo
@@ -92,6 +93,8 @@ data class MeCharacter(
     val resources: List<CharacterResource>,
     val breakdown: MeBreakdown,
     val popover: MeTile?,
+    // the last throw in the open initiative card
+    val initiativeRoll: DiceRoll? = null,
     val overlay: MeOverlay?,
     val items: MeItems,
     // the title of the session going on now, null when none is
@@ -168,11 +171,18 @@ sealed interface MeOverlay {
         val skill: Skill,
         val level: Int,
         val sheet: CharacterSheet,
+        val roll: DiceRoll? = null,
     ) : MeOverlay {
-        val proficiency: Proficiency get() = sheet.mark(skill)
         val adjustment: Int get() = sheet.adjustment(skill)
         val bonus: Int? get() = FifthEditionRules.skillBonus(sheet, skill, level)
     }
+
+    /** the throw of a saving throw, it edits nothing */
+    data class Save(
+        val ability: Ability,
+        val bonus: Int?,
+        val roll: DiceRoll? = null,
+    ) : MeOverlay
 
     data class ArmorClass(
         val value: Int,
@@ -335,6 +345,8 @@ sealed interface MeEvent : CircuitUiEvent {
 
     data object AdjustmentRequested : MeEvent
 
+    data object InitiativeRolled : MeEvent
+
     data class Sheet(
         val event: SheetEvent,
     ) : MeEvent
@@ -434,6 +446,10 @@ sealed interface SheetEvent {
     ) : SheetEvent
 
     data class SaveToggled(
+        val ability: Ability,
+    ) : SheetEvent
+
+    data class SaveTapped(
         val ability: Ability,
     ) : SheetEvent
 
@@ -545,9 +561,8 @@ sealed interface OverlayEvent {
 
     data object SaveToggled : OverlayEvent
 
-    data class ProficiencyChosen(
-        val proficiency: Proficiency,
-    ) : OverlayEvent
+    /** a d20 with the bonus of the open sheet */
+    data object Rolled : OverlayEvent
 
     data object AdjustmentCleared : OverlayEvent
 

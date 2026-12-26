@@ -1,5 +1,6 @@
 package com.lyrismet.incadent.feature.combat.presentation.simple
 
+import com.lyrismet.incadent.core.dice.DiceSheetState
 import com.lyrismet.incadent.core.toast.ToastMessage
 import com.lyrismet.incadent.feature.codex.domain.model.CharacterResource
 import com.lyrismet.incadent.feature.codex.domain.model.CharacterVitals
@@ -45,6 +46,7 @@ data class SimpleCombatState(
     val markSheet: MarkSheet? = null,
     val end: SimpleEnd = SimpleEnd.Closed,
     val toast: ToastMessage? = null,
+    val dice: DiceSheetState? = null,
     val eventSink: (SimpleCombatEvent) -> Unit = {},
 ) : CircuitUiState
 
@@ -77,6 +79,8 @@ sealed interface SimpleCombatEvent : CircuitUiEvent {
     data object ConditionsClosed : SimpleCombatEvent
 
     data object NextRound : SimpleCombatEvent
+
+    data object DiceOpened : SimpleCombatEvent
 
     data object PreviousRound : SimpleCombatEvent
 

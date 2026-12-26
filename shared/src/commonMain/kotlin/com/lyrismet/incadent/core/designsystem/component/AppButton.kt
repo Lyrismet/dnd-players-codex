@@ -168,13 +168,16 @@ fun AppButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         leading?.invoke(this, foreground)
-        Text(
-            text,
-            style = textStyle(size),
-            color = foreground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textDecoration = textDecoration,
-        )
+        // an icon-only button keeps its icon centred without the gap to an empty label
+        if (text.isNotEmpty()) {
+            Text(
+                text,
+                style = textStyle(size),
+                color = foreground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textDecoration = textDecoration,
+            )
+        }
     }
 }

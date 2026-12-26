@@ -9,6 +9,8 @@ import androidx.compose.runtime.setValue
 import com.lyrismet.incadent.core.analytics.LocalAnalyticsTracker
 import com.lyrismet.incadent.core.analytics.action
 import com.lyrismet.incadent.core.calc.CalcExpression
+import com.lyrismet.incadent.core.dice.DiceHistory
+import com.lyrismet.incadent.core.dice.presentDiceSheet
 import com.lyrismet.incadent.core.errors.rememberGuardedScope
 import com.lyrismet.incadent.core.format.orDash
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
@@ -105,6 +107,7 @@ class SimpleCombatPresenter(
     private val undoController: UndoController,
     private val review: ReviewPrompt,
     private val magicSources: MagicSources,
+    private val diceHistory: DiceHistory,
 ) : Presenter<SimpleCombatState> {
     private val editLock = Mutex()
 
@@ -146,6 +149,7 @@ class SimpleCombatPresenter(
         val magic =
             rememberRoundMagic(magicSources, party.orEmpty(), member, combat, combatRepository, undoController, scope)
         var conditionsOpen by remember { mutableStateOf(false) }
+        val dice = presentDiceSheet(diceHistory)
         var hpDraft by remember { mutableStateOf<HpDraft?>(null) }
         var endStep by remember { mutableStateOf(SimpleEnd.Closed) }
         val sessionTitle = stringResource(Res.string.new_session_default_title)
@@ -206,6 +210,7 @@ class SimpleCombatPresenter(
                 SimpleCombatEvent.SpellsToggled -> appPreferencesRepository.setFightSpellsOpen(!spellsOpen)
                 SimpleCombatEvent.ConditionsOpened -> conditionsOpen = true
                 SimpleCombatEvent.ConditionsClosed -> conditionsOpen = false
+                SimpleCombatEvent.DiceOpened -> dice.open()
                 SimpleCombatEvent.NextRound -> member?.let { editor.next(setOf(it.id)) {} }
                 SimpleCombatEvent.PreviousRound -> member?.let { editor.previous(setOf(it.id)) {} }
                 SimpleCombatEvent.EndRequested -> endStep = SimpleEnd.Choosing
@@ -256,6 +261,7 @@ class SimpleCombatPresenter(
             markSheet = markSheetFor(markDraft.value, current),
             end = endStep,
             toast = toast.value,
+            dice = dice.state,
             eventSink = sink,
         )
     }

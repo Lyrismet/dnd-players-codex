@@ -51,7 +51,13 @@ fun AppStepper(
     spread: Boolean = false,
     // replaces the plain number in the middle, e.g. a signed "+1" for a value that is added to another
     countText: String = count.toString(),
+    // the tiles stepper shows only the plus while the count is zero, a list where most rows are not picked
+    plusOnlyAtZero: Boolean = false,
 ) {
+    if (tiles && plusOnlyAtZero && count == 0) {
+        Box(modifier) { StepperTile("+", AppPalette.TextPrimary, increaseDescription, onIncrease, canIncrease) }
+        return
+    }
     if (tiles) {
         TileStepper(
             count,

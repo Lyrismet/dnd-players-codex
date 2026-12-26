@@ -1602,7 +1602,7 @@
     <string name="me_fill_banner_action">Start with class and level</string>
     <string name="me_sheet_section">Abilities and skills</string>
     <string name="me_help_skills_title">Abilities and skills</string>
-    <string name="me_help_skills_body">Enter the ability scores, the bonuses are counted for you. Press the circle to mark proficiency: once for proficient, twice for expertise. Press the name to add an adjustment for an item or a feat.</string>
+    <string name="me_help_skills_body">Enter the ability scores, the bonuses are counted for you. Press the circle to mark proficiency: once for proficient, twice for expertise. Press the name to roll a d20 or to add an adjustment for an item or a feat.</string>
     <string name="me_inspiration">Inspiration</string>
     <string name="me_search_description">Search for a skill</string>
     <string name="me_search_placeholder">A skill or another name</string>
@@ -1667,8 +1667,14 @@
     <string name="me_save_proficiency">Saving throw proficiency</string>
     <string name="me_skill_overline">Skill</string>
     <string name="me_skill_adjustment">Adjustment</string>
-    <string name="me_skill_adjustment_hint">For items and feats, added to the skill bonus.</string>
-    <string name="me_skill_bonus">Skill bonus</string>
+    <string name="me_roll_button">Roll %1$s</string>
+    <string name="me_roll_again">Again</string>
+    <string name="me_roll_save_strength">Strength saving throw</string>
+    <string name="me_roll_save_dexterity">Dexterity saving throw</string>
+    <string name="me_roll_save_constitution">Constitution saving throw</string>
+    <string name="me_roll_save_intelligence">Intelligence saving throw</string>
+    <string name="me_roll_save_wisdom">Wisdom saving throw</string>
+    <string name="me_roll_save_charisma">Charisma saving throw</string>
     <string name="me_sheet_overline">My character</string>
     <string name="me_ac_title">Armor class</string>
     <string name="me_ac_from_label">Where from · for yourself</string>
@@ -2416,4 +2422,26 @@
         <item quantity="other">The room was deleted. The copy is read-only and goes away in %1$d days.</item>
     </plurals>
     <string name="room_return_waiting">The card is still coming in from the room</string>
+    <string name="dice_title">Dice</string>
+    <string name="dice_tab_roll">Roll</string>
+    <string name="dice_tab_history">History</string>
+    <string name="dice_bonus">Bonus</string>
+    <string name="dice_bonus_less">Lower the bonus</string>
+    <string name="dice_bonus_more">Raise the bonus</string>
+    <string name="dice_bonus_hint_total">to the total</string>
+    <string name="dice_bonus_hint_each">to each d20</string>
+    <string name="dice_bonus_hint_mixed">to each d20 and to the total of the rest</string>
+    <string name="dice_die_less">Remove %1$s</string>
+    <string name="dice_die_more">Add %1$s</string>
+    <string name="dice_reset">Reset</string>
+    <string name="dice_roll">Roll dice</string>
+    <string name="dice_history_clear">Clear history</string>
+    <string name="dice_history_empty">No rolls yet</string>
+    <string name="dice_just_now">Just now</string>
+    <string name="dice_minutes_ago">%1$d min</string>
+    <string name="dice_hours_ago">%1$d h</string>
+    <string name="dice_list_button">Dice</string>
+    <string name="dice_combat_open">Roll dice</string>
+    <string name="dice_simple_button">Dice</string>
+    <string name="dice_bonus_each_line">%1$s, %2$s to each</string>
 </resources>

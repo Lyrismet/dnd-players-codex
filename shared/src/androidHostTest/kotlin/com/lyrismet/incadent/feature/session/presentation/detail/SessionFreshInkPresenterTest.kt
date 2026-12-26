@@ -24,10 +24,10 @@ import com.lyrismet.incadent.feature.session.presentation.route.SessionDetailScr
 import com.lyrismet.incadent.feature.settings.presentation.NoCampaigns
 import com.lyrismet.incadent.feature.settings.presentation.NoPhrases
 import com.lyrismet.incadent.testing.awaitUntil
+import com.lyrismet.incadent.testing.testOnOneThread
 import com.lyrismet.incadent.testing.withAndroidLocals
 import com.russhwolf.settings.MapSettings
 import com.slack.circuit.test.FakeNavigator
-import com.slack.circuit.test.test
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -108,7 +108,7 @@ class SessionFreshInkPresenterTest {
     @Test
     fun `a saved edit lights its note until the ink cools and does not count as a jump`() =
         runTest {
-            presenter(backgroundScope).withAndroidLocals().test {
+            presenter(backgroundScope).withAndroidLocals().testOnOneThread {
                 awaitUntil { it.feed.items.isNotEmpty() }.eventSink(SessionDetailEvent.EditEntryClicked(1))
                 awaitUntil { it.editingEntryId == 1L }
                     .eventSink(SessionDetailEvent.DraftChanged("Скарр врёт", TextRange(10)))
@@ -127,7 +127,7 @@ class SessionFreshInkPresenterTest {
     @Test
     fun `a jump from related notes lights the note and the ink cools`() =
         runTest {
-            presenter(backgroundScope, focusEntryId = 2).withAndroidLocals().test {
+            presenter(backgroundScope, focusEntryId = 2).withAndroidLocals().testOnOneThread {
                 val lit = awaitUntil { it.feed.focusIndex != null }
                 assertEquals(2L, lit.feed.highlightedEntryId)
                 awaitUntil { it.feed.highlightedEntryId == null }

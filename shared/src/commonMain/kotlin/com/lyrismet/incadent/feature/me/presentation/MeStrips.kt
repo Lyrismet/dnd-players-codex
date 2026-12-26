@@ -169,7 +169,7 @@ private fun StripRows(
             }
         val onName =
             if (skill == null) {
-                { onEvent(MeEvent.Sheet(SheetEvent.AbilityTapped(strip.ability))) }
+                { onEvent(MeEvent.Sheet(SheetEvent.SaveTapped(strip.ability))) }
             } else {
                 { onEvent(MeEvent.Sheet(SheetEvent.SkillTapped(skill))) }
             }

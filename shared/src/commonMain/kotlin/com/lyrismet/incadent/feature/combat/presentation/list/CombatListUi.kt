@@ -55,7 +55,10 @@ import com.lyrismet.incadent.core.designsystem.component.ScreenHeader
 import com.lyrismet.incadent.core.designsystem.component.SectionOverline
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.component.floatingBarAnchor
+import com.lyrismet.incadent.core.designsystem.component.icons.DieIcon
 import com.lyrismet.incadent.core.designsystem.component.liftsFloatingBar
+import com.lyrismet.incadent.core.dice.DiceSheetUi
+import com.lyrismet.incadent.core.dice.Die
 import com.lyrismet.incadent.feature.campaign.presentation.room.RoomCopyScreen
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignHeaderPills
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheets
@@ -83,6 +86,7 @@ import incadent.shared.generated.resources.combat_mode_simple
 import incadent.shared.generated.resources.combat_mode_simple_locked
 import incadent.shared.generated.resources.combat_mode_simple_sub
 import incadent.shared.generated.resources.combat_mode_title
+import incadent.shared.generated.resources.dice_list_button
 import org.jetbrains.compose.resources.stringResource
 
 private val GroupLetterSpacing = 0.12.em
@@ -117,6 +121,7 @@ fun CombatListUi(
     }
     CampaignSheets(state.campaignSheet) { event -> state.eventSink(CombatListEvent.CampaignSheet(event)) }
     state.modeSheet?.let { ModeSheet(it, state.eventSink) }
+    state.dice?.let { DiceSheetUi(it) }
     if (state.resetConfirmVisible) {
         ConfirmationDialog(
             title = stringResource(Res.string.combat_list_reset_title),
@@ -142,6 +147,14 @@ private fun CombatListHeader(state: CombatListState) {
                     roomMark = state.roomMark,
                     onEvent = { state.eventSink(CombatListEvent.CampaignSheet(it)) },
                     muted = state.campaignArchived,
+                )
+            },
+            overlineTrailingContent = {
+                AppButton(
+                    text = stringResource(Res.string.dice_list_button),
+                    onClick = { state.eventSink(CombatListEvent.DiceOpened) },
+                    height = 34.dp,
+                    leading = { tint -> DieIcon(Die.D20.sides, tint = tint, size = 18.dp) },
                 )
             },
         )

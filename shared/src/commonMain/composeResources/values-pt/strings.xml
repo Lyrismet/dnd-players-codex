@@ -1602,7 +1602,7 @@
     <string name="me_fill_banner_action">Começar por classe e nível</string>
     <string name="me_sheet_section">Atributos e perícias</string>
     <string name="me_help_skills_title">Atributos e perícias</string>
-    <string name="me_help_skills_body">Digite os valores de atributo; os bônus são calculados sozinhos. Toque no círculo para marcar a proficiência: uma vez para proficiente, duas para especialização. Toque no nome para adicionar um ajuste por item ou talento.</string>
+    <string name="me_help_skills_body">Digite os valores de atributo; os bônus são calculados sozinhos. Toque no círculo para marcar a proficiência: uma vez para proficiente, duas para especialização. Toque no nome para rolar um d20 ou adicionar um ajuste por item ou talento.</string>
     <string name="me_inspiration">Inspiração</string>
     <string name="me_search_description">Buscar uma perícia</string>
     <string name="me_search_placeholder">Uma perícia ou outro nome</string>
@@ -1667,8 +1667,14 @@
     <string name="me_save_proficiency">Proficiência no teste de resistência</string>
     <string name="me_skill_overline">Perícia</string>
     <string name="me_skill_adjustment">Ajuste</string>
-    <string name="me_skill_adjustment_hint">Por itens e talentos, somado ao bônus da perícia.</string>
-    <string name="me_skill_bonus">Bônus da perícia</string>
+    <string name="me_roll_button">Rolar %1$s</string>
+    <string name="me_roll_again">De novo</string>
+    <string name="me_roll_save_strength">Teste de resistência de Força</string>
+    <string name="me_roll_save_dexterity">Teste de resistência de Destreza</string>
+    <string name="me_roll_save_constitution">Teste de resistência de Constituição</string>
+    <string name="me_roll_save_intelligence">Teste de resistência de Inteligência</string>
+    <string name="me_roll_save_wisdom">Teste de resistência de Sabedoria</string>
+    <string name="me_roll_save_charisma">Teste de resistência de Carisma</string>
     <string name="me_sheet_overline">Meu personagem</string>
     <string name="me_ac_title">Classe de armadura</string>
     <string name="me_ac_from_label">De onde vem · para você</string>
@@ -2418,4 +2424,26 @@
         <item quantity="other">A sala foi excluída. A cópia é somente leitura e some em %1$d dias.</item>
     </plurals>
     <string name="room_return_waiting">O cartão ainda está chegando da sala</string>
+    <string name="dice_title">Dados</string>
+    <string name="dice_tab_roll">Rolagem</string>
+    <string name="dice_tab_history">Histórico</string>
+    <string name="dice_bonus">Bônus</string>
+    <string name="dice_bonus_less">Diminuir o bônus</string>
+    <string name="dice_bonus_more">Aumentar o bônus</string>
+    <string name="dice_bonus_hint_total">à soma</string>
+    <string name="dice_bonus_hint_each">a cada d20</string>
+    <string name="dice_bonus_hint_mixed">a cada d20 e à soma dos outros</string>
+    <string name="dice_die_less">Remover %1$s</string>
+    <string name="dice_die_more">Adicionar %1$s</string>
+    <string name="dice_reset">Zerar</string>
+    <string name="dice_roll">Rolar</string>
+    <string name="dice_history_clear">Limpar histórico</string>
+    <string name="dice_history_empty">Nenhuma rolagem ainda</string>
+    <string name="dice_just_now">Agora mesmo</string>
+    <string name="dice_minutes_ago">%1$d min</string>
+    <string name="dice_hours_ago">%1$d h</string>
+    <string name="dice_list_button">Dados</string>
+    <string name="dice_combat_open">Rolar dados</string>
+    <string name="dice_simple_button">Dados</string>
+    <string name="dice_bonus_each_line">%1$s, %2$s em cada</string>
 </resources>

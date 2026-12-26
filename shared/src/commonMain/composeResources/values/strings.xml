@@ -1680,7 +1680,7 @@
     <string name="me_fill_banner_action">Начать с класса и уровня</string>
     <string name="me_sheet_section">Характеристики и навыки</string>
     <string name="me_help_skills_title">Характеристики и навыки</string>
-    <string name="me_help_skills_body">Впишите значения характеристик, бонусы посчитаются сами. Нажмите на кружок, чтобы отметить владение: один раз владение, два раза компетентность. Нажмите на название, чтобы добавить поправку для предмета или черты.</string>
+    <string name="me_help_skills_body">Впишите значения характеристик, бонусы посчитаются сами. Нажмите на кружок, чтобы отметить владение: один раз владение, два раза компетентность. Нажмите на название, чтобы бросить d20 или добавить поправку для предмета или черты.</string>
     <string name="me_inspiration">Вдохновение</string>
     <string name="me_search_description">Поиск навыка</string>
     <string name="me_search_placeholder">Навык или другое название</string>
@@ -1745,8 +1745,14 @@
     <string name="me_save_proficiency">Владение спасброском</string>
     <string name="me_skill_overline">Навык</string>
     <string name="me_skill_adjustment">Поправка</string>
-    <string name="me_skill_adjustment_hint">Для предметов и черт, прибавляется к бонусу навыка.</string>
-    <string name="me_skill_bonus">Бонус навыка</string>
+    <string name="me_roll_button">Бросить %1$s</string>
+    <string name="me_roll_again">Ещё</string>
+    <string name="me_roll_save_strength">Спасбросок Силы</string>
+    <string name="me_roll_save_dexterity">Спасбросок Ловкости</string>
+    <string name="me_roll_save_constitution">Спасбросок Телосложения</string>
+    <string name="me_roll_save_intelligence">Спасбросок Интеллекта</string>
+    <string name="me_roll_save_wisdom">Спасбросок Мудрости</string>
+    <string name="me_roll_save_charisma">Спасбросок Харизмы</string>
     <string name="me_sheet_overline">Мой персонаж</string>
     <string name="me_ac_title">Класс доспеха</string>
     <string name="me_ac_from_label">Откуда · для себя</string>
@@ -2518,4 +2524,26 @@
         <item quantity="other">Комнату удалили. Копия только для чтения, пропадёт через %1$d дня.</item>
     </plurals>
     <string name="room_return_waiting">Карточка ещё загружается из комнаты</string>
+    <string name="dice_title">Кубики</string>
+    <string name="dice_tab_roll">Бросок</string>
+    <string name="dice_tab_history">История</string>
+    <string name="dice_bonus">Бонус</string>
+    <string name="dice_bonus_less">Уменьшить бонус</string>
+    <string name="dice_bonus_more">Увеличить бонус</string>
+    <string name="dice_bonus_hint_total">к сумме</string>
+    <string name="dice_bonus_hint_each">к каждому d20</string>
+    <string name="dice_bonus_hint_mixed">к каждому d20 и к сумме остальных</string>
+    <string name="dice_die_less">Убрать %1$s</string>
+    <string name="dice_die_more">Добавить %1$s</string>
+    <string name="dice_reset">Сбросить</string>
+    <string name="dice_roll">Бросить</string>
+    <string name="dice_history_clear">Очистить историю</string>
+    <string name="dice_history_empty">Бросков пока нет</string>
+    <string name="dice_just_now">Только что</string>
+    <string name="dice_minutes_ago">%1$d мин</string>
+    <string name="dice_hours_ago">%1$d ч</string>
+    <string name="dice_list_button">Кубики</string>
+    <string name="dice_combat_open">Бросить кубики</string>
+    <string name="dice_simple_button">Кубики</string>
+    <string name="dice_bonus_each_line">%1$s, к каждому %2$s</string>
 </resources>

@@ -38,9 +38,9 @@ import com.lyrismet.incadent.feature.campaign.presentation.room.RoomServices
 import com.lyrismet.incadent.feature.phrases.domain.repository.PhraseSnippetRepository
 import com.lyrismet.incadent.feature.session.presentation.detail.FakeSessionEntryRepository
 import com.lyrismet.incadent.testing.awaitUntil
+import com.lyrismet.incadent.testing.testOnOneThread
 import com.lyrismet.incadent.testing.withAndroidLocals
 import com.russhwolf.settings.MapSettings
-import com.slack.circuit.test.test
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -60,7 +60,7 @@ class SettingsPresenterAccentTest {
     @Test
     fun `picking a colour and applying it saves the accent`() =
         runTest {
-            presenter().withAndroidLocals().test {
+            presenter().withAndroidLocals().testOnOneThread {
                 awaitItem().eventSink(SettingsEvent.AccentOpened)
                 awaitUntil { it.accentSheet == AccentColor.GOLD }.eventSink(
                     SettingsEvent.AccentPicked(AccentColor.AMETHYST),
@@ -78,7 +78,7 @@ class SettingsPresenterAccentTest {
     @Test
     fun `closing the sheet without applying keeps the old accent`() =
         runTest {
-            presenter().withAndroidLocals().test {
+            presenter().withAndroidLocals().testOnOneThread {
                 awaitItem().eventSink(SettingsEvent.AccentOpened)
                 awaitUntil { it.accentSheet != null }.eventSink(SettingsEvent.AccentPicked(AccentColor.TURQUOISE))
                 awaitUntil { it.accentSheet == AccentColor.TURQUOISE }.eventSink(SettingsEvent.AccentDismissed)
@@ -92,7 +92,7 @@ class SettingsPresenterAccentTest {
     @Test
     fun `picking a magic colour and applying it saves it`() =
         runTest {
-            presenter().withAndroidLocals().test {
+            presenter().withAndroidLocals().testOnOneThread {
                 awaitItem().eventSink(SettingsEvent.MagicOpened)
                 awaitUntil { it.magicSheet == MagicColor.ARCANA }.eventSink(SettingsEvent.MagicPicked(MagicColor.RUBY))
                 val picked = awaitUntil { it.magicSheet == MagicColor.RUBY }
@@ -108,7 +108,7 @@ class SettingsPresenterAccentTest {
     @Test
     fun `closing the magic sheet without applying keeps the old colour`() =
         runTest {
-            presenter().withAndroidLocals().test {
+            presenter().withAndroidLocals().testOnOneThread {
                 awaitItem().eventSink(SettingsEvent.MagicOpened)
                 awaitUntil { it.magicSheet != null }.eventSink(SettingsEvent.MagicPicked(MagicColor.FROST))
                 awaitUntil { it.magicSheet == MagicColor.FROST }.eventSink(SettingsEvent.MagicDismissed)
@@ -122,7 +122,7 @@ class SettingsPresenterAccentTest {
     @Test
     fun `leaving the photos out of the cloud copy takes the warning away and putting them back returns it`() =
         runTest {
-            presenter().withAndroidLocals().test {
+            presenter().withAndroidLocals().testOnOneThread {
                 awaitUntil { it.cloudCopy == CloudCopy(overLimit = true, withoutPhotos = false) }
                     .eventSink(SettingsEvent.CloudCopyWithoutPhotosToggled(true))
                 awaitUntil { it.cloudCopy == CloudCopy(overLimit = false, withoutPhotos = true) }

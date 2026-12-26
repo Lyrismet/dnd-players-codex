@@ -1680,7 +1680,7 @@
     <string name="me_fill_banner_action">Zacznij od klasy i poziomu</string>
     <string name="me_sheet_section">Cechy i umiejętności</string>
     <string name="me_help_skills_title">Cechy i umiejętności</string>
-    <string name="me_help_skills_body">Wpisz wartości cech, premie policzą się same. Naciśnij kółko, by zaznaczyć biegłość: raz to biegłość, dwa razy specjalizacja. Naciśnij nazwę, by dodać korektę za przedmiot lub atut.</string>
+    <string name="me_help_skills_body">Wpisz wartości cech, premie policzą się same. Naciśnij kółko, by zaznaczyć biegłość: raz to biegłość, dwa razy specjalizacja. Naciśnij nazwę, by rzucić d20 lub dodać korektę za przedmiot lub atut.</string>
     <string name="me_inspiration">Inspiracja</string>
     <string name="me_search_description">Szukaj umiejętności</string>
     <string name="me_search_placeholder">Umiejętność lub inna nazwa</string>
@@ -1745,8 +1745,14 @@
     <string name="me_save_proficiency">Biegłość w rzucie obronnym</string>
     <string name="me_skill_overline">Umiejętność</string>
     <string name="me_skill_adjustment">Korekta</string>
-    <string name="me_skill_adjustment_hint">Za przedmioty i atuty, dodaje się do premii umiejętności.</string>
-    <string name="me_skill_bonus">Premia umiejętności</string>
+    <string name="me_roll_button">Rzuć %1$s</string>
+    <string name="me_roll_again">Jeszcze raz</string>
+    <string name="me_roll_save_strength">Rzut obronny na Siłę</string>
+    <string name="me_roll_save_dexterity">Rzut obronny na Zręczność</string>
+    <string name="me_roll_save_constitution">Rzut obronny na Kondycję</string>
+    <string name="me_roll_save_intelligence">Rzut obronny na Inteligencję</string>
+    <string name="me_roll_save_wisdom">Rzut obronny na Mądrość</string>
+    <string name="me_roll_save_charisma">Rzut obronny na Charyzmę</string>
     <string name="me_sheet_overline">Moja postać</string>
     <string name="me_ac_title">Klasa pancerza</string>
     <string name="me_ac_from_label">Skąd · dla siebie</string>
@@ -2518,4 +2524,26 @@
         <item quantity="other">Pokój usunięto. Kopia tylko do odczytu zniknie za %1$d dnia.</item>
     </plurals>
     <string name="room_return_waiting">Wpis wciąż wczytuje się z pokoju</string>
+    <string name="dice_title">Kości</string>
+    <string name="dice_tab_roll">Rzut</string>
+    <string name="dice_tab_history">Historia</string>
+    <string name="dice_bonus">Premia</string>
+    <string name="dice_bonus_less">Zmniejsz premię</string>
+    <string name="dice_bonus_more">Zwiększ premię</string>
+    <string name="dice_bonus_hint_total">do sumy</string>
+    <string name="dice_bonus_hint_each">do każdej d20</string>
+    <string name="dice_bonus_hint_mixed">do każdej d20 i do sumy pozostałych</string>
+    <string name="dice_die_less">Usuń %1$s</string>
+    <string name="dice_die_more">Dodaj %1$s</string>
+    <string name="dice_reset">Wyczyść</string>
+    <string name="dice_roll">Rzuć</string>
+    <string name="dice_history_clear">Wyczyść historię</string>
+    <string name="dice_history_empty">Nie ma jeszcze rzutów</string>
+    <string name="dice_just_now">Przed chwilą</string>
+    <string name="dice_minutes_ago">%1$d min</string>
+    <string name="dice_hours_ago">%1$d godz.</string>
+    <string name="dice_list_button">Kości</string>
+    <string name="dice_combat_open">Rzuć kośćmi</string>
+    <string name="dice_simple_button">Kości</string>
+    <string name="dice_bonus_each_line">%1$s, %2$s do każdej</string>
 </resources>

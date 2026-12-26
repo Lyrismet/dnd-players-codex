@@ -1,7 +1,10 @@
 package com.lyrismet.incadent.feature.me.presentation
 
+import com.lyrismet.incadent.core.dice.DiceHistory
+import com.lyrismet.incadent.core.dice.d20Check
 import com.lyrismet.incadent.feature.codex.domain.model.CharacterSheet
 import com.lyrismet.incadent.feature.codex.domain.model.CodexRecords
+import com.lyrismet.incadent.feature.codex.domain.model.FifthEditionRules
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
 import com.lyrismet.incadent.feature.codex.domain.model.PartyStatRanges
 import com.lyrismet.incadent.feature.codex.domain.model.SheetAdjustment
@@ -12,6 +15,8 @@ import com.lyrismet.incadent.feature.me.presentation.spells.SpellTile
 import com.lyrismet.incadent.feature.me.presentation.spells.SpellsContext
 import com.lyrismet.incadent.feature.me.presentation.spells.SpellsEvent
 import com.lyrismet.incadent.feature.me.presentation.spells.SpellsHandler
+import incadent.shared.generated.resources.Res
+import incadent.shared.generated.resources.me_popover_initiative
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -40,6 +45,7 @@ internal class MeEventHandler(
     private val spells: SpellsHandler,
     private val feats: MeFeatsHandler,
     private val portrait: MePortraitHandler,
+    private val dice: DiceHistory,
     private val scope: CoroutineScope,
 ) {
     fun handle(event: MeEvent) {
@@ -68,6 +74,8 @@ internal class MeEventHandler(
         picker.create(scope, name)
     }
 
+    // one flat branch per event, nothing to simplify
+    @Suppress("CyclomaticComplexMethod")
     private fun handleCharacter(
         event: MeEvent,
         member: PartyMember,
@@ -79,6 +87,8 @@ internal class MeEventHandler(
             is MeEvent.DeathSaves -> deathSaves(event.event, member)
             is MeEvent.TileTapped -> tile(event.tile, character)
             MeEvent.AdjustmentRequested -> adjustment(character)
+            MeEvent.InitiativeRolled ->
+                ui.initiativeRoll = dice.roll(d20Check(character.numbers.initiative), Res.string.me_popover_initiative)
             is MeEvent.Sheet -> sheet(event.event, member, character)
             is MeEvent.Overlay -> overlay(event.event, member)
             is MeEvent.Counters -> MeCounterHandler(ui, actions, counters).handle(event.event, member, character)
@@ -181,7 +191,10 @@ internal class MeEventHandler(
                         character.vitals.armorClassFrom,
                     )
             MeTile.SPEED -> ui.edit = MeOverlay.Speed(character.numbers.speed ?: DEFAULT_SPEED)
-            else -> ui.popover = if (ui.popover == tile) null else tile
+            else -> {
+                ui.popover = if (ui.popover == tile) null else tile
+                ui.initiativeRoll = null
+            }
         }
     }
 
@@ -192,6 +205,8 @@ internal class MeEventHandler(
         ui.edit = MeOverlay.Adjustment.of(character.sheet.source, target)
     }
 
+    // one flat branch per event, nothing to simplify
+    @Suppress("CyclomaticComplexMethod")
     private fun sheet(
         event: SheetEvent,
         member: PartyMember,
@@ -203,6 +218,9 @@ internal class MeEventHandler(
         when (event) {
             is SheetEvent.AbilityTapped -> ui.edit = MeOverlay.AbilityEdit(event.ability, level, source)
             is SheetEvent.SaveToggled -> actions.toggleSave(id, event.ability)
+            is SheetEvent.SaveTapped ->
+                ui.edit =
+                    MeOverlay.Save(event.ability, FifthEditionRules.saveBonus(source, event.ability, level))
             is SheetEvent.SkillMarkTapped -> actions.nextMark(id, event.skill)
             is SheetEvent.SkillTapped -> ui.edit = MeOverlay.SkillEdit(event.skill, level, source)
             SheetEvent.InspirationToggled -> actions.sheet(id) { it.copy(inspiration = !it.inspiration) }
@@ -245,6 +263,7 @@ internal class MeEventHandler(
         when {
             event == OverlayEvent.Closed -> ui.edit = null
             open == null -> Unit
+            event == OverlayEvent.Rolled -> ui.edit = rolled(open)
             event == OverlayEvent.Applied -> {
                 // a resource without a name keeps its sheet open
                 if (open is MeOverlay.Resource && open.name.isBlank()) return
@@ -254,6 +273,13 @@ internal class MeEventHandler(
             else -> ui.edit = open.reduce(event)
         }
     }
+
+    private fun rolled(open: MeOverlay): MeOverlay =
+        when (open) {
+            is MeOverlay.SkillEdit -> open.copy(roll = dice.roll(d20Check(open.bonus), open.skill.nameRes()))
+            is MeOverlay.Save -> open.copy(roll = dice.roll(d20Check(open.bonus), open.ability.saveRes()))
+            else -> open
+        }
 
     private fun commit(
         member: PartyMember,

@@ -22,7 +22,6 @@ internal fun MeActions.commit(
         is MeOverlay.SkillEdit ->
             sheet(id) {
                 it.copy(
-                    skillMarks = it.skillMarks + (overlay.skill to overlay.proficiency),
                     skillAdjustments = it.skillAdjustments + (overlay.skill to overlay.adjustment),
                     skillNotes = it.skillNotes.withNote(overlay.skill, overlay.sheet.note(overlay.skill)),
                 )
@@ -36,6 +35,7 @@ internal fun MeActions.commit(
         is MeOverlay.Fill -> commitFill(member, overlay.draft)
         is MeOverlay.EditCharacter -> commitEdit(id, overlay.draft)
         is MeOverlay.LevelUp -> levelUp(member, overlay.gain, overlay.levels, overlay.added)
+        is MeOverlay.Save,
         is MeOverlay.HitPoints,
         is MeOverlay.Slots,
         is MeOverlay.Resource,

@@ -10,6 +10,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.lyrismet.incadent.core.calc.CalcExpression
+import com.lyrismet.incadent.core.dice.DiceRoll
 import com.lyrismet.incadent.core.portrait.PhotoCropDraft
 import com.lyrismet.incadent.feature.codex.domain.model.CharacterFeat
 import com.lyrismet.incadent.feature.codex.domain.model.CharacterResource
@@ -35,6 +36,7 @@ internal class MeUiState(
     var searchOpen by mutableStateOf(false)
     var query by mutableStateOf("")
     var popover by mutableStateOf<MeTile?>(null)
+    var initiativeRoll by mutableStateOf<DiceRoll?>(null)
     var menuOpen by mutableStateOf(false)
     var createName by mutableStateOf<String?>(null)
     var edit by mutableStateOf<MeOverlay?>(null)

@@ -1,0 +1,36 @@
+# v9.4 шаг 8. Анимация броска: итог приходит после кубиков и остаётся после вкладки "История", следующий бросок меняет его
+# данные не меняются: бросок живёт только в памяти; вход из "Боёв" или из упрощённого боя, в подробном бою сценарий ничего не делает
+appId: com.lyrismet.incadent
+name: v9.4 шаг 8. Анимация броска
+---
+- launchApp
+- tapOn: "Бой|Combat"
+- runFlow:
+    when:
+      visible: "Кубики|Dice"
+    commands:
+      - tapOn: "Кубики|Dice"
+      - tapOn: "Добавить d6|Add d6"
+      - tapOn: "Добавить d6|Add d6"
+      - tapOn: "Бросить|Roll dice"
+      - extendedWaitUntil:
+          visible: "\\d \\+ \\d"
+          timeout: 8000
+      - tapOn: "История|History"
+      - tapOn: "Бросок|Roll"
+      - assertVisible: "\\d \\+ \\d"
+      - tapOn: "Увеличить бонус|Raise the bonus"
+      - assertVisible: "\\+1"
+      - tapOn: "Бросить|Roll dice"
+      - extendedWaitUntil:
+          visible: "\\d \\+ \\d \\+ 1"
+          timeout: 8000
+      # удержание кнопки убирает один кубик, остаётся один d6
+      - longPressOn: "Добавить d6|Add d6"
+      - tapOn: "Бросить|Roll dice"
+      - extendedWaitUntil:
+          visible: "\\d \\+ 1"
+          timeout: 8000
+      - tapOn: "Сбросить|Reset"
+      - assertNotVisible: "\\d \\+ 1"
+      - back

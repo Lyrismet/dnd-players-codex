@@ -17,7 +17,6 @@ import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppText
 import com.lyrismet.incadent.core.designsystem.component.AppBottomSheet
 import com.lyrismet.incadent.core.designsystem.component.AppHelpHint
-import com.lyrismet.incadent.core.designsystem.component.AppSegmentedTabs
 import com.lyrismet.incadent.core.designsystem.component.AppSheetColumn
 import com.lyrismet.incadent.core.designsystem.component.AppSheetHeader
 import com.lyrismet.incadent.core.designsystem.component.AppStepper
@@ -26,11 +25,9 @@ import com.lyrismet.incadent.core.designsystem.component.FormPrimaryButton
 import com.lyrismet.incadent.core.designsystem.component.FormTextField
 import com.lyrismet.incadent.core.designsystem.component.NumberPadAction
 import com.lyrismet.incadent.core.designsystem.component.NumberPadSheet
-import com.lyrismet.incadent.core.designsystem.component.SegmentedTab
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.numeral
 import com.lyrismet.incadent.core.format.signed
-import com.lyrismet.incadent.feature.codex.domain.model.Proficiency
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.calc_heal_to_max_full
 import incadent.shared.generated.resources.calc_heal_to_max_label
@@ -50,15 +47,8 @@ import incadent.shared.generated.resources.me_done
 import incadent.shared.generated.resources.me_hp_apply
 import incadent.shared.generated.resources.me_hp_pad_overline
 import incadent.shared.generated.resources.me_hp_preview_format
-import incadent.shared.generated.resources.me_proficiency_expertise
-import incadent.shared.generated.resources.me_proficiency_none
-import incadent.shared.generated.resources.me_proficiency_proficient
 import incadent.shared.generated.resources.me_save_proficiency
 import incadent.shared.generated.resources.me_sheet_overline
-import incadent.shared.generated.resources.me_skill_adjustment
-import incadent.shared.generated.resources.me_skill_adjustment_hint
-import incadent.shared.generated.resources.me_skill_bonus
-import incadent.shared.generated.resources.me_skill_overline
 import incadent.shared.generated.resources.me_speed_hint
 import incadent.shared.generated.resources.me_speed_title
 import incadent.shared.generated.resources.me_step_less
@@ -80,6 +70,7 @@ internal fun MeOverlays(
         is MeOverlay.HitPoints -> HitPointsSheet(character.name, overlay) { onEvent(MeEvent.Hp(it)) }
         is MeOverlay.AbilityEdit -> AbilitySheet(overlay, send)
         is MeOverlay.SkillEdit -> SkillSheet(overlay, send)
+        is MeOverlay.Save -> SaveSheet(overlay, send)
         is MeOverlay.ArmorClass -> ArmorClassSheet(overlay, send)
         is MeOverlay.Speed -> SpeedSheet(overlay, send)
         is MeOverlay.Adjustment -> AdjustmentSheet(overlay, send)
@@ -183,49 +174,6 @@ private fun AbilitySheet(
 }
 
 @Composable
-private fun SkillSheet(
-    edit: MeOverlay.SkillEdit,
-    send: (OverlayEvent) -> Unit,
-) {
-    EditSheet(
-        overline = stringResource(Res.string.me_skill_overline),
-        title = stringResource(edit.skill.nameRes()),
-        subtitle = edit.skill.altRes()?.let { stringResource(it) },
-        onClose = { send(OverlayEvent.Closed) },
-        onDone = { send(OverlayEvent.Applied) },
-    ) {
-        AppSegmentedTabs(
-            tabs =
-                listOf(
-                    SegmentedTab(Proficiency.NONE, stringResource(Res.string.me_proficiency_none)),
-                    SegmentedTab(Proficiency.PROFICIENT, stringResource(Res.string.me_proficiency_proficient)),
-                    SegmentedTab(Proficiency.EXPERTISE, stringResource(Res.string.me_proficiency_expertise)),
-                ),
-            selected = edit.proficiency,
-            onSelect = { send(OverlayEvent.ProficiencyChosen(it)) },
-            modifier = Modifier.fillMaxWidth(),
-            itemHeight = 42.dp,
-        )
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(Res.string.me_skill_adjustment),
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyLarge,
-                color = AppPalette.TextPrimary,
-            )
-            NumberRow(edit.adjustment, send, signed = true)
-        }
-        Text(
-            stringResource(Res.string.me_skill_adjustment_hint),
-            style = AppText.footnote,
-            color = AppPalette.TextSecondary,
-        )
-        AdjustmentNote(edit.sheet.note(edit.skill), send)
-        CalcCard(stringResource(Res.string.me_skill_bonus), edit.bonus.signed(), Modifier.fillMaxWidth())
-    }
-}
-
-@Composable
 private fun ArmorClassSheet(
     edit: MeOverlay.ArmorClass,
     send: (OverlayEvent) -> Unit,
@@ -277,21 +225,36 @@ internal fun EditSheet(
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
     AppBottomSheet(onDismissRequest = onClose) {
-        AppSheetColumn(
-            scroll = true,
-            header = {
-                AppSheetHeader(
-                    title = title,
-                    onClose = onClose,
-                    overline = overline,
-                    subtitle = subtitle,
-                    overlineTrailing = help?.let { (hintTitle, hintBody) -> { AppHelpHint(hintTitle, hintBody) } },
-                )
-            },
-        ) {
-            content()
-            FormPrimaryButton(text = doneLabel, onClick = onDone, enabled = doneEnabled)
-        }
+        EditSheetBody(overline, title, onClose, onDone, subtitle, help, doneLabel, doneEnabled, content)
+    }
+}
+
+@Composable
+internal fun EditSheetBody(
+    overline: String,
+    title: String,
+    onClose: () -> Unit,
+    onDone: () -> Unit,
+    subtitle: String? = null,
+    help: Pair<String, String>? = null,
+    doneLabel: String = stringResource(Res.string.me_done),
+    doneEnabled: Boolean = true,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
+) {
+    AppSheetColumn(
+        scroll = true,
+        header = {
+            AppSheetHeader(
+                title = title,
+                onClose = onClose,
+                overline = overline,
+                subtitle = subtitle,
+                overlineTrailing = help?.let { (hintTitle, hintBody) -> { AppHelpHint(hintTitle, hintBody) } },
+            )
+        },
+    ) {
+        content()
+        FormPrimaryButton(text = doneLabel, onClick = onDone, enabled = doneEnabled)
     }
 }
 

@@ -26,6 +26,7 @@ internal fun MeOverlay.reduce(event: OverlayEvent): MeOverlay =
         is MeOverlay.LevelUp -> reduceLevelUp(event)
         is MeOverlay.Slots -> reduceSlots(event)
         is MeOverlay.Resource -> reduceResource(event)
+        is MeOverlay.Save,
         is MeOverlay.HitPoints,
         is MeOverlay.SpellAbility,
         is MeOverlay.Rest,
@@ -50,8 +51,6 @@ private fun MeOverlay.AbilityEdit.reduceAbility(event: OverlayEvent): MeOverlay 
 
 private fun MeOverlay.SkillEdit.reduceSkill(event: OverlayEvent): MeOverlay =
     when (event) {
-        is OverlayEvent.ProficiencyChosen ->
-            copy(sheet = sheet.copy(skillMarks = sheet.skillMarks + (skill to event.proficiency)))
         is OverlayEvent.NumberStepped ->
             copy(
                 sheet =

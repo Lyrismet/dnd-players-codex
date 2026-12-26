@@ -1,5 +1,6 @@
 package com.lyrismet.incadent.feature.me.presentation
 
+import com.lyrismet.incadent.core.dice.DiceHistory
 import com.lyrismet.incadent.core.portrait.ImageCompressor
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.core.undo.UndoController
@@ -10,7 +11,6 @@ import com.lyrismet.incadent.feature.codex.domain.repository.CharacterRestReposi
 import com.lyrismet.incadent.feature.codex.domain.repository.CharacterSheetRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.CharacterSpellRepository
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
-import com.lyrismet.incadent.feature.codex.domain.repository.PartyRepository
 import com.lyrismet.incadent.feature.codex.presentation.party.PlayerCharacterPicker
 import com.lyrismet.incadent.feature.me.presentation.spells.SpellImportDeps
 import com.lyrismet.incadent.feature.session.domain.repository.SessionEntryRepository
@@ -34,7 +34,6 @@ import dev.zacsweers.metro.Provides
 @ContributesIntoSet(AppScope::class)
 @Suppress("LongParameterList")
 class MePresenterFactory(
-    private val partyRepository: PartyRepository,
     private val sheetRepository: CharacterSheetRepository,
     private val resourceRepository: CharacterResourceRepository,
     private val spellRepository: CharacterSpellRepository,
@@ -49,6 +48,7 @@ class MePresenterFactory(
     private val appPreferencesRepository: AppPreferencesRepository,
     private val spellImport: SpellImportDeps,
     private val picker: PlayerCharacterPicker,
+    private val diceHistory: DiceHistory,
 ) : Presenter.Factory {
     override fun create(
         screen: Screen,
@@ -58,7 +58,6 @@ class MePresenterFactory(
         when (screen) {
             is MeScreen ->
                 MePresenter(
-                    partyRepository,
                     sheetRepository,
                     resourceRepository,
                     spellRepository,
@@ -73,6 +72,7 @@ class MePresenterFactory(
                     appPreferencesRepository,
                     spellImport,
                     picker,
+                    diceHistory,
                 )
             else -> null
         }

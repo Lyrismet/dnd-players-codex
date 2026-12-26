@@ -1,5 +1,6 @@
 package com.lyrismet.incadent.feature.combat.presentation.round
 
+import com.lyrismet.incadent.core.dice.DiceHistory
 import com.lyrismet.incadent.core.portrait.ImageCompressor
 import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.feature.codex.domain.repository.CharacterResourceRepository
@@ -43,6 +44,7 @@ class CombatRoundPresenterFactory(
     private val resourceRepository: CharacterResourceRepository,
     private val sheetRepository: CharacterSheetRepository,
     private val spellImport: SpellImportDeps,
+    private val diceHistory: DiceHistory,
 ) : Presenter.Factory {
     override fun create(
         screen: Screen,
@@ -63,6 +65,7 @@ class CombatRoundPresenterFactory(
                     imageCompressor,
                     undoController,
                     MagicSources(spellRepository, resourceRepository, sheetRepository, spellImport),
+                    diceHistory,
                 )
             else -> null
         }

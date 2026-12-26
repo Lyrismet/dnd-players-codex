@@ -264,6 +264,9 @@ private fun MePopover(
                 Text(text, style = MaterialTheme.typography.bodyMedium, color = AppPalette.TextPrimary)
             }
         }
+        if (tile == MeTile.INITIATIVE && !character.readOnly) {
+            CheckRoll(character.numbers.initiative, character.initiativeRoll) { onEvent(MeEvent.InitiativeRolled) }
+        }
         if (tile != MeTile.PROFICIENCY && !character.readOnly) {
             AppButton(
                 text = stringResource(Res.string.me_popover_adjust),

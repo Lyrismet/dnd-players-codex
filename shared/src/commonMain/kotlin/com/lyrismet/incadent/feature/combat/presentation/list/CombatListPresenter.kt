@@ -9,6 +9,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.lyrismet.incadent.core.analytics.LocalAnalyticsTracker
 import com.lyrismet.incadent.core.analytics.action
+import com.lyrismet.incadent.core.dice.DiceHistory
+import com.lyrismet.incadent.core.dice.presentDiceSheet
 import com.lyrismet.incadent.core.errors.rememberGuardedScope
 import com.lyrismet.incadent.core.file.ImportSource
 import com.lyrismet.incadent.core.format.orDash
@@ -84,6 +86,7 @@ class CombatListPresenter(
     private val roomServices: RoomServices,
     private val sheets: CharacterSheetRepository,
     private val resources: CharacterResourceRepository,
+    private val diceHistory: DiceHistory,
 ) : Presenter<CombatListState> {
     private val preparation = CombatPreparation(combatRepository)
 
@@ -107,6 +110,7 @@ class CombatListPresenter(
         val campaignHost =
             rememberCampaignSheetHost(campaignRepository, importSource, roomServices) { toast.value = ToastMessage(it) }
         val campaignArchived = campaignHost.current?.status == CampaignStatus.ARCHIVED
+        val dice = presentDiceSheet(diceHistory)
 
         val groups = journalGroups(combats, sessions, numbering)
         val preparing = combats.firstOrNull { it.phase == CombatPhase.PREPARING }
@@ -141,6 +145,7 @@ class CombatListPresenter(
             resetConfirmVisible = resetConfirmVisible,
             modeSheet = if (modeSheetOpen) CombatModeSheet(party.ownCharacter() != null) else null,
             toast = toast.value,
+            dice = dice.state,
         ) { event ->
             analytics.action("CombatList", event)
             when (event) {
@@ -168,6 +173,7 @@ class CombatListPresenter(
                 }
                 CombatListEvent.ResetDismissed -> resetConfirmVisible = false
                 is CombatListEvent.CampaignSheet -> campaignHost.onEvent(event.event)
+                CombatListEvent.DiceOpened -> dice.open()
             }
         }
     }
