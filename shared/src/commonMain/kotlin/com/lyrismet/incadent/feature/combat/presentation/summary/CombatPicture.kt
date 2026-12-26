@@ -69,6 +69,9 @@ private class TableLook(
 )
 
 private val FullLook = TableLook(44.dp, 7.dp, AppFontSize.Medium, AppFontSize.Large)
+
+// a fight that keeps its columns but has no room for full rows
+private val TightLook = TableLook(44.dp, 4.dp, AppFontSize.SmallPlus, AppFontSize.BodyPlus)
 private val CompactLook = TableLook(42.dp, 4.dp, AppFontSize.SmallPlus, AppFontSize.BodyPlus)
 
 /** the results of a fight as a picture for a chat */
@@ -133,10 +136,17 @@ private fun PictureTable(
                 Res.string.share_image_col_healed,
             ).forEach { ColumnTitle(stringResource(it), TextAlign.End, Modifier.width(look.column)) }
         }
+        val tightRow: @Composable (Int) -> Unit = { index ->
+            Column {
+                AppDivider()
+                TableRow(table.rows[index].copy(subtitle = ""), TightLook)
+            }
+        }
         FittingRows(
             count = table.rows.size,
             more = { PictureMoreRow(it) },
             modifier = Modifier.weight(1f, fill = false),
+            tightRow = if (table.compact) null else tightRow,
         ) { index ->
             Column {
                 AppDivider()

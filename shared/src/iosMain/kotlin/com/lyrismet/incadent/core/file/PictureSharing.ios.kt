@@ -12,6 +12,7 @@ import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
+import platform.Foundation.NSUUID
 import platform.Foundation.writeToFile
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.popoverPresentationController
@@ -33,7 +34,8 @@ actual fun rememberPictureSharing(): suspend (ImageBitmap) -> Unit {
 
 private fun writePicture(picture: ImageBitmap): String {
     val png = Image.makeFromBitmap(picture.asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG)
-    val path = "${NSTemporaryDirectory()}incadent.png"
+    // a name of its own, the picture shared before may still be on its way
+    val path = "${NSTemporaryDirectory()}incadent-${NSUUID().UUIDString}.png"
     check(png != null && png.bytes.toNSData().writeToFile(path, atomically = true)) { "the picture cannot be written" }
     return path
 }

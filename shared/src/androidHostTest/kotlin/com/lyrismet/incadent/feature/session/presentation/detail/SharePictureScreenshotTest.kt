@@ -111,6 +111,13 @@ class SharePictureScreenshotTest {
     }
 
     @Test
+    fun `eight participants with classes all stay`() {
+        val rows =
+            List(5) { hero("Герой $it", "Волшебница 7 ур.", 10 + it, it, it) } + List(3) { foe("Враг $it", it, 16) }
+        fight("fight_eight", card("Верховный жрец Культа Багрового Прилива", 4), ShareTable(rows, compact = false))
+    }
+
+    @Test
     fun `a big fight is taller and tighter`() {
         val rows =
             List(7) { hero("Герой $it", "", 10 + it, it, it) } +

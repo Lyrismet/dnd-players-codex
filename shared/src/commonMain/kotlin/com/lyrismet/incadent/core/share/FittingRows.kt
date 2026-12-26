@@ -15,18 +15,28 @@ internal fun fittingCount(
     return heights.runningReduce(Int::plus).count { it <= max - more }
 }
 
-/** rows one under another, those that do not fit the height give way to one line that tells how many are left out */
+/**
+ * rows one under another, all of them [tightRow] once they do not fit the height. Those that still do not fit give way
+ * to one line that tells how many are left out
+ */
 @Suppress("ContentSlotReused")
 @Composable
 fun FittingRows(
     count: Int,
     more: @Composable (Int) -> Unit,
     modifier: Modifier = Modifier,
+    tightRow: (@Composable (Int) -> Unit)? = null,
     row: @Composable (Int) -> Unit,
 ) {
     SubcomposeLayout(modifier) { constraints ->
         val loose = constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
-        val rows = List(count) { index -> subcompose(index) { row(index) }.first().measure(loose) }
+        val full = List(count) { index -> subcompose(index) { row(index) }.first().measure(loose) }
+        val rows =
+            if (tightRow == null || full.sumOf { it.height } <= constraints.maxHeight) {
+                full
+            } else {
+                List(count) { index -> subcompose("tight $index") { tightRow(index) }.first().measure(loose) }
+            }
         // [more] is composed twice so it keeps no state, its height does not depend on the number
         val moreHeight = subcompose("probe") { more(count) }.first().measure(loose).height
         val shown = fittingCount(rows.map { it.height }, constraints.maxHeight, moreHeight)
