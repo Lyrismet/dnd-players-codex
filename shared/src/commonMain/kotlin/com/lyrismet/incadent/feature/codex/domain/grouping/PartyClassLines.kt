@@ -28,3 +28,11 @@ fun PartyMember.classFact(levelTemplate: String): String =
         isPlayerCharacter -> classes.classesLine(levelTemplate)
         else -> classes.joinToString(" / ") { partyClassLine(it.characterClass, it.subclass) }
     }
+
+/** "Жрец 7 ур." or "Жрец 3 ур. / Воин 2 ур." without subclasses, an unknown level is left out */
+fun PartyMember.classWithLevel(levelTemplate: String): String =
+    if (classes.size >= 2) {
+        classes.map { it.copy(subclass = "") }.classesLine(levelTemplate)
+    } else {
+        "$characterClass ${level?.let { levelTemplate.replace("{level}", it.toString()) }.orEmpty()}".trim()
+    }

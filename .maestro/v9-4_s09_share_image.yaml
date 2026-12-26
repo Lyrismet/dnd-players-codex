@@ -1,0 +1,42 @@
+# v9.4 шаг 9. шит "Поделиться сессией" с переключателем "Текстом / Картинкой" и системное окно, картинка боя из карточки
+# данные не меняются; бой проверяется, только если он есть в последней сессии
+appId: com.lyrismet.incadent
+name: v9.4 шаг 9. Поделиться картинкой
+---
+- launchApp
+- tapOn: "Сессии|Sessions"
+- tapOn:
+    text: "Сессия .*|Session .*"
+    index: 0
+- tapOn: "Поделиться сессией|Share session"
+- assertVisible: "С вступлением|With an intro.*"
+- tapOn: "Картинкой|As picture"
+- assertNotVisible: "С вступлением|With an intro.*"
+- assertVisible: "Incadent"
+- tapOn: "Отправить|Send"
+- extendedWaitUntil:
+    timeout: 15000
+    visible:
+      id: "com.android.intentresolver:id/.*|android:id/(resolver_list|profile_pager|chooser_.*)"
+- back
+- tapOn: "Текстом|As text"
+- assertVisible: "С вступлением|With an intro.*"
+- tapOn: "✕"
+- scrollUntilVisible:
+    element: "Поделиться боем|Share combat"
+    direction: UP
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      visible: "Поделиться боем|Share combat"
+    commands:
+      - tapOn: "Поделиться боем|Share combat"
+      - assertVisible: "Incadent"
+      - tapOn: "Отправить|Send"
+      - extendedWaitUntil:
+          timeout: 15000
+          visible:
+            id: "com.android.intentresolver:id/.*|android:id/(resolver_list|profile_pager|chooser_.*)"
+      - back
+      - tapOn: "✕"

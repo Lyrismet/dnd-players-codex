@@ -29,6 +29,8 @@ internal fun SessionDetailEvent.writesCampaignData(): Boolean =
         SessionDetailEvent.CombatDeleteDismissed,
         SessionDetailEvent.TextClicked,
         is SessionDetailEvent.Text,
+        is SessionDetailEvent.CombatShareClicked,
+        is SessionDetailEvent.CombatPicture,
         -> false
         is SessionDetailEvent.QuickEdit,
         is SessionDetailEvent.TitleChanged,

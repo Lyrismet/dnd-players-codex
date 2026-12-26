@@ -56,6 +56,7 @@ import com.lyrismet.incadent.feature.codex.presentation.summary.EntitySheetEvent
 import com.lyrismet.incadent.feature.codex.presentation.summary.EntitySummaryItem
 import com.lyrismet.incadent.feature.codex.presentation.summary.entitySheetActions
 import com.lyrismet.incadent.feature.combat.presentation.summary.CombatFeedCard
+import com.lyrismet.incadent.feature.combat.presentation.summary.CombatPictureSheet
 import com.lyrismet.incadent.feature.mention.presentation.MentionCreateActions
 import com.lyrismet.incadent.feature.mention.presentation.MentionCreateSheet
 import com.lyrismet.incadent.feature.phrases.presentation.PhraseSnippetsSheet
@@ -99,6 +100,9 @@ fun SessionDetailUi(
     }
     state.textSheet?.let { sheet ->
         SessionTextSheet(sheet, onEvent = { state.eventSink(SessionDetailEvent.Text(it)) })
+    }
+    state.combatPicture?.let { sheet ->
+        CombatPictureSheet(sheet, onEvent = { state.eventSink(SessionDetailEvent.CombatPicture(it)) })
     }
     state.deletedMentionSheet?.let { sheet -> DeletedMentionSheet(sheet, state.eventSink) }
     state.mentionCreateSheet?.let { sheet ->
@@ -176,6 +180,7 @@ private fun SessionFeed(
                 is SessionFeedItem.Combat -> {
                     CombatFeedCard(
                         item = feedItem.card,
+                        onShare = { eventSink(SessionDetailEvent.CombatShareClicked(feedItem.card.id)) },
                         onDelete =
                             { eventSink(SessionDetailEvent.CombatDeleteClicked(feedItem.card.id)) }
                                 .takeUnless { state.readOnly },

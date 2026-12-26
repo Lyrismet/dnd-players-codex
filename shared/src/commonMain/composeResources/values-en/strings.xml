@@ -2247,4 +2247,23 @@
     <string name="dice_combat_open">Roll dice</string>
     <string name="dice_simple_button">Dice</string>
     <string name="dice_bonus_each_line">%1$s, %2$s to each</string>
+    <string name="share_image_tab_text">As text</string>
+    <string name="share_image_tab_image">As picture</string>
+    <string name="share_image_fight_title">Share combat</string>
+    <string name="share_image_fight_overline">Combat · %1$s</string>
+    <string name="share_image_col_taken">TAKEN</string>
+    <string name="share_image_col_healed">HEALED</string>
+    <string name="share_image_more">and %1$d more</string>
+    <string name="share_image_mentions">Top mentions</string>
+    <string name="share_image_fights">Session combats · %1$d</string>
+    <string name="share_image_fight_top">most damage: %1$s · %2$d</string>
+    <string name="share_image_failed">Could not send the picture. Try again.</string>
+    <plurals name="share_image_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="share_image_notes">
+        <item quantity="one">%1$d note</item>
+        <item quantity="other">%1$d notes</item>
+    </plurals>
 </resources>

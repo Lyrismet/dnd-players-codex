@@ -2247,4 +2247,23 @@
     <string name="dice_combat_open">Würfeln</string>
     <string name="dice_simple_button">Würfel</string>
     <string name="dice_bonus_each_line">%1$s, %2$s auf jeden</string>
+    <string name="share_image_tab_text">Als Text</string>
+    <string name="share_image_tab_image">Als Bild</string>
+    <string name="share_image_fight_title">Kampf teilen</string>
+    <string name="share_image_fight_overline">Kampf · %1$s</string>
+    <string name="share_image_col_taken">BEKAM</string>
+    <string name="share_image_col_healed">HEILTE</string>
+    <string name="share_image_more">und %1$d weitere</string>
+    <string name="share_image_mentions">Wichtigste Erwähnungen</string>
+    <string name="share_image_fights">Kämpfe der Sitzung · %1$d</string>
+    <string name="share_image_fight_top">meister Schaden: %1$s · %2$d</string>
+    <string name="share_image_failed">Das Bild konnte nicht gesendet werden. Versuche es noch einmal.</string>
+    <plurals name="share_image_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
+    <plurals name="share_image_notes">
+        <item quantity="one">%1$d Notiz</item>
+        <item quantity="other">%1$d Notizen</item>
+    </plurals>
 </resources>

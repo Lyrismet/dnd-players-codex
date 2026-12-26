@@ -15,6 +15,7 @@ import com.lyrismet.incadent.core.analytics.action
 import com.lyrismet.incadent.core.designsystem.component.FreshInkDuration
 import com.lyrismet.incadent.core.errors.ReportFailures
 import com.lyrismet.incadent.core.errors.rememberGuardedScope
+import com.lyrismet.incadent.core.format.joinWithDot
 import com.lyrismet.incadent.core.format.toDisplayDate
 import com.lyrismet.incadent.core.format.toDisplayTime
 import com.lyrismet.incadent.core.localization.currentAppLanguage
@@ -42,6 +43,7 @@ import com.lyrismet.incadent.feature.codex.presentation.summary.selectedEntitySu
 import com.lyrismet.incadent.feature.codex.presentation.summary.withFullPhoto
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatFactsSource
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatRepository
+import com.lyrismet.incadent.feature.combat.presentation.summary.CombatPictureSheetState
 import com.lyrismet.incadent.feature.combat.presentation.summary.toCardItem
 import com.lyrismet.incadent.feature.mention.domain.MentionEntity
 import com.lyrismet.incadent.feature.mention.domain.mentionsIn
@@ -124,6 +126,7 @@ class SessionDetailPresenter(
         val allEntries by sessionEntryRepository.observeAll().collectAsState(initial = emptyList())
         val allCombats by combatRepository.observeAll().collectAsState(initial = emptyList())
         val combatToDelete = remember(screen.sessionNoteId) { mutableStateOf<Long?>(null) }
+        val combatToShare = remember(screen.sessionNoteId) { mutableStateOf<CombatToShare?>(null) }
         val entries by sessionEntryRepository
             .observeForSession(screen.sessionNoteId)
             .collectAsState(initial = emptyList())
@@ -279,6 +282,20 @@ class SessionDetailPresenter(
                 entries,
                 entryMentions,
             )
+        val campaignName = campaign?.name.orEmpty()
+        val sessionPicture =
+            currentNote?.takeIf { fields.text.showsPicture }?.let {
+                val overline = joinWithDot(header.overline, campaignName)
+                sessionPicture(it, overline, titleText, entries, cards, mention.candidates)
+            }
+        val combatPicture =
+            combatToShare.value?.let { open ->
+                cards.find { it.id == open.id }?.let { card ->
+                    val combat = allCombats.first { it.id == open.id }
+                    val picture = combatPicture(combat, card, campaignName, header.overline, parties)
+                    CombatPictureSheetState(picture, open.sending)
+                }
+            }
         // the sink keeps one identity for the whole screen, so a keystroke does not recompose every note
         val latestEvents =
             rememberUpdatedState { event: SessionDetailEvent ->
@@ -291,6 +308,7 @@ class SessionDetailPresenter(
                         scope,
                         readOnly,
                         combatToDelete,
+                        combatToShare,
                         textSource,
                     )
                 events.handle(event, context, fields, mentionData)
@@ -331,7 +349,8 @@ class SessionDetailPresenter(
             deletedMentionSheet = fields.deleted.state(mentionData),
             mentionCreateSheet = fields.create.state(mentionData),
             entryForm = fields.formController.buildState(npcs, locations, species),
-            textSheet = fields.text.state(textSource),
+            textSheet = fields.text.state(textSource, sessionPicture),
+            combatPicture = combatPicture,
             eventSink = eventSink,
         )
     }
