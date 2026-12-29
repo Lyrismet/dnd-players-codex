@@ -47,13 +47,19 @@ internal class ImportPlanner(
         val records = plannedRecords(header, file, locals)
         val sessions = plannedSessions(file, locals, records)
         val me = file.filterIsInstance<FileRecord.Party>().firstOrNull { it.isPlayerCharacter }
+        val match = me?.let { locals.match(ExchangeKind.PARTY, it.originId, it.name) }
         return ImportPlan(
             mode = header.mode,
             records = records,
             sessions = sessions,
             personal =
-                PersonalCopy(me?.name, ownCopy(me, locals), header.character)
-                    .takeIf { header.mode == ExportMode.SELF },
+                PersonalCopy(
+                    me?.name,
+                    ownCopy(match, locals),
+                    header.character,
+                    known =
+                        match != null && match != RecordMatch.None,
+                ).takeIf { header.mode == ExportMode.SELF },
             liveFight = plannedLiveFight(file, locals.campaignId),
         )
     }
@@ -188,11 +194,10 @@ internal class ImportPlanner(
     }
 
     private fun ownCopy(
-        me: FileRecord.Party?,
+        match: RecordMatch?,
         locals: CampaignLocals,
     ): Boolean {
         val mine = locals.party.firstOrNull { it.is_player_character } ?: return false
-        val match = me?.let { locals.match(ExchangeKind.PARTY, it.originId, it.name) }
         return match is RecordMatch.ByOrigin && match.id == mine.id
     }
 

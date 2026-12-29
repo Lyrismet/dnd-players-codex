@@ -212,8 +212,10 @@ fun buildCompare(
             },
         liveFight = plan.liveFight,
         detail = both.firstOrNull { it.ref == answers.open }?.toDetail(answers),
+        // the comparison does not see the sheet, so a character file always leaves the choice to take it
         nothingNew =
-            plan.liveFight?.status != LiveFightStatus.NEW &&
+            plan.personal?.characterFile != true &&
+                plan.liveFight?.status != LiveFightStatus.NEW &&
                 both.all { it.changes.isEmpty() } &&
                 similar.isEmpty() &&
                 fresh.isEmpty() &&
