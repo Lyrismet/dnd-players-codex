@@ -977,6 +977,7 @@
     <string name="character_import_apart">Добавить отдельно</string>
     <string name="character_import_replace">Заменить</string>
     <string name="character_import_replace_go">Заменить персонажа</string>
+    <string name="character_import_new_campaign">Для персонажа появится новая кампания «%1$s»</string>
     <string name="character_import_done">Персонаж импортирован</string>
     <string name="exchange_import_overline">ИМПОРТ</string>
     <string name="exchange_scope_all">Вся кампания</string>

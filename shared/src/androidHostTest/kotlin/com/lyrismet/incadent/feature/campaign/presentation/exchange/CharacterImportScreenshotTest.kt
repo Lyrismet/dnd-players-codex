@@ -29,9 +29,13 @@ class CharacterImportScreenshotTest {
     @Test
     fun `the same character in the campaign`() = capture("same", CharacterMatch.SAME)
 
+    @Test
+    fun `no campaign to add the character to`() = capture("no_campaign", CharacterMatch.NEW, ImportDestination.NEW)
+
     private fun capture(
         name: String,
         match: CharacterMatch,
+        destination: ImportDestination = ImportDestination.CURRENT,
     ) = captureRoboImage("campaign/import_character_$name.png") {
         val same = match == CharacterMatch.SAME
         AppTheme {
@@ -47,7 +51,7 @@ class CharacterImportScreenshotTest {
                         campaignTitle = "Мира",
                         characterFile = true,
                         currentName = "Огни Невервинтера",
-                        destination = ImportDestination.CURRENT,
+                        destination = destination,
                         character = CharacterImport(match, replace = same, takeAsMine = true, ownCopy = same),
                     ),
                 )

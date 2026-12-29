@@ -947,6 +947,7 @@
     <string name="character_import_apart">Add separately</string>
     <string name="character_import_replace">Replace</string>
     <string name="character_import_replace_go">Replace the character</string>
+    <string name="character_import_new_campaign">A new campaign “%1$s” will be created for the character</string>
     <string name="character_import_done">Character imported</string>
     <string name="exchange_import_overline">IMPORT</string>
     <string name="exchange_scope_all">Whole campaign</string>

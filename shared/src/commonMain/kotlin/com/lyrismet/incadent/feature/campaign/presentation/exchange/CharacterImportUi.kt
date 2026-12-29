@@ -8,28 +8,23 @@ import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.component.AppNoticeBar
 import com.lyrismet.incadent.core.designsystem.component.AppSegmentedTabs
 import com.lyrismet.incadent.core.designsystem.component.AppToggleCard
-import com.lyrismet.incadent.core.designsystem.component.FormFieldLabel
 import com.lyrismet.incadent.core.designsystem.component.FormPrimaryButton
-import com.lyrismet.incadent.core.designsystem.component.RadioOptionRow
 import com.lyrismet.incadent.core.designsystem.component.SegmentedTab
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.character_export_contents
 import incadent.shared.generated.resources.character_import_apart
 import incadent.shared.generated.resources.character_import_namesake
+import incadent.shared.generated.resources.character_import_new_campaign
 import incadent.shared.generated.resources.character_import_replace
 import incadent.shared.generated.resources.character_import_replace_go
 import incadent.shared.generated.resources.character_import_same
-import incadent.shared.generated.resources.exchange_dest_add
-import incadent.shared.generated.resources.exchange_dest_label
-import incadent.shared.generated.resources.exchange_dest_new
-import incadent.shared.generated.resources.exchange_dest_new_hint
 import incadent.shared.generated.resources.exchange_import_file_line
 import incadent.shared.generated.resources.exchange_import_go
 import incadent.shared.generated.resources.exchange_take_as_mine
 import incadent.shared.generated.resources.exchange_take_as_mine_hint
 import org.jetbrains.compose.resources.stringResource
 
-/** the one step of a character file: where the character goes and what happens to the one already there */
+/** the one step of a character file, it goes to the open campaign and only without one makes a new campaign */
 @Composable
 internal fun ColumnScope.CharacterImportStep(state: ImportState) {
     val sink = state.eventSink
@@ -41,22 +36,11 @@ internal fun ColumnScope.CharacterImportStep(state: ImportState) {
         description =
             stringResource(Res.string.exchange_import_file_line, state.fileName, fileSizeText(state.fileBytes)),
     )
-    FormFieldLabel(stringResource(Res.string.exchange_dest_label))
-    state.currentName?.let { campaign ->
-        RadioOptionRow(
-            title = stringResource(Res.string.exchange_dest_add),
-            description = campaign,
-            selected = toCurrent,
-            onClick = { sink(ImportEvent.DestinationSelected(ImportDestination.CURRENT)) },
-        )
+    if (toCurrent) {
+        character?.let { CurrentCampaignChoices(name, it, sink) }
+    } else {
+        Note(stringResource(Res.string.character_import_new_campaign, name))
     }
-    RadioOptionRow(
-        title = stringResource(Res.string.exchange_dest_new),
-        description = stringResource(Res.string.exchange_dest_new_hint, name),
-        selected = !toCurrent,
-        onClick = { sink(ImportEvent.DestinationSelected(ImportDestination.NEW)) },
-    )
-    if (toCurrent && character != null) CurrentCampaignChoices(name, character, sink)
     FormPrimaryButton(
         text =
             stringResource(

@@ -77,12 +77,12 @@ class ImportPresenter(
 
         val file = contents
         val characterFile = file?.characterFile == true
-        // a character goes to the open campaign first, an archived one takes nobody in
+        // a character goes to the open campaign without asking, an archived one takes nobody in
         val openCampaign = current?.takeIf { !characterFile || it.status != CampaignStatus.ARCHIVED }
         val destination =
             when {
                 openCampaign == null -> ImportDestination.NEW
-                characterFile -> chosen ?: ImportDestination.CURRENT
+                characterFile -> ImportDestination.CURRENT
                 else -> chosen ?: ImportDestination.NEW
             }
         var replaceCharacter by remember(origin) { mutableStateOf<Boolean?>(null) }
