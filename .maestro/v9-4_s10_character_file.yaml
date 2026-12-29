@@ -1,5 +1,5 @@
 # v9.4 шаг 10. "Сохранить персонажа в файл" в меню "⋯" на "Я" открывает экспорт героя без выбора, что взять
-# данные не меняются: файл не отправляется и не сохраняется; без своего персонажа сценарий ничего не делает
+# данные не меняются: файл не отправляется и не сохраняется; без своего персонажа проверяется только кнопка импорта
 appId: com.lyrismet.incadent
 name: v9.4 шаг 10. Файл персонажа
 ---
@@ -9,9 +9,15 @@ name: v9.4 шаг 10. Файл персонажа
 - tapOn: "Я|Me"
 - runFlow:
     when:
+      visible: "Создать персонажа|Create a character"
+    commands:
+      - assertVisible: "Импорт персонажа|Import a character"
+- runFlow:
+    when:
       visible: "Меню персонажа|Character menu"
     commands:
       - tapOn: "Меню персонажа|Character menu"
+      - assertVisible: "Импорт персонажа|Import a character"
       - tapOn: "Сохранить персонажа в файл|Save character to a file"
       - assertVisible: ".+ · лист, магия, ресурсы и вещи|.+ · sheet, magic, resources and items"
       - assertNotVisible: "Для друга|For a friend"

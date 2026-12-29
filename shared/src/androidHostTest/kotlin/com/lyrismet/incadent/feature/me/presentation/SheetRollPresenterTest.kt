@@ -5,11 +5,14 @@ import com.lyrismet.incadent.core.analytics.NoOpAnalyticsTracker
 import com.lyrismet.incadent.core.dice.DiceHistory
 import com.lyrismet.incadent.core.dice.DiceRoll
 import com.lyrismet.incadent.core.dice.d20Check
+import com.lyrismet.incadent.core.file.ImportSource
+import com.lyrismet.incadent.core.file.MemoryFile
 import com.lyrismet.incadent.core.navigation.OverlayNavigator
 import com.lyrismet.incadent.core.portrait.ImageCompressor
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepositoryImpl
 import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.feature.campaign.data.CampaignRepositoryImpl
+import com.lyrismet.incadent.feature.campaign.data.file.origin
 import com.lyrismet.incadent.feature.campaign.presentation.route.ExportScreen
 import com.lyrismet.incadent.feature.codex.data.CharacterFeatRepositoryImpl
 import com.lyrismet.incadent.feature.codex.data.CharacterResourceRepositoryImpl
@@ -61,6 +64,7 @@ class SheetRollPresenterTest {
     private val preferences = AppPreferencesRepositoryImpl(MapSettings())
     private val campaigns = CampaignRepositoryImpl(db.database, db.current, preferences)
     private val history = DiceHistory()
+    private val importSource = ImportSource()
 
     @Test
     fun `a skill throws with its bonus and again adds another throw`() =
@@ -190,6 +194,22 @@ class SheetRollPresenterTest {
         }
     }
 
+    @Test
+    fun `a file picked on the sheet goes to the import`() =
+        onSheet {
+            val sink = awaitCharacter()
+            sink(MeEvent.ImportPicked(PickedFile))
+            assertEquals(PickedFile, importSource.file.value)
+        }
+
+    @Test
+    fun `an archived campaign takes no file in`() =
+        onSheet(archived = true) {
+            val sink = awaitCharacter { it.readOnly && it.sheet.filled }
+            sink(MeEvent.ImportPicked(PickedFile))
+            assertNull(importSource.file.value)
+        }
+
     private fun assertCheck(
         roll: DiceRoll,
         bonus: Int,
@@ -253,6 +273,7 @@ class SheetRollPresenterTest {
             SpellImportDeps(NoImport, NoOpAnalyticsTracker),
             PlayerCharacterPicker(party, preferences),
             history,
+            importSource,
         )
     }
 }
@@ -291,6 +312,8 @@ private suspend inline fun <reified T : MeOverlay> ReceiveTurbine<MeState>.await
     val state = awaitUntil { state -> (state.character()?.overlay as? T)?.let { check(it) } == true }
     return checkNotNull(state.character()?.overlay as? T)
 }
+
+private val PickedFile = origin(MemoryFile())
 
 private object NoImport : SpellImporter {
     override suspend fun import(link: String) = error("unused")

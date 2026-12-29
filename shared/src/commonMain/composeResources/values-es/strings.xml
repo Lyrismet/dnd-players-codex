@@ -941,6 +941,13 @@
     <!-- exchange: export and import of a campaign file -->
     <string name="exchange_export_overline">EXPORTAR</string>
     <string name="character_export_contents">%1$s · hoja, magia, recursos y objetos</string>
+    <string name="character_import_overline">IMPORTAR PERSONAJE</string>
+    <string name="character_import_same">Este personaje ya está en la campaña, los datos del archivo reemplazarán los suyos. Puedes deshacer la importación en los ajustes</string>
+    <string name="character_import_namesake">La campaña ya tiene un personaje con este nombre</string>
+    <string name="character_import_apart">Añadir aparte</string>
+    <string name="character_import_replace">Reemplazar</string>
+    <string name="character_import_replace_go">Reemplazar personaje</string>
+    <string name="character_import_done">Personaje importado</string>
     <string name="exchange_import_overline">IMPORTAR</string>
     <string name="exchange_scope_all">Toda la campaña</string>
     <string name="exchange_scope_pick">Elegir</string>
@@ -1560,6 +1567,7 @@
     <string name="me_spells_hide_action">No lanza conjuros: ocultar la pestaña</string>
     <string name="me_spells_hide_hint">Puedes recuperar la pestaña cuando quieras: menú ⋯ de arriba, “Mostrar la pestaña Magia”.</string>
     <string name="me_menu_save_file">Guardar personaje en un archivo</string>
+    <string name="me_import_character">Importar un personaje</string>
     <string name="me_menu_not_mine">Este no es mi personaje</string>
     <string name="me_fallen_line">† En la sección “Caídos”</string>
     <string name="me_hp_label">HP</string>

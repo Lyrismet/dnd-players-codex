@@ -941,6 +941,13 @@
     <!-- exchange: export and import of a campaign file -->
     <string name="exchange_export_overline">EXPORT</string>
     <string name="character_export_contents">%1$s · sheet, magic, resources and items</string>
+    <string name="character_import_overline">CHARACTER IMPORT</string>
+    <string name="character_import_same">This character is already in the campaign, the data from the file will replace theirs. You can undo the import in settings</string>
+    <string name="character_import_namesake">The campaign already has a character with this name</string>
+    <string name="character_import_apart">Add separately</string>
+    <string name="character_import_replace">Replace</string>
+    <string name="character_import_replace_go">Replace the character</string>
+    <string name="character_import_done">Character imported</string>
     <string name="exchange_import_overline">IMPORT</string>
     <string name="exchange_scope_all">Whole campaign</string>
     <string name="exchange_scope_pick">Pick</string>
@@ -1560,6 +1567,7 @@
     <string name="me_spells_hide_action">Not a caster — hide the tab</string>
     <string name="me_spells_hide_hint">You can bring the tab back any time: the ⋯ menu at the top, "Show the Spells tab".</string>
     <string name="me_menu_save_file">Save character to a file</string>
+    <string name="me_import_character">Import a character</string>
     <string name="me_menu_not_mine">This is not my character</string>
     <string name="me_fallen_line">† In the “Fallen” section</string>
     <string name="me_hp_label">HP</string>

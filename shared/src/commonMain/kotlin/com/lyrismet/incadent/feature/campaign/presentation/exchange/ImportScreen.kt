@@ -52,8 +52,10 @@ data class ImportState(
     val fileName: String = "",
     val fileBytes: Long = 0L,
     val campaignTitle: String = "",
-    // the file of one character, the title is then its name
+    // the file of one character has a step of its own, the title is then its name
     val characterFile: Boolean = false,
+    // null while the character is still being looked up in the open campaign
+    val character: CharacterImport? = null,
     val recordCount: Int = 0,
     val sessionCount: Int = 0,
     val fileHasPhotos: Boolean = false,
@@ -92,6 +94,15 @@ sealed interface ImportEvent : CircuitUiEvent {
     ) : ImportEvent
 
     data object PreviewNext : ImportEvent
+
+    /** a character file and a namesake in the campaign: "replace" (true) or "add separately" (false) */
+    data class CharacterReplaceChosen(
+        val replace: Boolean,
+    ) : ImportEvent
+
+    data class CharacterMineToggled(
+        val on: Boolean,
+    ) : ImportEvent
 
     /** "continue" or "back" in the prompt about a file of a newer version */
     data class NewerAnswered(
@@ -148,13 +159,9 @@ sealed interface ImportEvent : CircuitUiEvent {
         val ref: ExchangeRef,
     ) : CompareEvent
 
-    data class TakeAsMineToggled(
-        val on: Boolean,
-    ) : CompareEvent
+    data object TakeAsMineToggled : CompareEvent
 
-    data class TakeVitalsToggled(
-        val on: Boolean,
-    ) : CompareEvent
+    data object TakeVitalsToggled : CompareEvent
 
     /** an own copy: "keep from the device" (false) or "take from the file" (true) */
     data class OwnCopyChosen(

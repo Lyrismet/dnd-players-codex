@@ -971,6 +971,13 @@
     <!-- exchange: export and import of a campaign file -->
     <string name="exchange_export_overline">ЭКСПОРТ</string>
     <string name="character_export_contents">%1$s · лист, магия, ресурсы и вещи</string>
+    <string name="character_import_overline">ИМПОРТ ПЕРСОНАЖА</string>
+    <string name="character_import_same">Этот персонаж уже есть в кампании, данные из файла заменят его данные. Отменить импорт можно в настройках</string>
+    <string name="character_import_namesake">В кампании уже есть персонаж с таким именем</string>
+    <string name="character_import_apart">Добавить отдельно</string>
+    <string name="character_import_replace">Заменить</string>
+    <string name="character_import_replace_go">Заменить персонажа</string>
+    <string name="character_import_done">Персонаж импортирован</string>
     <string name="exchange_import_overline">ИМПОРТ</string>
     <string name="exchange_scope_all">Вся кампания</string>
     <string name="exchange_scope_pick">Выбрать</string>
@@ -1638,6 +1645,7 @@
     <string name="me_spells_hide_action">Не заклинатель — скрыть вкладку</string>
     <string name="me_spells_hide_hint">Вернуть вкладку можно в любой момент: меню ⋯ вверху, пункт «Показать вкладку «Заклинания»».</string>
     <string name="me_menu_save_file">Сохранить персонажа в файл</string>
+    <string name="me_import_character">Импорт персонажа</string>
     <string name="me_menu_not_mine">Это не мой персонаж</string>
     <string name="me_fallen_line">† В разделе «Павшие»</string>
     <string name="me_hp_label">HP</string>

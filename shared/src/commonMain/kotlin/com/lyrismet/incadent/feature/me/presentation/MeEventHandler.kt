@@ -2,6 +2,7 @@ package com.lyrismet.incadent.feature.me.presentation
 
 import com.lyrismet.incadent.core.dice.DiceHistory
 import com.lyrismet.incadent.core.dice.d20Check
+import com.lyrismet.incadent.core.file.ImportSource
 import com.lyrismet.incadent.feature.codex.domain.model.CharacterSheet
 import com.lyrismet.incadent.feature.codex.domain.model.CodexRecords
 import com.lyrismet.incadent.feature.codex.domain.model.FifthEditionRules
@@ -47,8 +48,11 @@ internal class MeEventHandler(
     private val portrait: MePortraitHandler,
     private val dice: DiceHistory,
     private val scope: CoroutineScope,
+    private val importSource: ImportSource,
     private val saveToFile: (Long) -> Unit,
 ) {
+    // one flat branch per event, nothing to simplify
+    @Suppress("CyclomaticComplexMethod")
     fun handle(event: MeEvent) {
         val data = currentScope()
         // an archived campaign is read only, the screen drops what would change it
@@ -64,6 +68,7 @@ internal class MeEventHandler(
             is MeEvent.CreateNameChanged -> ui.createName = event.name
             MeEvent.CreateDismissed -> ui.createName = null
             MeEvent.Created -> create()
+            is MeEvent.ImportPicked -> importSource.offer(event.origin)
             else -> if (member != null && character != null) handleCharacter(event, member, character, data)
         }
     }
@@ -306,6 +311,8 @@ internal class MeEventHandler(
             MenuAction.FILL -> ui.edit = MeOverlay.Fill(fillDraft(member, character))
             MenuAction.TOGGLE_SPELLS -> counters.setSpellsHidden(member, !character.spellsHidden)
             MenuAction.SAVE_TO_FILE -> saveToFile(member.id)
+            // the screen opens the system file picker itself
+            MenuAction.IMPORT -> Unit
             MenuAction.NOT_MINE -> actions.releaseMark(member)
         }
     }

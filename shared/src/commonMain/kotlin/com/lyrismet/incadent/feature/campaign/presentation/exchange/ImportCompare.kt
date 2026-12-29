@@ -80,7 +80,6 @@ data class ComparePersonal(
     val characterName: String?,
     val takeAsMine: Boolean,
     val takeVitals: Boolean,
-    val characterFile: Boolean,
 )
 
 /** everything the comparison step shows, built from the plan and the answers given so far */
@@ -122,9 +121,8 @@ data class CompareAnswers(
     val mergeNameTwins: Boolean = true,
     val open: ExchangeRef? = null,
     val query: String = "",
-    // null until the person touches the switch, the plan then tells where it stands
-    val takeAsMine: Boolean? = null,
-    val takeVitals: Boolean? = null,
+    val takeAsMine: Boolean = false,
+    val takeVitals: Boolean = false,
 )
 
 private fun CompareAnswers.choiceOf(
@@ -205,17 +203,14 @@ fun buildCompare(
                 ComparePersonal(
                     it.ownCopy,
                     it.characterName,
-                    answers.takeAsMine ?: it.takenByDefault,
-                    answers.takeVitals ?: it.takenByDefault,
-                    it.characterFile,
+                    answers.takeAsMine,
+                    answers.takeVitals,
                 )
             },
         liveFight = plan.liveFight,
         detail = both.firstOrNull { it.ref == answers.open }?.toDetail(answers),
-        // the comparison does not see the sheet, so a character file always leaves the choice to take it
         nothingNew =
-            plan.personal?.characterFile != true &&
-                plan.liveFight?.status != LiveFightStatus.NEW &&
+            plan.liveFight?.status != LiveFightStatus.NEW &&
                 both.all { it.changes.isEmpty() } &&
                 similar.isEmpty() &&
                 fresh.isEmpty() &&
@@ -297,7 +292,7 @@ fun CompareAnswers.reduce(
         is ImportEvent.SessionMerged ->
             copy(apartSessions = if (event.merge) apartSessions - event.fileId else apartSessions + event.fileId)
         is ImportEvent.BroughtBack -> copy(restore = restore.toggled(event.ref))
-        is ImportEvent.TakeAsMineToggled -> copy(takeAsMine = event.on)
-        is ImportEvent.TakeVitalsToggled -> copy(takeVitals = event.on)
+        ImportEvent.TakeAsMineToggled -> copy(takeAsMine = !takeAsMine)
+        ImportEvent.TakeVitalsToggled -> copy(takeVitals = !takeVitals)
         is ImportEvent.OwnCopyChosen -> copy(takeAsMine = event.fromFile)
     }

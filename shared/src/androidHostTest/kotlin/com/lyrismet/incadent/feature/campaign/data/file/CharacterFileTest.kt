@@ -5,8 +5,6 @@ import com.lyrismet.incadent.feature.campaign.domain.exchange.characterSelection
 import com.lyrismet.incadent.feature.campaign.domain.model.ConflictMode
 import com.lyrismet.incadent.feature.campaign.domain.model.ImportRequest
 import com.lyrismet.incadent.feature.campaign.domain.model.ImportTarget
-import com.lyrismet.incadent.feature.campaign.presentation.exchange.CompareAnswers
-import com.lyrismet.incadent.feature.campaign.presentation.exchange.buildCompare
 import com.lyrismet.incadent.feature.codex.domain.model.Ability
 import com.lyrismet.incadent.persistence.TestDatabase
 import kotlin.test.Test
@@ -91,32 +89,6 @@ class CharacterFileTest {
         assertFalse("Campaign $HOME" in file.text)
         assertFalse("origin-$HOME" in file.text)
         assertTrue(readImportContents(origin(file)).characterFile)
-    }
-
-    @Test
-    fun `the plan takes a character whole unless the campaign has its own copy of it`() {
-        val file = export()
-        val planner = ImportPlanner(database)
-        assertEquals(true, planner.plan(origin(file), OTHER).personal?.takenByDefault)
-        assertEquals(false, planner.plan(origin(file), HOME).personal?.takenByDefault)
-    }
-
-    @Test
-    fun `a namesake already in the campaign keeps its sheet by default`() {
-        val file = export()
-        database.addMember(OTHER, "Мира", mine = true)
-        val personal = ImportPlanner(database).plan(origin(file), OTHER).personal
-        assertEquals(false, personal?.ownCopy)
-        assertEquals(false, personal?.takenByDefault)
-    }
-
-    @Test
-    fun `a character file with the same records still offers the sheet`() {
-        val plan = ImportPlanner(database).plan(origin(export()), HOME)
-        assertTrue(plan.nothingNew, plan.toString())
-        val view = buildCompare(plan, null, CompareAnswers())
-        assertFalse(view.nothingNew)
-        assertEquals(true, view.personal?.ownCopy)
     }
 
     private companion object {

@@ -6,3 +6,5 @@ commonMain/kotlin/com/lyrismet/incadent/feature/campaign/data/file/CampaignFile.
 # the generated insert and update statements take every column by name, one call site each
 commonMain/kotlin/com/lyrismet/incadent/feature/codex/data/CharacterSheetRepositoryImpl.kt | commonMain/kotlin/com/lyrismet/incadent/feature/codex/data/CharacterSheetRepositoryImpl.kt
 commonMain/kotlin/com/lyrismet/incadent/feature/combat/data/CombatRepositoryImpl.kt | commonMain/kotlin/com/lyrismet/incadent/feature/combat/data/CombatRepositoryImpl.kt
+# a hand-written circuit factory repeats the dependencies of its presenter to pass them in
+commonMain/kotlin/com/lyrismet/incadent/feature/me/presentation/MeCircuit.kt | commonMain/kotlin/com/lyrismet/incadent/feature/me/presentation/MePresenter.kt

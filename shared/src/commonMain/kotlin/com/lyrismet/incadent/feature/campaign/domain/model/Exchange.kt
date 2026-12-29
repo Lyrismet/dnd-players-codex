@@ -277,18 +277,13 @@ data class PlannedSession(
 /**
  * the file is a personal copy: [characterName] is the one it marks as "я", null when it marks nobody, [ownCopy] when
  * that is the character this campaign already marks, so the file is the person's own backup and not someone else's,
- * [characterFile] when the file holds that one character and nothing of a campaign, [known] when this campaign already
- * has a character it matches, by the origin id or by the name
+ * [marked] when this campaign marks anybody at all
  */
 data class PersonalCopy(
     val characterName: String?,
     val ownCopy: Boolean,
-    val characterFile: Boolean,
-    val known: Boolean,
-) {
-    /** a new character comes with the sheet and the numbers, one already here keeps its own until the person says so */
-    val takenByDefault: Boolean get() = characterFile && !known
-}
+    val marked: Boolean,
+)
 
 /** a file measured against the open campaign, nothing is written yet */
 data class ImportPlan(

@@ -1,6 +1,7 @@
 package com.lyrismet.incadent.feature.me.presentation
 
 import com.lyrismet.incadent.core.dice.DiceHistory
+import com.lyrismet.incadent.core.file.ImportSource
 import com.lyrismet.incadent.core.portrait.ImageCompressor
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.core.undo.UndoController
@@ -49,6 +50,7 @@ class MePresenterFactory(
     private val spellImport: SpellImportDeps,
     private val picker: PlayerCharacterPicker,
     private val diceHistory: DiceHistory,
+    private val importSource: ImportSource,
 ) : Presenter.Factory {
     override fun create(
         screen: Screen,
@@ -73,6 +75,7 @@ class MePresenterFactory(
                     spellImport,
                     picker,
                     diceHistory,
+                    importSource,
                 )
             else -> null
         }

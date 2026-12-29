@@ -11,6 +11,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import com.lyrismet.incadent.core.analytics.LocalAnalyticsTracker
 import com.lyrismet.incadent.core.analytics.action
 import com.lyrismet.incadent.core.dice.DiceHistory
+import com.lyrismet.incadent.core.file.ImportSource
 import com.lyrismet.incadent.core.navigation.LocalOverlayNavigator
 import com.lyrismet.incadent.core.portrait.ImageCompressor
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
@@ -62,6 +63,7 @@ internal class MePresenter(
     private val spellImport: SpellImportDeps,
     private val picker: PlayerCharacterPicker,
     private val diceHistory: DiceHistory,
+    private val importSource: ImportSource,
 ) : Presenter<MeState> {
     private val partyRepository = codexRepositories.partyRepository
 
@@ -203,6 +205,7 @@ internal class MePresenter(
                 portrait,
                 diceHistory,
                 scope,
+                importSource,
                 saveToFile,
             )
         }

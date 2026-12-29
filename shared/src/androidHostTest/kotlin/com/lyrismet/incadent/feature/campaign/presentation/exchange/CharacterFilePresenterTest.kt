@@ -15,10 +15,12 @@ import com.lyrismet.incadent.feature.campaign.data.file.CampaignExchangeReposito
 import com.lyrismet.incadent.feature.campaign.data.file.FileRecord
 import com.lyrismet.incadent.feature.campaign.data.file.addItem
 import com.lyrismet.incadent.feature.campaign.data.file.addMember
+import com.lyrismet.incadent.feature.campaign.data.file.clearSheet
 import com.lyrismet.incadent.feature.campaign.data.file.origin
 import com.lyrismet.incadent.feature.campaign.data.file.readSheetRecords
 import com.lyrismet.incadent.feature.campaign.data.file.writeSheetRecord
 import com.lyrismet.incadent.feature.campaign.domain.exchange.characterSelection
+import com.lyrismet.incadent.feature.campaign.domain.model.RecordSelection
 import com.lyrismet.incadent.feature.campaign.presentation.route.ExportScreen
 import com.lyrismet.incadent.feature.codex.domain.model.Ability
 import com.lyrismet.incadent.persistence.TestDatabase
@@ -96,66 +98,179 @@ class CharacterFilePresenterTest {
         }
 
     @Test
-    fun `a character added to the open campaign comes with the sheet without touching a switch`() =
-        onComparison {
-            val compare = awaitUntil { it.compare != null }
-            assertEquals(true, compare.compare?.personal?.takeAsMine)
-            assertEquals(true, compare.compare?.personal?.takeVitals)
-            compare.eventSink(ImportEvent.ImportConfirmed)
-            awaitUntil { it.step is ImportStep.Done }
+    fun `a character goes to the open campaign with its sheet in one press`() =
+        onImport { ready ->
+            assertTrue(ready.characterFile)
+            assertEquals(CharacterMatch.NEW, ready.character?.match)
+            assertEquals(true, ready.character?.takeAsMine)
+            import(ready)
 
             val hero = partyOf(OTHER).single { it.name == "Mira" }
             assertTrue(hero.is_player_character)
             assertFalse(partyOf(OTHER).single { it.name == "Bram" }.is_player_character)
             assertEquals(31L, hero.hp_current)
-            assertEquals(18, abilitiesOf(hero.id)?.get(Ability.CHARISMA))
+            assertEquals(18, charismaOf(hero.id))
+            assertEquals(listOf("Dagger"), itemsOf(OTHER))
         }
 
     @Test
     fun `a switch turned off leaves the mark and the sheet of the campaign alone`() =
-        onComparison {
-            val compare = awaitUntil { it.compare != null }
-            compare.eventSink(ImportEvent.TakeAsMineToggled(on = false))
-            val off = awaitUntil { it.compare?.personal?.takeAsMine == false }
-            off.eventSink(ImportEvent.ImportConfirmed)
-            awaitUntil { it.step is ImportStep.Done }
+        onImport { ready ->
+            ready.eventSink(ImportEvent.CharacterMineToggled(on = false))
+            import(awaitUntil { it.character?.takeAsMine == false })
 
             assertTrue(partyOf(OTHER).single { it.name == "Bram" }.is_player_character)
-            assertNull(abilitiesOf(partyOf(OTHER).single { it.name == "Mira" }.id))
+            assertNull(charismaOf(partyOf(OTHER).single { it.name == "Mira" }.id))
         }
+
+    @Test
+    fun `a namesake is left alone unless the person replaces it`() =
+        onImport(seed = { addNamesake() }) { ready ->
+            assertEquals(CharacterMatch.NAMESAKE, ready.character?.match)
+            assertEquals(false, ready.character?.replace)
+            import(ready)
+
+            assertEquals(3, partyOf(OTHER).size)
+            assertEquals(8, charismaOf(partyOf(OTHER).single { it.name == "Mira" }.id))
+        }
+
+    @Test
+    fun `a replaced namesake takes the sheet of the file`() =
+        onImport(seed = { addNamesake() }) { ready ->
+            ready.eventSink(ImportEvent.CharacterReplaceChosen(replace = true))
+            import(awaitUntil { it.character?.replace == true })
+
+            assertEquals(2, partyOf(OTHER).size)
+            assertEquals(18, charismaOf(partyOf(OTHER).single { it.name == "Mira" }.id))
+        }
+
+    @Test
+    fun `the same character gets back its sheet and hit points though its record is unchanged`() =
+        onImport(
+            campaign = HOME,
+            seed = { hero ->
+                clearSheet(database, hero)
+                writeSheetRecord(database, HOME, hero, FileRecord.Sheet(0, abilities = mapOf(Ability.CHARISMA to 9)))
+                database.partyMemberQueries.setVitals(2L, 0L, null, "", 0L, 0L, hero)
+            },
+        ) { ready ->
+            assertEquals(CharacterMatch.SAME, ready.character?.match)
+            assertEquals(true, ready.character?.ownCopy)
+            import(ready)
+
+            val hero = partyOf(HOME).single { it.name == "Mira" }
+            assertEquals(31L, hero.hp_current)
+            assertEquals(18, charismaOf(hero.id))
+            assertEquals(listOf("Dagger"), itemsOf(HOME))
+        }
+
+    @Test
+    fun `the character nobody plays now becomes the player's own again`() =
+        onImport(
+            campaign = HOME,
+            seed = { database.partyMemberQueries.clearOtherPlayerCharacters(0L, HOME) },
+        ) { ready ->
+            assertEquals(CharacterMatch.SAME, ready.character?.match)
+            assertEquals(true, ready.character?.takeAsMine)
+            import(ready)
+            assertTrue(partyOf(HOME).single { it.name == "Mira" }.is_player_character)
+        }
+
+    @Test
+    fun `a friend's character does not take the mark by itself`() =
+        onImport(
+            campaign = HOME,
+            seed = {
+                database.partyMemberQueries.clearOtherPlayerCharacters(0L, HOME)
+                database.addMember(HOME, "Bram", mine = true)
+            },
+        ) { ready ->
+            assertEquals(false, ready.character?.takeAsMine)
+        }
+
+    @Test
+    fun `an archived campaign takes no character in`() =
+        onImport(
+            seed = {
+                campaigns.archive(OTHER)
+                db.current.open(OTHER)
+            },
+            ready = { it.fileName.isNotEmpty() },
+        ) { ready ->
+            assertEquals(ImportDestination.NEW, ready.destination)
+            assertNull(ready.character)
+        }
+
+    @Test
+    fun `the file of a campaign keeps the steps of a campaign`() =
+        onImport(selection = { RecordSelection(party = setOf(it)) }, title = "Campaign $HOME", ready = {
+            it.currentName !=
+                null
+        }) { preview ->
+            assertFalse(preview.characterFile)
+            assertEquals(ImportDestination.NEW, preview.destination)
+            preview.eventSink(ImportEvent.DestinationSelected(ImportDestination.CURRENT))
+            awaitUntil { it.destination == ImportDestination.CURRENT }.eventSink(ImportEvent.PreviewNext)
+            assertNull(awaitUntil { it.step == ImportStep.Items }.character)
+        }
+
+    private suspend fun ReceiveTurbine<ImportState>.import(ready: ImportState) {
+        ready.eventSink(ImportEvent.PreviewNext)
+        awaitUntil { it.step is ImportStep.Done }
+    }
+
+    private fun addNamesake() {
+        val twin = database.addMember(OTHER, "Mira", mine = false)
+        writeSheetRecord(database, OTHER, twin, FileRecord.Sheet(0, abilities = mapOf(Ability.CHARISMA to 8)))
+    }
+
+    private fun itemsOf(campaignId: String) =
+        database.itemQueries
+            .selectAll(campaignId)
+            .executeAsList()
+            .map { it.name }
 
     private fun partyOf(campaignId: String) = database.partyMemberQueries.selectAll(campaignId).executeAsList()
 
-    private fun abilitiesOf(memberId: Long): Map<Ability, Int>? =
-        readSheetRecords(database, memberId, 1).filterIsInstance<FileRecord.Sheet>().singleOrNull()?.abilities
+    private fun charismaOf(memberId: Long): Int? =
+        readSheetRecords(database, memberId, 1)
+            .filterIsInstance<FileRecord.Sheet>()
+            .singleOrNull()
+            ?.abilities
+            ?.get(Ability.CHARISMA)
 
-    // the other campaign is open with a character of its own, the file is on the comparison step
-    private fun onComparison(check: suspend ReceiveTurbine<ImportState>.() -> Unit) =
-        runTest {
-            val hero = seedHero()
-            database.addMember(OTHER, "Bram", mine = true)
-            val file = MemoryFile()
-            exchange.export(HOME, characterSelection(hero, exchange.loadCatalog(HOME).graph), file)
-            db.current.open(OTHER)
-            source.offer(origin(file))
-            val presenter =
-                ImportPresenter(
-                    exchange,
-                    campaigns,
-                    source,
-                    FakeNavigator(ImportScreen),
-                    AppPreferencesRepositoryImpl(MapSettings()),
-                    NoOpAnalyticsTracker,
-                )
-            presenter.withAndroidLocals().testOnOneThread {
-                val preview = awaitUntil { it.step == ImportStep.Preview && it.currentName != null }
-                assertTrue(preview.characterFile)
-                assertEquals("Mira", preview.campaignTitle)
-                preview.eventSink(ImportEvent.DestinationSelected(ImportDestination.CURRENT))
-                awaitUntil { it.destination == ImportDestination.CURRENT }.eventSink(ImportEvent.PreviewNext)
-                awaitUntil { it.step == ImportStep.Items }.eventSink(ImportEvent.ItemsNext)
-                check()
-                cancelAndIgnoreRemainingEvents()
-            }
+    // the file is made first, then [seed] changes the campaigns and the import opens in [campaign]
+    private fun onImport(
+        campaign: String = OTHER,
+        seed: suspend (Long) -> Unit = {},
+        ready: (ImportState) -> Boolean = { it.character != null },
+        selection: suspend (Long) -> RecordSelection = {
+            characterSelection(it, exchange.loadCatalog(HOME).graph)
+        },
+        title: String = "Mira",
+        check: suspend ReceiveTurbine<ImportState>.(ImportState) -> Unit,
+    ) = runTest {
+        val hero = seedHero()
+        database.addMember(OTHER, "Bram", mine = true)
+        val file = MemoryFile()
+        exchange.export(HOME, selection(hero), file)
+        db.current.open(campaign)
+        seed(hero)
+        source.offer(origin(file))
+        val presenter =
+            ImportPresenter(
+                exchange,
+                campaigns,
+                source,
+                FakeNavigator(ImportScreen),
+                AppPreferencesRepositoryImpl(MapSettings()),
+                NoOpAnalyticsTracker,
+            )
+        presenter.withAndroidLocals().testOnOneThread {
+            val state = awaitUntil { it.step == ImportStep.Preview && ready(it) }
+            assertEquals(title, state.campaignTitle)
+            check(state)
+            cancelAndIgnoreRemainingEvents()
         }
+    }
 }

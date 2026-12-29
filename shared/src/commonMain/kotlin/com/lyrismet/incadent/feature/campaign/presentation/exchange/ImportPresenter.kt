@@ -14,6 +14,7 @@ import com.lyrismet.incadent.core.analytics.action
 import com.lyrismet.incadent.core.errors.AppErrors
 import com.lyrismet.incadent.core.file.ImportSource
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
+import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
 import com.lyrismet.incadent.feature.campaign.domain.model.ConflictMode
 import com.lyrismet.incadent.feature.campaign.domain.model.ExportMode
 import com.lyrismet.incadent.feature.campaign.domain.model.ImportContents
@@ -61,7 +62,7 @@ class ImportPresenter(
             }
         }
 
-        var destination by remember(origin) { mutableStateOf(ImportDestination.NEW) }
+        var chosen by remember(origin) { mutableStateOf<ImportDestination?>(null) }
         var photos by remember(origin) { mutableStateOf(true) }
         var leavePrompt by remember(origin) { mutableStateOf(false) }
         var newerPrompt by remember(origin) { mutableStateOf(false) }
@@ -75,6 +76,29 @@ class ImportPresenter(
         val fromFile = stringResource(Res.string.exchange_from_file_label)
 
         val file = contents
+        val characterFile = file?.characterFile == true
+        // a character goes to the open campaign first, an archived one takes nobody in
+        val openCampaign = current?.takeIf { !characterFile || it.status != CampaignStatus.ARCHIVED }
+        val destination =
+            when {
+                openCampaign == null -> ImportDestination.NEW
+                characterFile -> chosen ?: ImportDestination.CURRENT
+                else -> chosen ?: ImportDestination.NEW
+            }
+        var replaceCharacter by remember(origin) { mutableStateOf<Boolean?>(null) }
+        var characterAsMine by remember(origin) { mutableStateOf<Boolean?>(null) }
+        LaunchedEffect(origin, characterFile, openCampaign?.id) {
+            val id = openCampaign?.id
+            if (origin != null && characterFile && id != null) {
+                plan =
+                    attempt<ImportPlan?>({
+                        step = ImportStep.Failed(it)
+                        null
+                    }) { repository.plan(origin, id) }
+            }
+        }
+        val character =
+            plan?.takeIf { characterFile }?.let { characterImport(it, replaceCharacter, characterAsMine) }
         val taking = pick
         val view = remember(taking) { taking?.toView() }
         val compare = remember(plan, taking?.scope, answers) { plan?.let { buildCompare(it, taking?.scope, answers) } }
@@ -87,31 +111,36 @@ class ImportPresenter(
                 } else {
                     ImportTarget.Existing(currentId ?: return)
                 }
-            val partial = destination == ImportDestination.CURRENT
+            val partial = target is ImportTarget.Existing
             // a personal copy restored as a campaign of its own is the person's, an own backup brings its vitals too
             val whole = !partial && file?.mode == ExportMode.SELF
             val own = compare?.personal?.ownCopy == true
+            val measured = plan
             val import =
-                ImportRequest(
-                    target = target,
-                    conflicts = ConflictMode.SKIP,
-                    selection = if (partial) taking?.selection?.copy(photos = photos) else null,
-                    scope = if (partial) taking?.scope else null,
-                    resolutions = answers.similar,
-                    fields = answers.fields,
-                    mergeNameTwins = answers.mergeNameTwins,
-                    restore = if (partial) answers.restore else emptySet(),
-                    separateSessions =
-                        compare
-                            ?.sessions
-                            ?.filter { !it.merge }
-                            ?.map { it.fileId }
-                            ?.toSet()
-                            .orEmpty(),
-                    fromFileLabel = fromFile,
-                    takeAsMine = whole || compare?.personal?.takeAsMine == true,
-                    takeVitals = whole || own || compare?.personal?.takeVitals == true,
-                )
+                if (partial && character != null && measured != null) {
+                    character.request(target, measured)
+                } else {
+                    ImportRequest(
+                        target = target,
+                        conflicts = ConflictMode.SKIP,
+                        selection = if (partial) taking?.selection?.copy(photos = photos) else null,
+                        scope = if (partial) taking?.scope else null,
+                        resolutions = answers.similar,
+                        fields = answers.fields,
+                        mergeNameTwins = answers.mergeNameTwins,
+                        restore = if (partial) answers.restore else emptySet(),
+                        separateSessions =
+                            compare
+                                ?.sessions
+                                ?.filter { !it.merge }
+                                ?.map { it.fileId }
+                                ?.toSet()
+                                .orEmpty(),
+                        fromFileLabel = fromFile,
+                        takeAsMine = whole || answers.takeAsMine,
+                        takeVitals = whole || own || answers.takeVitals,
+                    )
+                }
             step = ImportStep.Working
             scope.launch {
                 step =
@@ -131,8 +160,7 @@ class ImportPresenter(
         }
 
         fun proceedFromPreview() {
-            if (destination == ImportDestination.NEW || current == null) {
-                destination = ImportDestination.NEW
+            if (destination == ImportDestination.NEW || characterFile) {
                 importNow()
             } else {
                 step = ImportStep.Items
@@ -159,12 +187,13 @@ class ImportPresenter(
             fileName = file?.fileName.orEmpty(),
             fileBytes = file?.bytes ?: 0L,
             campaignTitle = file?.campaignName.orEmpty(),
-            characterFile = file?.characterFile == true,
+            characterFile = characterFile,
+            character = character,
             recordCount = file?.options?.recordCount ?: 0,
             sessionCount = file?.options?.sessionCount ?: 0,
             fileHasPhotos = file?.withPhotos ?: false,
-            currentName = current?.name,
-            destination = if (current == null) ImportDestination.NEW else destination,
+            currentName = openCampaign?.name,
+            destination = destination,
             pick = view,
             pickRecordCount = taking?.recordCount ?: 0,
             pickSessionCount = taking?.sessionCount ?: 0,
@@ -176,7 +205,9 @@ class ImportPresenter(
             analytics.action("Import", event)
             when (event) {
                 is ImportEvent.FilePicked -> source.offer(event.origin)
-                is ImportEvent.DestinationSelected -> destination = event.destination
+                is ImportEvent.DestinationSelected -> chosen = event.destination
+                is ImportEvent.CharacterReplaceChosen -> replaceCharacter = event.replace
+                is ImportEvent.CharacterMineToggled -> characterAsMine = event.on
                 ImportEvent.PreviewNext -> if (file?.newer != null) newerPrompt = true else proceedFromPreview()
                 is ImportEvent.NewerAnswered -> {
                     newerPrompt = false

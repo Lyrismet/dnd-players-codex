@@ -339,15 +339,12 @@ internal fun ColumnScope.PersonalSection(
         )
         return
     }
-    // a character file is as often the person's own hero from another campaign
-    if (!personal.characterFile) {
-        AppNoticeBar(tint = AppPalette.Gold) {
-            Text(
-                text = stringResource(Res.string.exchange_personal_other),
-                color = AppPalette.TextDescription,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
+    AppNoticeBar(tint = AppPalette.Gold) {
+        Text(
+            text = stringResource(Res.string.exchange_personal_other),
+            color = AppPalette.TextDescription,
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
     val name = personal.characterName
     AppToggleCard(
@@ -359,13 +356,13 @@ internal fun ColumnScope.PersonalSection(
             },
         hint = stringResource(Res.string.exchange_take_as_mine_hint),
         checked = personal.takeAsMine,
-        onToggle = { sink(ImportEvent.TakeAsMineToggled(!personal.takeAsMine)) },
+        onToggle = { sink(ImportEvent.TakeAsMineToggled) },
     )
     AppToggleCard(
         title = stringResource(Res.string.exchange_take_vitals),
         hint = stringResource(Res.string.exchange_take_vitals_hint),
         checked = personal.takeVitals,
-        onToggle = { sink(ImportEvent.TakeVitalsToggled(!personal.takeVitals)) },
+        onToggle = { sink(ImportEvent.TakeVitalsToggled) },
     )
 }
 
