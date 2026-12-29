@@ -16,7 +16,7 @@ import com.lyrismet.incadent.feature.campaign.domain.model.Campaign
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
 import com.lyrismet.incadent.feature.campaign.domain.model.TransferCandidates
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
-import com.lyrismet.incadent.feature.campaign.presentation.exchange.ExportScreen
+import com.lyrismet.incadent.feature.campaign.presentation.route.ExportScreen
 import com.slack.circuit.runtime.GoToNavigator
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.campaign_items_tab_format

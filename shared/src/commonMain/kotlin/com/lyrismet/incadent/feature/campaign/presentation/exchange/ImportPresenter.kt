@@ -109,8 +109,8 @@ class ImportPresenter(
                             ?.toSet()
                             .orEmpty(),
                     fromFileLabel = fromFile,
-                    takeAsMine = whole || answers.takeAsMine,
-                    takeVitals = whole || own || answers.takeVitals,
+                    takeAsMine = whole || compare?.personal?.takeAsMine == true,
+                    takeVitals = whole || own || compare?.personal?.takeVitals == true,
                 )
             step = ImportStep.Working
             scope.launch {
@@ -159,6 +159,7 @@ class ImportPresenter(
             fileName = file?.fileName.orEmpty(),
             fileBytes = file?.bytes ?: 0L,
             campaignTitle = file?.campaignName.orEmpty(),
+            characterFile = file?.characterFile == true,
             recordCount = file?.options?.recordCount ?: 0,
             sessionCount = file?.options?.sessionCount ?: 0,
             fileHasPhotos = file?.withPhotos ?: false,

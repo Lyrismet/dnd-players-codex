@@ -8,13 +8,6 @@ import com.lyrismet.incadent.feature.campaign.domain.model.LiveFight
 import com.lyrismet.incadent.feature.campaign.domain.model.MAX_FILE_BYTES
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
-import com.slack.circuit.runtime.screen.Screen
-import kotlinx.serialization.Serializable
-
-@Serializable
-data class ExportScreen(
-    val campaignId: String,
-) : Screen
 
 /** what the finished file is handed to, a share opens the system sheet and a save opens [SavePrompt] first */
 enum class ExportDelivery { SHARE, SAVE }
@@ -40,6 +33,8 @@ data class ExportState(
     val loaded: Boolean = false,
     val writing: Boolean = false,
     val campaignName: String = "",
+    // whose file it is, empty while the name loads, null for the export of a campaign
+    val character: String? = null,
     val whole: Boolean = true,
     val pick: ExchangePickView? = null,
     val recordCount: Int = 0,

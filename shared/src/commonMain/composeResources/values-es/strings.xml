@@ -940,6 +940,7 @@
     <string name="entity_sheet_npc_species_label">Raza / especie</string>
     <!-- exchange: export and import of a campaign file -->
     <string name="exchange_export_overline">EXPORTAR</string>
+    <string name="character_export_contents">%1$s · hoja, magia, recursos y objetos</string>
     <string name="exchange_import_overline">IMPORTAR</string>
     <string name="exchange_scope_all">Toda la campaña</string>
     <string name="exchange_scope_pick">Elegir</string>
@@ -1558,6 +1559,7 @@
     <string name="me_menu_spells_show">Mostrar la pestaña Magia</string>
     <string name="me_spells_hide_action">No lanza conjuros: ocultar la pestaña</string>
     <string name="me_spells_hide_hint">Puedes recuperar la pestaña cuando quieras: menú ⋯ de arriba, “Mostrar la pestaña Magia”.</string>
+    <string name="me_menu_save_file">Guardar personaje en un archivo</string>
     <string name="me_menu_not_mine">Este no es mi personaje</string>
     <string name="me_fallen_line">† En la sección “Caídos”</string>
     <string name="me_hp_label">HP</string>

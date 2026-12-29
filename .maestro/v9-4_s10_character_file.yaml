@@ -1,0 +1,22 @@
+# v9.4 шаг 10. "Сохранить персонажа в файл" в меню "⋯" на "Я" открывает экспорт героя без выбора, что взять
+# данные не меняются: файл не отправляется и не сохраняется; без своего персонажа сценарий ничего не делает
+appId: com.lyrismet.incadent
+name: v9.4 шаг 10. Файл персонажа
+---
+- launchApp
+# the previous flow's screen is still on display for a moment after the restart
+- waitForAnimationToEnd
+- tapOn: "Я|Me"
+- runFlow:
+    when:
+      visible: "Меню персонажа|Character menu"
+    commands:
+      - tapOn: "Меню персонажа|Character menu"
+      - tapOn: "Сохранить персонажа в файл|Save character to a file"
+      - assertVisible: ".+ · лист, магия, ресурсы и вещи|.+ · sheet, magic, resources and items"
+      - assertNotVisible: "Для друга|For a friend"
+      - tapOn: "Сохранить на устройство|Save to device"
+      - assertVisible: "Сохранение файла|Save file"
+      - tapOn: "Отмена|Cancel"
+      - back
+      - assertVisible: "Меню персонажа|Character menu"

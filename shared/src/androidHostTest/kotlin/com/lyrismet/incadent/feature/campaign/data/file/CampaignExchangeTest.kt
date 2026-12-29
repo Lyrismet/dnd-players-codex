@@ -44,10 +44,6 @@ class CampaignExchangeTest {
     private val date = LocalDateTime.parse("2026-03-04T18:00")
     private val importer = CampaignImporter(database) { _, _ -> byteArrayOf(7) }
 
-    // a bare jpeg header that reads as 16 by 32 pixels
-    private val jpeg =
-        byteArrayOf(-1, -40, -1, -64, 0, 17, 8, 0, 32, 0, 16, 3, 1, 34, 0, 2, 17, 1, 3, 17, 1, -1, -39)
-
     private var npcId: Long = 0L
 
     private fun seed() {
@@ -57,7 +53,7 @@ class CampaignExchangeTest {
             "bite",
             "",
             25L,
-            jpeg,
+            TINY_JPEG,
             byteArrayOf(1),
             source,
             "wolf-origin",
@@ -65,7 +61,7 @@ class CampaignExchangeTest {
             null,
         )
         val speciesId = database.speciesQueries.lastInsertRowId().executeAsOne()
-        database.locationQueries.insert("Town", "big", null, jpeg, byteArrayOf(1), source, "town-origin", null)
+        database.locationQueries.insert("Town", "big", null, TINY_JPEG, byteArrayOf(1), source, "town-origin", null)
         val town = database.locationQueries.lastInsertRowId().executeAsOne()
         database.locationQueries.insert("Inn", "", town, null, null, source, "inn-origin", null)
         val inn = database.locationQueries.lastInsertRowId().executeAsOne()
@@ -80,7 +76,7 @@ class CampaignExchangeTest {
             "bobby",
             speciesId,
             "",
-            jpeg,
+            TINY_JPEG,
             byteArrayOf(1),
             source,
             "bob-origin",
@@ -309,7 +305,7 @@ class CampaignExchangeTest {
                 .executeAsList()
                 .single()
         val full = database.npcQueries.selectById(npc.id).executeAsOne()
-        assertContentEquals(jpeg, full.portrait)
+        assertContentEquals(TINY_JPEG, full.portrait)
         assertContentEquals(byteArrayOf(7), full.portrait_thumb)
     }
 

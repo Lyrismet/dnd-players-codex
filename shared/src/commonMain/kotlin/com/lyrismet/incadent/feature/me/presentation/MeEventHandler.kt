@@ -47,6 +47,7 @@ internal class MeEventHandler(
     private val portrait: MePortraitHandler,
     private val dice: DiceHistory,
     private val scope: CoroutineScope,
+    private val saveToFile: (Long) -> Unit,
 ) {
     fun handle(event: MeEvent) {
         val data = currentScope()
@@ -304,6 +305,7 @@ internal class MeEventHandler(
                 ui.edit = levelUpOf(member)
             MenuAction.FILL -> ui.edit = MeOverlay.Fill(fillDraft(member, character))
             MenuAction.TOGGLE_SPELLS -> counters.setSpellsHidden(member, !character.spellsHidden)
+            MenuAction.SAVE_TO_FILE -> saveToFile(member.id)
             MenuAction.NOT_MINE -> actions.releaseMark(member)
         }
     }
@@ -392,6 +394,7 @@ private fun MeEvent.writes(): Boolean =
             }
         is MeEvent.Overlay -> event != OverlayEvent.Closed
         is MeEvent.Spells -> false
+        is MeEvent.Menu -> action.writes
         else -> true
     }
 

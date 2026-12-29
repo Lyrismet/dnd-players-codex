@@ -42,6 +42,7 @@ import incadent.shared.generated.resources.me_menu_edit
 import incadent.shared.generated.resources.me_menu_fill
 import incadent.shared.generated.resources.me_menu_level_up
 import incadent.shared.generated.resources.me_menu_not_mine
+import incadent.shared.generated.resources.me_menu_save_file
 import incadent.shared.generated.resources.me_menu_spells_hide
 import incadent.shared.generated.resources.me_menu_spells_show
 import incadent.shared.generated.resources.photo_kind_portrait
@@ -153,37 +154,28 @@ private fun FallenNote() {
 }
 
 @Composable
-private fun MeMenu(
+internal fun MeMenu(
     readOnly: Boolean,
     spellsHidden: Boolean,
     canLevelUp: Boolean,
     onEvent: (MeEvent) -> Unit,
 ) {
+    val items =
+        listOfNotNull(
+            MenuAction.EDIT to Res.string.me_menu_edit,
+            (MenuAction.LEVEL_UP to Res.string.me_menu_level_up).takeIf { canLevelUp },
+            MenuAction.FILL to Res.string.me_menu_fill,
+            MenuAction.TOGGLE_SPELLS to
+                if (spellsHidden) Res.string.me_menu_spells_show else Res.string.me_menu_spells_hide,
+            MenuAction.SAVE_TO_FILE to Res.string.me_menu_save_file,
+            MenuAction.NOT_MINE to Res.string.me_menu_not_mine,
+        ).filter { (action) -> !readOnly || !action.writes }
     Column(Modifier.fillMaxWidth().appCard(background = AppPalette.SurfacePopover, border = AppPalette.BorderPopover)) {
-        if (!readOnly) {
+        items.forEach { (action, title) ->
             MenuRow(
-                stringResource(Res.string.me_menu_edit),
-                AppPalette.TextPrimary,
-            ) { onEvent(MeEvent.Menu(MenuAction.EDIT)) }
-            if (canLevelUp) {
-                MenuRow(
-                    stringResource(Res.string.me_menu_level_up),
-                    AppPalette.TextPrimary,
-                ) { onEvent(MeEvent.Menu(MenuAction.LEVEL_UP)) }
-            }
-            MenuRow(
-                stringResource(Res.string.me_menu_fill),
-                AppPalette.TextPrimary,
-            ) { onEvent(MeEvent.Menu(MenuAction.FILL)) }
-            MenuRow(
-                stringResource(
-                    if (spellsHidden) Res.string.me_menu_spells_show else Res.string.me_menu_spells_hide,
-                ),
-                AppPalette.TextPrimary,
-            ) { onEvent(MeEvent.Menu(MenuAction.TOGGLE_SPELLS)) }
-            MenuRow(stringResource(Res.string.me_menu_not_mine), AppPalette.MaroonBright) {
-                onEvent(MeEvent.Menu(MenuAction.NOT_MINE))
-            }
+                stringResource(title),
+                if (action == MenuAction.NOT_MINE) AppPalette.MaroonBright else AppPalette.TextPrimary,
+            ) { onEvent(MeEvent.Menu(action)) }
         }
     }
 }

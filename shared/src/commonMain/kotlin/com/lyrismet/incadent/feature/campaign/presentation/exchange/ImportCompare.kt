@@ -80,6 +80,7 @@ data class ComparePersonal(
     val characterName: String?,
     val takeAsMine: Boolean,
     val takeVitals: Boolean,
+    val characterFile: Boolean,
 )
 
 /** everything the comparison step shows, built from the plan and the answers given so far */
@@ -121,8 +122,9 @@ data class CompareAnswers(
     val mergeNameTwins: Boolean = true,
     val open: ExchangeRef? = null,
     val query: String = "",
-    val takeAsMine: Boolean = false,
-    val takeVitals: Boolean = false,
+    // null until the person touches the switch, the plan then tells where it stands
+    val takeAsMine: Boolean? = null,
+    val takeVitals: Boolean? = null,
 )
 
 private fun CompareAnswers.choiceOf(
@@ -203,8 +205,9 @@ fun buildCompare(
                 ComparePersonal(
                     it.ownCopy,
                     it.characterName,
-                    answers.takeAsMine,
-                    answers.takeVitals,
+                    answers.takeAsMine ?: it.takenByDefault,
+                    answers.takeVitals ?: it.takenByDefault,
+                    it.characterFile,
                 )
             },
         liveFight = plan.liveFight,
@@ -292,7 +295,7 @@ fun CompareAnswers.reduce(
         is ImportEvent.SessionMerged ->
             copy(apartSessions = if (event.merge) apartSessions - event.fileId else apartSessions + event.fileId)
         is ImportEvent.BroughtBack -> copy(restore = restore.toggled(event.ref))
-        ImportEvent.TakeAsMineToggled -> copy(takeAsMine = !takeAsMine)
-        ImportEvent.TakeVitalsToggled -> copy(takeVitals = !takeVitals)
+        is ImportEvent.TakeAsMineToggled -> copy(takeAsMine = event.on)
+        is ImportEvent.TakeVitalsToggled -> copy(takeVitals = event.on)
         is ImportEvent.OwnCopyChosen -> copy(takeAsMine = event.fromFile)
     }

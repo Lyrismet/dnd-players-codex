@@ -52,6 +52,8 @@ data class ImportState(
     val fileName: String = "",
     val fileBytes: Long = 0L,
     val campaignTitle: String = "",
+    // the file of one character, the title is then its name
+    val characterFile: Boolean = false,
     val recordCount: Int = 0,
     val sessionCount: Int = 0,
     val fileHasPhotos: Boolean = false,
@@ -146,9 +148,13 @@ sealed interface ImportEvent : CircuitUiEvent {
         val ref: ExchangeRef,
     ) : CompareEvent
 
-    data object TakeAsMineToggled : CompareEvent
+    data class TakeAsMineToggled(
+        val on: Boolean,
+    ) : CompareEvent
 
-    data object TakeVitalsToggled : CompareEvent
+    data class TakeVitalsToggled(
+        val on: Boolean,
+    ) : CompareEvent
 
     /** an own copy: "keep from the device" (false) or "take from the file" (true) */
     data class OwnCopyChosen(

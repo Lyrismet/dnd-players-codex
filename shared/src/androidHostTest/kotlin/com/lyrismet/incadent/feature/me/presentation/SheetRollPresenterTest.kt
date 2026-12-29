@@ -5,10 +5,12 @@ import com.lyrismet.incadent.core.analytics.NoOpAnalyticsTracker
 import com.lyrismet.incadent.core.dice.DiceHistory
 import com.lyrismet.incadent.core.dice.DiceRoll
 import com.lyrismet.incadent.core.dice.d20Check
+import com.lyrismet.incadent.core.navigation.OverlayNavigator
 import com.lyrismet.incadent.core.portrait.ImageCompressor
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepositoryImpl
 import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.feature.campaign.data.CampaignRepositoryImpl
+import com.lyrismet.incadent.feature.campaign.presentation.route.ExportScreen
 import com.lyrismet.incadent.feature.codex.data.CharacterFeatRepositoryImpl
 import com.lyrismet.incadent.feature.codex.data.CharacterResourceRepositoryImpl
 import com.lyrismet.incadent.feature.codex.data.CharacterRestRepositoryImpl
@@ -50,7 +52,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** the d20 thrown from the skill, saving throw and initiative of the sheet */
+/** the d20 thrown from the skill, saving throw and initiative of the sheet, and the file its menu offers */
 @RunWith(RobolectricTestRunner::class)
 class SheetRollPresenterTest {
     private val db = TestDatabase()
@@ -166,6 +168,28 @@ class SheetRollPresenterTest {
             assertTrue(history.rolls.value.isEmpty())
         }
 
+    @Test
+    fun `the menu opens the file of the character`() {
+        val overlay = OverlayNavigator()
+        onSheet(overlay = overlay) { id ->
+            val sink = awaitCharacter()
+            sink(MeEvent.Menu(MenuAction.SAVE_TO_FILE))
+            assertEquals(ExportScreen(TestDatabase.FIRST_CAMPAIGN, id), overlay.top)
+        }
+    }
+
+    @Test
+    fun `an archived campaign still gives the file of the character away`() {
+        val overlay = OverlayNavigator()
+        onSheet(archived = true, overlay = overlay) { id ->
+            val sink = awaitCharacter { it.readOnly && it.sheet.filled }
+            sink(MeEvent.Menu(MenuAction.NOT_MINE))
+            sink(MeEvent.Menu(MenuAction.SAVE_TO_FILE))
+            assertEquals(ExportScreen(TestDatabase.FIRST_CAMPAIGN, id), overlay.top)
+            assertTrue(checkNotNull(party.getById(id)).isPlayerCharacter)
+        }
+    }
+
     private fun assertCheck(
         roll: DiceRoll,
         bonus: Int,
@@ -178,6 +202,7 @@ class SheetRollPresenterTest {
     private fun onSheet(
         filled: Boolean = true,
         archived: Boolean = false,
+        overlay: OverlayNavigator = OverlayNavigator(),
         check: suspend ReceiveTurbine<MeState>.(Long) -> Unit,
     ) = runTest {
         val id = party.upsert(Aria)
@@ -196,7 +221,7 @@ class SheetRollPresenterTest {
             campaigns.archive(TestDatabase.FIRST_CAMPAIGN)
             db.current.open(TestDatabase.FIRST_CAMPAIGN)
         }
-        presenter(backgroundScope).withAndroidLocals().testOnOneThread {
+        presenter(backgroundScope).withAndroidLocals(overlay).testOnOneThread {
             check(id)
             cancelAndIgnoreRemainingEvents()
         }

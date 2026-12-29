@@ -59,6 +59,8 @@ data class RecordSelection(
     val mode: ExportMode = ExportMode.SELF,
     /** a friend copy carries the notes about the party only when asked */
     val partyNotes: Boolean = false,
+    /** the file of this one character, it goes under the character's name and knows nothing of its campaign */
+    val characterId: Long? = null,
 )
 
 /** true when [scope] takes this record, a null scope takes the whole file */
@@ -97,6 +99,8 @@ data class ImportContents(
     val graph: ExchangeGraph,
     val newer: NewerFile? = null,
     val mode: ExportMode = ExportMode.FRIEND,
+    /** the file of one character, [campaignName] is then the character's name */
+    val characterFile: Boolean = false,
 )
 
 /** a file made by a newer version of the app, [skipped] records of it cannot be read and are left out */
@@ -272,12 +276,17 @@ data class PlannedSession(
 
 /**
  * the file is a personal copy: [characterName] is the one it marks as "я", null when it marks nobody, [ownCopy] when
- * that is the character this campaign already marks, so the file is the person's own backup and not someone else's
+ * that is the character this campaign already marks, so the file is the person's own backup and not someone else's,
+ * [characterFile] when the file holds that one character and nothing of a campaign
  */
 data class PersonalCopy(
     val characterName: String?,
     val ownCopy: Boolean,
-)
+    val characterFile: Boolean,
+) {
+    /** a character is brought in with the sheet and the numbers unless the campaign has its own copy of it */
+    val takenByDefault: Boolean get() = characterFile && !ownCopy
+}
 
 /** a file measured against the open campaign, nothing is written yet */
 data class ImportPlan(

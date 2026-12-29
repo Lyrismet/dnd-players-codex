@@ -616,7 +616,17 @@ enum class OverlayField {
     RESOURCE_NAME,
 }
 
-enum class MenuAction { EDIT, LEVEL_UP, FILL, TOGGLE_SPELLS, NOT_MINE }
+/** the items of the "⋯" menu, one that [writes] nothing stays in an archived campaign */
+enum class MenuAction(
+    val writes: Boolean = true,
+) {
+    EDIT,
+    LEVEL_UP,
+    FILL,
+    TOGGLE_SPELLS,
+    SAVE_TO_FILE(writes = false),
+    NOT_MINE,
+}
 
 sealed interface PortraitEvent {
     /** the raw picked image, the presenter shrinks it and opens the crop window */

@@ -46,7 +46,7 @@ class CampaignExporter(
         campaignId: String,
         selection: RecordSelection,
     ): ExportEstimate {
-        val snapshot = load(campaignId, mentions = true)
+        val snapshot = load(campaignId, selection)
         val scope = selection.resolve(snapshot.catalog.graph)
         val counter = CountingSink()
         write(snapshot, selection.copy(photos = false), counter)
@@ -66,7 +66,13 @@ class CampaignExporter(
         campaignId: String,
         selection: RecordSelection,
         sink: FileSink,
-    ) = write(load(campaignId, mentions = true), selection, sink)
+    ) = write(load(campaignId, selection), selection, sink)
+
+    // the notes are read only for the sessions that go, a selection without them never looks at a mention
+    private fun load(
+        campaignId: String,
+        selection: RecordSelection,
+    ): Snapshot = load(campaignId, mentions = selection.sessions.isNotEmpty())
 
     // every table is read once and shared by the catalog and the writing
     private fun load(
@@ -109,19 +115,21 @@ class CampaignExporter(
         val graph = snapshot.catalog.graph
         val scope = selection.resolve(graph)
         val ids = FileIds(scope, graph)
+        val character = snapshot.party.firstOrNull { it.id == selection.characterId }
         val writer = CampaignFileWriter(sink)
         try {
             writer.writeHeader(
                 FileHeader(
                     FILE_FORMAT,
                     FILE_VERSION,
-                    snapshot.name,
+                    character?.name ?: snapshot.name,
                     selection.photos,
                     scope.recordCount,
                     scope.sessions.size,
-                    snapshot.originId,
+                    snapshot.originId.takeIf { character == null },
                     selection.mode,
                     selection.mode == ExportMode.SELF || selection.partyNotes,
+                    character = character != null,
                 ),
             )
             writeEntities(snapshot, selection, scope, ids, writer)

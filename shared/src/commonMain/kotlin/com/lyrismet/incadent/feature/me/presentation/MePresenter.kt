@@ -11,6 +11,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import com.lyrismet.incadent.core.analytics.LocalAnalyticsTracker
 import com.lyrismet.incadent.core.analytics.action
 import com.lyrismet.incadent.core.dice.DiceHistory
+import com.lyrismet.incadent.core.navigation.LocalOverlayNavigator
 import com.lyrismet.incadent.core.portrait.ImageCompressor
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.core.preferences.HoldHintState
@@ -19,6 +20,7 @@ import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.domain.model.Photo
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.presentation.route.ExportScreen
 import com.lyrismet.incadent.feature.codex.domain.model.CharacterSheet
 import com.lyrismet.incadent.feature.codex.domain.model.CodexRecords
 import com.lyrismet.incadent.feature.codex.domain.model.PartyMember
@@ -128,7 +130,12 @@ internal class MePresenter(
                 live?.id,
             )
         val latestScope by rememberUpdatedState(eventScope)
-        val handler = rememberHandler(ui, actions, itemsController, { latestScope }, scope)
+        val overlay = LocalOverlayNavigator.current
+        val campaignId by rememberUpdatedState(campaign?.id)
+        val handler =
+            rememberHandler(ui, actions, itemsController, { latestScope }, scope) { memberId ->
+                campaignId?.let { overlay.goTo(ExportScreen(it, memberId)) }
+            }
         // a character just made opens straight on its sheet to be filled in
         val pendingFill by picker.pendingFill.collectAsState()
         val shown = (content as? MeContent.Character)?.let { member?.id }
@@ -155,6 +162,7 @@ internal class MePresenter(
         itemsController: ItemsController,
         latestScope: () -> MeEventScope,
         scope: CoroutineScope,
+        saveToFile: (Long) -> Unit,
     ): MeEventHandler {
         val counters = remember { MeCounterActions(scope, resourceRepository, sheetRepository, undoController) }
         val things =
@@ -195,6 +203,7 @@ internal class MePresenter(
                 portrait,
                 diceHistory,
                 scope,
+                saveToFile,
             )
         }
     }

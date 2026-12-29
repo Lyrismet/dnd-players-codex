@@ -105,13 +105,11 @@ private fun stepTitle(state: ImportState): String =
         ImportStep.Reading, ImportStep.Working -> stringResource(Res.string.exchange_import_pick_title)
         is ImportStep.Failed -> stringResource(Res.string.exchange_error_title)
         ImportStep.Preview ->
-            state.campaignTitle.takeIf { it.isNotBlank() }?.let {
-                stringResource(
-                    Res.string.exchange_import_campaign_title,
-                    it,
-                )
+            when {
+                state.campaignTitle.isBlank() -> stringResource(Res.string.exchange_import_campaign_untitled)
+                state.characterFile -> state.campaignTitle
+                else -> stringResource(Res.string.exchange_import_campaign_title, state.campaignTitle)
             }
-                ?: stringResource(Res.string.exchange_import_campaign_untitled)
         ImportStep.Items -> stringResource(Res.string.exchange_items_title)
         ImportStep.Compare -> stringResource(Res.string.exchange_compare_title)
         is ImportStep.Done -> stringResource(Res.string.exchange_import_overline)

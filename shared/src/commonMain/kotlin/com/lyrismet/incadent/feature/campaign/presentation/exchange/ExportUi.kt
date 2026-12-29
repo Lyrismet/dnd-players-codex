@@ -39,6 +39,7 @@ import com.lyrismet.incadent.core.help.HelpHint
 import com.lyrismet.incadent.core.help.HelpTopic
 import com.lyrismet.incadent.feature.campaign.domain.model.ExportMode
 import incadent.shared.generated.resources.Res
+import incadent.shared.generated.resources.character_export_contents
 import incadent.shared.generated.resources.exchange_export_file
 import incadent.shared.generated.resources.exchange_export_overline
 import incadent.shared.generated.resources.exchange_friend_banner
@@ -81,7 +82,7 @@ fun ExportUi(
             AppSheetColumn(spacing = 14.dp, scroll = true, header = {
                 AppSheetHeader(
                     overline = stringResource(Res.string.exchange_export_overline),
-                    title = "«${state.campaignName}»",
+                    title = "«${state.character ?: state.campaignName}»",
                     onClose = { sink(ExportEvent.Closed) },
                 )
             }) {
@@ -92,9 +93,20 @@ fun ExportUi(
     }
 }
 
-@Suppress("LongMethod")
 @Composable
-private fun ColumnScope.ExportBody(state: ExportState) {
+internal fun ColumnScope.ExportBody(state: ExportState) {
+    val character = state.character
+    if (character == null) {
+        CampaignChoice(state)
+    } else {
+        // a character file has nothing to choose, the one line tells what goes in it
+        ExchangeSummary(stringResource(Res.string.character_export_contents, character))
+    }
+    ExportDeliveryBody(state)
+}
+
+@Composable
+private fun ColumnScope.CampaignChoice(state: ExportState) {
     val sink = state.eventSink
     val friend = state.mode == ExportMode.FRIEND
     AppSegmentedTabs(
@@ -123,7 +135,13 @@ private fun ColumnScope.ExportBody(state: ExportState) {
     }
     if (state.whole || !friend) {
         val hint = if (friend) null else stringResource(Res.string.exchange_mode_self_note)
-        ExchangeSummary(state.recordCount, state.sessionCount, hint)
+        val counts =
+            stringResource(
+                Res.string.exchange_summary_line,
+                pluralStringResource(Res.plurals.exchange_records_count, state.recordCount, state.recordCount),
+                pluralStringResource(Res.plurals.exchange_sessions_count, state.sessionCount, state.sessionCount),
+            )
+        ExchangeSummary(counts, hint)
     }
     state.liveFight?.let {
         LiveFightCard(
@@ -135,6 +153,11 @@ private fun ColumnScope.ExportBody(state: ExportState) {
     }
     state.pick?.let { view -> ExchangePickSection(view, onEvent = { sink(ExportEvent.Pick(it)) }) }
     if (friend) FriendNotice(state)
+}
+
+@Composable
+private fun ColumnScope.ExportDeliveryBody(state: ExportState) {
+    val sink = state.eventSink
     Text(
         text = stringResource(Res.string.exchange_export_file, state.fileName),
         color = AppPalette.TextSecondary,
@@ -224,10 +247,9 @@ private fun deliveryMark(
     status?.takeIf { it.delivery == delivery }?.let { current -> { StatusMark(current.kind) } }
 
 @Composable
-internal fun ExchangeSummary(
-    records: Int,
-    sessions: Int,
-    hint: String?,
+private fun ExchangeSummary(
+    text: String,
+    hint: String? = null,
 ) {
     Column(
         modifier =
@@ -238,12 +260,7 @@ internal fun ExchangeSummary(
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(
-            text =
-                stringResource(
-                    Res.string.exchange_summary_line,
-                    pluralStringResource(Res.plurals.exchange_records_count, records, records),
-                    pluralStringResource(Res.plurals.exchange_sessions_count, sessions, sessions),
-                ),
+            text = text,
             color = AppPalette.TextPrimary,
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = AppFontSize.Medium),
         )
