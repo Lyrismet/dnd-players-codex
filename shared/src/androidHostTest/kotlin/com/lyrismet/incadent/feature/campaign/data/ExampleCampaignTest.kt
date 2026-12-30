@@ -33,14 +33,19 @@ import kotlin.test.assertTrue
 class ExampleCampaignTest {
     private val db = TestDatabase()
     private val database = db.database
-    private val preferences = AppPreferencesRepositoryImpl(MapSettings())
+    private val settings = MapSettings()
+    private val preferences = AppPreferencesRepositoryImpl(settings)
     private val campaigns = CampaignRepositoryImpl(database, db.current, preferences)
     private val exchange = CampaignExchangeRepositoryImpl(database, ImageCompressor())
 
     private fun examples() =
         ExampleCampaignRepositoryImpl(campaigns, exchange, preferences, SpokenHere(AppLanguage.RUSSIAN))
 
-    private suspend fun withoutCampaigns() = campaigns.deleteWithData(TestDatabase.FIRST_CAMPAIGN)
+    // a new device, the test database starts with a campaign
+    private suspend fun withoutCampaigns() {
+        campaigns.deleteWithData(TestDatabase.FIRST_CAMPAIGN)
+        settings.clear()
+    }
 
     private suspend fun example() = campaigns.observeAll().first().single { it.isExample }
 
@@ -126,6 +131,16 @@ class ExampleCampaignTest {
             examples().open()
             assertFalse(examples().isOffered())
             campaigns.deleteWithData(example().id)
+            assertFalse(examples().isOffered())
+        }
+
+    @Test
+    fun `a player who deletes or finishes the last campaign is not offered the example`() =
+        runTest {
+            campaigns.archive(TestDatabase.FIRST_CAMPAIGN)
+            assertFalse(examples().isOffered())
+            settings.clear()
+            campaigns.deleteWithData(TestDatabase.FIRST_CAMPAIGN)
             assertFalse(examples().isOffered())
         }
 

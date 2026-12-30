@@ -846,10 +846,14 @@
     <string name="first_entry_language_title">Choose your language</string>
     <string name="first_entry_continue">Continue</string>
     <string name="first_entry_title">Get to know Incadent</string>
-    <string name="first_entry_lead">The example campaign already has sessions, heroes and places. Hints will show you the main features.</string>
+    <string name="first_entry_lead">A campaign journal, a guide to your world and a character sheet in one app.</string>
+    <string name="first_entry_sessions">Notes at the table, with\u00A0@ to link heroes and places</string>
+    <string name="first_entry_codex">Party, NPCs, quests and places in linked entries</string>
+    <string name="first_entry_me">Sheet, spells, items and dice rolls</string>
+    <string name="first_entry_combat">Turn order, hit points, conditions and results</string>
     <string name="first_entry_open">Open the example</string>
     <string name="first_entry_skip">Skip</string>
-    <string name="first_entry_note">You can open the example later: Settings → Tutorial</string>
+    <string name="first_entry_note">A ready-made campaign with hints.\nOpen it later: Settings → Tutorial</string>
     <string name="campaign_onboarding_title">The journal of your game</string>
     <string name="campaign_onboarding_lead">Playing a tabletop RPG? Write down what happened tonight and Incadent links heroes, places and quests for you.</string>
     <string name="campaign_onboarding_notes_title">Write at the table</string>

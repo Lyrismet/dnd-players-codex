@@ -872,10 +872,14 @@
     <string name="first_entry_language_title">Выберите язык</string>
     <string name="first_entry_continue">Продолжить</string>
     <string name="first_entry_title">Знакомство с Incadent</string>
-    <string name="first_entry_lead">В примере кампании уже есть сессии, герои и места. Подсказки покажут основные возможности.</string>
+    <string name="first_entry_lead">Дневник кампании, справочник мира и лист персонажа в одном приложении.</string>
+    <string name="first_entry_sessions">Заметки за столом, упоминания героев и мест через\u00A0@</string>
+    <string name="first_entry_codex">Отряд, NPC, квесты и места в связанных карточках</string>
+    <string name="first_entry_me">Лист, заклинания, вещи и броски кубиков</string>
+    <string name="first_entry_combat">Очередь ходов, хиты, состояния и итоги</string>
     <string name="first_entry_open">Открыть пример</string>
     <string name="first_entry_skip">Пропустить</string>
-    <string name="first_entry_note">Пример можно открыть позже: Настройки → Обучение</string>
+    <string name="first_entry_note">Готовая кампания с подсказками.\nОткрыть её потом: Настройки → Обучение</string>
     <string name="campaign_onboarding_title">Журнал вашей игры</string>
     <string name="campaign_onboarding_lead">Играете в настольную ролевую? Пишите, что случилось за вечер, а Incadent сам свяжет героев, места и квесты.</string>
     <string name="campaign_onboarding_notes_title">Пишите прямо за столом</string>

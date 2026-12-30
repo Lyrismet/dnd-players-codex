@@ -872,10 +872,14 @@
     <string name="first_entry_language_title">Wybierz język</string>
     <string name="first_entry_continue">Dalej</string>
     <string name="first_entry_title">Poznaj Incadent</string>
-    <string name="first_entry_lead">Przykładowa kampania ma już sesje, bohaterów i miejsca. Wskazówki pokażą najważniejsze funkcje.</string>
+    <string name="first_entry_lead">Dziennik kampanii, przewodnik po świecie i karta postaci w jednej aplikacji.</string>
+    <string name="first_entry_sessions">Notatki przy stole, bohaterowie i miejsca wspominani przez\u00A0@</string>
+    <string name="first_entry_codex">Drużyna, NPC, zadania i miejsca w połączonych kartach</string>
+    <string name="first_entry_me">Karta, czary, przedmioty i rzuty kośćmi</string>
+    <string name="first_entry_combat">Kolejka, punkty wytrzymałości, stany i wyniki</string>
     <string name="first_entry_open">Otwórz przykład</string>
     <string name="first_entry_skip">Pomiń</string>
-    <string name="first_entry_note">Przykład otworzysz później: Ustawienia → Samouczek</string>
+    <string name="first_entry_note">Gotowa kampania ze wskazówkami.\nOtworzysz ją później: Ustawienia → Samouczek</string>
     <string name="campaign_onboarding_title">Dziennik twojej gry</string>
     <string name="campaign_onboarding_lead">Grasz w RPG? Zapisz, co wydarzyło się dziś wieczorem, a Incadent sam połączy bohaterów, miejsca i zadania.</string>
     <string name="campaign_onboarding_notes_title">Pisz przy stole</string>

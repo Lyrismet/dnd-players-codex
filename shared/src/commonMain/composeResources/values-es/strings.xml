@@ -846,10 +846,14 @@
     <string name="first_entry_language_title">Elige tu idioma</string>
     <string name="first_entry_continue">Continuar</string>
     <string name="first_entry_title">Conoce Incadent</string>
-    <string name="first_entry_lead">La campaña de ejemplo ya tiene sesiones, héroes y lugares. Las pistas te mostrarán lo principal.</string>
+    <string name="first_entry_lead">Diario de campaña, guía de tu mundo y hoja de personaje en una sola app.</string>
+    <string name="first_entry_sessions">Notas en la mesa, con\u00A0@ para enlazar héroes y lugares</string>
+    <string name="first_entry_codex">Grupo, PNJ, misiones y lugares en fichas enlazadas</string>
+    <string name="first_entry_me">Hoja, conjuros, objetos y tiradas de dados</string>
+    <string name="first_entry_combat">Orden de turnos, puntos de golpe, estados y resultados</string>
     <string name="first_entry_open">Abrir el ejemplo</string>
     <string name="first_entry_skip">Saltar</string>
-    <string name="first_entry_note">Puedes abrir el ejemplo más tarde: Ajustes → Tutorial</string>
+    <string name="first_entry_note">Una campaña ya creada con pistas.\nÁbrela más tarde: Ajustes → Tutorial</string>
     <string name="campaign_onboarding_title">El diario de tu partida</string>
     <string name="campaign_onboarding_lead">¿Juegas a rol de mesa? Anota lo que pasó esta noche e Incadent enlaza héroes, lugares y misiones por ti.</string>
     <string name="campaign_onboarding_notes_title">Escribe en la mesa</string>

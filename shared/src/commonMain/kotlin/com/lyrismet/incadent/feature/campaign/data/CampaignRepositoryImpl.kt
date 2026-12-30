@@ -88,6 +88,7 @@ class CampaignRepositoryImpl(
 
     override suspend fun archive(id: String) {
         withContext(DatabaseDispatcher) {
+            passFirstEntry()
             queries.setStatus(CampaignStatus.ARCHIVED, id)
             if (current.id.value == id) openFirstLiveOrClose()
         }
@@ -99,10 +100,16 @@ class CampaignRepositoryImpl(
 
     override suspend fun deleteWithData(id: String) {
         withContext(DatabaseDispatcher) {
+            passFirstEntry()
             queries.deleteById(id)
             preferences.forgetCampaign(id)
             if (current.id.value == id) openFirstLiveOrClose()
         }
+    }
+
+    // whoever finishes or deletes a campaign is not a new player, the first launch must not greet them
+    private fun passFirstEntry() {
+        if (preferences.exampleCampaignId() == null) preferences.setExampleCampaignId(NO_EXAMPLE)
     }
 
     // the last live campaign leaves the app on the library instead of an archive

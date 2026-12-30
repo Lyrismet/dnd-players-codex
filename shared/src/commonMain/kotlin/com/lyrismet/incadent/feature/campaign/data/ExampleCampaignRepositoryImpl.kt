@@ -27,7 +27,7 @@ import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
 // an empty id tells a declined example from one not offered yet
-private const val NO_EXAMPLE = ""
+internal const val NO_EXAMPLE = ""
 
 @Inject
 @SingleIn(AppScope::class)

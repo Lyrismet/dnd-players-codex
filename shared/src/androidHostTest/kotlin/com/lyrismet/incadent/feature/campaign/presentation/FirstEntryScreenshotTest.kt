@@ -42,4 +42,8 @@ class FirstEntryScreenshotTest {
     @Test
     @Config(qualifiers = "de-w320dp-h480dp-xhdpi")
     fun `the language step on a small phone`() = capture("language_small", FirstEntryStep.LANGUAGE, AppLanguage.GERMAN)
+
+    @Test
+    @Config(qualifiers = "de-w320dp-h480dp-xhdpi")
+    fun `the example step on a small phone`() = capture("example_small", FirstEntryStep.EXAMPLE, AppLanguage.GERMAN)
 }
