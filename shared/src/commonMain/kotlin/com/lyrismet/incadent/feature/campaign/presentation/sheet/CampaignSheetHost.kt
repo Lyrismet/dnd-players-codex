@@ -217,7 +217,7 @@ private fun reduce(
         is CampaignSheetEvent.DeleteTypedChanged -> HostDialog.DeleteData(event.value)
         CampaignSheetEvent.DeleteConfirmed -> {
             val typed = (dialog as? HostDialog.DeleteData)?.typed
-            if (current == null || typed == null || typed.trim() != current.name.trim()) {
+            if (current == null || typed == null || !CampaignSheetState.DeleteData(current.name, typed).canDelete) {
                 null
             } else {
                 scope.launch {

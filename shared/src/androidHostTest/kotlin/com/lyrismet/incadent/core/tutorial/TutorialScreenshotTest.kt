@@ -1,12 +1,25 @@
 package com.lyrismet.incadent.core.tutorial
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.lyrismet.incadent.core.designsystem.AppTheme
 import com.lyrismet.incadent.core.designsystem.component.LocalReduceMotion
+import com.lyrismet.incadent.feature.codex.domain.model.CharacterSheet
 import com.lyrismet.incadent.feature.codex.domain.model.NpcLifeState
 import com.lyrismet.incadent.feature.codex.domain.model.NpcStatus
+import com.lyrismet.incadent.feature.codex.presentation.CodexState
+import com.lyrismet.incadent.feature.codex.presentation.CodexTab
+import com.lyrismet.incadent.feature.codex.presentation.CodexUi
+import com.lyrismet.incadent.feature.codex.presentation.PartyCodexItem
+import com.lyrismet.incadent.feature.codex.presentation.style.toStatusColor
+import com.lyrismet.incadent.feature.codex.presentation.summary.EntityRef
+import com.lyrismet.incadent.feature.me.domain.abilityStrips
+import com.lyrismet.incadent.feature.me.presentation.StripCard
 import com.lyrismet.incadent.feature.mention.domain.MentionEntity
 import com.lyrismet.incadent.feature.mention.presentation.toChipItem
 import com.lyrismet.incadent.feature.session.presentation.detail.SessionDetailState
@@ -62,13 +75,19 @@ class TutorialScreenshotTest {
         content: @Composable () -> Unit,
     ) {
         val controller = TutorialController(MapSettings())
-        step?.let(controller::start)
+        if (step == null) controller.passAll() else controller.start(step)
         captureRoboImage("tutorial/$name.png") {
             CompositionLocalProvider(LocalReduceMotion provides true) {
                 AppTheme { TutorialHost(controller, enabled = true, content = content) }
             }
         }
     }
+
+    private fun TutorialController.passAll() =
+        TutorialStep.entries.forEach {
+            start(it)
+            skip()
+        }
 
     @Test
     fun `the live session is lit with its hint under it`() =
@@ -88,6 +107,29 @@ class TutorialScreenshotTest {
     @Test
     fun `the at button is outlined in the note field`() =
         capture("mention_trigger", TutorialStep.MENTION_TRIGGER) { LiveSession() }
+
+    @Test
+    fun `the first record of the codex stands open`() =
+        capture("codex_swipe", TutorialStep.CODEX_SWIPE) {
+            val color = NpcStatus.FRIEND.toStatusColor()
+            val aria = PartyCodexItem(1, "Ария", "А", null, color, "В составе", color, "Ваш персонаж", "")
+            CodexUi(
+                CodexState(
+                    activeTab = CodexTab.ALL,
+                    party = listOf(aria),
+                    firstRef = EntityRef.Party(1),
+                    isLoading = false,
+                ),
+            )
+        }
+
+    @Test
+    fun `the first skill of the sheet is lit`() =
+        capture("skill", TutorialStep.SKILL) {
+            Box(Modifier.padding(top = 80.dp)) {
+                StripCard(abilityStrips(CharacterSheet(), level = 1).first(), onEvent = {}) { _, _ -> 0 }
+            }
+        }
 
     @Composable
     private fun LiveSession() {

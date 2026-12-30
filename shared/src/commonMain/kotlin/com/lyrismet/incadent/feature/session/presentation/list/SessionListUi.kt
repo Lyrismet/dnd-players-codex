@@ -215,7 +215,9 @@ private fun SessionListContent(
             drag.settle()
         }
     }
-    // on a small screen the row the hint is about may not be composed yet
+    // what a hint is about may be scrolled away and not composed
+    val liveShown = isTutorialShown(TutorialStep.LIVE_SESSION)
+    LaunchedEffect(liveShown) { if (liveShown) listState.scrollToItem(0) }
     val swipeShown = isTutorialShown(TutorialStep.SESSION_SWIPE)
     LaunchedEffect(swipeShown) {
         if (swipeShown) listState.animateScrollToItem(listState.layoutInfo.totalItemsCount - 1)

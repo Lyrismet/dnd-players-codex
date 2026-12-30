@@ -1,0 +1,32 @@
+# v9.4 шаг 11. Чистая установка открывает пример кампании, подсказки идут по одной на экран, "Создать свою" открывает создание
+# только для чистой установки, поэтому лежит отдельно и общим прогоном .maestro не запускается; кампания не создаётся
+appId: com.lyrismet.incadent
+name: v9.4 шаг 11. Первый вход
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "ПОДСКАЗКА · 1 ИЗ 2|HINT · 1 OF 2"
+    timeout: 15000
+- assertVisible: "Здесь идёт игра.*|The game happens here.*"
+- assertVisible: "Пропустить|Skip"
+- tapOn: "Понятно|Got it"
+- assertVisible: "ПОДСКАЗКА · 2 ИЗ 2|HINT · 2 OF 2"
+- assertNotVisible: "Пропустить|Skip"
+- tapOn: "Понятно|Got it"
+- assertNotVisible: "ПОДСКАЗКА.*|HINT.*"
+- tapOn: "Продолжить.*|Continue.*"
+- assertVisible: "Нажмите на упоминание.*|Tap a mention.*"
+- tapOn: "Пропустить|Skip"
+- assertNotVisible: "ПОДСКАЗКА.*|HINT.*"
+- back
+- tapOn: "Кодекс|Codex"
+- assertVisible: "Смахните запись влево.*|Swipe an entry left.*"
+- tapOn: "Понятно|Got it"
+- tapOn: "Я|Me"
+- assertVisible: "Нажмите на навык.*|Tap a skill.*"
+- tapOn: "Понятно|Got it"
+- tapOn: "Сессии|Sessions"
+- assertVisible: "Пример кампании|Example campaign"
+- tapOn: "Создать свою|Create your own"
+- assertVisible: "Новая кампания|New campaign"
+- back

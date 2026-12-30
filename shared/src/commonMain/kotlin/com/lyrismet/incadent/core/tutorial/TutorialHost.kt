@@ -36,13 +36,14 @@ fun TutorialHost(
     // the targets move on every frame of a scroll, only a change of the chain counts here
     val chain by remember(enabled) {
         derivedStateOf {
-            if (enabled && stage.step == null) pending.firstOrNull { stage.presentStep(it) != null } else null
+            if (enabled && stage.step == null) pending.firstOrNull { stage.shows(it) } else null
         }
     }
     LaunchedEffect(chain) {
         val next = chain ?: return@LaunchedEffect
         delay(SETTLE)
-        stage.presentStep(next)?.let(controller::start)
+        // from its first hint even when that one is scrolled away, its screen brings it back
+        if (stage.shows(next)) controller.start(next.steps.first())
     }
     val target = step?.let(stage.targets::get)
     // what the hint is about is gone from the screen, so it gives way to the next one
@@ -70,4 +71,4 @@ fun TutorialHost(
     }
 }
 
-private fun TutorialStage.presentStep(chain: TutorialChain): TutorialStep? = chain.steps.firstOrNull { it in targets }
+private fun TutorialStage.shows(chain: TutorialChain): Boolean = chain.steps.any { it in targets }

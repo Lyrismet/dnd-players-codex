@@ -10,6 +10,7 @@ import com.lyrismet.incadent.testing.testOnOneThread
 import com.lyrismet.incadent.testing.withAndroidLocals
 import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -47,6 +48,23 @@ class SessionListExampleTest {
                 val library = (sheet as CampaignSheetState.Library).library
                 assertTrue(library.archived.single().id == EXAMPLE)
                 assertTrue(library.live.single().name == "Mine")
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `the example is deleted by its name typed without the dot`() =
+        runTest {
+            preferences.setExampleCampaignId(EXAMPLE)
+            campaigns.rename(EXAMPLE, "Example · Ford")
+            presenter(backgroundScope).withAndroidLocals().testOnOneThread {
+                val sink = awaitUntil { it.campaignName == "Example · Ford" }.eventSink
+                sink(SessionListEvent.CampaignSheet(CampaignSheetEvent.DeleteDataClicked))
+                awaitUntil { it.campaignSheet is CampaignSheetState.DeleteData }
+                sink(SessionListEvent.CampaignSheet(CampaignSheetEvent.DeleteTypedChanged("Example Ford")))
+                awaitUntil { (it.campaignSheet as? CampaignSheetState.DeleteData)?.canDelete == true }
+                sink(SessionListEvent.CampaignSheet(CampaignSheetEvent.DeleteConfirmed))
+                campaigns.observeAll().first { it.isEmpty() }
                 cancelAndIgnoreRemainingEvents()
             }
         }

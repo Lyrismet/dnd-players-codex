@@ -1,0 +1,16 @@
+# v9.4 шаг 11. В своей кампании нет ни подсказок, ни строки примера; данные не меняются
+# первый вход на чистой установке: .maestro/clean/v9-4_s11_first_entry.yaml
+appId: com.lyrismet.incadent
+name: v9.4 шаг 11. Своя кампания без подсказок
+---
+- launchApp
+# the previous flow's screen is still on display for a moment after the restart
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible: "Пример кампании|Example campaign"
+    commands:
+      - assertNotVisible: "ПОДСКАЗКА.*|HINT.*"
+      - assertNotVisible: "Смахните карточку влево.*|Swipe the card left.*"
+      - tapOn: "Кодекс|Codex"
+      - assertNotVisible: "Смахните запись влево.*|Swipe an entry left.*"
