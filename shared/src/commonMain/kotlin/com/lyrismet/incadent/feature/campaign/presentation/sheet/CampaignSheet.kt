@@ -57,7 +57,11 @@ sealed interface CampaignSheetState {
         val name: String,
         val typed: String,
     ) : CampaignSheetState {
-        val canDelete: Boolean get() = typed.trim() == name.trim()
+        val canDelete: Boolean get() = typed.trim() == name.trim() || typed.lettersMatch(name)
+
+        // the "·" in the name of the example is hard to find on a phone keyboard
+        private fun String.lettersMatch(other: String): Boolean =
+            filter(Char::isLetterOrDigit).let { it.isNotEmpty() && it == other.filter(Char::isLetterOrDigit) }
     }
 
     @Suppress("LongParameterList")

@@ -720,14 +720,23 @@
     <string name="quick_edit_description_hint">Внешность, характер, что известно…</string>
     <string name="quick_edit_hold_too_short">Чуть дольше — и поле откроется</string>
     <string name="settings_section_codex">КОДЕКС</string>
-    <string name="settings_hints_title">Подсказки жестов</string>
-    <string name="settings_hints_desc">Ещё раз показать, как удалять свайпом</string>
-    <string name="settings_hints_show">Показать</string>
+    <string name="settings_tutorial_title">Обучение</string>
+    <string name="settings_tutorial_replay">Пройти заново</string>
+    <string name="settings_tutorial_open">Открыть пример</string>
+
+    <string name="tutorial_counter_format">ПОДСКАЗКА · %1$d ИЗ %2$d</string>
+    <string name="tutorial_next">Понятно</string>
+    <string name="tutorial_skip">Пропустить</string>
+    <string name="tutorial_live_session">Здесь идёт игра. Откройте сессию и оставляйте заметки о вашем приключении.</string>
+    <string name="tutorial_session_swipe">Смахните карточку влево, чтобы удалить. Внизу появится «Отменить».</string>
+    <string name="tutorial_mention">Нажмите на упоминание: откроется карточка записи со всем, что о ней известно.</string>
+    <string name="tutorial_mention_trigger">Наберите @, чтобы упомянуть NPC, место или квест. Если записи ещё нет, появится возможность создать её прямо здесь.</string>
+    <string name="tutorial_codex_swipe">Смахните запись влево, чтобы удалить. Чтобы изменить, откройте запись и удерживайте поле.</string>
+    <string name="tutorial_skill">Нажмите на навык, чтобы бросить d20 с его бонусом.</string>
+
+    <string name="example_row_title">Пример кампании</string>
+    <string name="example_create_own">Создать свою</string>
     <string name="swipe_release_label">Отпустите</string>
-    <string name="swipe_hint_delete_only_title">Смахните карточку влево, чтобы удалить</string>
-    <string name="swipe_hint_sessions_subtitle">Сессия исчезнет, а внизу появится «Отменить»</string>
-    <string name="swipe_hint_codex_quick_subtitle">А чтобы изменить — откройте запись и удерживайте поле</string>
-    <string name="swipe_hint_dismiss">Понятно</string>
     <string name="phrase_strip_open_button">Фразы…</string>
     <string name="phrase_completion_header">ПРОДОЛЖИТЬ ФРАЗУ</string>
     <string name="phrase_completion_tab">TAB</string>
@@ -860,6 +869,17 @@
     <string name="campaign_resume">↻ Возобновить</string>
     <string name="campaign_library_title">Кампании</string>
     <string name="campaign_library_empty_live">Активных кампаний нет. Начните новую, когда группа снова соберётся.</string>
+    <string name="first_entry_language_title">Выберите язык</string>
+    <string name="first_entry_continue">Продолжить</string>
+    <string name="first_entry_title">Знакомство с Incadent</string>
+    <string name="first_entry_lead">Дневник кампании, справочник мира и лист персонажа в одном приложении.</string>
+    <string name="first_entry_sessions">Заметки за столом, упоминания героев и мест через\u00A0@</string>
+    <string name="first_entry_codex">Отряд, NPC, квесты и места в связанных карточках</string>
+    <string name="first_entry_me">Лист, заклинания, вещи и броски кубиков</string>
+    <string name="first_entry_combat">Очередь ходов, хиты, состояния и итоги</string>
+    <string name="first_entry_open">Открыть пример</string>
+    <string name="first_entry_skip">Пропустить</string>
+    <string name="first_entry_note">Готовая кампания с подсказками.\nОткрыть её потом: Настройки → Обучение</string>
     <string name="campaign_onboarding_title">Журнал вашей игры</string>
     <string name="campaign_onboarding_lead">Играете в настольную ролевую? Пишите, что случилось за вечер, а Incadent сам свяжет героев, места и квесты.</string>
     <string name="campaign_onboarding_notes_title">Пишите прямо за столом</string>
@@ -2029,6 +2049,7 @@
     <string name="combat_features_facts">Сведения</string>
     <string name="combat_features_field">Что известно</string>
     <string name="combat_features_add">Добавить</string>
+    <string name="combat_features_save">Сохранить</string>
     <string name="combat_features_remove">Убрать сведение</string>
     <string name="combat_features_added">Добавлено в NPC: %1$s</string>
     <string name="features_removed_title">Особенность удалена</string>

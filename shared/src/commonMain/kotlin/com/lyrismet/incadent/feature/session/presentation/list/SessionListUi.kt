@@ -32,17 +32,18 @@ import com.lyrismet.incadent.core.designsystem.component.AppToast
 import com.lyrismet.incadent.core.designsystem.component.EmptyState
 import com.lyrismet.incadent.core.designsystem.component.EmptyStateAction
 import com.lyrismet.incadent.core.designsystem.component.ListSectionHeader
-import com.lyrismet.incadent.core.designsystem.component.NoPeek
 import com.lyrismet.incadent.core.designsystem.component.ScreenHeader
-import com.lyrismet.incadent.core.designsystem.component.SwipeHintBanner
 import com.lyrismet.incadent.core.designsystem.component.SwipeToDeleteRow
 import com.lyrismet.incadent.core.designsystem.component.floatingBarAnchor
-import com.lyrismet.incadent.core.designsystem.component.rememberSwipeHintPlayback
 import com.lyrismet.incadent.core.designsystem.component.scrollEdgeFade
+import com.lyrismet.incadent.core.tutorial.TutorialStep
+import com.lyrismet.incadent.core.tutorial.isTutorialShown
+import com.lyrismet.incadent.core.tutorial.tutorialTarget
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.AppArchiveBanner
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetEvent
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheets
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSwitcherPill
+import com.lyrismet.incadent.feature.campaign.presentation.sheet.ExampleCampaignRow
 import com.lyrismet.incadent.feature.codex.presentation.quickedit.EntityCardSheet
 import com.lyrismet.incadent.feature.codex.presentation.quickedit.QuickEditUiEvent
 import com.lyrismet.incadent.feature.codex.presentation.quickedit.asSheet
@@ -64,9 +65,6 @@ import incadent.shared.generated.resources.session_list_empty_title
 import incadent.shared.generated.resources.session_list_new_session_button
 import incadent.shared.generated.resources.session_list_title
 import incadent.shared.generated.resources.session_search_placeholder
-import incadent.shared.generated.resources.swipe_hint_delete_only_title
-import incadent.shared.generated.resources.swipe_hint_dismiss
-import incadent.shared.generated.resources.swipe_hint_sessions_subtitle
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
@@ -82,23 +80,13 @@ fun SessionListUi(
     state: SessionListState,
     modifier: Modifier = Modifier,
 ) {
-    val swipeHint = rememberSwipeHintPlayback(state.swipeHintTarget)
-    // the tab bar already sits above the navigation bar, so the floating hints must not add its inset again
+    // the tab bar already sits above the navigation bar, so the toast must not add its inset again
     val contentWindowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
     Scaffold(modifier = modifier, contentWindowInsets = contentWindowInsets) { contentPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(contentPadding)) {
-            SessionListBody(state) { swipeHint.peekOffsetPx }
+            SessionListBody(state)
             AppToast(
                 text = state.toast?.text,
-                modifier = floatingBarAnchor(),
-            )
-            SwipeHintBanner(
-                // the campaign-rename toast shares this anchor, so the hint yields to it instead of stacking
-                visible = swipeHint.bannerVisible && state.toast == null,
-                title = stringResource(Res.string.swipe_hint_delete_only_title),
-                subtitle = stringResource(Res.string.swipe_hint_sessions_subtitle),
-                dismissLabel = stringResource(Res.string.swipe_hint_dismiss),
-                onDismiss = swipeHint::dismiss,
                 modifier = floatingBarAnchor(),
             )
         }
@@ -126,10 +114,7 @@ fun SessionListUi(
 }
 
 @Composable
-private fun SessionListBody(
-    state: SessionListState,
-    swipeHintPeekOffsetPx: () -> Float,
-) {
+private fun SessionListBody(state: SessionListState) {
     // kept above the search results, clearing the search returns to the same place of the diary
     val listState = rememberLazyListState()
     Column(modifier = Modifier.fillMaxSize()) {
@@ -152,6 +137,12 @@ private fun SessionListBody(
             )
         }
         val found = state.noteSearch.results
+        if (state.exampleOpen && found == null) {
+            ExampleCampaignRow(
+                onCreate = { state.eventSink(SessionListEvent.CampaignSheet(CampaignSheetEvent.NewCampaignClicked)) },
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
+            )
+        }
         if (found != null) {
             NoteSearchResultsList(found, state.eventSink)
         } else if (state.isLoading) {
@@ -170,7 +161,7 @@ private fun SessionListBody(
                     },
             )
         } else {
-            SessionListContent(state, listState, swipeHintPeekOffsetPx)
+            SessionListContent(state, listState)
         }
     }
 }
@@ -213,7 +204,6 @@ private fun SessionListHeader(state: SessionListState) {
 private fun SessionListContent(
     state: SessionListState,
     listState: LazyListState,
-    swipeHintPeekOffsetPx: () -> Float,
     modifier: Modifier = Modifier,
 ) {
     val drag = remember { SessionDrag() }
@@ -224,6 +214,13 @@ private fun SessionListContent(
             delay(SETTLE_MILLIS)
             drag.settle()
         }
+    }
+    // what a hint is about may be scrolled away and not composed
+    val liveShown = isTutorialShown(TutorialStep.LIVE_SESSION)
+    LaunchedEffect(liveShown) { if (liveShown) listState.scrollToItem(0) }
+    val swipeShown = isTutorialShown(TutorialStep.SESSION_SWIPE)
+    LaunchedEffect(swipeShown) {
+        if (swipeShown) listState.animateScrollToItem(listState.layoutInfo.totalItemsCount - 1)
     }
     val downtimeBySession = remember(state.downtimes) { state.downtimes.associateBy { it.afterSessionId } }
     val downtimeItem: LazyListScope.(Long) -> Unit = { sessionId ->
@@ -266,7 +263,7 @@ private fun SessionListContent(
                 }
             }
             item(key = session.id) {
-                SessionRow(state, session, index, rows.size, drag, reorderState, swipeHintPeekOffsetPx)
+                SessionRow(state, session, index, rows.size, drag, reorderState)
             }
         }
     }
@@ -294,6 +291,7 @@ private fun LazyListScope.liveItems(
             SwipeToDeleteRow(
                 onDeleteRequest = { state.eventSink(SessionListEvent.DeleteSessionClicked(live.id)) },
                 deleteContentDescription = stringResource(Res.string.session_list_delete_content_description),
+                modifier = Modifier.tutorialTarget(TutorialStep.LIVE_SESSION),
             ) {
                 LiveSessionCard(
                     session = live,
@@ -343,15 +341,14 @@ private fun LazyItemScope.SessionRow(
     count: Int,
     drag: SessionDrag,
     reorderState: ReorderableLazyListState,
-    swipeHintPeekOffsetPx: () -> Float,
 ) {
     if (!state.editing) {
         SessionArchiveRow(
             session = session,
             onClick = { state.eventSink(SessionListEvent.SessionClicked(session.id)) },
             onDeleteClick = { state.eventSink(SessionListEvent.DeleteSessionClicked(session.id)) },
-            // only the row the swipe hint targets actually peeks - every other row stays at rest
-            peekOffsetPx = if (session.id == state.swipeHintTarget?.itemId) swipeHintPeekOffsetPx else NoPeek,
+            // the last row leaves the most room for the card of the hint above it
+            tutorialStep = TutorialStep.SESSION_SWIPE.takeIf { index == count - 1 },
             modifier = Modifier.animateItem(),
         )
         return
@@ -388,14 +385,14 @@ private fun SessionArchiveRow(
     session: SessionListItem,
     onClick: () -> Unit,
     onDeleteClick: () -> Unit,
-    peekOffsetPx: () -> Float,
+    tutorialStep: TutorialStep?,
     modifier: Modifier = Modifier,
 ) {
     SwipeToDeleteRow(
         onDeleteRequest = onDeleteClick,
-        modifier = modifier,
+        modifier = modifier.tutorialTarget(tutorialStep),
         deleteContentDescription = stringResource(Res.string.session_list_delete_content_description),
-        peekOffsetPx = peekOffsetPx,
+        open = isTutorialShown(tutorialStep),
     ) {
         ArchiveCard(session = session, label = session.numberLabel, labelColor = AppPalette.GoldDim, onClick = onClick)
     }

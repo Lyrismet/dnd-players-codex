@@ -6,6 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.lyrismet.incadent.core.analytics.AnalyticsEvent
+import com.lyrismet.incadent.core.analytics.LocalAnalyticsTracker
 import com.lyrismet.incadent.core.errors.rememberGuardedScope
 import com.lyrismet.incadent.core.file.ImportSource
 import com.lyrismet.incadent.core.format.toShortDisplayDate
@@ -14,6 +16,7 @@ import com.lyrismet.incadent.core.navigation.LocalOverlayNavigator
 import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.feature.campaign.domain.model.Campaign
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
+import com.lyrismet.incadent.feature.campaign.domain.model.CampaignTransfer
 import com.lyrismet.incadent.feature.campaign.domain.model.TransferCandidates
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
 import com.lyrismet.incadent.feature.campaign.presentation.route.ExportScreen
@@ -88,6 +91,7 @@ fun rememberCampaignSheetHost(
     val failedText = stringResource(Res.string.error_action_failed)
     val scope = rememberGuardedScope { showToast(failedText) }
     val overlay = LocalOverlayNavigator.current
+    val analytics = LocalAnalyticsTracker.current
 
     val create = dialog as? HostDialog.Create
     val sourceId = create?.draft?.sourceId?.takeIf { create.draft.sameWorld }
@@ -122,6 +126,11 @@ fun rememberCampaignSheetHost(
             is HostDialog.Create -> createState(open.draft, campaigns, effectiveCandidates)
         }
 
+    val createCampaign: suspend (String, CampaignTransfer?) -> Int = { name, transfer ->
+        // asked before the campaign is written, that is what ends the example
+        val event = AnalyticsEvent.OwnCampaignFromExample.takeIf { current?.isLiveExample == true }
+        repository.create(name, transfer, starterPhrases()).also { event?.let(analytics::track) }
+    }
     val onEvent: (CampaignSheetEvent) -> Unit = { event ->
         val next =
             reduce(
@@ -132,6 +141,7 @@ fun rememberCampaignSheetHost(
                 repository = repository,
                 importSource = importSource,
                 overlay = overlay,
+                createCampaign = createCampaign,
                 scope = scope,
                 showToast = showToast,
             )
@@ -150,6 +160,7 @@ private fun reduce(
     repository: CampaignRepository,
     importSource: ImportSource,
     overlay: GoToNavigator,
+    createCampaign: suspend (String, CampaignTransfer?) -> Int,
     scope: CoroutineScope,
     showToast: (String) -> Unit,
 ): HostDialog? {
@@ -206,7 +217,7 @@ private fun reduce(
         is CampaignSheetEvent.DeleteTypedChanged -> HostDialog.DeleteData(event.value)
         CampaignSheetEvent.DeleteConfirmed -> {
             val typed = (dialog as? HostDialog.DeleteData)?.typed
-            if (current == null || typed == null || typed.trim() != current.name.trim()) {
+            if (current == null || typed == null || !CampaignSheetState.DeleteData(current.name, typed).canDelete) {
                 null
             } else {
                 scope.launch {
@@ -216,7 +227,12 @@ private fun reduce(
                 HostDialog.Hidden
             }
         }
-        else -> draft?.let { HostDialog.Create(reduceCreate(event, it, candidates, repository, scope, showToast)) }
+        else ->
+            draft?.let {
+                HostDialog.Create(
+                    reduceCreate(event, it, candidates, createCampaign, scope, showToast),
+                )
+            }
     }
 }
 
@@ -225,7 +241,7 @@ private fun reduceCreate(
     event: CampaignSheetEvent,
     draft: CampaignCreateDraft,
     candidates: TransferCandidates,
-    repository: CampaignRepository,
+    createCampaign: suspend (String, CampaignTransfer?) -> Int,
     scope: CoroutineScope,
     showToast: (String) -> Unit,
 ): CampaignCreateDraft =
@@ -239,7 +255,7 @@ private fun reduceCreate(
         is CampaignSheetEvent.QueryChanged -> draft.copy(query = event.value)
         is CampaignSheetEvent.ItemToggled -> draft.withItemToggled(event.id, candidates)
         CampaignSheetEvent.AllToggled -> draft.withAllToggled(candidates)
-        CampaignSheetEvent.FormNext -> submitForm(draft, candidates, repository, scope, showToast)
+        CampaignSheetEvent.FormNext -> submitForm(draft, candidates, createCampaign, scope, showToast)
         else -> draft
     }
 
@@ -247,7 +263,7 @@ private fun reduceCreate(
 private fun submitForm(
     draft: CampaignCreateDraft,
     candidates: TransferCandidates,
-    repository: CampaignRepository,
+    createCampaign: suspend (String, CampaignTransfer?) -> Int,
     scope: CoroutineScope,
     showToast: (String) -> Unit,
 ): CampaignCreateDraft {
@@ -257,7 +273,7 @@ private fun submitForm(
         draft.sameWorld && draft.step == CampaignCreateStep.FORM -> draft.copy(step = CampaignCreateStep.ITEMS)
         else -> {
             scope.launch {
-                val copied = repository.create(name, draft.toTransfer(candidates), starterPhrases())
+                val copied = createCampaign(name, draft.toTransfer(candidates))
                 showToast(createdToast(name, copied))
             }
             draft.copy(submitting = true)

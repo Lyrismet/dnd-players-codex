@@ -702,14 +702,23 @@
     <string name="quick_edit_description_hint">Aussehen, Wesen, was bekannt ist…</string>
     <string name="quick_edit_hold_too_short">Etwas länger halten zum Bearbeiten</string>
     <string name="settings_section_codex">KODEX</string>
-    <string name="settings_hints_title">Gestenhinweise</string>
-    <string name="settings_hints_desc">Noch einmal zeigen, wie man durch Wischen löscht</string>
-    <string name="settings_hints_show">Zeigen</string>
+    <string name="settings_tutorial_title">Einführung</string>
+    <string name="settings_tutorial_replay">Wiederholen</string>
+    <string name="settings_tutorial_open">Beispiel öffnen</string>
+
+    <string name="tutorial_counter_format">TIPP · %1$d VON %2$d</string>
+    <string name="tutorial_next">Verstanden</string>
+    <string name="tutorial_skip">Überspringen</string>
+    <string name="tutorial_live_session">Hier läuft das Spiel. Öffne die Sitzung und schreib Notizen zu deinem Abenteuer.</string>
+    <string name="tutorial_session_swipe">Wische die Karte nach links, um sie zu löschen. Unten erscheint Rückgängig.</string>
+    <string name="tutorial_mention">Tippe auf eine Erwähnung: Es öffnet sich der Eintrag mit allem, was bekannt ist.</string>
+    <string name="tutorial_mention_trigger">Tippe @, um einen NSC, einen Ort oder eine Quest zu erwähnen. Gibt es noch keinen Eintrag, kannst du ihn gleich hier anlegen.</string>
+    <string name="tutorial_codex_swipe">Wische einen Eintrag nach links, um ihn zu löschen. Zum Bearbeiten öffne ihn und halte ein Feld gedrückt.</string>
+    <string name="tutorial_skill">Tippe auf eine Fertigkeit, um einen d20 mit ihrem Bonus zu würfeln.</string>
+
+    <string name="example_row_title">Beispielkampagne</string>
+    <string name="example_create_own">Eigene erstellen</string>
     <string name="swipe_release_label">Loslassen</string>
-    <string name="swipe_hint_delete_only_title">Wische die Karte nach links, um sie zu löschen</string>
-    <string name="swipe_hint_sessions_subtitle">Die Sitzung verschwindet, unten mit Rückgängig</string>
-    <string name="swipe_hint_codex_quick_subtitle">Zum Bearbeiten öffne den Eintrag und halte ein Feld gedrückt</string>
-    <string name="swipe_hint_dismiss">Verstanden</string>
     <string name="phrase_strip_open_button">Phrasen…</string>
     <string name="phrase_completion_header">PHRASE FORTSETZEN</string>
     <string name="phrase_completion_tab">TAB</string>
@@ -834,6 +843,17 @@
     <string name="campaign_resume">↻ Fortsetzen</string>
     <string name="campaign_library_title">Kampagnen</string>
     <string name="campaign_library_empty_live">Keine aktiven Kampagnen. Starte eine neue, wenn die Gruppe wieder zusammenkommt.</string>
+    <string name="first_entry_language_title">Sprache wählen</string>
+    <string name="first_entry_continue">Weiter</string>
+    <string name="first_entry_title">Lerne Incadent kennen</string>
+    <string name="first_entry_lead">Kampagnentagebuch, Weltlexikon und Charakterbogen in einer App.</string>
+    <string name="first_entry_sessions">Notizen am Spieltisch, Helden und Orte mit\u00A0@ erwähnt</string>
+    <string name="first_entry_codex">Gruppe, NSC, Quests und Orte in verknüpften Einträgen</string>
+    <string name="first_entry_me">Bogen, Zauber, Gegenstände und Würfelwürfe</string>
+    <string name="first_entry_combat">Zugreihenfolge, Trefferpunkte, Zustände und Ergebnisse</string>
+    <string name="first_entry_open">Beispiel öffnen</string>
+    <string name="first_entry_skip">Überspringen</string>
+    <string name="first_entry_note">Eine fertige Kampagne mit Tipps.\nSpäter hier: Einstellungen → Einführung</string>
     <string name="campaign_onboarding_title">Das Tagebuch deines Spiels</string>
     <string name="campaign_onboarding_lead">Du spielst Pen &amp; Paper? Schreib auf, was heute Abend passiert ist, und Incadent verknüpft Helden, Orte und Quests für dich.</string>
     <string name="campaign_onboarding_notes_title">Schreib am Spieltisch</string>
@@ -1943,6 +1963,7 @@
     <string name="combat_features_facts">Bekannte Fakten</string>
     <string name="combat_features_field">Was bekannt ist</string>
     <string name="combat_features_add">Hinzufügen</string>
+    <string name="combat_features_save">Speichern</string>
     <string name="combat_features_remove">Fakt entfernen</string>
     <string name="combat_features_added">Zum NSC hinzugefügt: %1$s</string>
     <string name="features_removed_title">Merkmal entfernt</string>

@@ -3,6 +3,7 @@ package com.lyrismet.incadent.feature.combat.presentation.round
 import com.lyrismet.incadent.core.dice.DiceSheetState
 import com.lyrismet.incadent.core.toast.ToastMessage
 import com.lyrismet.incadent.domain.model.EntityKind
+import com.lyrismet.incadent.feature.codex.domain.grouping.FactDraft
 import com.lyrismet.incadent.feature.codex.domain.model.DamageState
 import com.lyrismet.incadent.feature.codex.domain.model.DamageType
 import com.lyrismet.incadent.feature.codex.presentation.form.ClassSelectState
@@ -400,8 +401,8 @@ sealed interface CombatRoundEvent : CircuitUiEvent {
         val fact: String? = null,
     ) : FeaturesEvent
 
-    data class FactTextChanged(
-        val text: String,
+    data class FactDraftChanged(
+        val draft: FactDraft,
     ) : FeaturesEvent
 
     data object FeaturesClosed : FeaturesEvent
@@ -416,7 +417,7 @@ sealed interface CombatRoundEvent : CircuitUiEvent {
         val type: DamageType,
     ) : FeaturesEvent
 
-    data object FactAdded : FeaturesEvent
+    data object FactSaved : FeaturesEvent
 
     data class FactRemoved(
         val fact: String,

@@ -22,14 +22,6 @@ enum class HoldHintState(
     SEEN("seen"),
 }
 
-/** whether a list's one-time swipe-gesture peek still has to be shown - sessions and codex each track their own */
-enum class SwipeHintState(
-    val tag: String,
-) {
-    PENDING("pending"),
-    SEEN("seen"),
-}
-
 /** the colour that stands in for gold in buttons, selection, overlines and ornaments */
 enum class AccentColor(
     val tag: String,

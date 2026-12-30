@@ -42,7 +42,7 @@ import com.lyrismet.incadent.core.navigation.AppTab
 import com.lyrismet.incadent.core.navigation.BackAction
 import com.lyrismet.incadent.core.navigation.LocalTabSelected
 import com.lyrismet.incadent.core.navigation.resolveBackAction
-import com.lyrismet.incadent.core.swipehint.SwipeHintReplayController
+import com.lyrismet.incadent.core.tutorial.TutorialController
 import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.feature.codex.presentation.CodexScreen
 import com.lyrismet.incadent.feature.combat.presentation.list.CombatListScreen
@@ -113,14 +113,14 @@ private fun rememberTabStack(root: Screen): TabStack {
 @Composable
 internal fun AppTabHost(
     undoController: UndoController,
-    swipeHintReplayController: SwipeHintReplayController,
+    tutorialController: TutorialController,
     tabs: AppTabsState,
     onExit: () -> Unit,
     combatRound: Int?,
 ) {
     val pendingUndo by undoController.current.collectAsState()
     val selectedTab = tabs.selectedTab
-    HandleSwipeHintReplay(swipeHintReplayController, tabs)
+    HandleTutorialReplay(tutorialController, tabs)
     var isExitConfirmVisible by remember { mutableStateOf(false) }
     // the tab bar stays put under the keyboard, so the content only lifts by the keyboard height beyond it
     val ime = WindowInsets.ime
@@ -194,18 +194,18 @@ private fun ClearFocusOnTabChange(selectedTab: AppTab) {
     LaunchedEffect(selectedTab) { focusManager.clearFocus(force = true) }
 }
 
-// settings asked to replay the sessions swipe hint - jump there and pop its stack to root, like onTabTapped does
+// the hints start over from the sessions - jump there and pop its stack to root, like onTabTapped does
 @Composable
-private fun HandleSwipeHintReplay(
-    controller: SwipeHintReplayController,
+private fun HandleTutorialReplay(
+    controller: TutorialController,
     tabs: AppTabsState,
 ) {
-    val sessionsReplayRequested by controller.sessionsReplayRequested.collectAsState()
-    LaunchedEffect(sessionsReplayRequested) {
-        if (sessionsReplayRequested) {
+    val replayRequested by controller.replayRequested.collectAsState()
+    LaunchedEffect(replayRequested) {
+        if (replayRequested) {
             tabs.selectedTabIndex.value = AppTab.SESSIONS.ordinal
             popToRoot(tabs.sessions)
-            controller.onSessionsReplayHandled()
+            controller.onReplayHandled()
         }
     }
 }

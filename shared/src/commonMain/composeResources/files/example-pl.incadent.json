@@ -1,0 +1,65 @@
+{"format":"incadent","version":10,"name":"Przykład · Cienie nad brodem","records":19,"sessions":3,"mode":"SELF"}
+{"t":"species","id":1,"name":"Goblin","creatureType":"HUMANOID","notes":"Atakują stadem i z zasadzki, nigdy w otwartym polu.","facts":"Uciekają, gdy padnie ich przywódca"}
+{"t":"place","id":1,"name":"Brodmur","description":"Miasteczko przy brodzie: kamienny mur, jeden targ i straż, która nie lubi gości po zmroku."}
+{"t":"place","id":2,"name":"Karczma Stary Bród","description":"Nowiny docierają tu wcześniej niż do straży. Gulasz jest lepszy niż łóżka.","parentId":1}
+{"t":"place","id":3,"name":"Stary młyn","description":"Pół godziny w górę rzeki. Nie działa od dwudziestu lat, ale nocą w środku pali się światło."}
+{"t":"place","id":4,"name":"Ruiny pod młynem","description":"Kamienny korytarz pod podłogą młyna. Na każdej ścianie ten sam znak: zamknięte oko.","parentId":3}
+{"t":"npc","id":1,"name":"Grimm","status":"NEUTRAL","description":"Strażnik przy północnej bramie. Zrzędzi, ale dotrzymuje słowa.","race":"Człowiek","placeIds":[1]}
+{"t":"npc","id":2,"name":"Siostra Ylva","status":"FRIEND","description":"Zielarka, leczy całe miasto i nie bierze pieniędzy od biednych.","race":"Człowiek","placeIds":[1,4]}
+{"t":"npc","id":3,"name":"Marta","status":"FRIEND","description":"Prowadzi karczmę. Pamięta każdego, kto jest jej winien choćby miedziaka.","race":"Człowiek","placeIds":[2]}
+{"t":"npc","id":4,"name":"Milczący","status":"ENEMY","description":"Trzyma gobliny w strachu i nigdy nie odezwał się na głos. Nosi maskę z zamkniętym okiem.","placeIds":[4]}
+{"t":"quest","id":1,"title":"Odnaleźć Ylvę","status":"ACTIVE","reward":"20 sztuk złota","giverNpcId":1,"placeId":3,"description":"Zielarka poszła po zioła trzy dni temu i nie wróciła. Ostatnio widziano ją przy starym młynie."}
+{"t":"party","id":1,"name":"Aria","characterClass":"Łowca","race":"Elf leśny","level":3,"isPlayerCharacter":true,"hpMax":28,"hpCurrent":26,"armorClass":15}
+{"t":"party","id":2,"name":"Torvald","characterClass":"Wojownik","race":"Krasnolud","level":3,"description":"Kłóci się z każdym karczmarzem i za każdym razem przegrywa."}
+{"t":"party","id":3,"name":"Mira","characterClass":"Kapłan","race":"Człowiek","level":3,"description":"Zapisuje wszystkie znaki i herby, które spotykamy."}
+{"t":"sheet","partyId":1,"abilities":{"STRENGTH":12,"DEXTERITY":17,"CONSTITUTION":14,"INTELLIGENCE":10,"WISDOM":15,"CHARISMA":11},"saves":["STRENGTH","DEXTERITY"],"skillMarks":{"ATHLETICS":1,"STEALTH":1,"SURVIVAL":1,"PERCEPTION":1,"NATURE":1},"spellAbility":"WISDOM","speed":35,"background":"Przybysz","alignment":"Neutralna dobra","personality":"Najpierw słucha lasu, potem ludzi.","languages":"Wspólny, elficki, gobliński","gold":14,"silver":6}
+{"t":"resource","partyId":1,"name":"","max":3,"current":2,"slotLevel":1}
+{"t":"spell","partyId":1,"name":"Znak łowcy","level":1,"school":"Wieszczenie","castKind":"BONUS","range":"27 metrów","verbal":true,"concentration":true,"durationUnit":"HOUR","durationValue":1,"text":"Cel otrzymuje dodatkowo 1k6 obrażeń, gdy trafisz go atakiem bronią. Dopóki czar trwa, masz ułatwienie przy tropieniu celu.","position":0}
+{"t":"spell","partyId":1,"name":"Leczenie ran","level":1,"school":"Wywoływanie","castKind":"ACTION","range":"Dotyk","verbal":true,"somatic":true,"durationUnit":"INSTANT","text":"Istota, której dotkniesz, odzyskuje 1k8 + 2 punkty wytrzymałości.","position":1}
+{"t":"feat","partyId":1,"name":"Dziedzictwo baśni","source":"RACE","description":"Ułatwienie w rzutach obronnych przeciw zauroczeniu, a magia nie może cię uśpić."}
+{"t":"item","id":1,"name":"Długi łuk","quantity":1,"ownerKind":"PARTY","ownerId":1,"worn":true}
+{"t":"item","id":2,"name":"Krótki miecz","quantity":2,"ownerKind":"PARTY","ownerId":1,"worn":true}
+{"t":"item","id":3,"name":"Ćwiekowana skóra","quantity":1,"ownerKind":"PARTY","ownerId":1,"worn":true}
+{"t":"item","id":4,"name":"Mikstura leczenia","quantity":2,"ownerKind":"PARTY","ownerId":1,"worn":false}
+{"t":"item","id":5,"name":"Lina, 15 metrów","quantity":1,"ownerKind":"PARTY","ownerId":1,"worn":false}
+{"t":"item","id":6,"name":"Klucz z obcym herbem","notes":"Miał go przywódca goblinów. W herbie jest zamknięte oko."}
+{"t":"session","id":1,"title":"Bramy Brodmuru","date":"2026-01-05T18:02","endedAt":"2026-01-05T21:30"}
+{"t":"session","id":2,"title":"Karczma Stary Bród","date":"2026-01-12T18:05","endedAt":"2026-01-12T21:30"}
+{"t":"session","id":3,"title":"Ruiny pod młynem","date":"2026-01-19T09:02"}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T18:02","body":"To przykładowa kampania: tak wygląda dziennik po trzech grach. Są tu ludzie i miejsca, zadanie i zapisana walka. Swoją kampanię utworzysz przyciskiem „Utwórz własną” w wierszu „Przykładowa kampania”."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T18:10","body":"Pod wieczór deszcz wreszcie ustał i za rzeką pokazało się miasto. To @[Brodmur|l:1]."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T18:24","body":"Przy bramie zatrzymała nas straż. Starszy, @[Grimm|n:1], długo oglądał nasze miecze, ale w końcu nas wpuścił."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T18:41","body":"Okazało się, że miasto ma kłopot: zaginęła zielarka. @[Siostra_Ylva|n:2] poszła po zioła trzy dni temu i nie wróciła."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T19:05","body":"Zgodziliśmy się pomóc. Nowe zadanie: @[Odnaleźć_Ylvę|q:1]. Obiecują 20 sztuk złota."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T20:15","body":"@[Torvald|p:2] kłócił się o cenę noclegu i przegrał. Śpimy w stajni."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T18:05","body":"Rano poszliśmy wypytać ludzi. @[Karczma_Stary_Bród|l:2]: tu wszyscy mówią, że nocą ktoś pali światło w młynie."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T18:30","body":"Karczmarka, @[Marta|n:3], jako ostatnia widziała zielarkę, która pytała o drogę w górę rzeki."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T19:12","body":"Byliśmy już prawie przy młynie, gdy z krzaków wyskoczyła zasadzka: @[Goblin|s:1|3]. Ledwo się obroniliśmy."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T19:45","body":"Ich przywódca miał przy sobie coś ciekawego: @[Klucz_z_obcym_herbem|i:6]. @[Mira|p:3] przerysowała herb do swojej książki."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T20:10","body":"@[Stary_młyn|l:3] jest pusty, ale pod podłogą słychać głosy. Wrócimy z pochodniami."}
+{"t":"entry","sessionId":3,"createdAt":"2026-01-19T09:02","body":"Zeszliśmy za kołem młyńskim. @[Ruiny_pod_młynem|l:4] są starsze niż samo miasto, widać to po murze."}
+{"t":"entry","sessionId":3,"createdAt":"2026-01-19T09:14","body":"Na każdej ścianie ten sam znak, zamknięte oko. @[Mira|p:3] mówi, że to nie bóg, tylko czyjeś imię."}
+{"t":"entry","sessionId":3,"createdAt":"2026-01-19T09:31","body":"@[Klucz_z_obcym_herbem|i:6] pasuje do kraty na końcu korytarza. Ktoś za nią oddycha."}
+{"t":"entry","sessionId":3,"createdAt":"2026-01-19T09:46","body":"Jest! @[Siostra_Ylva|n:2] żyje, tylko prosi, żeby nie hałasować. Za ścianą śpi ten, kto ją zamknął, a nazywają go @[Milczący|n:4]."}
+{"t":"combat","id":1,"sessionId":2,"outcome":"VICTORY","startedAt":"2026-01-12T19:14","finishedAt":"2026-01-12T19:40","rounds":3,"turn":0,"hpStart":28}
+{"t":"fighter","combatId":1,"id":1,"name":"Aria","side":"PARTY","partyId":1,"hpCurrent":26,"hpMax":28,"turnOrder":0}
+{"t":"fighter","combatId":1,"id":2,"name":"Torvald","side":"PARTY","partyId":2,"turnOrder":2}
+{"t":"fighter","combatId":1,"id":3,"name":"Mira","side":"PARTY","partyId":3,"turnOrder":4}
+{"t":"fighter","combatId":1,"id":4,"name":"Goblin 1","side":"ENEMY","speciesId":1,"state":"DOWN","dead":true,"turnOrder":1}
+{"t":"fighter","combatId":1,"id":5,"name":"Goblin 2","side":"ENEMY","speciesId":1,"state":"DOWN","dead":true,"turnOrder":3}
+{"t":"fighter","combatId":1,"id":6,"name":"Goblin 3","side":"ENEMY","speciesId":1,"state":"DOWN","dead":true,"turnOrder":5}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":1,"targetId":4,"amount":8,"damageType":"PIERCING","turn":0,"hit":1,"raw":8}
+{"t":"blow","combatId":1,"round":1,"kind":"DEAD","sourceId":1,"targetId":4,"amount":0,"turn":0,"hit":2,"raw":0}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":2,"targetId":5,"amount":4,"damageType":"SLASHING","turn":2,"hit":3,"raw":4}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":5,"targetId":2,"amount":5,"damageType":"SLASHING","turn":3,"hit":4,"raw":5}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":3,"targetId":6,"amount":5,"damageType":"RADIANT","turn":4,"hit":5,"raw":5}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":6,"targetId":1,"amount":7,"damageType":"PIERCING","turn":5,"hit":6,"raw":7}
+{"t":"blow","combatId":1,"round":2,"kind":"DAMAGE","sourceId":2,"targetId":5,"amount":6,"damageType":"SLASHING","turn":2,"hit":7,"raw":6}
+{"t":"blow","combatId":1,"round":2,"kind":"DEAD","sourceId":2,"targetId":5,"amount":0,"turn":2,"hit":8,"raw":0}
+{"t":"blow","combatId":1,"round":2,"kind":"HEAL","sourceId":3,"targetId":1,"amount":7,"turn":4,"hit":9,"raw":7}
+{"t":"blow","combatId":1,"round":2,"kind":"DAMAGE","sourceId":6,"targetId":1,"amount":2,"damageType":"SLASHING","turn":5,"hit":10,"raw":2}
+{"t":"blow","combatId":1,"round":3,"kind":"DAMAGE","sourceId":1,"targetId":6,"amount":4,"damageType":"PIERCING","turn":0,"hit":11,"raw":4}
+{"t":"blow","combatId":1,"round":3,"kind":"DEAD","sourceId":1,"targetId":6,"amount":0,"turn":0,"hit":12,"raw":0}
+{"t":"observation","combatId":1,"speciesId":1,"damage":8,"died":true}
+{"t":"observation","combatId":1,"speciesId":1,"damage":10,"died":true}
+{"t":"observation","combatId":1,"speciesId":1,"damage":9,"died":true}

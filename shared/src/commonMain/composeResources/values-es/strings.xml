@@ -702,14 +702,23 @@
     <string name="quick_edit_description_hint">Aspecto, carácter, lo que se sabe…</string>
     <string name="quick_edit_hold_too_short">Mantén pulsado un poco más para editar</string>
     <string name="settings_section_codex">CÓDICE</string>
-    <string name="settings_hints_title">Pistas de gestos</string>
-    <string name="settings_hints_desc">Volver a mostrar cómo eliminar deslizando</string>
-    <string name="settings_hints_show">Mostrar</string>
+    <string name="settings_tutorial_title">Tutorial</string>
+    <string name="settings_tutorial_replay">Repetir</string>
+    <string name="settings_tutorial_open">Abrir el ejemplo</string>
+
+    <string name="tutorial_counter_format">PISTA · %1$d DE %2$d</string>
+    <string name="tutorial_next">Entendido</string>
+    <string name="tutorial_skip">Saltar</string>
+    <string name="tutorial_live_session">Aquí ocurre la partida. Abre la sesión y toma notas de tu aventura.</string>
+    <string name="tutorial_session_swipe">Desliza la tarjeta a la izquierda para eliminarla. Abajo aparecerá Deshacer.</string>
+    <string name="tutorial_mention">Toca una mención: se abrirá la ficha con todo lo que se sabe.</string>
+    <string name="tutorial_mention_trigger">Escribe @ para mencionar un PNJ, un lugar o una misión. Si aún no hay ficha, podrás crearla aquí mismo.</string>
+    <string name="tutorial_codex_swipe">Desliza una ficha a la izquierda para eliminarla. Para editar, ábrela y mantén pulsado un campo.</string>
+    <string name="tutorial_skill">Toca una habilidad para tirar un d20 con su bonificador.</string>
+
+    <string name="example_row_title">Campaña de ejemplo</string>
+    <string name="example_create_own">Crear la tuya</string>
     <string name="swipe_release_label">Suelta</string>
-    <string name="swipe_hint_delete_only_title">Desliza la tarjeta a la izquierda para eliminarla</string>
-    <string name="swipe_hint_sessions_subtitle">La sesión desaparecerá, con Deshacer abajo</string>
-    <string name="swipe_hint_codex_quick_subtitle">Para editar, abre la ficha y mantén pulsado un campo</string>
-    <string name="swipe_hint_dismiss">Entendido</string>
     <string name="phrase_strip_open_button">Frases…</string>
     <string name="phrase_completion_header">CONTINUAR LA FRASE</string>
     <string name="phrase_completion_tab">TAB</string>
@@ -834,6 +843,17 @@
     <string name="campaign_resume">↻ Reanudar</string>
     <string name="campaign_library_title">Campañas</string>
     <string name="campaign_library_empty_live">No hay campañas activas. Empieza una nueva cuando el grupo vuelva a reunirse.</string>
+    <string name="first_entry_language_title">Elige tu idioma</string>
+    <string name="first_entry_continue">Continuar</string>
+    <string name="first_entry_title">Conoce Incadent</string>
+    <string name="first_entry_lead">Diario de campaña, guía de tu mundo y hoja de personaje en una sola app.</string>
+    <string name="first_entry_sessions">Notas en la mesa, con\u00A0@ para enlazar héroes y lugares</string>
+    <string name="first_entry_codex">Grupo, PNJ, misiones y lugares en fichas enlazadas</string>
+    <string name="first_entry_me">Hoja, conjuros, objetos y tiradas de dados</string>
+    <string name="first_entry_combat">Orden de turnos, puntos de golpe, estados y resultados</string>
+    <string name="first_entry_open">Abrir el ejemplo</string>
+    <string name="first_entry_skip">Saltar</string>
+    <string name="first_entry_note">Una campaña ya creada con pistas.\nÁbrela más tarde: Ajustes → Tutorial</string>
     <string name="campaign_onboarding_title">El diario de tu partida</string>
     <string name="campaign_onboarding_lead">¿Juegas a rol de mesa? Anota lo que pasó esta noche e Incadent enlaza héroes, lugares y misiones por ti.</string>
     <string name="campaign_onboarding_notes_title">Escribe en la mesa</string>
@@ -1943,6 +1963,7 @@
     <string name="combat_features_facts">Datos conocidos</string>
     <string name="combat_features_field">Qué se sabe</string>
     <string name="combat_features_add">Añadir</string>
+    <string name="combat_features_save">Guardar</string>
     <string name="combat_features_remove">Quitar dato</string>
     <string name="combat_features_added">Añadido al PNJ: %1$s</string>
     <string name="features_removed_title">Rasgo eliminado</string>

@@ -62,6 +62,9 @@ import com.lyrismet.incadent.core.designsystem.component.inkBar
 import com.lyrismet.incadent.core.designsystem.component.inkTextColor
 import com.lyrismet.incadent.core.designsystem.component.rememberFreshInk
 import com.lyrismet.incadent.core.designsystem.component.tapOrQuickHold
+import com.lyrismet.incadent.core.tutorial.TutorialStep
+import com.lyrismet.incadent.core.tutorial.tutorialAccent
+import com.lyrismet.incadent.core.tutorial.tutorialTarget
 import com.lyrismet.incadent.feature.codex.presentation.summary.EntityRef
 import com.lyrismet.incadent.feature.mention.domain.DeletedMention
 import com.lyrismet.incadent.feature.mention.presentation.MentionChip
@@ -99,6 +102,7 @@ internal fun SessionEntryRow(
     onMentionClick: (EntityRef) -> Unit,
     mentionActions: EntryMentionActions,
     modifier: Modifier = Modifier,
+    tutorialStep: TutorialStep? = null,
 ) {
     val haptics = LocalHapticFeedback.current
     // collapses in place first, Gmail-style, instead of just vanishing once the entry is actually deleted
@@ -119,7 +123,7 @@ internal fun SessionEntryRow(
         visible = !isRemoving,
         enter = EnterTransition.None,
         exit = entryCollapseExit(),
-        modifier = modifier,
+        modifier = modifier.tutorialTarget(tutorialStep, outset = 6.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -132,6 +136,7 @@ internal fun SessionEntryRow(
                     textColor = inkTextColor(AppPalette.TextPrimary, ink),
                     onMentionClick = onMentionClick,
                     mentionActions = mentionActions,
+                    tutorialStep = tutorialStep,
                     modifier =
                         Modifier.selectionHighlight(isSelected, isEditing).tapOrQuickHold(
                             onTap = onClick,
@@ -337,6 +342,10 @@ private fun Modifier.dottedUnderline(): Modifier {
     }
 }
 
+// a chip of a deleted record opens no card, so the hint is not shown on it
+internal fun List<SessionEntrySegment>.firstMentionIndex(): Int =
+    indexOfFirst { it is SessionEntrySegment.Mention && it.chip.entityRef != null }
+
 // wraps word-by-word so a chip never gets stranded on its own line, with the design's 1.65 paragraph line height
 @Composable
 private fun SessionEntryBody(
@@ -344,16 +353,18 @@ private fun SessionEntryBody(
     textColor: Color,
     onMentionClick: (EntityRef) -> Unit,
     mentionActions: EntryMentionActions,
+    tutorialStep: TutorialStep?,
     modifier: Modifier = Modifier,
 ) {
     val textStyle = MaterialTheme.typography.bodyLarge.copy(lineHeight = 24.75.sp)
+    val tutorialIndex = if (tutorialStep == null) -1 else segments.firstMentionIndex()
     FlowRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        segments.forEach { segment ->
+        segments.forEachIndexed { index, segment ->
             when (segment) {
                 is SessionEntrySegment.Text -> {
                     segment.text.split('\n').forEachIndexed { lineIndex, line ->
@@ -392,6 +403,7 @@ private fun SessionEntryBody(
                         glyphSize = 13.dp,
                         glyphGap = 4.dp,
                         lineHeightFactor = 1.5f,
+                        modifier = Modifier.tutorialAccent(tutorialStep.takeIf { index == tutorialIndex }),
                     )
                 }
             }

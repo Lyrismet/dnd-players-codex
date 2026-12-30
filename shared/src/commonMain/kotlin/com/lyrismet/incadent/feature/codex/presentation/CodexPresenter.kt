@@ -17,9 +17,6 @@ import com.lyrismet.incadent.core.portrait.ImageCompressor
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.core.preferences.HoldHintState
 import com.lyrismet.incadent.core.preferences.SessionNumbering
-import com.lyrismet.incadent.core.preferences.SwipeHintState
-import com.lyrismet.incadent.core.swipehint.SwipeHintTarget
-import com.lyrismet.incadent.core.swipehint.rememberSwipeHintTarget
 import com.lyrismet.incadent.core.toast.ToastMessage
 import com.lyrismet.incadent.core.toast.autoDismiss
 import com.lyrismet.incadent.core.undo.UndoAction
@@ -226,20 +223,6 @@ class CodexPresenter(
         val lookup = lookupOf(records, sessionNotes, numbering)
         val selectedEntity = selectedEntity(fields.selectedEntityRef.value, lookup)
 
-        val swipeHintTarget =
-            rememberCodexSwipeHintTarget(
-                activeTab = fields.activeTab.value,
-                party = party,
-                grouped = listing.grouped,
-                // a hidden tab stays composed in the background, so it must not burn its one-time hint unseen
-                isBlocked =
-                    formState != null ||
-                        selectedEntity != null ||
-                        !LocalTabSelected.current ||
-                        fields.showsSpecies ||
-                        fields.showsItems,
-            )
-
         return buildCodexState(
             fields,
             formController,
@@ -253,7 +236,7 @@ class CodexPresenter(
             scope,
             query,
             loadedParties == null || loadedNpcs == null,
-            CodexEditContext(holdHint, undoAction, swipeHintTarget, mention),
+            CodexEditContext(holdHint, undoAction, mention),
         )
     }
 
@@ -390,26 +373,6 @@ class CodexPresenter(
                 own
             }
         return CodexListing(grouped, emptyKind)
-    }
-
-    // bundles the pending-state read and the shared trigger so present() doesn't inline both
-    @Composable
-    private fun rememberCodexSwipeHintTarget(
-        activeTab: CodexTab,
-        party: List<PartyCodexItem>,
-        grouped: CodexGroupedLists,
-        isBlocked: Boolean,
-    ): SwipeHintTarget<EntityRef>? {
-        val swipeHintState by appPreferencesRepository
-            .observeCodexSwipeHintState()
-            .collectAsState(initial = SwipeHintState.PENDING)
-        return rememberSwipeHintTarget(
-            hintState = swipeHintState,
-            markSeen = { appPreferencesRepository.setCodexSwipeHintState(SwipeHintState.SEEN) },
-            undoController = undoController,
-            firstItemId = firstCodexEntityRef(activeTab, party, grouped.npcs, grouped.quests, grouped.locations),
-            isBlocked = isBlocked,
-        )
     }
 
     // the sheet and the in-place editor share one selection - every committed change is offered to the undo toast
@@ -550,7 +513,7 @@ class CodexPresenter(
                     undoAction = context.undoAction,
                     mention = context.mention,
                 ),
-            swipeHintTarget = context.swipeHintTarget,
+            firstRef = firstCodexEntityRef(activeTab, party, grouped.npcs, grouped.quests, grouped.locations),
             toast = fields.toast.value,
             deleteWarning = deleteWarning(fields.pendingDelete.value, records, labels),
             playerBannerVisible = playerBannerVisible(campaign?.id, activeTab, readOnly, records.parties),
@@ -634,7 +597,6 @@ class CodexPresenter(
 private data class CodexEditContext(
     val holdHint: HoldHintState,
     val undoAction: UndoAction?,
-    val swipeHintTarget: SwipeHintTarget<EntityRef>?,
     val mention: MentionSource,
 )
 

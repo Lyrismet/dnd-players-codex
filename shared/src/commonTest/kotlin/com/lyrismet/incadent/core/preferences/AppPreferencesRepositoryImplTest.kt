@@ -3,7 +3,6 @@ package com.lyrismet.incadent.core.preferences
 import com.lyrismet.incadent.core.preferences.HoldHintState
 import com.lyrismet.incadent.core.preferences.MentionStyle
 import com.lyrismet.incadent.core.preferences.SessionNumbering
-import com.lyrismet.incadent.core.preferences.SwipeHintState
 import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -67,33 +66,15 @@ class AppPreferencesRepositoryImplTest {
         }
 
     @Test
-    fun `session list swipe hint is pending until it is seen and can be reset to pending`() =
+    fun `no example is told apart from a first launch that has not decided yet`() =
         runTest {
             val repository = AppPreferencesRepositoryImpl(MapSettings())
+            assertEquals(null, repository.exampleCampaignId())
 
-            assertEquals(SwipeHintState.PENDING, repository.observeSessionListSwipeHintState().first())
+            repository.setExampleCampaignId("")
 
-            repository.setSessionListSwipeHintState(SwipeHintState.SEEN)
-            assertEquals(SwipeHintState.SEEN, repository.observeSessionListSwipeHintState().first())
-
-            repository.setSessionListSwipeHintState(SwipeHintState.PENDING)
-            assertEquals(SwipeHintState.PENDING, repository.observeSessionListSwipeHintState().first())
-        }
-
-    @Test
-    fun `codex swipe hint is pending until it is seen and can be reset to pending independently of sessions`() =
-        runTest {
-            val repository = AppPreferencesRepositoryImpl(MapSettings())
-
-            assertEquals(SwipeHintState.PENDING, repository.observeCodexSwipeHintState().first())
-
-            repository.setCodexSwipeHintState(SwipeHintState.SEEN)
-            repository.setSessionListSwipeHintState(SwipeHintState.SEEN)
-            assertEquals(SwipeHintState.SEEN, repository.observeCodexSwipeHintState().first())
-
-            repository.setCodexSwipeHintState(SwipeHintState.PENDING)
-            assertEquals(SwipeHintState.PENDING, repository.observeCodexSwipeHintState().first())
-            assertEquals(SwipeHintState.SEEN, repository.observeSessionListSwipeHintState().first())
+            assertEquals("", repository.exampleCampaignId())
+            assertEquals("", repository.observeExampleCampaignId().first())
         }
 
     @Test

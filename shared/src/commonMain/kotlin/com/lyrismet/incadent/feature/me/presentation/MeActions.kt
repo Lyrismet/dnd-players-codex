@@ -6,7 +6,7 @@ import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.feature.codex.domain.grouping.decodeFacts
 import com.lyrismet.incadent.feature.codex.domain.grouping.encodeFacts
 import com.lyrismet.incadent.feature.codex.domain.grouping.followersOf
-import com.lyrismet.incadent.feature.codex.domain.grouping.withFact
+import com.lyrismet.incadent.feature.codex.domain.grouping.undoFactChange
 import com.lyrismet.incadent.feature.codex.domain.model.Ability
 import com.lyrismet.incadent.feature.codex.domain.model.CharacterSheet
 import com.lyrismet.incadent.feature.codex.domain.model.CharacterVitals
@@ -24,6 +24,7 @@ import com.lyrismet.incadent.feature.me.domain.missingHp
 import com.lyrismet.incadent.feature.me.domain.next
 import com.lyrismet.incadent.feature.me.domain.withDeathSaveDot
 import incadent.shared.generated.resources.Res
+import incadent.shared.generated.resources.combat_features_changed
 import incadent.shared.generated.resources.features_removed_title
 import incadent.shared.generated.resources.me_level_up_toast
 import incadent.shared.generated.resources.me_level_up_toast_max
@@ -129,7 +130,7 @@ internal class MeActions(
         index: Int,
     ) = vitals(memberId) { it.copy(deathSavesFailure = it.deathSavesFailure.withDeathSaveDot(index)) }
 
-    /** writes the facts, a removed one is offered back on the undo bar */
+    /** writes the facts, a removed or rewritten one is offered back on the undo bar */
     fun setFacts(
         memberId: Long,
         facts: List<String>,
@@ -138,10 +139,14 @@ internal class MeActions(
             val before = decodeFacts(sheets.getSheet(memberId).features)
             sheets.updateSheet(memberId) { it.copy(features = facts.encodeFacts()) }
             val removed = before.firstOrNull { it !in facts } ?: return@launch
-            undoController.show(getString(Res.string.features_removed_title), removed) {
-                val now = decodeFacts(sheets.getSheet(memberId).features)
-                val restored = if (now == facts) before else now.withFact(removed)
+            val putBack: suspend () -> Unit = {
+                val restored = decodeFacts(sheets.getSheet(memberId).features).undoFactChange(before, facts)
                 sheets.updateSheet(memberId) { it.copy(features = restored.encodeFacts()) }
+            }
+            if (facts.size == before.size) {
+                undoController.showMade(getString(Res.string.combat_features_changed), removed, null, putBack)
+            } else {
+                undoController.show(getString(Res.string.features_removed_title), removed, onUndo = putBack)
             }
         }
     }

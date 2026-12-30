@@ -1,0 +1,65 @@
+{"format":"incadent","version":10,"name":"Ejemplo · Sombras sobre el vado","records":19,"sessions":3,"mode":"SELF"}
+{"t":"species","id":1,"name":"Goblin","creatureType":"HUMANOID","notes":"Atacan en grupo y por emboscada, nunca a campo abierto.","facts":"Huyen cuando cae su líder"}
+{"t":"place","id":1,"name":"Brodmur","description":"Un pueblo junto al vado: una muralla de piedra, un mercado y guardias que no quieren visitas tras la puesta de sol."}
+{"t":"place","id":2,"name":"Posada El Viejo Vado","description":"Aquí las noticias llegan antes que a la guardia. El guiso es mejor que las camas.","parentId":1}
+{"t":"place","id":3,"name":"El Viejo Molino","description":"A media hora río arriba. Lleva veinte años parado, pero por las noches hay luz dentro."}
+{"t":"place","id":4,"name":"Ruinas bajo el molino","description":"Un pasillo de piedra bajo el suelo del molino. En todas las paredes está el mismo signo: un ojo cerrado.","parentId":3}
+{"t":"npc","id":1,"name":"Grimm","status":"NEUTRAL","description":"Guardia de la puerta norte. Gruñe mucho, pero cumple su palabra.","race":"Humano","placeIds":[1]}
+{"t":"npc","id":2,"name":"Hermana Ylva","status":"FRIEND","description":"Herborista que cura a todo el pueblo y no cobra a los pobres.","race":"Humano","placeIds":[1,4]}
+{"t":"npc","id":3,"name":"Marta","status":"FRIEND","description":"Lleva la posada. Recuerda a todos los que le deben aunque sea un cobre.","race":"Humano","placeIds":[2]}
+{"t":"npc","id":4,"name":"El Silencioso","status":"ENEMY","description":"Tiene atemorizados a los goblins y nunca ha hablado en voz alta. Lleva una máscara con un ojo cerrado.","placeIds":[4]}
+{"t":"quest","id":1,"title":"Encontrar a Ylva","status":"ACTIVE","reward":"20 de oro","giverNpcId":1,"placeId":3,"description":"La herborista salió a buscar hierbas hace tres días y no ha vuelto. La vieron por última vez cerca del viejo molino."}
+{"t":"party","id":1,"name":"Aria","characterClass":"Explorador","race":"Elfo de los bosques","level":3,"isPlayerCharacter":true,"hpMax":28,"hpCurrent":26,"armorClass":15}
+{"t":"party","id":2,"name":"Torvald","characterClass":"Guerrero","race":"Enano","level":3,"description":"Discute con cada posadero y pierde siempre."}
+{"t":"party","id":3,"name":"Mira","characterClass":"Clérigo","race":"Humano","level":3,"description":"Apunta todos los signos y escudos que encontramos."}
+{"t":"sheet","partyId":1,"abilities":{"STRENGTH":12,"DEXTERITY":17,"CONSTITUTION":14,"INTELLIGENCE":10,"WISDOM":15,"CHARISMA":11},"saves":["STRENGTH","DEXTERITY"],"skillMarks":{"ATHLETICS":1,"STEALTH":1,"SURVIVAL":1,"PERCEPTION":1,"NATURE":1},"spellAbility":"WISDOM","speed":35,"background":"Forastero","alignment":"Neutral bueno","personality":"Primero escucha al bosque y después a la gente.","languages":"Común, élfico, goblin","gold":14,"silver":6}
+{"t":"resource","partyId":1,"name":"","max":3,"current":2,"slotLevel":1}
+{"t":"spell","partyId":1,"name":"Marca del cazador","level":1,"school":"Adivinación","castKind":"BONUS","range":"90 pies","verbal":true,"concentration":true,"durationUnit":"HOUR","durationValue":1,"text":"El objetivo recibe 1d6 de daño adicional cada vez que lo impactas con un ataque de arma. Mientras dure el conjuro, tienes ventaja para seguir su rastro.","position":0}
+{"t":"spell","partyId":1,"name":"Curar heridas","level":1,"school":"Evocación","castKind":"ACTION","range":"Toque","verbal":true,"somatic":true,"durationUnit":"INSTANT","text":"Una criatura que toques recupera 1d8 + 2 puntos de golpe.","position":1}
+{"t":"feat","partyId":1,"name":"Linaje feérico","source":"RACE","description":"Ventaja en las salvaciones contra ser hechizado, y la magia no puede dormirte."}
+{"t":"item","id":1,"name":"Arco largo","quantity":1,"ownerKind":"PARTY","ownerId":1,"worn":true}
+{"t":"item","id":2,"name":"Espada corta","quantity":2,"ownerKind":"PARTY","ownerId":1,"worn":true}
+{"t":"item","id":3,"name":"Cuero tachonado","quantity":1,"ownerKind":"PARTY","ownerId":1,"worn":true}
+{"t":"item","id":4,"name":"Poción de curación","quantity":2,"ownerKind":"PARTY","ownerId":1,"worn":false}
+{"t":"item","id":5,"name":"Cuerda, 50 pies","quantity":1,"ownerKind":"PARTY","ownerId":1,"worn":false}
+{"t":"item","id":6,"name":"Llave con un escudo extraño","notes":"La llevaba el líder de los goblins. El escudo es un ojo cerrado."}
+{"t":"session","id":1,"title":"Las puertas de Brodmur","date":"2026-01-05T18:02","endedAt":"2026-01-05T21:30"}
+{"t":"session","id":2,"title":"Posada El Viejo Vado","date":"2026-01-12T18:05","endedAt":"2026-01-12T21:30"}
+{"t":"session","id":3,"title":"Ruinas bajo el molino","date":"2026-01-19T09:02"}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T18:02","body":"Esto es una campaña de ejemplo: así se ve un diario después de tres partidas. Hay personas y lugares, una misión y un combate guardado. Crea tu propia campaña con el botón “Crear la tuya” en la fila “Campaña de ejemplo”."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T18:10","body":"Por la tarde dejó por fin de llover y al otro lado del río apareció un pueblo. Es @[Brodmur|l:1]."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T18:24","body":"La guardia nos paró en la puerta. El jefe, @[Grimm|n:1], miró un buen rato nuestras espadas, pero nos dejó pasar."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T18:41","body":"Resulta que el pueblo tiene un problema: falta su herborista. @[Hermana_Ylva|n:2] salió a buscar hierbas hace tres días y no ha vuelto."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T19:05","body":"Aceptamos ayudar. Nueva misión: @[Encontrar_a_Ylva|q:1]. Prometen 20 de oro."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T20:15","body":"@[Torvald|p:2] discutió por el precio de la habitación y perdió. Dormimos en el establo."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T18:05","body":"Por la mañana fuimos a preguntar. @[Posada_El_Viejo_Vado|l:2]: aquí todos cuentan que alguien enciende una luz en el molino por las noches."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T18:30","body":"La posadera, @[Marta|n:3], fue la última en ver a la herborista, que preguntó por el camino río arriba."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T19:12","body":"Casi habíamos llegado al molino cuando nos emboscaron desde los arbustos: @[Goblin|s:1|3]. Salimos vivos por poco."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T19:45","body":"Su líder llevaba esto: @[Llave_con_un_escudo_extraño|i:6]. @[Mira|p:3] copió el escudo en su cuaderno."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T20:10","body":"@[El_Viejo_Molino|l:3] está vacío, pero se oyen voces bajo el suelo. Volveremos con antorchas."}
+{"t":"entry","sessionId":3,"createdAt":"2026-01-19T09:02","body":"Bajamos por detrás de la rueda. @[Ruinas_bajo_el_molino|l:4]: más antiguas que el propio pueblo, se nota en la piedra."}
+{"t":"entry","sessionId":3,"createdAt":"2026-01-19T09:14","body":"En cada pared está el mismo signo, un ojo cerrado. @[Mira|p:3] dice que no es un dios, sino el nombre de alguien."}
+{"t":"entry","sessionId":3,"createdAt":"2026-01-19T09:31","body":"@[Llave_con_un_escudo_extraño|i:6] encaja en la reja del final del pasillo. Detrás respira alguien."}
+{"t":"entry","sessionId":3,"createdAt":"2026-01-19T09:46","body":"¡La encontramos! @[Hermana_Ylva|n:2] está viva, pero pide silencio. Quien la encerró duerme tras la pared, y lo llaman @[El_Silencioso|n:4]."}
+{"t":"combat","id":1,"sessionId":2,"outcome":"VICTORY","startedAt":"2026-01-12T19:14","finishedAt":"2026-01-12T19:40","rounds":3,"turn":0,"hpStart":28}
+{"t":"fighter","combatId":1,"id":1,"name":"Aria","side":"PARTY","partyId":1,"hpCurrent":26,"hpMax":28,"turnOrder":0}
+{"t":"fighter","combatId":1,"id":2,"name":"Torvald","side":"PARTY","partyId":2,"turnOrder":2}
+{"t":"fighter","combatId":1,"id":3,"name":"Mira","side":"PARTY","partyId":3,"turnOrder":4}
+{"t":"fighter","combatId":1,"id":4,"name":"Goblin 1","side":"ENEMY","speciesId":1,"state":"DOWN","dead":true,"turnOrder":1}
+{"t":"fighter","combatId":1,"id":5,"name":"Goblin 2","side":"ENEMY","speciesId":1,"state":"DOWN","dead":true,"turnOrder":3}
+{"t":"fighter","combatId":1,"id":6,"name":"Goblin 3","side":"ENEMY","speciesId":1,"state":"DOWN","dead":true,"turnOrder":5}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":1,"targetId":4,"amount":8,"damageType":"PIERCING","turn":0,"hit":1,"raw":8}
+{"t":"blow","combatId":1,"round":1,"kind":"DEAD","sourceId":1,"targetId":4,"amount":0,"turn":0,"hit":2,"raw":0}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":2,"targetId":5,"amount":4,"damageType":"SLASHING","turn":2,"hit":3,"raw":4}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":5,"targetId":2,"amount":5,"damageType":"SLASHING","turn":3,"hit":4,"raw":5}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":3,"targetId":6,"amount":5,"damageType":"RADIANT","turn":4,"hit":5,"raw":5}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":6,"targetId":1,"amount":7,"damageType":"PIERCING","turn":5,"hit":6,"raw":7}
+{"t":"blow","combatId":1,"round":2,"kind":"DAMAGE","sourceId":2,"targetId":5,"amount":6,"damageType":"SLASHING","turn":2,"hit":7,"raw":6}
+{"t":"blow","combatId":1,"round":2,"kind":"DEAD","sourceId":2,"targetId":5,"amount":0,"turn":2,"hit":8,"raw":0}
+{"t":"blow","combatId":1,"round":2,"kind":"HEAL","sourceId":3,"targetId":1,"amount":7,"turn":4,"hit":9,"raw":7}
+{"t":"blow","combatId":1,"round":2,"kind":"DAMAGE","sourceId":6,"targetId":1,"amount":2,"damageType":"SLASHING","turn":5,"hit":10,"raw":2}
+{"t":"blow","combatId":1,"round":3,"kind":"DAMAGE","sourceId":1,"targetId":6,"amount":4,"damageType":"PIERCING","turn":0,"hit":11,"raw":4}
+{"t":"blow","combatId":1,"round":3,"kind":"DEAD","sourceId":1,"targetId":6,"amount":0,"turn":0,"hit":12,"raw":0}
+{"t":"observation","combatId":1,"speciesId":1,"damage":8,"died":true}
+{"t":"observation","combatId":1,"speciesId":1,"damage":10,"died":true}
+{"t":"observation","combatId":1,"speciesId":1,"damage":9,"died":true}

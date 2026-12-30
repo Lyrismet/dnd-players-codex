@@ -1,13 +1,13 @@
 package com.lyrismet.incadent.feature.combat.presentation.round
 
+import com.lyrismet.incadent.feature.codex.domain.grouping.FactDraft
 import com.lyrismet.incadent.feature.codex.domain.model.DamageState
 import com.lyrismet.incadent.feature.codex.domain.model.DamageType
 
-/** what the sheet of the features has typed for one participant, [editing] is the fact the field was opened from */
+/** what the sheet of the features has typed for one participant */
 internal data class FeaturesDraft(
     val memberId: Long,
-    val text: String = "",
-    val editing: String? = null,
+    val fact: FactDraft = FactDraft(),
 )
 
 data class ShieldItem(
@@ -35,8 +35,7 @@ data class FeaturesSheet(
     val name: String,
     val onlyInFight: Boolean,
     val facts: List<String>,
-    val text: String,
-    val canAdd: Boolean,
+    val draft: FactDraft,
     val shields: Map<DamageType, DamageState>,
 )
 

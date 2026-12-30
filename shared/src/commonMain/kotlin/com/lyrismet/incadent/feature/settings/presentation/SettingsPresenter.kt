@@ -28,11 +28,11 @@ import com.lyrismet.incadent.core.preferences.LanguageRepository
 import com.lyrismet.incadent.core.preferences.MagicColor
 import com.lyrismet.incadent.core.preferences.MentionStyle
 import com.lyrismet.incadent.core.preferences.SessionNumbering
-import com.lyrismet.incadent.core.preferences.SwipeHintState
-import com.lyrismet.incadent.core.swipehint.SwipeHintReplayController
 import com.lyrismet.incadent.core.toast.autoDismiss
+import com.lyrismet.incadent.core.tutorial.TutorialController
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignExchangeRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.domain.repository.ExampleCampaignRepository
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.rememberCampaignSheetHost
 import com.lyrismet.incadent.feature.phrases.domain.phrasePool
 import com.lyrismet.incadent.feature.phrases.domain.repository.PhraseSnippetRepository
@@ -44,8 +44,10 @@ import com.slack.circuit.runtime.presenter.Presenter
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.error_action_failed
 import incadent.shared.generated.resources.settings_data_undo_import_done
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 
 @Suppress("LongParameterList")
@@ -54,7 +56,8 @@ class SettingsPresenter(
     private val appPreferencesRepository: AppPreferencesRepository,
     private val appearanceRepository: AppearanceRepository,
     private val cloudCopyRepository: CloudCopyRepository,
-    private val swipeHintReplayController: SwipeHintReplayController,
+    private val tutorialController: TutorialController,
+    private val exampleCampaignRepository: ExampleCampaignRepository,
     private val phraseSnippetRepository: PhraseSnippetRepository,
     private val sessionEntryRepository: SessionEntryRepository,
     private val campaignRepository: CampaignRepository,
@@ -81,6 +84,8 @@ class SettingsPresenter(
         val followPartyLevel by appPreferencesRepository.observeFollowPartyLevel().collectAsState(
             initial = DEFAULT_FOLLOW_PARTY_LEVEL,
         )
+        val exampleId by remember { appPreferencesRepository.observeExampleCampaignId() }
+            .collectAsState(initial = appPreferencesRepository.exampleCampaignId())
         val cloudCopy by remember { cloudCopyRepository.observe() }.collectAsState(initial = CloudCopy())
         val updateStatus by produceState<UpdateStatus>(UpdateStatus.Unknown) {
             value = updatePolicy.statusOf(VersionNumber.parse(versionName), latestVersionSource.latest())
@@ -124,6 +129,7 @@ class SettingsPresenter(
             canUndoImport = canUndoImport,
             undoImportPrompt = undoPrompt,
             cloudCopy = cloudCopy,
+            exampleNeverOpened = exampleId.isNullOrEmpty(),
         ) { event ->
             analytics.action("Settings", event)
             when (event) {
@@ -158,13 +164,14 @@ class SettingsPresenter(
                 is SettingsEvent.FollowPartyLevelToggled -> appPreferencesRepository.setFollowPartyLevel(event.follow)
                 is SettingsEvent.CloudCopyWithoutPhotosToggled ->
                     cloudCopyRepository.setWithoutPhotos(event.withoutPhotos)
-                SettingsEvent.SwipeHintsShowRequested -> {
-                    // the row teaches the swipe-to-delete/edit peek, not the unrelated hold-to-edit pin card
-                    appPreferencesRepository.setSessionListSwipeHintState(SwipeHintState.PENDING)
-                    appPreferencesRepository.setCodexSwipeHintState(SwipeHintState.PENDING)
-                    // mirrors the mockup's replayHints - jump to the sessions tab so the hint actually plays
-                    swipeHintReplayController.requestSessionsReplay()
-                }
+                SettingsEvent.TutorialReplayRequested ->
+                    scope.launch {
+                        // opening another campaign takes this screen away, the hints still have to be started over
+                        withContext(NonCancellable) {
+                            exampleCampaignRepository.open()
+                            tutorialController.replay()
+                        }
+                    }
                 // the store page opens through expect/actual once a real version source exists
                 SettingsEvent.UpdateRequested -> Unit
                 SettingsEvent.PhrasesOpened -> phrases.open()

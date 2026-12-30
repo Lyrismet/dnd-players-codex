@@ -1,7 +1,6 @@
 package com.lyrismet.incadent.feature.codex.presentation
 
 import com.lyrismet.incadent.core.designsystem.StatusColor
-import com.lyrismet.incadent.core.swipehint.SwipeHintTarget
 import com.lyrismet.incadent.core.toast.ToastMessage
 import com.lyrismet.incadent.domain.model.EntityKind
 import com.lyrismet.incadent.domain.model.Photo
@@ -218,8 +217,8 @@ data class CodexState(
     val quick: QuickEditState = QuickEditState(),
     // what the open card's notes mention that its fields could take, empty in an archived campaign
     val linkOffers: List<LinkOffer> = emptyList(),
-    // the row the one-time swipe hint peeks on, and the direction captured when it started - see core/swipehint
-    val swipeHintTarget: SwipeHintTarget<EntityRef>? = null,
+    // the top record of the list, the hint about the swipe is shown on it
+    val firstRef: EntityRef? = null,
     val toast: ToastMessage? = null,
     // set while a delete waits on the "notes still mention this record" warning
     val deleteWarning: CodexDeleteWarning? = null,

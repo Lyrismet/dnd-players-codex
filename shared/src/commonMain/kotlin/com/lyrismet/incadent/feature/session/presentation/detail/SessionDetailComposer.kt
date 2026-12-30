@@ -68,6 +68,9 @@ import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.component.formInputTextStyle
 import com.lyrismet.incadent.core.designsystem.component.icons.AppIcons
 import com.lyrismet.incadent.core.navigation.LocalTabSelected
+import com.lyrismet.incadent.core.tutorial.TutorialStep
+import com.lyrismet.incadent.core.tutorial.tutorialAccent
+import com.lyrismet.incadent.core.tutorial.tutorialTarget
 import com.lyrismet.incadent.feature.mention.presentation.MentionDropdownContent
 import com.lyrismet.incadent.feature.mention.presentation.MentionTriggerButton
 import com.lyrismet.incadent.feature.mention.presentation.mentionDisplayLength
@@ -143,6 +146,7 @@ internal fun SessionComposer(
                 state = state,
                 onDraftFocusChange = { isDraftFocused = it },
                 draftFocusRequester = draftFocusRequester,
+                modifier = Modifier.tutorialTarget(TutorialStep.MENTION_TRIGGER.takeIf { state.header.isLive }),
             )
         }
     }
@@ -239,6 +243,7 @@ private fun ComposerActionRow(
                 draftFocusRequester.requestFocus()
                 state.eventSink(SessionDetailEvent.InsertMentionTriggerClicked)
             },
+            modifier = Modifier.tutorialAccent(TutorialStep.MENTION_TRIGGER),
         )
         Text(
             stringResource(Res.string.session_detail_composer_hint),

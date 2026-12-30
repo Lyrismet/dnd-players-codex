@@ -1,0 +1,65 @@
+{"format":"incadent","version":10,"name":"Пример · Тени над бродом","records":19,"sessions":3,"mode":"SELF"}
+{"t":"species","id":1,"name":"Гоблин","creatureType":"HUMANOID","notes":"Нападают стаей и из засады, в открытый бой не лезут.","facts":"Бегут, когда остаются без вожака"}
+{"t":"place","id":1,"name":"Бродмур","description":"Городок у брода: каменная стена, один рынок и стража, которая не любит гостей после заката."}
+{"t":"place","id":2,"name":"Трактир «Старый брод»","description":"Здесь знают все новости раньше стражи. Похлёбка лучше, чем постели.","parentId":1}
+{"t":"place","id":3,"name":"Старая мельница","description":"Стоит в получасе вверх по реке. Не работает лет двадцать, но по ночам внутри горит свет."}
+{"t":"place","id":4,"name":"Руины под мельницей","description":"Каменный коридор под полом мельницы. На стенах один и тот же знак: закрытый глаз.","parentId":3}
+{"t":"npc","id":1,"name":"Гримм","status":"NEUTRAL","description":"Стражник у северных ворот. Ворчит, но слово держит.","race":"Человек","placeIds":[1]}
+{"t":"npc","id":2,"name":"Сестра Ильва","status":"FRIEND","description":"Травница, лечит весь город и не берёт денег с бедных.","race":"Человек","placeIds":[1,4]}
+{"t":"npc","id":3,"name":"Марта","status":"FRIEND","description":"Хозяйка трактира. Помнит каждого, кто задолжал ей хотя бы медяк.","race":"Человек","placeIds":[2]}
+{"t":"npc","id":4,"name":"Молчаливый","status":"ENEMY","description":"Держит гоблинов в страхе и ни разу не заговорил вслух. Носит маску с закрытым глазом.","placeIds":[4]}
+{"t":"quest","id":1,"title":"Найти Ильву","status":"ACTIVE","reward":"20 золотых","giverNpcId":1,"placeId":3,"description":"Травница ушла за травами три дня назад и не вернулась. Последний раз её видели у старой мельницы."}
+{"t":"party","id":1,"name":"Ария","characterClass":"Следопыт","race":"Лесной эльф","level":3,"isPlayerCharacter":true,"hpMax":28,"hpCurrent":26,"armorClass":15}
+{"t":"party","id":2,"name":"Торвальд","characterClass":"Воин","race":"Дварф","level":3,"description":"Спорит с каждым трактирщиком и каждый раз проигрывает."}
+{"t":"party","id":3,"name":"Мира","characterClass":"Жрец","race":"Человек","level":3,"description":"Записывает все знаки и гербы, которые мы встречаем."}
+{"t":"sheet","partyId":1,"abilities":{"STRENGTH":12,"DEXTERITY":17,"CONSTITUTION":14,"INTELLIGENCE":10,"WISDOM":15,"CHARISMA":11},"saves":["STRENGTH","DEXTERITY"],"skillMarks":{"ATHLETICS":1,"STEALTH":1,"SURVIVAL":1,"PERCEPTION":1,"NATURE":1},"spellAbility":"WISDOM","speed":35,"background":"Чужеземец","alignment":"Нейтрально-добрая","personality":"Сначала слушает лес, потом людей.","languages":"Общий, эльфийский, гоблинский","gold":14,"silver":6}
+{"t":"resource","partyId":1,"name":"","max":3,"current":2,"slotLevel":1}
+{"t":"spell","partyId":1,"name":"Метка охотника","level":1,"school":"Прорицание","castKind":"BONUS","range":"90 футов","verbal":true,"concentration":true,"durationUnit":"HOUR","durationValue":1,"text":"Цель получает дополнительно 1к6 урона от каждого попадания вашей атаки оружием. Пока заклинание действует, вы с преимуществом ищете её следы.","position":0}
+{"t":"spell","partyId":1,"name":"Лечение ран","level":1,"school":"Воплощение","castKind":"ACTION","range":"Касание","verbal":true,"somatic":true,"durationUnit":"INSTANT","text":"Существо, которого вы касаетесь, восстанавливает 1к8 + 2 хита.","position":1}
+{"t":"feat","partyId":1,"name":"Наследие фей","source":"RACE","description":"Преимущество на спасброски от очарования, магия не может вас усыпить."}
+{"t":"item","id":1,"name":"Длинный лук","quantity":1,"ownerKind":"PARTY","ownerId":1,"worn":true}
+{"t":"item","id":2,"name":"Короткий меч","quantity":2,"ownerKind":"PARTY","ownerId":1,"worn":true}
+{"t":"item","id":3,"name":"Клёпаный кожаный доспех","quantity":1,"ownerKind":"PARTY","ownerId":1,"worn":true}
+{"t":"item","id":4,"name":"Зелье лечения","quantity":2,"ownerKind":"PARTY","ownerId":1,"worn":false}
+{"t":"item","id":5,"name":"Верёвка, 50 футов","quantity":1,"ownerKind":"PARTY","ownerId":1,"worn":false}
+{"t":"item","id":6,"name":"Ключ с чужим гербом","notes":"Был у вожака гоблинов. На гербе закрытый глаз."}
+{"t":"session","id":1,"title":"Ворота Бродмура","date":"2026-01-05T18:02","endedAt":"2026-01-05T21:30"}
+{"t":"session","id":2,"title":"Трактир «Старый брод»","date":"2026-01-12T18:05","endedAt":"2026-01-12T21:30"}
+{"t":"session","id":3,"title":"Руины под мельницей","date":"2026-01-19T09:02"}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T18:02","body":"Это пример кампании: так выглядит дневник после трёх игр. Здесь есть люди и места, квест и сохранённый бой. Свою кампанию создайте кнопкой «Создать свою» в строке «Пример кампании»."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T18:10","body":"К вечеру дождь наконец кончился, и за рекой показался город. Это @[Бродмур|l:1]."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T18:24","body":"У ворот нас остановила стража. Старший, @[Гримм|n:1], долго разглядывал наши мечи, но всё-таки пропустил."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T18:41","body":"Оказалось, в городе беда: пропала травница. @[Сестра_Ильва|n:2] ушла за травами три дня назад и не вернулась."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T19:05","body":"Мы взялись помочь. Записываю квест: @[Найти_Ильву|q:1]. Обещают 20 золотых."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T20:15","body":"@[Торвальд|p:2] поспорил о цене ночлега и проиграл. Спим в конюшне."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T18:05","body":"Утром пошли расспрашивать людей. @[Трактир_«Старый_брод»|l:2] гудит: по ночам на мельнице кто-то жжёт свет."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T18:30","body":"Хозяйка, @[Марта|n:3], видела травницу последней. Та спрашивала дорогу вверх по реке."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T19:12","body":"Почти дошли до мельницы, и тут из кустов засада: @[Гоблин|s:1|3]. Еле отбились."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T19:45","body":"У вожака нашли @[Ключ_с_чужим_гербом|i:6]. @[Мира|p:3] срисовала герб себе в книжку."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T20:10","body":"@[Старая_мельница|l:3] пустая, но под полом слышны голоса. Вернёмся с факелами."}
+{"t":"entry","sessionId":3,"createdAt":"2026-01-19T09:02","body":"Спустились за мельничным колесом. @[Руины_под_мельницей|l:4] старше самого города, это видно по кладке."}
+{"t":"entry","sessionId":3,"createdAt":"2026-01-19T09:14","body":"На каждой стене один и тот же знак, закрытый глаз. @[Мира|p:3] говорит, что это не бог, а чьё-то имя."}
+{"t":"entry","sessionId":3,"createdAt":"2026-01-19T09:31","body":"@[Ключ_с_чужим_гербом|i:6] подошёл к решётке в конце коридора. За ней кто-то дышит."}
+{"t":"entry","sessionId":3,"createdAt":"2026-01-19T09:46","body":"Нашли! @[Сестра_Ильва|n:2] жива, только просит не шуметь. За стеной спит тот, кто её запер, и зовут его @[Молчаливый|n:4]."}
+{"t":"combat","id":1,"sessionId":2,"outcome":"VICTORY","startedAt":"2026-01-12T19:14","finishedAt":"2026-01-12T19:40","rounds":3,"turn":0,"hpStart":28}
+{"t":"fighter","combatId":1,"id":1,"name":"Ария","side":"PARTY","partyId":1,"hpCurrent":26,"hpMax":28,"turnOrder":0}
+{"t":"fighter","combatId":1,"id":2,"name":"Торвальд","side":"PARTY","partyId":2,"turnOrder":2}
+{"t":"fighter","combatId":1,"id":3,"name":"Мира","side":"PARTY","partyId":3,"turnOrder":4}
+{"t":"fighter","combatId":1,"id":4,"name":"Гоблин 1","side":"ENEMY","speciesId":1,"state":"DOWN","dead":true,"turnOrder":1}
+{"t":"fighter","combatId":1,"id":5,"name":"Гоблин 2","side":"ENEMY","speciesId":1,"state":"DOWN","dead":true,"turnOrder":3}
+{"t":"fighter","combatId":1,"id":6,"name":"Гоблин 3","side":"ENEMY","speciesId":1,"state":"DOWN","dead":true,"turnOrder":5}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":1,"targetId":4,"amount":8,"damageType":"PIERCING","turn":0,"hit":1,"raw":8}
+{"t":"blow","combatId":1,"round":1,"kind":"DEAD","sourceId":1,"targetId":4,"amount":0,"turn":0,"hit":2,"raw":0}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":2,"targetId":5,"amount":4,"damageType":"SLASHING","turn":2,"hit":3,"raw":4}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":5,"targetId":2,"amount":5,"damageType":"SLASHING","turn":3,"hit":4,"raw":5}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":3,"targetId":6,"amount":5,"damageType":"RADIANT","turn":4,"hit":5,"raw":5}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":6,"targetId":1,"amount":7,"damageType":"PIERCING","turn":5,"hit":6,"raw":7}
+{"t":"blow","combatId":1,"round":2,"kind":"DAMAGE","sourceId":2,"targetId":5,"amount":6,"damageType":"SLASHING","turn":2,"hit":7,"raw":6}
+{"t":"blow","combatId":1,"round":2,"kind":"DEAD","sourceId":2,"targetId":5,"amount":0,"turn":2,"hit":8,"raw":0}
+{"t":"blow","combatId":1,"round":2,"kind":"HEAL","sourceId":3,"targetId":1,"amount":7,"turn":4,"hit":9,"raw":7}
+{"t":"blow","combatId":1,"round":2,"kind":"DAMAGE","sourceId":6,"targetId":1,"amount":2,"damageType":"SLASHING","turn":5,"hit":10,"raw":2}
+{"t":"blow","combatId":1,"round":3,"kind":"DAMAGE","sourceId":1,"targetId":6,"amount":4,"damageType":"PIERCING","turn":0,"hit":11,"raw":4}
+{"t":"blow","combatId":1,"round":3,"kind":"DEAD","sourceId":1,"targetId":6,"amount":0,"turn":0,"hit":12,"raw":0}
+{"t":"observation","combatId":1,"speciesId":1,"damage":8,"died":true}
+{"t":"observation","combatId":1,"speciesId":1,"damage":10,"died":true}
+{"t":"observation","combatId":1,"speciesId":1,"damage":9,"died":true}

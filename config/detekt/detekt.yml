@@ -12,7 +12,7 @@ complexity:
     ignoreAnnotated: ['Composable']
   TooManyFunctions:
     # AppPreferencesRepository is a flat bag of independent preference get/set pairs that grows one
-    # pair at a time (numbering, mention style, edit mode, hold hint, two swipe hints, ...) - splitting
+    # pair at a time (numbering, mention style, edit mode, hold hint, example campaign, ...) - splitting
     # it would scatter the same simple pattern across several interfaces for no cohesion benefit
     allowedFunctionsPerInterface: 20
     allowedFunctionsPerClass: 20
@@ -42,6 +42,7 @@ Compose:
       - LocalAppMagic
       - LocalSheetHideThen
       - LocalFloatingBarLift
+      - LocalTutorialStage
       - LocalQuickAddPanelBounds
       - LocalHoldTooShort
       - LocalReduceMotion

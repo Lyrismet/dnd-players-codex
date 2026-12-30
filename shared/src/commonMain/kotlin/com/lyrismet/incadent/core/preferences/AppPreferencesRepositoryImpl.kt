@@ -4,11 +4,11 @@ import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.core.preferences.HoldHintState
 import com.lyrismet.incadent.core.preferences.MentionStyle
 import com.lyrismet.incadent.core.preferences.SessionNumbering
-import com.lyrismet.incadent.core.preferences.SwipeHintState
 import com.russhwolf.settings.ExperimentalSettingsApi
 import com.russhwolf.settings.ObservableSettings
 import com.russhwolf.settings.coroutines.getBooleanFlow
 import com.russhwolf.settings.coroutines.getStringFlow
+import com.russhwolf.settings.coroutines.getStringOrNullFlow
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -20,8 +20,7 @@ private const val KEY_SESSION_NUMBERING = "session_numbering"
 private const val KEY_FIGHT_SPELLS_OPEN = "fight_spells_open"
 private const val KEY_MENTION_STYLE = "mention_style"
 private const val KEY_HOLD_HINT_STATE = "hold_hint_state"
-private const val KEY_SESSION_LIST_SWIPE_HINT_STATE = "session_list_swipe_hint_state"
-private const val KEY_CODEX_SWIPE_HINT_STATE = "codex_swipe_hint_state"
+private const val KEY_EXAMPLE_CAMPAIGN_ID = "example_campaign_id"
 private const val KEY_FOLLOW_PARTY_LEVEL = "follow_party_level"
 private const val KEY_LAST_SESSION_TEXT_INTRO = "last_session_text_intro"
 private const val KEY_ME_BANNER_HIDDEN_PREFIX = "me_banner_hidden_"
@@ -63,23 +62,12 @@ class AppPreferencesRepositoryImpl(
     }
 
     @OptIn(ExperimentalSettingsApi::class)
-    override fun observeSessionListSwipeHintState(): Flow<SwipeHintState> =
-        settings.getStringFlow(KEY_SESSION_LIST_SWIPE_HINT_STATE, SwipeHintState.PENDING.tag).map { tag ->
-            SwipeHintState.entries.find { it.tag == tag } ?: SwipeHintState.PENDING
-        }
+    override fun observeExampleCampaignId(): Flow<String?> = settings.getStringOrNullFlow(KEY_EXAMPLE_CAMPAIGN_ID)
 
-    override fun setSessionListSwipeHintState(state: SwipeHintState) {
-        settings.putString(KEY_SESSION_LIST_SWIPE_HINT_STATE, state.tag)
-    }
+    override fun exampleCampaignId(): String? = settings.getStringOrNull(KEY_EXAMPLE_CAMPAIGN_ID)
 
-    @OptIn(ExperimentalSettingsApi::class)
-    override fun observeCodexSwipeHintState(): Flow<SwipeHintState> =
-        settings.getStringFlow(KEY_CODEX_SWIPE_HINT_STATE, SwipeHintState.PENDING.tag).map { tag ->
-            SwipeHintState.entries.find { it.tag == tag } ?: SwipeHintState.PENDING
-        }
-
-    override fun setCodexSwipeHintState(state: SwipeHintState) {
-        settings.putString(KEY_CODEX_SWIPE_HINT_STATE, state.tag)
+    override fun setExampleCampaignId(id: String) {
+        settings.putString(KEY_EXAMPLE_CAMPAIGN_ID, id)
     }
 
     @OptIn(ExperimentalSettingsApi::class)

@@ -31,6 +31,7 @@ import com.lyrismet.incadent.core.preferences.MagicColor
 import com.lyrismet.incadent.core.preferences.MentionStyle
 import com.lyrismet.incadent.core.review.ReviewPrompt
 import com.lyrismet.incadent.core.review.rememberReviewRequest
+import com.lyrismet.incadent.core.tutorial.TutorialHost
 import com.lyrismet.incadent.di.AppGraph
 import com.lyrismet.incadent.feature.campaign.presentation.CampaignLibraryScreen
 import com.lyrismet.incadent.feature.campaign.presentation.exchange.ImportScreen
@@ -76,9 +77,12 @@ fun App(
     ReviewEffect(graph.reviewPrompt)
 
     // null until the first emission - the splash covers it, so the library never flashes before the tabs
-    val campaigns by graph.campaignRepository.observeAll().collectAsState(initial = null)
-    val currentCampaignId by remember { graph.campaignRepository.observeCurrent().map { it?.id } }
-        .collectAsState(initial = null)
+    val campaigns by remember { graph.campaignRepository.observeAll() }.collectAsState(initial = null)
+    // only what the root needs, so a new note or a rename does not recompose the whole app
+    val currentCampaign by remember {
+        graph.campaignRepository.observeCurrent().map { current -> current?.let { it.id to it.isLiveExample } }
+    }.collectAsState(initial = null)
+    val currentCampaignId = currentCampaign?.first
 
     // circuit and tab state sit above AppEnvironment - its key() recomposes everything below on a language change.
     // A campaign switch rebuilds the tabs, so no screen of the old campaign stays on a back stack.
@@ -100,13 +104,18 @@ fun App(
                         Box(modifier = modifier.fillMaxSize()) {
                             when {
                                 currentCampaignId != null ->
-                                    AppTabHost(
-                                        graph.undoController,
-                                        graph.swipeHintReplayController,
-                                        tabs,
-                                        onExit,
-                                        rememberCombatRound(graph.combatRepository),
-                                    )
+                                    TutorialHost(
+                                        graph.tutorialController,
+                                        enabled = currentCampaign?.second == true,
+                                    ) {
+                                        AppTabHost(
+                                            graph.undoController,
+                                            graph.tutorialController,
+                                            tabs,
+                                            onExit,
+                                            rememberCombatRound(graph.combatRepository),
+                                        )
+                                    }
                                 campaigns != null -> CircuitContent(CampaignLibraryScreen)
                             }
                             ExchangeOverlay(overlay, graph.importSource)

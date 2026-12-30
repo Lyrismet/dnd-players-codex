@@ -35,6 +35,7 @@ import com.lyrismet.incadent.core.attribution.SrdAttribution
 import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
+import com.lyrismet.incadent.core.designsystem.component.AppButton
 import com.lyrismet.incadent.core.designsystem.component.AppDivider
 import com.lyrismet.incadent.core.designsystem.component.AppListCard
 import com.lyrismet.incadent.core.designsystem.component.AppListRow
@@ -68,9 +69,6 @@ import incadent.shared.generated.resources.settings_campaign_name_title
 import incadent.shared.generated.resources.settings_data_undo_import_confirm
 import incadent.shared.generated.resources.settings_data_undo_import_text
 import incadent.shared.generated.resources.settings_data_undo_import_title
-import incadent.shared.generated.resources.settings_hints_desc
-import incadent.shared.generated.resources.settings_hints_show
-import incadent.shared.generated.resources.settings_hints_title
 import incadent.shared.generated.resources.settings_language_desc
 import incadent.shared.generated.resources.settings_language_title
 import incadent.shared.generated.resources.settings_mention_desc
@@ -90,6 +88,9 @@ import incadent.shared.generated.resources.settings_section_general
 import incadent.shared.generated.resources.settings_storage_title
 import incadent.shared.generated.resources.settings_storage_value
 import incadent.shared.generated.resources.settings_title
+import incadent.shared.generated.resources.settings_tutorial_open
+import incadent.shared.generated.resources.settings_tutorial_replay
+import incadent.shared.generated.resources.settings_tutorial_title
 import org.jetbrains.compose.resources.stringResource
 
 private val ChoiceLabelSerif = TextStyle(fontSize = AppFontSize.Lead, fontWeight = FontWeight.SemiBold)
@@ -152,7 +153,8 @@ fun SettingsUi(
                                 state.frequentPhraseCount,
                             ),
                         onPhrasesClick = { sink(SettingsEvent.PhrasesOpened) },
-                        onShowHintsClick = { sink(SettingsEvent.SwipeHintsShowRequested) },
+                        exampleNeverOpened = state.exampleNeverOpened,
+                        onTutorialReplayClick = { sink(SettingsEvent.TutorialReplayRequested) },
                     )
                     CodexSection(state.followPartyLevel, sink)
                     CampaignSection(
@@ -236,10 +238,11 @@ private fun DiarySection(
     numbering: SessionNumbering,
     mentionStyle: MentionStyle,
     phrasesSummary: String,
+    exampleNeverOpened: Boolean,
     onNumberingSelect: (SessionNumbering) -> Unit,
     onMentionStyleSelect: (MentionStyle) -> Unit,
     onPhrasesClick: () -> Unit,
-    onShowHintsClick: () -> Unit,
+    onTutorialReplayClick: () -> Unit,
 ) {
     SettingsGroup(overline = stringResource(Res.string.settings_section_diary), topSpacing = 12.dp) {
         ChoiceRow(
@@ -269,19 +272,26 @@ private fun DiarySection(
         )
         AppDivider()
         if (PHRASES_ENTRY_VISIBLE) {
-            PhrasesRow(
+            AppListRow(
                 title = stringResource(Res.string.settings_phrases_title),
-                summary = phrasesSummary,
+                subtitle = phrasesSummary,
                 onClick = onPhrasesClick,
             )
             AppDivider()
         }
-        HintsRow(
-            title = stringResource(Res.string.settings_hints_title),
-            description = stringResource(Res.string.settings_hints_desc),
-            actionLabel = stringResource(Res.string.settings_hints_show),
-            onAction = onShowHintsClick,
-        )
+        AppListRow(title = stringResource(Res.string.settings_tutorial_title)) {
+            AppButton(
+                text =
+                    stringResource(
+                        if (exampleNeverOpened) {
+                            Res.string.settings_tutorial_open
+                        } else {
+                            Res.string.settings_tutorial_replay
+                        },
+                    ),
+                onClick = onTutorialReplayClick,
+            )
+        }
     }
 }
 

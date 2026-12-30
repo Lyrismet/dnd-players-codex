@@ -69,7 +69,7 @@ import incadent.shared.generated.resources.splash_app_name
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** renders the first-launch intro or the campaign list, with the create sheet over either */
+/** renders the screen of an app without an open campaign */
 @Composable
 fun CampaignLibraryUi(
     state: CampaignLibraryScreenState,
@@ -78,38 +78,10 @@ fun CampaignLibraryUi(
     val sink = { event: CampaignSheetEvent -> state.eventSink(CampaignLibraryEvent.CampaignSheet(event)) }
     Scaffold(modifier = modifier) { contentPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(contentPadding)) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                    if (state.isOnboarding) {
-                        OnboardingBody()
-                    } else {
-                        LibraryBody(state, sink)
-                    }
-                }
-                // only the campaign list has the rule above its button, the first launch is a bare page
-                if (!state.isOnboarding) AppDivider()
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 34.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    if (state.isOnboarding) {
-                        OnboardingLanguageRow(state.language) {
-                            state.eventSink(CampaignLibraryEvent.LanguageSheet(LanguageSheetEvent.Opened))
-                        }
-                    }
-                    FormPrimaryButton(
-                        text = stringResource(Res.string.campaign_new),
-                        onClick = { sink(CampaignSheetEvent.NewCampaignClicked) },
-                    )
-                    AppButton(
-                        text = stringResource(Res.string.campaign_import_from_file),
-                        onClick = rememberImportPicker(sink),
-                        modifier = Modifier.fillMaxWidth(),
-                        tone = ButtonTone.Neutral,
-                        variant = ButtonVariant.Ghost,
-                        size = ButtonSize.Large,
-                    )
-                }
+            if (state.firstEntry != null) {
+                FirstEntryContent(state.firstEntry, state.language, state.eventSink)
+            } else {
+                LibraryContent(state, sink)
             }
             AppToast(
                 text = state.toast,
@@ -124,6 +96,46 @@ fun CampaignLibraryUi(
             onSelect = { state.eventSink(CampaignLibraryEvent.LanguageSheet(LanguageSheetEvent.Selected(it))) },
             onDismiss = { state.eventSink(CampaignLibraryEvent.LanguageSheet(LanguageSheetEvent.Dismissed)) },
         )
+    }
+}
+
+@Composable
+private fun LibraryContent(
+    state: CampaignLibraryScreenState,
+    sink: (CampaignSheetEvent) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            if (state.isOnboarding) {
+                OnboardingBody()
+            } else {
+                LibraryBody(state, sink)
+            }
+        }
+        // only the campaign list has the rule above its button, the first launch is a bare page
+        if (!state.isOnboarding) AppDivider()
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 34.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (state.isOnboarding) {
+                OnboardingLanguageRow(state.language) {
+                    state.eventSink(CampaignLibraryEvent.LanguageSheet(LanguageSheetEvent.Opened))
+                }
+            }
+            FormPrimaryButton(
+                text = stringResource(Res.string.campaign_new),
+                onClick = { sink(CampaignSheetEvent.NewCampaignClicked) },
+            )
+            AppButton(
+                text = stringResource(Res.string.campaign_import_from_file),
+                onClick = rememberImportPicker(sink),
+                modifier = Modifier.fillMaxWidth(),
+                tone = ButtonTone.Neutral,
+                variant = ButtonVariant.Ghost,
+                size = ButtonSize.Large,
+            )
+        }
     }
 }
 

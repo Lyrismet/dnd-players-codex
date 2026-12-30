@@ -702,14 +702,23 @@
     <string name="quick_edit_description_hint">Appearance, personality, what is known…</string>
     <string name="quick_edit_hold_too_short">Hold a bit longer to edit</string>
     <string name="settings_section_codex">CODEX</string>
-    <string name="settings_hints_title">Gesture hints</string>
-    <string name="settings_hints_desc">Show again how to delete with a swipe</string>
-    <string name="settings_hints_show">Show</string>
+    <string name="settings_tutorial_title">Tutorial</string>
+    <string name="settings_tutorial_replay">Start over</string>
+    <string name="settings_tutorial_open">Open the example</string>
+
+    <string name="tutorial_counter_format">HINT · %1$d OF %2$d</string>
+    <string name="tutorial_next">Got it</string>
+    <string name="tutorial_skip">Skip</string>
+    <string name="tutorial_live_session">The game happens here. Open the session and take notes on your adventure.</string>
+    <string name="tutorial_session_swipe">Swipe the card left to delete it. Undo will appear at the bottom.</string>
+    <string name="tutorial_mention">Tap a mention to open the entry with everything known about it.</string>
+    <string name="tutorial_mention_trigger">Type @ to mention an NPC, a place or a quest. If there is no entry yet, you can create it right here.</string>
+    <string name="tutorial_codex_swipe">Swipe an entry left to delete it. To edit, open the entry and hold a field.</string>
+    <string name="tutorial_skill">Tap a skill to roll a d20 with its bonus.</string>
+
+    <string name="example_row_title">Example campaign</string>
+    <string name="example_create_own">Create your own</string>
     <string name="swipe_release_label">Release</string>
-    <string name="swipe_hint_delete_only_title">Swipe the card left to delete</string>
-    <string name="swipe_hint_sessions_subtitle">The session will disappear, with Undo at the bottom</string>
-    <string name="swipe_hint_codex_quick_subtitle">To edit, open the entry and hold a field instead</string>
-    <string name="swipe_hint_dismiss">Got it</string>
     <string name="phrase_strip_open_button">Phrases…</string>
     <string name="phrase_completion_header">CONTINUE THE PHRASE</string>
     <string name="phrase_completion_tab">TAB</string>
@@ -834,6 +843,17 @@
     <string name="campaign_resume">↻ Resume</string>
     <string name="campaign_library_title">Campaigns</string>
     <string name="campaign_library_empty_live">No active campaigns. Start a new one when the group gathers again.</string>
+    <string name="first_entry_language_title">Choose your language</string>
+    <string name="first_entry_continue">Continue</string>
+    <string name="first_entry_title">Get to know Incadent</string>
+    <string name="first_entry_lead">A campaign journal, a guide to your world and a character sheet in one app.</string>
+    <string name="first_entry_sessions">Notes at the table, with\u00A0@ to link heroes and places</string>
+    <string name="first_entry_codex">Party, NPCs, quests and places in linked entries</string>
+    <string name="first_entry_me">Sheet, spells, items and dice rolls</string>
+    <string name="first_entry_combat">Turn order, hit points, conditions and results</string>
+    <string name="first_entry_open">Open the example</string>
+    <string name="first_entry_skip">Skip</string>
+    <string name="first_entry_note">A ready-made campaign with hints.\nOpen it later: Settings → Tutorial</string>
     <string name="campaign_onboarding_title">The journal of your game</string>
     <string name="campaign_onboarding_lead">Playing a tabletop RPG? Write down what happened tonight and Incadent links heroes, places and quests for you.</string>
     <string name="campaign_onboarding_notes_title">Write at the table</string>
@@ -1943,6 +1963,7 @@
     <string name="combat_features_facts">Known facts</string>
     <string name="combat_features_field">What is known</string>
     <string name="combat_features_add">Add</string>
+    <string name="combat_features_save">Save</string>
     <string name="combat_features_remove">Remove fact</string>
     <string name="combat_features_added">Added to NPC: %1$s</string>
     <string name="features_removed_title">Feature removed</string>

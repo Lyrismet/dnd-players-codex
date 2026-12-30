@@ -43,6 +43,8 @@ data class SettingsState(
     val canUndoImport: Boolean = false,
     val undoImportPrompt: Boolean = false,
     val cloudCopy: CloudCopy = CloudCopy(),
+    // the tutorial button offers to open the example, there is nothing to start over yet
+    val exampleNeverOpened: Boolean = false,
     val eventSink: (SettingsEvent) -> Unit = {},
 ) : CircuitUiState
 
@@ -95,7 +97,7 @@ sealed interface SettingsEvent : CircuitUiEvent {
 
     data object UpdateRequested : SettingsEvent
 
-    data object SwipeHintsShowRequested : SettingsEvent
+    data object TutorialReplayRequested : SettingsEvent
 
     data object PhrasesOpened : SettingsEvent
 

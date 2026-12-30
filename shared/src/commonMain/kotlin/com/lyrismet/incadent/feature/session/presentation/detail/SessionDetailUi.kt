@@ -46,6 +46,7 @@ import com.lyrismet.incadent.core.designsystem.component.AppToast
 import com.lyrismet.incadent.core.designsystem.component.ConfirmationDialog
 import com.lyrismet.incadent.core.designsystem.component.EmptyState
 import com.lyrismet.incadent.core.designsystem.component.floatingBarAnchor
+import com.lyrismet.incadent.core.tutorial.TutorialStep
 import com.lyrismet.incadent.feature.codex.presentation.form.CodexEntryFormSheet
 import com.lyrismet.incadent.feature.codex.presentation.form.FormDensity
 import com.lyrismet.incadent.feature.codex.presentation.quickedit.EntityCardSheet
@@ -139,7 +140,7 @@ private fun ColumnScope.SessionDetailBody(state: SessionDetailState) {
                 ornament = true,
             )
         } else {
-            SessionFeed(state.feed, state.eventSink)
+            SessionFeed(state.feed, isLive = state.header.isLive, state.eventSink)
         }
         AppToast(
             text = state.toast,
@@ -156,10 +157,13 @@ private fun ColumnScope.SessionDetailBody(state: SessionDetailState) {
 @Composable
 private fun SessionFeed(
     state: SessionFeedState,
+    isLive: Boolean,
     eventSink: (SessionDetailEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
+    // the last note with a mention is the one in sight when a session opens
+    val tutorialNoteId = remember(state.items, isLive) { if (isLive) state.items.lastMentionNoteId() else null }
     val focusScrollOffsetPx = with(LocalDensity.current) { -FOCUS_SCROLL_OFFSET_DP.dp.roundToPx() }
     LazyColumn(
         state = listState,
@@ -183,7 +187,15 @@ private fun SessionFeed(
                     )
                 }
 
-                is SessionFeedItem.Note -> NoteRow(state, eventSink, feedItem.entry, Modifier.animateItem())
+                is SessionFeedItem.Note -> {
+                    NoteRow(
+                        state,
+                        eventSink,
+                        feedItem.entry,
+                        Modifier.animateItem(),
+                        tutorialStep = TutorialStep.MENTION.takeIf { feedItem.entry.id == tutorialNoteId },
+                    )
+                }
             }
         }
     }
@@ -218,6 +230,7 @@ private fun NoteRow(
     send: (SessionDetailEvent) -> Unit,
     entry: SessionEntryItem,
     modifier: Modifier = Modifier,
+    tutorialStep: TutorialStep? = null,
 ) {
     SessionEntryRow(
         entry = entry,
@@ -230,6 +243,7 @@ private fun NoteRow(
         onMentionClick = { ref -> send(SessionDetailEvent.EntitySheet(EntitySheetEvent.EntityClicked(ref))) },
         mentionActions = entryMentionActions(entry.id, send),
         modifier = modifier,
+        tutorialStep = tutorialStep,
     )
 }
 
@@ -253,6 +267,12 @@ private fun SessionDetailEntitySheet(
 }
 
 private const val FOCUS_SCROLL_OFFSET_DP = 72
+
+private fun List<SessionFeedItem>.lastMentionNoteId(): Long? =
+    filterIsInstance<SessionFeedItem.Note>()
+        .lastOrNull { it.entry.segments.firstMentionIndex() >= 0 }
+        ?.entry
+        ?.id
 
 private fun entryMentionActions(
     entryId: Long,

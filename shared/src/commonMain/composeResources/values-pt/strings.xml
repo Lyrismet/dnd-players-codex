@@ -702,14 +702,23 @@
     <string name="quick_edit_description_hint">Aparência, personalidade, o que se sabe…</string>
     <string name="quick_edit_hold_too_short">Segure um pouco mais para editar</string>
     <string name="settings_section_codex">CÓDICE</string>
-    <string name="settings_hints_title">Dicas de gestos</string>
-    <string name="settings_hints_desc">Mostrar de novo como excluir deslizando</string>
-    <string name="settings_hints_show">Mostrar</string>
+    <string name="settings_tutorial_title">Tutorial</string>
+    <string name="settings_tutorial_replay">Refazer</string>
+    <string name="settings_tutorial_open">Abrir o exemplo</string>
+
+    <string name="tutorial_counter_format">DICA · %1$d DE %2$d</string>
+    <string name="tutorial_next">Entendi</string>
+    <string name="tutorial_skip">Pular</string>
+    <string name="tutorial_live_session">O jogo acontece aqui. Abra a sessão e faça anotações da sua aventura.</string>
+    <string name="tutorial_session_swipe">Deslize o cartão para a esquerda para excluir. Desfazer aparecerá embaixo.</string>
+    <string name="tutorial_mention">Toque em uma menção: abre a ficha com tudo o que se sabe.</string>
+    <string name="tutorial_mention_trigger">Digite @ para mencionar um NPC, um local ou uma missão. Se ainda não houver ficha, dá para criar aqui mesmo.</string>
+    <string name="tutorial_codex_swipe">Deslize uma ficha para a esquerda para excluir. Para editar, abra a ficha e segure um campo.</string>
+    <string name="tutorial_skill">Toque em uma perícia para rolar um d20 com o bônus dela.</string>
+
+    <string name="example_row_title">Campanha de exemplo</string>
+    <string name="example_create_own">Criar a sua</string>
     <string name="swipe_release_label">Solte</string>
-    <string name="swipe_hint_delete_only_title">Deslize o cartão para a esquerda para excluir</string>
-    <string name="swipe_hint_sessions_subtitle">A sessão some, com Desfazer embaixo</string>
-    <string name="swipe_hint_codex_quick_subtitle">Para editar, abra a ficha e segure um campo</string>
-    <string name="swipe_hint_dismiss">Entendi</string>
     <string name="phrase_strip_open_button">Frases…</string>
     <string name="phrase_completion_header">CONTINUAR A FRASE</string>
     <string name="phrase_completion_tab">TAB</string>
@@ -834,6 +843,17 @@
     <string name="campaign_resume">↻ Retomar</string>
     <string name="campaign_library_title">Campanhas</string>
     <string name="campaign_library_empty_live">Nenhuma campanha ativa. Comece uma nova quando o grupo se reunir de novo.</string>
+    <string name="first_entry_language_title">Escolha o idioma</string>
+    <string name="first_entry_continue">Continuar</string>
+    <string name="first_entry_title">Conheça o Incadent</string>
+    <string name="first_entry_lead">Diário de campanha, guia do seu mundo e ficha de personagem em um só app.</string>
+    <string name="first_entry_sessions">Notas na mesa, heróis e locais mencionados com\u00A0@</string>
+    <string name="first_entry_codex">Grupo, NPCs, missões e locais em fichas ligadas</string>
+    <string name="first_entry_me">Ficha, magias, itens e rolagens de dados</string>
+    <string name="first_entry_combat">Ordem de turnos, pontos de vida, condições e resultados</string>
+    <string name="first_entry_open">Abrir o exemplo</string>
+    <string name="first_entry_skip">Pular</string>
+    <string name="first_entry_note">Uma campanha pronta com dicas.\nAbra depois: Ajustes → Tutorial</string>
     <string name="campaign_onboarding_title">O diário do seu jogo</string>
     <string name="campaign_onboarding_lead">Joga RPG de mesa? Anote o que aconteceu hoje e o Incadent liga heróis, locais e missões por você.</string>
     <string name="campaign_onboarding_notes_title">Escreva na mesa</string>
@@ -1943,6 +1963,7 @@
     <string name="combat_features_facts">Fatos conhecidos</string>
     <string name="combat_features_field">O que se sabe</string>
     <string name="combat_features_add">Adicionar</string>
+    <string name="combat_features_save">Salvar</string>
     <string name="combat_features_remove">Remover fato</string>
     <string name="combat_features_added">Adicionado ao NPC: %1$s</string>
     <string name="features_removed_title">Característica removida</string>

@@ -1,0 +1,40 @@
+# v9.4 шаг 11. "Пропустить" на первом входе ведёт на стартовый экран, после перезапуска вопроса больше нет
+# только для чистой установки, поэтому лежит отдельно и общим прогоном .maestro не запускается; в конце создаётся кампания
+appId: com.lyrismet.incadent
+name: v9.4 шаг 11. Пропустить пример
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "English"
+    timeout: 15000
+- tapOn: "English"
+- extendedWaitUntil:
+    visible: "Choose your language"
+    timeout: 5000
+- tapOn: "Continue"
+- tapOn: "Skip"
+- assertVisible: "Write at the table"
+- assertVisible: ".*New campaign"
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Write at the table"
+    timeout: 15000
+- assertNotVisible: "Choose your language"
+- tapOn: ".*New campaign"
+- tapOn: "For example, Sea Dragon"
+- inputText: "Mine"
+- hideKeyboard
+- tapOn: "Create.*"
+- extendedWaitUntil:
+    visible: "Settings"
+    timeout: 10000
+- assertNotVisible: "HINT.*"
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Tutorial"
+- assertVisible: "Open the example"
+- tapOn: "Open the example"
+- extendedWaitUntil:
+    visible: "HINT · 1 OF 2"
+    timeout: 10000

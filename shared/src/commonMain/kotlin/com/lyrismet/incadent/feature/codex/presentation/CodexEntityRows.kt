@@ -2,8 +2,10 @@ package com.lyrismet.incadent.feature.codex.presentation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.lyrismet.incadent.core.designsystem.component.NoPeek
 import com.lyrismet.incadent.core.designsystem.component.SwipeToDeleteRow
+import com.lyrismet.incadent.core.tutorial.TutorialStep
+import com.lyrismet.incadent.core.tutorial.isTutorialShown
+import com.lyrismet.incadent.core.tutorial.tutorialTarget
 import com.lyrismet.incadent.feature.codex.presentation.summary.EntityRef
 import com.lyrismet.incadent.feature.codex.presentation.summary.EntitySheetEvent
 import incadent.shared.generated.resources.Res
@@ -15,141 +17,74 @@ internal fun CodexDeletableRow(
     ref: EntityRef,
     eventSink: (CodexEvent) -> Unit,
     modifier: Modifier = Modifier,
-    peekOffsetPx: () -> Float = NoPeek,
+    isFirst: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    val tutorialStep = TutorialStep.CODEX_SWIPE.takeIf { isFirst }
     SwipeToDeleteRow(
         onDeleteRequest = { eventSink(CodexEvent.EntityDeleteRequested(ref)) },
-        modifier = modifier,
+        modifier = modifier.tutorialTarget(tutorialStep),
         deleteContentDescription = stringResource(Res.string.codex_delete_content_description),
-        peekOffsetPx = peekOffsetPx,
+        open = isTutorialShown(tutorialStep),
         content = content,
     )
 }
 
 // one row per entity type, shared by its own tab list and the ALL tab so the wiring lives in one place
 @Composable
-internal fun PartyRow(
+internal fun CodexPartyEntry(
+    state: CodexState,
     member: PartyCodexItem,
-    eventSink: (CodexEvent) -> Unit,
-    peekOffsetPx: () -> Float = NoPeek,
 ) {
-    CodexDeletableRow(
-        ref = EntityRef.Party(member.id),
-        eventSink = eventSink,
-        peekOffsetPx = peekOffsetPx,
-    ) {
+    val ref = EntityRef.Party(member.id)
+    CodexDeletableRow(ref, state.eventSink, isFirst = state.firstRef == ref) {
         PartyCodexCard(item = member, onClick = {
-            eventSink(CodexEvent.EntitySheet(EntitySheetEvent.EntityClicked(EntityRef.Party(member.id))))
+            state.eventSink(CodexEvent.EntitySheet(EntitySheetEvent.EntityClicked(ref)))
         })
     }
 }
 
 @Composable
-internal fun NpcRow(
+internal fun CodexNpcEntry(
+    state: CodexState,
     npc: NpcCodexItem,
-    eventSink: (CodexEvent) -> Unit,
-    peekOffsetPx: () -> Float = NoPeek,
 ) {
-    CodexDeletableRow(
-        ref = EntityRef.Npc(npc.id),
-        eventSink = eventSink,
-        peekOffsetPx = peekOffsetPx,
-    ) {
+    val ref = EntityRef.Npc(npc.id)
+    CodexDeletableRow(ref, state.eventSink, isFirst = state.firstRef == ref) {
         NpcCodexCard(item = npc, onClick = {
-            eventSink(CodexEvent.EntitySheet(EntitySheetEvent.EntityClicked(EntityRef.Npc(npc.id))))
+            state.eventSink(CodexEvent.EntitySheet(EntitySheetEvent.EntityClicked(ref)))
         })
     }
 }
 
 @Composable
-internal fun QuestRow(
+internal fun CodexQuestEntry(
+    state: CodexState,
     quest: QuestCodexItem,
-    eventSink: (CodexEvent) -> Unit,
-    peekOffsetPx: () -> Float = NoPeek,
 ) {
-    CodexDeletableRow(
-        ref = EntityRef.Quest(quest.id),
-        eventSink = eventSink,
-        peekOffsetPx = peekOffsetPx,
-    ) {
+    val ref = EntityRef.Quest(quest.id)
+    CodexDeletableRow(ref, state.eventSink, isFirst = state.firstRef == ref) {
         QuestCodexCard(
             item = quest,
-            onClick = { eventSink(CodexEvent.EntitySheet(EntitySheetEvent.EntityClicked(EntityRef.Quest(quest.id)))) },
-            onGiverClick = { eventSink(CodexEvent.EntitySheet(EntitySheetEvent.EntityClicked(EntityRef.Npc(it)))) },
-        )
-    }
-}
-
-@Composable
-internal fun LocationRow(
-    location: LocationCodexItem,
-    eventSink: (CodexEvent) -> Unit,
-    peekOffsetPx: () -> Float = NoPeek,
-) {
-    CodexDeletableRow(
-        ref = EntityRef.Location(location.id),
-        eventSink = eventSink,
-        peekOffsetPx = peekOffsetPx,
-    ) {
-        LocationCodexCard(
-            item = location,
-            onClick = {
-                eventSink(
-                    CodexEvent.EntitySheet(EntitySheetEvent.EntityClicked(EntityRef.Location(location.id))),
+            onClick = { state.eventSink(CodexEvent.EntitySheet(EntitySheetEvent.EntityClicked(ref))) },
+            onGiverClick = {
+                state.eventSink(
+                    CodexEvent.EntitySheet(EntitySheetEvent.EntityClicked(EntityRef.Npc(it))),
                 )
             },
         )
     }
 }
 
-// the four rows as the lists build them - the swipe state and the peek of the hinted row come from the screen state
-@Composable
-internal fun CodexPartyEntry(
-    state: CodexState,
-    member: PartyCodexItem,
-    hintPeekOffsetPx: () -> Float,
-) = PartyRow(
-    member = member,
-    eventSink = state.eventSink,
-    peekOffsetPx = state.peekOffsetPxFor(EntityRef.Party(member.id), hintPeekOffsetPx),
-)
-
-@Composable
-internal fun CodexNpcEntry(
-    state: CodexState,
-    npc: NpcCodexItem,
-    hintPeekOffsetPx: () -> Float,
-) = NpcRow(
-    npc = npc,
-    eventSink = state.eventSink,
-    peekOffsetPx = state.peekOffsetPxFor(EntityRef.Npc(npc.id), hintPeekOffsetPx),
-)
-
-@Composable
-internal fun CodexQuestEntry(
-    state: CodexState,
-    quest: QuestCodexItem,
-    hintPeekOffsetPx: () -> Float,
-) = QuestRow(
-    quest = quest,
-    eventSink = state.eventSink,
-    peekOffsetPx = state.peekOffsetPxFor(EntityRef.Quest(quest.id), hintPeekOffsetPx),
-)
-
 @Composable
 internal fun CodexLocationEntry(
     state: CodexState,
     location: LocationCodexItem,
-    hintPeekOffsetPx: () -> Float,
-) = LocationRow(
-    location = location,
-    eventSink = state.eventSink,
-    peekOffsetPx = state.peekOffsetPxFor(EntityRef.Location(location.id), hintPeekOffsetPx),
-)
-
-// only the row the swipe hint targets actually peeks - every other row stays at rest
-internal fun CodexState.peekOffsetPxFor(
-    ref: EntityRef,
-    hintPeekOffsetPx: () -> Float,
-): () -> Float = if (swipeHintTarget?.itemId == ref) hintPeekOffsetPx else NoPeek
+) {
+    val ref = EntityRef.Location(location.id)
+    CodexDeletableRow(ref, state.eventSink, isFirst = state.firstRef == ref) {
+        LocationCodexCard(item = location, onClick = {
+            state.eventSink(CodexEvent.EntitySheet(EntitySheetEvent.EntityClicked(ref)))
+        })
+    }
+}

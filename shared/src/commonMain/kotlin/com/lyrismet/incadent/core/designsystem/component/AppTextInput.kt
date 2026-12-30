@@ -248,7 +248,12 @@ private fun InputDecoration(
         }
     } else {
         Column(modifier = Modifier.padding(style.resolvedPadding()).fillMaxWidth()) {
-            text()
+            // the button stays at the last line while the text grows above it
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                leading?.invoke()
+                Box(modifier = Modifier.weight(1f).align(Alignment.CenterVertically)) { text() }
+                trailing?.invoke()
+            }
             counter?.let { (count, max) ->
                 AppCharCountPill(count = count, max = max, modifier = Modifier.align(Alignment.End))
             }

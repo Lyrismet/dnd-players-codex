@@ -17,6 +17,7 @@ import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.component.FormFieldLabel
 import com.lyrismet.incadent.core.designsystem.component.HoldFrame
 import com.lyrismet.incadent.core.designsystem.component.HoldToEditField
+import com.lyrismet.incadent.feature.codex.domain.grouping.FactDraft
 import com.lyrismet.incadent.feature.codex.domain.grouping.withFact
 import com.lyrismet.incadent.feature.codex.domain.model.DamageState
 import com.lyrismet.incadent.feature.codex.domain.model.DamageType
@@ -36,25 +37,25 @@ internal fun SpeciesFactsSection(
     modifier: Modifier = Modifier,
 ) {
     var open by remember { mutableStateOf(false) }
-    var text by remember { mutableStateOf("") }
+    var draft by remember { mutableStateOf(FactDraft()) }
     if (open && onFactsChange != null && onShieldChange != null) {
         FeaturesBottomSheet(
             overline = name.uppercase(),
             facts = facts,
-            text = text,
+            draft = draft,
             shields = vulnerabilities,
             actions =
                 FeaturesSheetActions(
-                    onTextChanged = { text = it },
-                    onAdd = {
-                        onFactsChange(facts.withFact(text))
-                        text = ""
+                    onDraftChanged = { draft = it },
+                    onSave = {
+                        onFactsChange(facts.withFact(draft.text, draft.editing))
+                        draft = FactDraft()
                     },
                     onRemove = { fact -> onFactsChange(facts - fact) },
                     onShieldChange = onShieldChange,
                     onClose = {
                         open = false
-                        text = ""
+                        draft = FactDraft()
                     },
                 ),
         )

@@ -45,7 +45,10 @@ class CampaignRepositoryImpl(
     private val phraseQueries = database.phraseSnippetQueries
 
     override fun observeAll(): Flow<List<Campaign>> =
-        queries.selectSummaries(::toDomain).asFlow().mapToList(DatabaseDispatcher)
+        combine(
+            queries.selectSummaries(::toDomain).asFlow().mapToList(DatabaseDispatcher),
+            preferences.observeExampleCampaignId(),
+        ) { all, exampleId -> all.map { it.copy(isExample = it.id == exampleId) } }
 
     override fun observeCurrent(): Flow<Campaign?> =
         combine(observeAll(), current.id) { all, id -> all.firstOrNull { it.id == id } }
@@ -66,6 +69,8 @@ class CampaignRepositoryImpl(
             val id = Uuid.random().toString()
             val copied =
                 database.transactionWithResult {
+                    // the example has done its work once there is a campaign of the player's own
+                    preferences.exampleCampaignId()?.let { queries.setStatus(CampaignStatus.ARCHIVED, it) }
                     queries.insertLive(name.trim(), id)
                     starterPhrases.forEach { phraseQueries.insert(it, id) }
                     if (transfer == null) 0 else copyWorld(transfer, id)
@@ -83,6 +88,7 @@ class CampaignRepositoryImpl(
 
     override suspend fun archive(id: String) {
         withContext(DatabaseDispatcher) {
+            passFirstEntry()
             queries.setStatus(CampaignStatus.ARCHIVED, id)
             if (current.id.value == id) openFirstLiveOrClose()
         }
@@ -94,10 +100,16 @@ class CampaignRepositoryImpl(
 
     override suspend fun deleteWithData(id: String) {
         withContext(DatabaseDispatcher) {
+            passFirstEntry()
             queries.deleteById(id)
             preferences.forgetCampaign(id)
             if (current.id.value == id) openFirstLiveOrClose()
         }
+    }
+
+    // whoever finishes or deletes a campaign is not a new player, the first launch must not greet them
+    private fun passFirstEntry() {
+        if (preferences.exampleCampaignId() == null) preferences.setExampleCampaignId(NO_EXAMPLE)
     }
 
     // the last live campaign leaves the app on the library instead of an archive

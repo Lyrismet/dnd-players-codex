@@ -8,7 +8,7 @@ import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.core.preferences.AppearanceRepository
 import com.lyrismet.incadent.core.preferences.LanguageRepository
 import com.lyrismet.incadent.core.review.ReviewPrompt
-import com.lyrismet.incadent.core.swipehint.SwipeHintReplayController
+import com.lyrismet.incadent.core.tutorial.TutorialController
 import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatRepository
@@ -31,7 +31,7 @@ interface AppGraph {
     val undoController: UndoController
     val reviewPrompt: ReviewPrompt
     val importSource: ImportSource
-    val swipeHintReplayController: SwipeHintReplayController
+    val tutorialController: TutorialController
     val appVersion: AppVersion
     val analytics: AnalyticsTracker
 

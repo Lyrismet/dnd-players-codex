@@ -27,6 +27,8 @@ import com.lyrismet.incadent.core.designsystem.component.appCard
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.campaign_archive_banner_title
 import incadent.shared.generated.resources.campaign_resume
+import incadent.shared.generated.resources.example_create_own
+import incadent.shared.generated.resources.example_row_title
 import org.jetbrains.compose.resources.stringResource
 
 private val PillShape = AppShapes.Control
@@ -92,5 +94,33 @@ fun AppArchiveBanner(
             )
         }
         AppButton(text = stringResource(Res.string.campaign_resume), onClick = onResume)
+    }
+}
+
+/** the narrow row over the sessions of the example, the way to a campaign of the player's own */
+@Composable
+fun ExampleCampaignRow(
+    onCreate: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AppNoticeBar(
+        AppPalette.Gold,
+        modifier,
+        fillAlpha = 0.06f,
+        borderAlpha = 0.45f,
+        endPadding = 7.dp,
+        verticalPadding = 7.dp,
+    ) {
+        Text(
+            text = stringResource(Res.string.example_row_title),
+            modifier = Modifier.weight(1f),
+            color = AppPalette.TextPrimary,
+            style =
+                MaterialTheme.typography.titleSmall.copy(
+                    fontSize = AppFontSize.Medium,
+                    fontWeight = FontWeight.SemiBold,
+                ),
+        )
+        AppButton(text = stringResource(Res.string.example_create_own), onClick = onCreate)
     }
 }
