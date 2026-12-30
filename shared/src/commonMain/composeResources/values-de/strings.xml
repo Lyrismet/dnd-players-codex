@@ -713,6 +713,9 @@
     <string name="tutorial_session_swipe">Wische die Karte nach links, um sie zu löschen. Unten erscheint Rückgängig.</string>
     <string name="tutorial_mention">Tippe auf eine Erwähnung: Es öffnet sich der Eintrag mit allem, was bekannt ist.</string>
     <string name="tutorial_mention_trigger">Tippe @, um einen NSC, einen Ort oder eine Quest zu erwähnen. Gibt es noch keinen Eintrag, kannst du ihn gleich hier anlegen.</string>
+    <string name="tutorial_open_sessions">Zurück zur Liste: Tippe auf Sitzungen.</string>
+    <string name="tutorial_open_codex">Öffne den Kodex: Dort findest du Gruppe, NSCs, Orte und Quests.</string>
+    <string name="tutorial_open_me">Öffne Ich: Dort ist dein Charakterbogen.</string>
     <string name="tutorial_codex_swipe">Wische einen Eintrag nach links, um ihn zu löschen. Zum Bearbeiten öffne ihn und halte ein Feld gedrückt.</string>
     <string name="tutorial_skill">Tippe auf eine Fertigkeit, um einen d20 mit ihrem Bonus zu würfeln.</string>
 

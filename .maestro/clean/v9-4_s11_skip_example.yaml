@@ -36,5 +36,5 @@ name: v9.4 шаг 11. Пропустить пример
 - assertVisible: "Open the example"
 - tapOn: "Open the example"
 - extendedWaitUntil:
-    visible: "HINT · 1 OF 2"
+    visible: "HINT · 1 OF 9"
     timeout: 10000

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,19 +29,26 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.roundToIntRect
 import com.lyrismet.incadent.core.designsystem.AppFontSize
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.component.AppButton
@@ -82,15 +90,24 @@ internal fun TutorialOverlay(
         modifier =
             modifier
                 .fillMaxSize()
-                // the hint is answered by its buttons only, a tap anywhere else does nothing
-                .pointerInput(Unit) {
-                    awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } }
-                }.litTarget(target, opened = step.swipe),
+                .litTarget(
+                    target,
+                    opened = step.swipe,
+                    outline =
+                        AppPalette.GoldBright.takeIf {
+                            step.opens
+                        },
+                ),
         content = {
             TutorialTip(step, onNext, onSkip)
             TipArrow()
+            // a tap outside the card does nothing, but the target of a hint that opens a screen is left free
+            repeat(if (step.opens) SIDES else 1) { Spacer(Modifier.blockTouches()) }
         },
-    ) { (tip, arrow), constraints ->
+    ) { measurables, constraints ->
+        val (tip, arrow) = measurables
+        val screen = IntRect(0, 0, constraints.maxWidth, constraints.maxHeight)
+        val blockers = measurables.drop(2).covering(screen, hole = target.takeIf { step.opens })
         val margin = Margin.roundToPx()
         val gap = TipGap.roundToPx()
         val top = insets.getTop(this) + margin
@@ -105,9 +122,7 @@ internal fun TutorialOverlay(
         val above = if (step.above) fitsAbove || !fitsBelow else fitsAbove && !fitsBelow
         val y = if (above) target.top - gap - card.height else target.bottom + gap
         val cardY = y.roundToInt().coerceIn(top, maxOf(top, bottom - card.height))
-        val anchor =
-            accent?.center?.x
-                ?: if (step.swipe) target.right - RevealWidth.toPx() / 2 else target.left + ArrowInset.toPx()
+        val anchor = accent?.center?.x ?: arrowAnchor(step, target)
         // a card on a wide screen stays by what it points at
         val cardX = (anchor - width / 2).roundToInt().coerceIn(left, maxOf(left, right - width))
         val arrowX =
@@ -116,6 +131,7 @@ internal fun TutorialOverlay(
                 cardX + width - margin - point.width,
             )
         layout(constraints.maxWidth, constraints.maxHeight) {
+            blockers.forEach { (blocker, at) -> blocker.place(at) }
             card.place(cardX, cardY)
             val edge = 1.dp.roundToPx()
             val arrowY = if (above) cardY + card.height - edge else cardY - point.height + edge
@@ -124,10 +140,49 @@ internal fun TutorialOverlay(
     }
 }
 
+private const val SIDES = 4
+
+// under the delete action of an opened row, else near the left edge or in the middle of a narrow target
+private fun Density.arrowAnchor(
+    step: TutorialStep,
+    target: Rect,
+): Float =
+    if (step.swipe) {
+        target.right - RevealWidth.toPx() / 2
+    } else {
+        minOf(target.center.x, target.left + ArrowInset.toPx())
+    }
+
+private fun Modifier.blockTouches(): Modifier =
+    pointerInput(Unit) {
+        awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } }
+    }
+
+/** measures these to cover [screen] all but the [hole], each with the place it goes to */
+private fun List<Measurable>.covering(
+    screen: IntRect,
+    hole: Rect?,
+): List<Pair<Placeable, IntOffset>> {
+    val areas = if (hole == null) listOf(screen) else screen.around(hole.roundToIntRect().intersect(screen))
+    return zip(areas) { blocker, area ->
+        blocker.measure(Constraints.fixed(area.width, area.height)) to area.topLeft
+    }
+}
+
+/** the four parts of this rect that lie over, under, left and right of [hole] */
+private fun IntRect.around(hole: IntRect): List<IntRect> =
+    listOf(
+        copy(bottom = hole.top),
+        copy(top = hole.bottom),
+        IntRect(left, hole.top, hole.left, hole.bottom),
+        IntRect(hole.right, hole.top, right, hole.bottom),
+    )
+
 // an opened row runs off the left edge of the screen, so the light follows it there
 private fun Modifier.litTarget(
     target: Rect,
     opened: Boolean,
+    outline: Color?,
 ): Modifier =
     drawBehind {
         val radius = TargetRadius.toPx()
@@ -139,6 +194,9 @@ private fun Modifier.litTarget(
                 addRoundRect(RoundRect(lit, CornerRadius(radius)))
             }
         drawPath(path, AppPalette.Scrim, alpha = SCRIM_ALPHA)
+        if (outline != null) {
+            drawRoundRect(outline, lit.topLeft, lit.size, CornerRadius(radius), Stroke(2.dp.toPx()))
+        }
     }
 
 @Composable
@@ -148,7 +206,7 @@ private fun TutorialTip(
     onSkip: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val steps = step.chain.steps
+    val steps = TutorialStep.entries
     val isLast = step == steps.last()
     Column(
         modifier =
@@ -183,13 +241,16 @@ private fun TutorialTip(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (!isLast) SkipButton(onSkip)
-            AppButton(
-                text = stringResource(Res.string.tutorial_next),
-                onClick = onNext,
-                variant = ButtonVariant.Solid,
-                height = 38.dp,
-                leading = { color -> Icon(AppIcons.Check, contentDescription = null, Modifier.size(14.dp), color) },
-            )
+            // a hint that opens a screen is answered by the lit button itself
+            if (!step.opens) {
+                AppButton(
+                    text = stringResource(Res.string.tutorial_next),
+                    onClick = onNext,
+                    variant = ButtonVariant.Solid,
+                    height = 38.dp,
+                    leading = { color -> Icon(AppIcons.Check, contentDescription = null, Modifier.size(14.dp), color) },
+                )
+            }
         }
     }
 }

@@ -1,4 +1,4 @@
-# v9.4 шаг 11. Чистая установка спрашивает язык, предлагает пример, подсказки в нём идут по одной на экран, "Создать свою" открывает создание
+# v9.4 шаг 11. Чистая установка спрашивает язык, предлагает пример, подсказки ведут по нему одним маршрутом от сессии до листа, "Создать свою" открывает создание
 # только для чистой установки, поэтому лежит отдельно и общим прогоном .maestro не запускается; кампания не создаётся
 appId: com.lyrismet.incadent
 name: v9.4 шаг 11. Первый вход
@@ -23,26 +23,58 @@ name: v9.4 шаг 11. Первый вход
 - tapOn: "Continue"
 - tapOn: "Open the example"
 - extendedWaitUntil:
-    visible: "ПОДСКАЗКА · 1 ИЗ 2|HINT · 1 OF 2"
+    visible: "HINT · 1 OF 9"
     timeout: 15000
-- assertVisible: "Здесь идёт игра.*|The game happens here.*"
-- assertVisible: "Пропустить|Skip"
-- tapOn: "Понятно|Got it"
-- assertVisible: "ПОДСКАЗКА · 2 ИЗ 2|HINT · 2 OF 2"
-- assertNotVisible: "Пропустить|Skip"
-- tapOn: "Понятно|Got it"
-- assertNotVisible: "ПОДСКАЗКА.*|HINT.*"
-- tapOn: "Продолжить.*|Continue.*"
-- assertVisible: "Нажмите на упоминание.*|Tap a mention.*"
-- tapOn: "Пропустить|Skip"
-- assertNotVisible: "ПОДСКАЗКА.*|HINT.*"
-- back
-- tapOn: "Кодекс|Codex"
-- assertVisible: "Смахните запись влево.*|Swipe an entry left.*"
-- tapOn: "Понятно|Got it"
-- tapOn: "Я|Me"
-- assertVisible: "Нажмите на навык.*|Tap a skill.*"
-- tapOn: "Понятно|Got it"
+- assertVisible: "The game happens here.*"
+- assertVisible: "Skip"
+- assertNotVisible: "Got it"
+# мимо подсвеченной карточки нажатие не проходит
+- tapOn:
+    text: "Codex"
+- assertVisible: "HINT · 1 OF 9"
+- tapOn: "Continue.*"
+- extendedWaitUntil:
+    visible: "HINT · 2 OF 9"
+    timeout: 15000
+- assertVisible: "Tap a mention.*"
+- tapOn: "Got it"
+- extendedWaitUntil:
+    visible: "HINT · 3 OF 9"
+    timeout: 15000
+- assertVisible: "Type @.*"
+- tapOn: "Got it"
+- extendedWaitUntil:
+    visible: "HINT · 4 OF 9"
+    timeout: 15000
+- assertVisible: "Go back to the list.*"
+- tapOn: "Sessions"
+- extendedWaitUntil:
+    visible: "HINT · 5 OF 9"
+    timeout: 15000
+- assertVisible: "Swipe the card left.*"
+- tapOn: "Got it"
+- extendedWaitUntil:
+    visible: "HINT · 6 OF 9"
+    timeout: 15000
+- assertVisible: "Open the Codex.*"
+- tapOn: "Codex"
+- extendedWaitUntil:
+    visible: "HINT · 7 OF 9"
+    timeout: 15000
+- assertVisible: "Swipe an entry left.*"
+- tapOn: "Got it"
+- extendedWaitUntil:
+    visible: "HINT · 8 OF 9"
+    timeout: 15000
+- assertVisible: "Open Me.*"
+- tapOn: "Me"
+- extendedWaitUntil:
+    visible: "HINT · 9 OF 9"
+    timeout: 15000
+- assertVisible: "Tap a skill.*"
+- assertNotVisible: "Skip"
+- tapOn: "Got it"
+- assertNotVisible: "HINT.*"
 - tapOn: "Сессии|Sessions"
 - assertVisible: "Пример кампании|Example campaign"
 - tapOn: "Создать свою|Create your own"
