@@ -6,14 +6,15 @@ private const val MAX_BASE_CHARS = 60
 private const val FALLBACK_BASE = "incadent"
 
 /**
- * the file name an export gets: the campaign name with every character a file system may refuse turned into "_",
- * and the [label] of the mode ("personal copy", "for a friend") after an underscore, spaces become underscores too
+ * the file name an export gets: the [name] of the campaign or the character with every character a file system may
+ * refuse turned into "_", and the [label] of the mode ("personal copy", "for a friend") after an underscore, spaces
+ * become underscores too
  */
 fun exportFileName(
-    campaignName: String,
+    name: String,
     label: String = "",
 ): String {
-    val base = campaignName.safeName().take(MAX_BASE_CHARS).trim()
+    val base = name.safeName().take(MAX_BASE_CHARS).trim()
     val tail =
         label
             .safeName()

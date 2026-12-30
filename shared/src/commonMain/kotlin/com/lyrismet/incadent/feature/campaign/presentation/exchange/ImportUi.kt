@@ -26,6 +26,8 @@ import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.file.rememberFilePicker
 import com.lyrismet.incadent.feature.campaign.domain.model.NewerFile
 import incadent.shared.generated.resources.Res
+import incadent.shared.generated.resources.character_import_done
+import incadent.shared.generated.resources.character_import_overline
 import incadent.shared.generated.resources.exchange_compare_title
 import incadent.shared.generated.resources.exchange_dest_add
 import incadent.shared.generated.resources.exchange_dest_add_hint
@@ -36,6 +38,7 @@ import incadent.shared.generated.resources.exchange_discard_text
 import incadent.shared.generated.resources.exchange_error_title
 import incadent.shared.generated.resources.exchange_import_campaign_title
 import incadent.shared.generated.resources.exchange_import_campaign_untitled
+import incadent.shared.generated.resources.exchange_import_done_toast
 import incadent.shared.generated.resources.exchange_import_file_line
 import incadent.shared.generated.resources.exchange_import_go
 import incadent.shared.generated.resources.exchange_import_info
@@ -74,7 +77,14 @@ fun ImportUi(
     ) {
         AppSheetColumn(spacing = 12.dp, scroll = true, header = {
             AppSheetHeader(
-                overline = stringResource(Res.string.exchange_import_overline),
+                overline =
+                    stringResource(
+                        if (state.characterFile) {
+                            Res.string.character_import_overline
+                        } else {
+                            Res.string.exchange_import_overline
+                        },
+                    ),
                 title = stepTitle(state),
                 onClose = { sink(ImportEvent.CloseRequested) },
             )
@@ -82,10 +92,22 @@ fun ImportUi(
             when (val step = state.step) {
                 ImportStep.Reading, ImportStep.Working -> Note(stringResource(Res.string.exchange_import_reading))
                 is ImportStep.Failed -> FailedStep(step.failure, onOtherFile = pickFile)
-                ImportStep.Preview -> PreviewStep(state)
+                ImportStep.Preview -> if (state.characterFile) CharacterImportStep(state) else PreviewStep(state)
                 ImportStep.Items -> ItemsStep(state)
                 ImportStep.Compare -> CompareStep(state)
-                is ImportStep.Done -> DoneStep(step.records) { sink(ImportEvent.Closed) }
+                is ImportStep.Done ->
+                    DoneStep(
+                        text =
+                            if (state.characterFile) {
+                                stringResource(Res.string.character_import_done)
+                            } else {
+                                pluralStringResource(
+                                    Res.plurals.exchange_import_done_toast,
+                                    step.records,
+                                    step.records,
+                                )
+                            },
+                    ) { sink(ImportEvent.Closed) }
             }
         }
     }
@@ -105,16 +127,15 @@ private fun stepTitle(state: ImportState): String =
         ImportStep.Reading, ImportStep.Working -> stringResource(Res.string.exchange_import_pick_title)
         is ImportStep.Failed -> stringResource(Res.string.exchange_error_title)
         ImportStep.Preview ->
-            state.campaignTitle.takeIf { it.isNotBlank() }?.let {
-                stringResource(
-                    Res.string.exchange_import_campaign_title,
-                    it,
-                )
+            when {
+                state.campaignTitle.isBlank() -> stringResource(Res.string.exchange_import_campaign_untitled)
+                state.characterFile -> state.campaignTitle
+                else -> stringResource(Res.string.exchange_import_campaign_title, state.campaignTitle)
             }
-                ?: stringResource(Res.string.exchange_import_campaign_untitled)
         ImportStep.Items -> stringResource(Res.string.exchange_items_title)
         ImportStep.Compare -> stringResource(Res.string.exchange_compare_title)
-        is ImportStep.Done -> stringResource(Res.string.exchange_import_overline)
+        is ImportStep.Done ->
+            if (state.characterFile) state.campaignTitle else stringResource(Res.string.exchange_import_overline)
     }
 
 @Composable
@@ -159,6 +180,31 @@ private fun PreviewStep(state: ImportState) {
 
 @Composable
 private fun ImportInfoCard(state: ImportState) {
+    ImportFileCard(
+        title =
+            stringResource(
+                Res.string.exchange_import_info,
+                pluralStringResource(Res.plurals.exchange_records_count, state.recordCount, state.recordCount),
+                pluralStringResource(Res.plurals.exchange_sessions_count, state.sessionCount, state.sessionCount),
+                stringResource(
+                    if (state.fileHasPhotos) {
+                        Res.string.exchange_import_with_photos
+                    } else {
+                        Res.string.exchange_import_without_photos
+                    },
+                ),
+            ),
+        description =
+            stringResource(Res.string.exchange_import_file_line, state.fileName, fileSizeText(state.fileBytes)),
+    )
+}
+
+/** what is in the file, and its name and size below */
+@Composable
+internal fun ImportFileCard(
+    title: String,
+    description: String,
+) {
     Column(
         modifier =
             Modifier
@@ -166,25 +212,9 @@ private fun ImportInfoCard(state: ImportState) {
                 .appCard(AppShapes.Card, AppPalette.Background, AppPalette.BorderSubtle)
                 .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
+        Text(text = title, color = AppPalette.TextHeading, style = MaterialTheme.typography.titleSmall)
         Text(
-            text =
-                stringResource(
-                    Res.string.exchange_import_info,
-                    pluralStringResource(Res.plurals.exchange_records_count, state.recordCount, state.recordCount),
-                    pluralStringResource(Res.plurals.exchange_sessions_count, state.sessionCount, state.sessionCount),
-                    stringResource(
-                        if (state.fileHasPhotos) {
-                            Res.string.exchange_import_with_photos
-                        } else {
-                            Res.string.exchange_import_without_photos
-                        },
-                    ),
-                ),
-            color = AppPalette.TextHeading,
-            style = MaterialTheme.typography.titleSmall,
-        )
-        Text(
-            text = stringResource(Res.string.exchange_import_file_line, state.fileName, fileSizeText(state.fileBytes)),
+            text = description,
             modifier = Modifier.padding(top = AppSpacing.TitleDescription),
             color = AppPalette.TextSecondary,
             style = AppText.description,

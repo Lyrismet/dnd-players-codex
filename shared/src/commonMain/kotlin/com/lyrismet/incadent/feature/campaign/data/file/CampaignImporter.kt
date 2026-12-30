@@ -300,7 +300,9 @@ internal class CampaignImporter(
             id: Long,
         ): Outcome {
             val pick = FieldPick(request.fields[ref].orEmpty(), ref in request.replace, request.fromFileLabel)
-            if (c.diff(id).any(pick::takes)) {
+            // the hit points of a character are not among the compared fields, a replaced one is always written
+            val whole = c.kind == ExchangeKind.PARTY && ref in request.replace
+            if (whole || c.diff(id).any(pick::takes)) {
                 journal.changed(c.kind.name, id, before(c.kind, id))
                 c.overwrite(id, pick)
                 records++

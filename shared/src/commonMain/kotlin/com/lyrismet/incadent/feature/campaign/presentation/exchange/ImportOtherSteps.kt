@@ -34,7 +34,6 @@ import incadent.shared.generated.resources.exchange_error_not_incadent_title
 import incadent.shared.generated.resources.exchange_error_other_file
 import incadent.shared.generated.resources.exchange_error_read_body
 import incadent.shared.generated.resources.exchange_error_read_title
-import incadent.shared.generated.resources.exchange_import_done_toast
 import incadent.shared.generated.resources.exchange_kind_item
 import incadent.shared.generated.resources.exchange_kind_npc
 import incadent.shared.generated.resources.exchange_kind_party
@@ -43,7 +42,6 @@ import incadent.shared.generated.resources.exchange_kind_quest
 import incadent.shared.generated.resources.exchange_kind_species
 import incadent.shared.generated.resources.exchange_tab_sessions
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -105,11 +103,11 @@ internal fun ExchangeKind.label(): StringResource =
 
 @Composable
 internal fun ColumnScope.DoneStep(
-    records: Int,
+    text: String,
     onDone: () -> Unit,
 ) {
     Text(
-        text = pluralStringResource(Res.plurals.exchange_import_done_toast, records, records),
+        text = text,
         color = AppPalette.EmeraldBright,
         style = MaterialTheme.typography.titleMedium,
     )

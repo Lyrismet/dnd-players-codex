@@ -31,6 +31,7 @@ internal fun readImportContents(origin: FileOrigin): ImportContents {
                     .takeIf { it > FILE_VERSION }
                     ?.let { NewerFile(it, FILE_VERSION, reader.skipped) },
             mode = reader.header.mode,
+            characterFile = reader.header.character,
         )
     } finally {
         source.close()

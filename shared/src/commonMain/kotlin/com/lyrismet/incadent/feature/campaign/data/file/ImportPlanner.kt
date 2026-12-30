@@ -51,7 +51,12 @@ internal class ImportPlanner(
             mode = header.mode,
             records = records,
             sessions = sessions,
-            personal = if (header.mode == ExportMode.SELF) PersonalCopy(me?.name, ownCopy(me, locals)) else null,
+            personal =
+                if (header.mode == ExportMode.SELF) {
+                    PersonalCopy(me?.name, ownCopy(me, locals), locals.party.any { it.is_player_character })
+                } else {
+                    null
+                },
             liveFight = plannedLiveFight(file, locals.campaignId),
         )
     }

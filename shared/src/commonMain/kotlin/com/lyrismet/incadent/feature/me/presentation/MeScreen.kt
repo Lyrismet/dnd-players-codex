@@ -1,6 +1,7 @@
 package com.lyrismet.incadent.feature.me.presentation
 
 import com.lyrismet.incadent.core.dice.DiceRoll
+import com.lyrismet.incadent.core.file.FileOrigin
 import com.lyrismet.incadent.core.portrait.CropRect
 import com.lyrismet.incadent.core.portrait.PhotoCropDraft
 import com.lyrismet.incadent.domain.model.Photo
@@ -314,6 +315,11 @@ sealed interface MeEvent : CircuitUiEvent {
         val id: Long,
     ) : MeEvent
 
+    /** the file chosen under "import a character", the usual import opens for it */
+    data class ImportPicked(
+        val origin: FileOrigin,
+    ) : MeEvent
+
     data object CreateClicked : MeEvent
 
     data class CreateNameChanged(
@@ -616,7 +622,18 @@ enum class OverlayField {
     RESOURCE_NAME,
 }
 
-enum class MenuAction { EDIT, LEVEL_UP, FILL, TOGGLE_SPELLS, NOT_MINE }
+/** the items of the "⋯" menu, one that [writes] nothing stays in an archived campaign */
+enum class MenuAction(
+    val writes: Boolean = true,
+) {
+    EDIT,
+    LEVEL_UP,
+    FILL,
+    TOGGLE_SPELLS,
+    SAVE_TO_FILE(writes = false),
+    IMPORT,
+    NOT_MINE,
+}
 
 sealed interface PortraitEvent {
     /** the raw picked image, the presenter shrinks it and opens the crop window */

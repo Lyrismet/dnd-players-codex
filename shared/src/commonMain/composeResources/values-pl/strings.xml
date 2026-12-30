@@ -970,6 +970,15 @@
     <string name="entity_sheet_npc_species_label">Rasa / gatunek</string>
     <!-- exchange: export and import of a campaign file -->
     <string name="exchange_export_overline">EKSPORT</string>
+    <string name="character_export_contents">%1$s · karta, magia, zasoby i przedmioty</string>
+    <string name="character_import_overline">IMPORT POSTACI</string>
+    <string name="character_import_same">Ta postać jest już w kampanii, dane z pliku zastąpią jej dane. Import możesz cofnąć w ustawieniach</string>
+    <string name="character_import_namesake">W kampanii jest już postać o tym imieniu</string>
+    <string name="character_import_apart">Dodaj osobno</string>
+    <string name="character_import_replace">Zastąp</string>
+    <string name="character_import_replace_go">Zastąp postać</string>
+    <string name="character_import_new_campaign">Dla postaci powstanie nowa kampania „%1$s”</string>
+    <string name="character_import_done">Postać zaimportowana</string>
     <string name="exchange_import_overline">IMPORT</string>
     <string name="exchange_scope_all">Cała kampania</string>
     <string name="exchange_scope_pick">Wybierz</string>
@@ -1636,6 +1645,8 @@
     <string name="me_menu_spells_show">Pokaż zakładkę Magia</string>
     <string name="me_spells_hide_action">Nie rzuca czarów — ukryj zakładkę</string>
     <string name="me_spells_hide_hint">Zakładkę możesz przywrócić w każdej chwili: menu ⋯ u góry, „Pokaż zakładkę Magia”.</string>
+    <string name="me_menu_save_file">Zapisz postać do pliku</string>
+    <string name="me_import_character">Importuj postać</string>
     <string name="me_menu_not_mine">To nie moja postać</string>
     <string name="me_fallen_line">† W dziale „Polegli”</string>
     <string name="me_hp_label">HP</string>

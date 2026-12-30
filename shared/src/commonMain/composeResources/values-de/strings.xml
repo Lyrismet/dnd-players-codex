@@ -940,6 +940,15 @@
     <string name="entity_sheet_npc_species_label">Volk / Spezies</string>
     <!-- exchange: export and import of a campaign file -->
     <string name="exchange_export_overline">EXPORT</string>
+    <string name="character_export_contents">%1$s · Bogen, Magie, Ressourcen und Gegenstände</string>
+    <string name="character_import_overline">CHARAKTERIMPORT</string>
+    <string name="character_import_same">Dieser Charakter ist schon in der Kampagne, die Daten aus der Datei ersetzen seine Daten. Du kannst den Import in den Einstellungen rückgängig machen</string>
+    <string name="character_import_namesake">In der Kampagne gibt es schon einen Charakter mit diesem Namen</string>
+    <string name="character_import_apart">Separat hinzufügen</string>
+    <string name="character_import_replace">Ersetzen</string>
+    <string name="character_import_replace_go">Charakter ersetzen</string>
+    <string name="character_import_new_campaign">Für den Charakter wird eine neue Kampagne „%1$s“ angelegt</string>
+    <string name="character_import_done">Charakter importiert</string>
     <string name="exchange_import_overline">IMPORT</string>
     <string name="exchange_scope_all">Ganze Kampagne</string>
     <string name="exchange_scope_pick">Auswählen</string>
@@ -1558,6 +1567,8 @@
     <string name="me_menu_spells_show">Reiter Magie einblenden</string>
     <string name="me_spells_hide_action">Kein Zauberwirker — Reiter ausblenden</string>
     <string name="me_spells_hide_hint">Du kannst den Reiter jederzeit zurückholen: Menü ⋯ oben, „Reiter Magie einblenden“.</string>
+    <string name="me_menu_save_file">Charakter in Datei speichern</string>
+    <string name="me_import_character">Charakter importieren</string>
     <string name="me_menu_not_mine">Das ist nicht mein Charakter</string>
     <string name="me_fallen_line">† Im Bereich „Gefallene“</string>
     <string name="me_hp_label">HP</string>

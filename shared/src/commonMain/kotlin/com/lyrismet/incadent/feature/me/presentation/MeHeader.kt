@@ -34,14 +34,17 @@ import com.lyrismet.incadent.core.designsystem.component.AppPhotoSlot
 import com.lyrismet.incadent.core.designsystem.component.PhotoSlotActions
 import com.lyrismet.incadent.core.designsystem.component.PortraitBadge
 import com.lyrismet.incadent.core.designsystem.component.appCard
+import com.lyrismet.incadent.core.file.rememberFilePicker
 import com.lyrismet.incadent.feature.me.presentation.vitals.characterLine
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.me_fallen_line
+import incadent.shared.generated.resources.me_import_character
 import incadent.shared.generated.resources.me_menu_description
 import incadent.shared.generated.resources.me_menu_edit
 import incadent.shared.generated.resources.me_menu_fill
 import incadent.shared.generated.resources.me_menu_level_up
 import incadent.shared.generated.resources.me_menu_not_mine
+import incadent.shared.generated.resources.me_menu_save_file
 import incadent.shared.generated.resources.me_menu_spells_hide
 import incadent.shared.generated.resources.me_menu_spells_show
 import incadent.shared.generated.resources.photo_kind_portrait
@@ -54,39 +57,11 @@ internal fun MeNameRow(
     character: MeCharacter,
     onEvent: (MeEvent) -> Unit,
 ) {
+    // kept outside the menu, which closes before the picker answers
+    val pickFile = rememberFilePicker { onEvent(MeEvent.ImportPicked(it)) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            AppPhotoSlot(
-                photo = character.portrait,
-                kind = stringResource(Res.string.photo_kind_portrait).uppercase(),
-                title = character.name,
-                monochrome = false,
-                actions =
-                    if (character.readOnly) {
-                        null
-                    } else {
-                        PhotoSlotActions(
-                            onPick = { onEvent(MeEvent.Portrait(PortraitEvent.Picked(it))) },
-                            onCrop = { onEvent(MeEvent.Portrait(PortraitEvent.RecropRequested)) },
-                            onDelete = { onEvent(MeEvent.Portrait(PortraitEvent.Removed)) },
-                        )
-                    },
-                showEditHint = !character.readOnly,
-            ) { onClick ->
-                PortraitBadge(
-                    portrait = character.portrait,
-                    color = PartyBlue,
-                    size = 52.dp,
-                    shape = RoundedCornerShape(26.dp, 26.dp, 8.dp, 8.dp),
-                    modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
-                ) {
-                    Text(
-                        character.name.take(1).uppercase(),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = AppPalette.Azure,
-                    )
-                }
-            }
+            HeaderPortrait(character, onEvent)
             Column(Modifier.weight(1f)) {
                 Text(
                     character.name,
@@ -110,7 +85,50 @@ internal fun MeNameRow(
             MenuButton(character.menuOpen) { onEvent(MeEvent.MenuToggled) }
         }
         if (character.fallen) FallenNote()
-        if (character.menuOpen) MeMenu(character.readOnly, character.spellsHidden, character.canLevelUp, onEvent)
+        if (character.menuOpen) {
+            MeMenu(character.readOnly, character.spellsHidden, character.canLevelUp) { action ->
+                if (action == MenuAction.IMPORT) pickFile()
+                onEvent(MeEvent.Menu(action))
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeaderPortrait(
+    character: MeCharacter,
+    onEvent: (MeEvent) -> Unit,
+) {
+    AppPhotoSlot(
+        photo = character.portrait,
+        kind = stringResource(Res.string.photo_kind_portrait).uppercase(),
+        title = character.name,
+        monochrome = false,
+        actions =
+            if (character.readOnly) {
+                null
+            } else {
+                PhotoSlotActions(
+                    onPick = { onEvent(MeEvent.Portrait(PortraitEvent.Picked(it))) },
+                    onCrop = { onEvent(MeEvent.Portrait(PortraitEvent.RecropRequested)) },
+                    onDelete = { onEvent(MeEvent.Portrait(PortraitEvent.Removed)) },
+                )
+            },
+        showEditHint = !character.readOnly,
+    ) { onClick ->
+        PortraitBadge(
+            portrait = character.portrait,
+            color = PartyBlue,
+            size = 52.dp,
+            shape = RoundedCornerShape(26.dp, 26.dp, 8.dp, 8.dp),
+            modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
+        ) {
+            Text(
+                character.name.take(1).uppercase(),
+                style = MaterialTheme.typography.headlineMedium,
+                color = AppPalette.Azure,
+            )
+        }
     }
 }
 
@@ -153,37 +171,29 @@ private fun FallenNote() {
 }
 
 @Composable
-private fun MeMenu(
+internal fun MeMenu(
     readOnly: Boolean,
     spellsHidden: Boolean,
     canLevelUp: Boolean,
-    onEvent: (MeEvent) -> Unit,
+    onAction: (MenuAction) -> Unit,
 ) {
+    val items =
+        listOfNotNull(
+            MenuAction.EDIT to Res.string.me_menu_edit,
+            (MenuAction.LEVEL_UP to Res.string.me_menu_level_up).takeIf { canLevelUp },
+            MenuAction.FILL to Res.string.me_menu_fill,
+            MenuAction.TOGGLE_SPELLS to
+                if (spellsHidden) Res.string.me_menu_spells_show else Res.string.me_menu_spells_hide,
+            MenuAction.SAVE_TO_FILE to Res.string.me_menu_save_file,
+            MenuAction.IMPORT to Res.string.me_import_character,
+            MenuAction.NOT_MINE to Res.string.me_menu_not_mine,
+        ).filter { (action) -> !readOnly || !action.writes }
     Column(Modifier.fillMaxWidth().appCard(background = AppPalette.SurfacePopover, border = AppPalette.BorderPopover)) {
-        if (!readOnly) {
+        items.forEach { (action, title) ->
             MenuRow(
-                stringResource(Res.string.me_menu_edit),
-                AppPalette.TextPrimary,
-            ) { onEvent(MeEvent.Menu(MenuAction.EDIT)) }
-            if (canLevelUp) {
-                MenuRow(
-                    stringResource(Res.string.me_menu_level_up),
-                    AppPalette.TextPrimary,
-                ) { onEvent(MeEvent.Menu(MenuAction.LEVEL_UP)) }
-            }
-            MenuRow(
-                stringResource(Res.string.me_menu_fill),
-                AppPalette.TextPrimary,
-            ) { onEvent(MeEvent.Menu(MenuAction.FILL)) }
-            MenuRow(
-                stringResource(
-                    if (spellsHidden) Res.string.me_menu_spells_show else Res.string.me_menu_spells_hide,
-                ),
-                AppPalette.TextPrimary,
-            ) { onEvent(MeEvent.Menu(MenuAction.TOGGLE_SPELLS)) }
-            MenuRow(stringResource(Res.string.me_menu_not_mine), AppPalette.MaroonBright) {
-                onEvent(MeEvent.Menu(MenuAction.NOT_MINE))
-            }
+                stringResource(title),
+                if (action == MenuAction.NOT_MINE) AppPalette.MaroonBright else AppPalette.TextPrimary,
+            ) { onAction(action) }
         }
     }
 }

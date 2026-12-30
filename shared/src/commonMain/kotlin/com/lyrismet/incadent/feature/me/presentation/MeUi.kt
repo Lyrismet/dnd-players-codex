@@ -18,7 +18,7 @@ fun MeUi(
 ) {
     Box(modifier = modifier.fillMaxSize().background(AppPalette.Background).statusBarsPadding()) {
         when (val content = state.content) {
-            MeContent.Loading -> AppLoader(Modifier.align(Alignment.Center))
+            MeContent.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { AppLoader() }
             is MeContent.Pick -> MePickUi(content, state.eventSink)
             is MeContent.Character -> MeCharacterUi(content.character, state.eventSink)
         }

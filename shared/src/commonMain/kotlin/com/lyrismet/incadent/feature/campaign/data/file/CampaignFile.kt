@@ -53,6 +53,8 @@ data class FileHeader(
     val mode: ExportMode = ExportMode.FRIEND,
     // a friend copy leaves the notes about the party out unless asked, a file without the flag carries them
     val partyNotes: Boolean = true,
+    // the file of one character, [name] is the character's and no campaign is named, an older app skips the flag
+    val character: Boolean = false,
 )
 
 /**
