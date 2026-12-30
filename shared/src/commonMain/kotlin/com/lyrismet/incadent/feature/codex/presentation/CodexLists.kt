@@ -121,7 +121,6 @@ private fun <T> LazyListScope.codexSection(
 @Composable
 internal fun CodexPartyList(
     state: CodexState,
-    hintPeekOffsetPx: () -> Float,
     modifier: Modifier = Modifier,
 ) {
     CodexGroupedList(
@@ -139,7 +138,7 @@ internal fun CodexPartyList(
             } else {
                 null
             },
-    ) { CodexPartyEntry(state, it, hintPeekOffsetPx) }
+    ) { CodexPartyEntry(state, it) }
 }
 
 // the living members first, the fallen under their own heading
@@ -158,33 +157,30 @@ private fun rememberPartyGroups(party: List<PartyCodexItem>): List<CodexGroup<Pa
 @Composable
 internal fun CodexNpcList(
     state: CodexState,
-    hintPeekOffsetPx: () -> Float,
     modifier: Modifier = Modifier,
 ) {
     CodexGroupedList(
         groups = state.npcs,
         itemKey = { it.id },
         modifier = modifier,
-    ) { CodexNpcEntry(state, it, hintPeekOffsetPx) }
+    ) { CodexNpcEntry(state, it) }
 }
 
 @Composable
 internal fun CodexQuestList(
     state: CodexState,
-    hintPeekOffsetPx: () -> Float,
     modifier: Modifier = Modifier,
 ) {
     CodexGroupedList(
         groups = state.quests,
         itemKey = { it.id },
         modifier = modifier,
-    ) { CodexQuestEntry(state, it, hintPeekOffsetPx) }
+    ) { CodexQuestEntry(state, it) }
 }
 
 @Composable
 internal fun CodexLocationList(
     state: CodexState,
-    hintPeekOffsetPx: () -> Float,
     modifier: Modifier = Modifier,
 ) {
     CodexGroupedList(
@@ -192,13 +188,12 @@ internal fun CodexLocationList(
         itemKey = { it.id },
         modifier = modifier,
         onSectionToggle = { state.eventSink(CodexEvent.PlaceSectionToggled(it)) },
-    ) { CodexLocationEntry(state, it, hintPeekOffsetPx) }
+    ) { CodexLocationEntry(state, it) }
 }
 
 @Composable
 internal fun CodexAllList(
     state: CodexState,
-    hintPeekOffsetPx: () -> Float,
     modifier: Modifier = Modifier,
     header: (@Composable () -> Unit)? = null,
 ) {
@@ -220,19 +215,19 @@ internal fun CodexAllList(
     CodexLazyColumn(modifier) {
         header?.let { item(key = "header") { it() } }
         codexSection(partyTitle, state.party, isFirst = true, key = { "party_${it.id}" }) {
-            CodexPartyEntry(state, it, hintPeekOffsetPx)
+            CodexPartyEntry(state, it)
         }
         codexSection(npcTitle, npcs, npcFirst, key = { "npc_${it.id}" }) {
-            CodexNpcEntry(state, it, hintPeekOffsetPx)
+            CodexNpcEntry(state, it)
         }
         codexSection(speciesTitle, state.species, speciesFirst, key = { "species_${it.id}" }) { species ->
             SpeciesRow(species, state.eventSink)
         }
         codexSection(questTitle, quests, questFirst, key = { "quest_${it.id}" }) {
-            CodexQuestEntry(state, it, hintPeekOffsetPx)
+            CodexQuestEntry(state, it)
         }
         codexSection(locationTitle, locations, locationFirst, key = { "location_${it.id}" }) {
-            CodexLocationEntry(state, it, hintPeekOffsetPx)
+            CodexLocationEntry(state, it)
         }
     }
 }

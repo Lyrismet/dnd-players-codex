@@ -57,4 +57,14 @@ sealed interface AnalyticsEvent {
     data object CampaignExported : AnalyticsEvent {
         override val name = "campaign_exported"
     }
+
+    /** the first launch put the example campaign in and opened it */
+    data object ExampleOpened : AnalyticsEvent {
+        override val name = "example_opened"
+    }
+
+    /** a campaign of the player's own was made out of the example, the share of these is how many got through it */
+    data object OwnCampaignFromExample : AnalyticsEvent {
+        override val name = "own_campaign_from_example"
+    }
 }

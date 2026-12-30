@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
@@ -25,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -52,7 +54,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-// shared with the peek in SwipeHintBanner.kt - the teaching nudge reveals exactly what a real partial swipe does
+// the hint about the swipe opens the row this far and points its arrow at what it reveals
 internal val RevealWidth = 96.dp
 private val EditIconSize = 20.dp
 private val EditLabelGap = 5.dp
@@ -60,8 +62,7 @@ private val FullSwipeWidth = 190.dp
 private val MaxDragWidth = 300.dp
 private val RowCornerRadius = 14.dp
 
-// shared with the peek in SwipeHintBanner.kt - the teaching nudge rolls at the same speed as a real settle
-internal const val SWIPE_ANIMATION_DURATION_MS = 300
+private const val SWIPE_ANIMATION_DURATION_MS = 300
 
 private const val COLLAPSE_ANIMATION_DURATION_MS = 220
 private const val REMOVAL_GRACE_MS = 1000L
@@ -73,11 +74,8 @@ private val CollapseExit =
 
 private val RowShape = RoundedCornerShape(RowCornerRadius)
 
-/** a row that is not the hinted one, never nudged */
-internal val NoPeek: () -> Float = { 0f }
-
-// matches the mockup swipe/snap transition cubic-bezier(.2,.8,.2,1) - shared with SwipeHintBanner.kt's peek
-internal val SwipeEasing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
+// matches the mockup swipe/snap transition cubic-bezier(.2,.8,.2,1)
+private val SwipeEasing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
 
 // live drag writes a plain float synchronously and the animatable only takes over after release
 private class SwipeState(
@@ -152,13 +150,14 @@ fun SwipeToDeleteRow(
     modifier: Modifier = Modifier,
     deleteContentDescription: String? = null,
     editAction: SwipeEditAction? = null,
-    // the one-shot teaching nudge from rememberSwipeHintPlayback, a lambda so frames are read while drawing
-    peekOffsetPx: () -> Float = NoPeek,
+    // the row stands open to its delete action, for a hint about the swipe
+    open: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val onEditRequested = editAction?.onEdit
     // the gesture outlives recompositions, so it reads the latest edit callback instead of the first one
     val currentOnEdit by rememberUpdatedState(onEditRequested)
+    val peekPx by rememberPeek(open)
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val state =
@@ -188,7 +187,7 @@ fun SwipeToDeleteRow(
         modifier = modifier,
     ) {
         // a real drag always wins, the peek only nudges the row while it is otherwise at rest
-        val totalOffsetPx = { if (state.isDragging) state.offsetPx else state.offsetPx + peekOffsetPx() }
+        val totalOffsetPx = { if (state.isDragging) state.offsetPx else state.offsetPx + peekPx }
         Box {
             // each side paints only while the row travels towards it - at rest neither background is visible
             editAction?.let { action -> SwipeEditBackground(totalOffsetPx, state.fullWidthPx, action) }
@@ -214,6 +213,13 @@ fun SwipeToDeleteRow(
             }
         }
     }
+}
+
+@Composable
+private fun rememberPeek(open: Boolean): State<Float> {
+    val revealPx = with(LocalDensity.current) { RevealWidth.toPx() }
+    val duration = if (LocalReduceMotion.current) 0 else SWIPE_ANIMATION_DURATION_MS
+    return animateFloatAsState(if (open) -revealPx else 0f, tween(duration, easing = SwipeEasing))
 }
 
 // the revealed left side of a right swipe - dim gold, brighter past the full-swipe point, quill over the label

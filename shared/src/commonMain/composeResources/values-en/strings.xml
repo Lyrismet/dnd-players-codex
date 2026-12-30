@@ -702,14 +702,22 @@
     <string name="quick_edit_description_hint">Appearance, personality, what is known…</string>
     <string name="quick_edit_hold_too_short">Hold a bit longer to edit</string>
     <string name="settings_section_codex">CODEX</string>
-    <string name="settings_hints_title">Gesture hints</string>
-    <string name="settings_hints_desc">Show again how to delete with a swipe</string>
-    <string name="settings_hints_show">Show</string>
+    <string name="settings_tutorial_title">Tutorial</string>
+    <string name="settings_tutorial_replay">Start over</string>
+
+    <string name="tutorial_counter_format">HINT · %1$d OF %2$d</string>
+    <string name="tutorial_next">Got it</string>
+    <string name="tutorial_skip">Skip</string>
+    <string name="tutorial_live_session">The game happens here. Open the session and take notes on your adventure.</string>
+    <string name="tutorial_session_swipe">Swipe the card left to delete it. Undo will appear at the bottom.</string>
+    <string name="tutorial_mention">Tap a mention to open the entry with everything known about it.</string>
+    <string name="tutorial_mention_trigger">Type @ to mention an NPC, a place or a quest. If there is no entry yet, you can create it right here.</string>
+    <string name="tutorial_codex_swipe">Swipe an entry left to delete it. To edit, open the entry and hold a field.</string>
+    <string name="tutorial_skill">Tap a skill to roll a d20 with its bonus.</string>
+
+    <string name="example_row_title">Example campaign</string>
+    <string name="example_create_own">Create your own</string>
     <string name="swipe_release_label">Release</string>
-    <string name="swipe_hint_delete_only_title">Swipe the card left to delete</string>
-    <string name="swipe_hint_sessions_subtitle">The session will disappear, with Undo at the bottom</string>
-    <string name="swipe_hint_codex_quick_subtitle">To edit, open the entry and hold a field instead</string>
-    <string name="swipe_hint_dismiss">Got it</string>
     <string name="phrase_strip_open_button">Phrases…</string>
     <string name="phrase_completion_header">CONTINUE THE PHRASE</string>
     <string name="phrase_completion_tab">TAB</string>

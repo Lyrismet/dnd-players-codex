@@ -22,9 +22,6 @@ import com.lyrismet.incadent.core.designsystem.component.AppSegmentedTabs
 import com.lyrismet.incadent.core.designsystem.component.ConfirmationDialog
 import com.lyrismet.incadent.core.designsystem.component.ScreenHeader
 import com.lyrismet.incadent.core.designsystem.component.SegmentedTab
-import com.lyrismet.incadent.core.designsystem.component.SwipeHintBanner
-import com.lyrismet.incadent.core.designsystem.component.floatingBarAnchor
-import com.lyrismet.incadent.core.designsystem.component.rememberSwipeHintPlayback
 import com.lyrismet.incadent.core.navigation.AppTab
 import com.lyrismet.incadent.core.navigation.LocalTabSwitcher
 import com.lyrismet.incadent.feature.codex.presentation.form.CodexEntryFormSheet
@@ -53,9 +50,6 @@ import incadent.shared.generated.resources.codex_tab_quest
 import incadent.shared.generated.resources.codex_title
 import incadent.shared.generated.resources.mention_count_in_sessions
 import incadent.shared.generated.resources.mention_count_mentions
-import incadent.shared.generated.resources.swipe_hint_codex_quick_subtitle
-import incadent.shared.generated.resources.swipe_hint_delete_only_title
-import incadent.shared.generated.resources.swipe_hint_dismiss
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -65,55 +59,44 @@ fun CodexUi(
     modifier: Modifier = Modifier,
 ) {
     val tabItems = codexTabItems(state)
-    val swipeHint = rememberSwipeHintPlayback(state.swipeHintTarget)
 
     // the tab bar already sits above the navigation bar, so this scaffold must not reserve it again
     val contentWindowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
     Scaffold(modifier = modifier, contentWindowInsets = contentWindowInsets) { contentPadding ->
-        Box(modifier = Modifier.fillMaxSize().padding(contentPadding)) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                ScreenHeader(
-                    overline = stringResource(Res.string.codex_overline),
-                    title = stringResource(Res.string.codex_title),
-                    overlineTrailingContent = {
-                        if (!state.readOnly) {
-                            AppButton(
-                                text = stringResource(Res.string.codex_add_entry_button),
-                                onClick = { state.eventSink(CodexEvent.AddEntryClicked) },
-                            )
-                        }
-                    },
-                )
-                Column(modifier = Modifier.padding(bottom = 12.dp)) {
-                    AppSearchField(
-                        query = state.searchQuery,
-                        onQueryChange = { state.eventSink(CodexEvent.SearchQueryChanged(it)) },
-                        placeholder = stringResource(Res.string.codex_search_placeholder),
-                        modifier = Modifier.padding(horizontal = 20.dp),
-                    )
-                    AppSegmentedTabs(
-                        tabs = tabItems,
-                        selected = state.activeTab,
-                        onSelect = { state.eventSink(CodexEvent.TabSelected(it)) },
-                        modifier = Modifier.padding(start = 20.dp, top = 12.dp, end = 20.dp),
-                        labelStyle = MaterialTheme.typography.labelLarge.copy(fontSize = AppFontSize.Small),
-                        itemHeight = 36.dp,
-                        itemSpacing = 2.dp,
-                    )
-                    CodexListChoices(state)
-                }
-                Box(modifier = Modifier.weight(1f)) {
-                    CodexListArea(state) { swipeHint.peekOffsetPx }
-                }
-            }
-            SwipeHintBanner(
-                visible = swipeHint.bannerVisible,
-                title = stringResource(Res.string.swipe_hint_delete_only_title),
-                subtitle = stringResource(Res.string.swipe_hint_codex_quick_subtitle),
-                dismissLabel = stringResource(Res.string.swipe_hint_dismiss),
-                onDismiss = swipeHint::dismiss,
-                modifier = floatingBarAnchor(),
+        Column(modifier = Modifier.fillMaxSize().padding(contentPadding)) {
+            ScreenHeader(
+                overline = stringResource(Res.string.codex_overline),
+                title = stringResource(Res.string.codex_title),
+                overlineTrailingContent = {
+                    if (!state.readOnly) {
+                        AppButton(
+                            text = stringResource(Res.string.codex_add_entry_button),
+                            onClick = { state.eventSink(CodexEvent.AddEntryClicked) },
+                        )
+                    }
+                },
             )
+            Column(modifier = Modifier.padding(bottom = 12.dp)) {
+                AppSearchField(
+                    query = state.searchQuery,
+                    onQueryChange = { state.eventSink(CodexEvent.SearchQueryChanged(it)) },
+                    placeholder = stringResource(Res.string.codex_search_placeholder),
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                )
+                AppSegmentedTabs(
+                    tabs = tabItems,
+                    selected = state.activeTab,
+                    onSelect = { state.eventSink(CodexEvent.TabSelected(it)) },
+                    modifier = Modifier.padding(start = 20.dp, top = 12.dp, end = 20.dp),
+                    labelStyle = MaterialTheme.typography.labelLarge.copy(fontSize = AppFontSize.Small),
+                    itemHeight = 36.dp,
+                    itemSpacing = 2.dp,
+                )
+                CodexListChoices(state)
+            }
+            Box(modifier = Modifier.weight(1f)) {
+                CodexListArea(state)
+            }
         }
     }
 
@@ -152,44 +135,34 @@ private fun CodexActiveSheet(state: CodexState) {
 }
 
 @Composable
-private fun CodexActiveList(
-    state: CodexState,
-    hintPeekOffsetPx: () -> Float,
-) {
+private fun CodexActiveList(state: CodexState) {
     when (state.activeTab) {
-        CodexTab.ALL -> CodexAllList(state = state, hintPeekOffsetPx = hintPeekOffsetPx)
-        CodexTab.PARTY -> CodexPartyList(state = state, hintPeekOffsetPx = hintPeekOffsetPx)
-        CodexTab.NPC -> CodexNpcList(state = state, hintPeekOffsetPx = hintPeekOffsetPx)
-        CodexTab.QUEST -> CodexQuestList(state = state, hintPeekOffsetPx = hintPeekOffsetPx)
-        CodexTab.LOCATION -> CodexLocationList(state = state, hintPeekOffsetPx = hintPeekOffsetPx)
+        CodexTab.ALL -> CodexAllList(state = state)
+        CodexTab.PARTY -> CodexPartyList(state = state)
+        CodexTab.NPC -> CodexNpcList(state = state)
+        CodexTab.QUEST -> CodexQuestList(state = state)
+        CodexTab.LOCATION -> CodexLocationList(state = state)
     }
 }
 
 // the tab's list, or its empty state - a tab with no hits shows the other tabs' matches under a hint
 @Composable
-private fun CodexListArea(
-    state: CodexState,
-    hintPeekOffsetPx: () -> Float,
-) {
+private fun CodexListArea(state: CodexState) {
     when {
         state.isLoading -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { AppLoader() }
         state.showsSpecies -> CodexSpeciesList(state)
         state.showsItems -> CodexItemsList(state)
-        else -> CodexEmptyAwareList(state, hintPeekOffsetPx)
+        else -> CodexEmptyAwareList(state)
     }
 }
 
 @Composable
-private fun CodexEmptyAwareList(
-    state: CodexState,
-    hintPeekOffsetPx: () -> Float,
-) {
+private fun CodexEmptyAwareList(state: CodexState) {
     when (val empty = state.emptyState) {
-        CodexEmptyState.Hidden -> CodexActiveList(state, hintPeekOffsetPx)
+        CodexEmptyState.Hidden -> CodexActiveList(state)
         is CodexEmptyState.OtherSections ->
             CodexAllList(
                 state = state,
-                hintPeekOffsetPx = hintPeekOffsetPx,
                 header = { CodexOtherSectionsHint(empty, state.eventSink) },
             )
         else -> CodexEmptyView(state)

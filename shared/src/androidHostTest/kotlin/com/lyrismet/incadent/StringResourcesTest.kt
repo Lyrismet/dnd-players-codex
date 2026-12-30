@@ -5,9 +5,11 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// the resource folder of every app language, russian is the default one
-internal val STRING_FOLDERS =
-    listOf("values") + AppLanguage.entries.filter { it != AppLanguage.RUSSIAN }.map { "values-${it.tag}" }
+// the resource folder of an app language, russian is the default one
+internal fun stringFolder(language: AppLanguage) =
+    if (language == AppLanguage.RUSSIAN) "values" else "values-${language.tag}"
+
+internal val STRING_FOLDERS = AppLanguage.entries.map(::stringFolder)
 
 class StringResourcesTest {
     private fun textOf(folder: String) = File("src/commonMain/composeResources/$folder/strings.xml").readText()

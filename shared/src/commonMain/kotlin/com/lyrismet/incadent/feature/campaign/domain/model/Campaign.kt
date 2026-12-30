@@ -12,7 +12,11 @@ data class Campaign(
     val sessionCount: Int,
     val lastSessionDate: LocalDateTime?,
     val player: CampaignPlayer?,
-)
+    // the campaign the app came with, only the preferences know which one it is
+    val isExample: Boolean = false,
+) {
+    val isLiveExample: Boolean get() = isExample && status == CampaignStatus.LIVE
+}
 
 data class CampaignPlayer(
     val name: String,

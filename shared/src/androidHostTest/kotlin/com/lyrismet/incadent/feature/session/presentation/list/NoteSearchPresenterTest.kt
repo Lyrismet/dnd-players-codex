@@ -2,8 +2,10 @@ package com.lyrismet.incadent.feature.session.presentation.list
 
 import com.lyrismet.incadent.core.file.ImportSource
 import com.lyrismet.incadent.core.portrait.ImageCompressor
+import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepositoryImpl
 import com.lyrismet.incadent.core.undo.UndoController
+import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
 import com.lyrismet.incadent.feature.codex.data.CharacterSheetRepositoryImpl
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
 import com.lyrismet.incadent.feature.codex.presentation.summary.FakeItemRepository
@@ -16,6 +18,7 @@ import com.lyrismet.incadent.feature.codex.presentation.summary.FakeSpeciesRepos
 import com.lyrismet.incadent.feature.combat.domain.model.CombatOutcome
 import com.lyrismet.incadent.feature.combat.domain.preparation.FakeCombatRepository
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatFactsSource
+import com.lyrismet.incadent.feature.combat.domain.repository.CombatRepository
 import com.lyrismet.incadent.feature.combat.domain.results.CombatFacts
 import com.lyrismet.incadent.feature.session.data.DowntimeRepositoryImpl
 import com.lyrismet.incadent.feature.session.data.SessionEntryRepositoryImpl
@@ -29,6 +32,7 @@ import com.lyrismet.incadent.testing.awaitUntil
 import com.lyrismet.incadent.testing.testOnOneThread
 import com.lyrismet.incadent.testing.withAndroidLocals
 import com.russhwolf.settings.MapSettings
+import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.test.FakeNavigator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -47,6 +51,41 @@ private object NoFights : CombatFactsSource {
     override fun observe(): Flow<CombatFacts> = flowOf(CombatFacts.EMPTY)
 }
 
+// the presenter of the list over a test database, the codex is empty
+internal fun sessionListPresenter(
+    db: TestDatabase,
+    scope: CoroutineScope,
+    navigator: Navigator = FakeNavigator(SessionListScreen),
+    preferences: AppPreferencesRepository = AppPreferencesRepositoryImpl(MapSettings()),
+    campaigns: CampaignRepository = NoCampaigns,
+    combats: CombatRepository = FakeCombatRepository(),
+): SessionListPresenter {
+    val items = FakeItemRepository()
+    return SessionListPresenter(
+        navigator,
+        SessionNoteRepositoryImpl(db.database, db.current),
+        SessionEntryRepositoryImpl(db.database, db.current),
+        NoFights,
+        CodexRepositories(
+            FakePartyRepository(),
+            FakeNpcRepository(),
+            FakeQuestRepository(),
+            FakeLocationRepository(),
+            FakeSpeciesRepository(),
+            items,
+            FakeNpcMergeRepository(),
+        ),
+        UndoController(scope),
+        preferences,
+        campaigns,
+        ImportSource(),
+        ImageCompressor(),
+        DowntimeRepositoryImpl(db.database, db.current),
+        DowntimeLedger(CharacterSheetRepositoryImpl(db.database, db.current), items),
+        combats,
+    )
+}
+
 // when the notes search is offered, what a query shows and where a found note leads
 @RunWith(RobolectricTestRunner::class)
 class NoteSearchPresenterTest {
@@ -59,32 +98,7 @@ class NoteSearchPresenterTest {
     private suspend fun session(day: Int): Long =
         LocalDateTime(2026, 1, day, 20, 0).let { notes.upsert(SessionNote(0, "S$day", it, endedAt = it)) }
 
-    private fun presenter(scope: CoroutineScope): SessionListPresenter {
-        val items = FakeItemRepository()
-        return SessionListPresenter(
-            navigator,
-            notes,
-            entries,
-            NoFights,
-            CodexRepositories(
-                FakePartyRepository(),
-                FakeNpcRepository(),
-                FakeQuestRepository(),
-                FakeLocationRepository(),
-                FakeSpeciesRepository(),
-                items,
-                FakeNpcMergeRepository(),
-            ),
-            UndoController(scope),
-            AppPreferencesRepositoryImpl(MapSettings()),
-            NoCampaigns,
-            ImportSource(),
-            ImageCompressor(),
-            DowntimeRepositoryImpl(db.database, db.current),
-            DowntimeLedger(CharacterSheetRepositoryImpl(db.database, db.current), items),
-            combats,
-        )
-    }
+    private fun presenter(scope: CoroutineScope) = sessionListPresenter(db, scope, navigator, combats = combats)
 
     @Test
     fun `a single session offers no search`() =

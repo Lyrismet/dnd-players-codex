@@ -702,14 +702,22 @@
     <string name="quick_edit_description_hint">Aspecto, carácter, lo que se sabe…</string>
     <string name="quick_edit_hold_too_short">Mantén pulsado un poco más para editar</string>
     <string name="settings_section_codex">CÓDICE</string>
-    <string name="settings_hints_title">Pistas de gestos</string>
-    <string name="settings_hints_desc">Volver a mostrar cómo eliminar deslizando</string>
-    <string name="settings_hints_show">Mostrar</string>
+    <string name="settings_tutorial_title">Tutorial</string>
+    <string name="settings_tutorial_replay">Repetir</string>
+
+    <string name="tutorial_counter_format">PISTA · %1$d DE %2$d</string>
+    <string name="tutorial_next">Entendido</string>
+    <string name="tutorial_skip">Saltar</string>
+    <string name="tutorial_live_session">Aquí ocurre la partida. Abre la sesión y toma notas de tu aventura.</string>
+    <string name="tutorial_session_swipe">Desliza la tarjeta a la izquierda para eliminarla. Abajo aparecerá Deshacer.</string>
+    <string name="tutorial_mention">Toca una mención: se abrirá la ficha con todo lo que se sabe.</string>
+    <string name="tutorial_mention_trigger">Escribe @ para mencionar un PNJ, un lugar o una misión. Si aún no hay ficha, podrás crearla aquí mismo.</string>
+    <string name="tutorial_codex_swipe">Desliza una ficha a la izquierda para eliminarla. Para editar, ábrela y mantén pulsado un campo.</string>
+    <string name="tutorial_skill">Toca una habilidad para tirar un d20 con su bonificador.</string>
+
+    <string name="example_row_title">Campaña de ejemplo</string>
+    <string name="example_create_own">Crear la tuya</string>
     <string name="swipe_release_label">Suelta</string>
-    <string name="swipe_hint_delete_only_title">Desliza la tarjeta a la izquierda para eliminarla</string>
-    <string name="swipe_hint_sessions_subtitle">La sesión desaparecerá, con Deshacer abajo</string>
-    <string name="swipe_hint_codex_quick_subtitle">Para editar, abre la ficha y mantén pulsado un campo</string>
-    <string name="swipe_hint_dismiss">Entendido</string>
     <string name="phrase_strip_open_button">Frases…</string>
     <string name="phrase_completion_header">CONTINUAR LA FRASE</string>
     <string name="phrase_completion_tab">TAB</string>

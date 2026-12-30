@@ -13,21 +13,17 @@ import com.lyrismet.incadent.core.file.ImportSource
 import com.lyrismet.incadent.core.format.toDisplayDate
 import com.lyrismet.incadent.core.format.toDisplayTime
 import com.lyrismet.incadent.core.localization.currentAppLanguage
-import com.lyrismet.incadent.core.navigation.LocalTabSelected
 import com.lyrismet.incadent.core.portrait.ImageCompressor
 import com.lyrismet.incadent.core.preferences.AppLanguage
 import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.core.preferences.HoldHintState
 import com.lyrismet.incadent.core.preferences.SessionNumbering
-import com.lyrismet.incadent.core.preferences.SwipeHintState
-import com.lyrismet.incadent.core.swipehint.rememberSwipeHintTarget
 import com.lyrismet.incadent.core.toast.ToastMessage
 import com.lyrismet.incadent.core.toast.autoDismiss
 import com.lyrismet.incadent.core.undo.UndoController
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignStatus
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetEvent
-import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetState
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.rememberCampaignSheetHost
 import com.lyrismet.incadent.feature.codex.domain.model.CodexRecords
 import com.lyrismet.incadent.feature.codex.domain.repository.CodexRepositories
@@ -237,23 +233,6 @@ class SessionListPresenter(
                 (if (liveNote != null) allItems.filterNot { it.id == liveNote.id } else allItems)
                     .map { it.copy(isNew = it.id == newSessionId.value) }
             }
-        val swipeHintState by appPreferencesRepository
-            .observeSessionListSwipeHintState()
-            .collectAsState(initial = SwipeHintState.PENDING)
-        val isTabSelected = LocalTabSelected.current
-        val swipeHintTarget =
-            rememberSwipeHintTarget(
-                hintState = swipeHintState,
-                markSeen = { appPreferencesRepository.setSessionListSwipeHintState(SwipeHintState.SEEN) },
-                undoController = undoController,
-                firstItemId = archiveItems.firstOrNull()?.id,
-                // a hidden tab stays composed in the background, so it must not burn its one-time hint unseen
-                isBlocked =
-                    selectedEntity != null ||
-                        campaignHost.sheet != CampaignSheetState.Hidden ||
-                        noteSearch.active ||
-                        !isTabSelected,
-            )
 
         val positionLabels =
             remember(sessions.size, numbering) { (1..sessions.size).map { sessionNumberLabel(it, numbering) } }
@@ -262,6 +241,7 @@ class SessionListPresenter(
             isLoading = loadedSessions == null || noteSearch.isLoading,
             campaignName = campaignHost.current?.name.orEmpty(),
             campaignArchived = campaignArchived,
+            exampleOpen = campaignHost.current?.isLiveExample == true,
             campaignId = campaignHost.current?.id,
             campaignSheet = campaignHost.sheet,
             liveSession = liveSession,
@@ -287,7 +267,6 @@ class SessionListPresenter(
             downtimeSheet = downtime.sheet,
             noteSearch = noteSearch,
             toast = toast.value,
-            swipeHintTarget = swipeHintTarget,
         ) { event ->
             analytics.action("SessionList", event)
             onEvent(

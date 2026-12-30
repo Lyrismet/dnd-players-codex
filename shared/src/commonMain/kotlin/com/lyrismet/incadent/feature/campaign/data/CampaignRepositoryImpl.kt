@@ -45,7 +45,10 @@ class CampaignRepositoryImpl(
     private val phraseQueries = database.phraseSnippetQueries
 
     override fun observeAll(): Flow<List<Campaign>> =
-        queries.selectSummaries(::toDomain).asFlow().mapToList(DatabaseDispatcher)
+        combine(
+            queries.selectSummaries(::toDomain).asFlow().mapToList(DatabaseDispatcher),
+            preferences.observeExampleCampaignId(),
+        ) { all, exampleId -> all.map { it.copy(isExample = it.id == exampleId) } }
 
     override fun observeCurrent(): Flow<Campaign?> =
         combine(observeAll(), current.id) { all, id -> all.firstOrNull { it.id == id } }
@@ -66,6 +69,8 @@ class CampaignRepositoryImpl(
             val id = Uuid.random().toString()
             val copied =
                 database.transactionWithResult {
+                    // the example has done its work once there is a campaign of the player's own
+                    preferences.exampleCampaignId()?.let { queries.setStatus(CampaignStatus.ARCHIVED, it) }
                     queries.insertLive(name.trim(), id)
                     starterPhrases.forEach { phraseQueries.insert(it, id) }
                     if (transfer == null) 0 else copyWorld(transfer, id)

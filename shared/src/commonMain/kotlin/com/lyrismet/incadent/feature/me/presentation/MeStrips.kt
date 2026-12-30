@@ -33,7 +33,10 @@ import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.designsystem.numeral
 import com.lyrismet.incadent.core.format.orDash
 import com.lyrismet.incadent.core.format.signed
+import com.lyrismet.incadent.core.tutorial.TutorialStep
+import com.lyrismet.incadent.core.tutorial.tutorialTarget
 import com.lyrismet.incadent.feature.codex.domain.model.Proficiency
+import com.lyrismet.incadent.feature.codex.domain.model.Skill
 import com.lyrismet.incadent.feature.me.domain.AbilityStrip
 import com.lyrismet.incadent.feature.me.domain.SheetRow
 import incadent.shared.generated.resources.Res
@@ -180,6 +183,8 @@ private fun StripRows(
             row = row,
             onMark = onMark,
             onName = onName,
+            // athletics is the first skill on the sheet
+            modifier = Modifier.tutorialTarget(TutorialStep.SKILL.takeIf { skill == Skill.ATHLETICS }, outset = 4.dp),
         )
     }
 }
@@ -191,8 +196,9 @@ private fun SheetLine(
     row: SheetRow,
     onMark: () -> Unit,
     onName: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(44.dp).clickable(onClick = onMark), contentAlignment = Alignment.Center) {
             ProficiencyMark(row.proficiency)
         }

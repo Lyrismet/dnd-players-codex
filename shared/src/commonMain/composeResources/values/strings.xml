@@ -720,14 +720,22 @@
     <string name="quick_edit_description_hint">Внешность, характер, что известно…</string>
     <string name="quick_edit_hold_too_short">Чуть дольше — и поле откроется</string>
     <string name="settings_section_codex">КОДЕКС</string>
-    <string name="settings_hints_title">Подсказки жестов</string>
-    <string name="settings_hints_desc">Ещё раз показать, как удалять свайпом</string>
-    <string name="settings_hints_show">Показать</string>
+    <string name="settings_tutorial_title">Обучение</string>
+    <string name="settings_tutorial_replay">Пройти заново</string>
+
+    <string name="tutorial_counter_format">ПОДСКАЗКА · %1$d ИЗ %2$d</string>
+    <string name="tutorial_next">Понятно</string>
+    <string name="tutorial_skip">Пропустить</string>
+    <string name="tutorial_live_session">Здесь идёт игра. Откройте сессию и оставляйте заметки о вашем приключении.</string>
+    <string name="tutorial_session_swipe">Смахните карточку влево, чтобы удалить. Внизу появится «Отменить».</string>
+    <string name="tutorial_mention">Нажмите на упоминание: откроется карточка записи со всем, что о ней известно.</string>
+    <string name="tutorial_mention_trigger">Наберите @, чтобы упомянуть NPC, место или квест. Если записи ещё нет, появится возможность создать её прямо здесь.</string>
+    <string name="tutorial_codex_swipe">Смахните запись влево, чтобы удалить. Чтобы изменить, откройте запись и удерживайте поле.</string>
+    <string name="tutorial_skill">Нажмите на навык, чтобы бросить d20 с его бонусом.</string>
+
+    <string name="example_row_title">Пример кампании</string>
+    <string name="example_create_own">Создать свою</string>
     <string name="swipe_release_label">Отпустите</string>
-    <string name="swipe_hint_delete_only_title">Смахните карточку влево, чтобы удалить</string>
-    <string name="swipe_hint_sessions_subtitle">Сессия исчезнет, а внизу появится «Отменить»</string>
-    <string name="swipe_hint_codex_quick_subtitle">А чтобы изменить — откройте запись и удерживайте поле</string>
-    <string name="swipe_hint_dismiss">Понятно</string>
     <string name="phrase_strip_open_button">Фразы…</string>
     <string name="phrase_completion_header">ПРОДОЛЖИТЬ ФРАЗУ</string>
     <string name="phrase_completion_tab">TAB</string>

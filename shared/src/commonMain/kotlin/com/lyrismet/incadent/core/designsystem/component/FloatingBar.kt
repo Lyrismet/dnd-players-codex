@@ -21,7 +21,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -61,14 +60,13 @@ fun BoxScope.floatingBarAnchor(bottomInset: Dp = 12.dp): Modifier =
 
 /**
  * the raised card toasts, hints and the undo bar share: it slides and fades in and out, drawn on the elevated
- * surface with a [border] (or a drop shadow when [shadowed], for a bar over busy content). Keep it composed and
+ * surface with a border (or a drop shadow when [shadowed], for a bar over busy content). Keep it composed and
  * toggle [visible].
  */
 @Composable
 fun FloatingBar(
     visible: Boolean,
     modifier: Modifier = Modifier,
-    border: Color? = AppPalette.BorderHover,
     shadowed: Boolean = false,
     contentPadding: PaddingValues = FloatingBarPadding,
     content: @Composable () -> Unit,
@@ -83,8 +81,11 @@ fun FloatingBar(
             modifier =
                 Modifier
                     .then(if (shadowed) Modifier.shadow(elevation = 10.dp, shape = FloatingBarShape) else Modifier)
-                    .appCard(FloatingBarShape, AppPalette.SurfaceElevated, if (shadowed) null else border)
-                    .padding(contentPadding),
+                    .appCard(
+                        FloatingBarShape,
+                        AppPalette.SurfaceElevated,
+                        if (shadowed) null else AppPalette.BorderHover,
+                    ).padding(contentPadding),
         ) {
             content()
         }
@@ -96,7 +97,6 @@ fun FloatingBar(
 fun <T : Any> FloatingBar(
     value: T?,
     modifier: Modifier = Modifier,
-    border: Color? = AppPalette.BorderHover,
     shadowed: Boolean = false,
     contentPadding: PaddingValues = FloatingBarPadding,
     content: @Composable (T) -> Unit,
@@ -105,7 +105,6 @@ fun <T : Any> FloatingBar(
     FloatingBar(
         visible = value != null,
         modifier = modifier,
-        border = border,
         shadowed = shadowed,
         contentPadding = contentPadding,
     ) {

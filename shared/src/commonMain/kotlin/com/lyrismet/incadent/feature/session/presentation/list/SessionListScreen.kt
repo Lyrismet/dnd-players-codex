@@ -1,6 +1,5 @@
 package com.lyrismet.incadent.feature.session.presentation.list
 
-import com.lyrismet.incadent.core.swipehint.SwipeHintTarget
 import com.lyrismet.incadent.core.toast.ToastMessage
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetEvent
 import com.lyrismet.incadent.feature.campaign.presentation.sheet.CampaignSheetState
@@ -26,6 +25,8 @@ data class SessionListState(
     val campaignName: String = "",
     // a finished campaign is read-only - no new session, no delete, and the banner offers to resume it
     val campaignArchived: Boolean = false,
+    // the example is open and under way, a row over the list offers a campaign of the player\'s own
+    val exampleOpen: Boolean = false,
     val campaignId: String? = null,
     val campaignSheet: CampaignSheetState = CampaignSheetState.Hidden,
     val liveSession: LiveSessionItem? = null,
@@ -46,8 +47,6 @@ data class SessionListState(
     val downtimeSheet: DowntimeSheetState = DowntimeSheetState.Hidden,
     val noteSearch: NoteSearchState = NoteSearchState(),
     val toast: ToastMessage? = null,
-    // the archive row the one-time swipe-to-delete hint peeks on - always delete-only, sessions have no swipe-edit
-    val swipeHintTarget: SwipeHintTarget<Long>? = null,
     val eventSink: (SessionListEvent) -> Unit = {},
 ) : CircuitUiState {
     val hasSessions: Boolean get() = liveSession != null || sessions.isNotEmpty()

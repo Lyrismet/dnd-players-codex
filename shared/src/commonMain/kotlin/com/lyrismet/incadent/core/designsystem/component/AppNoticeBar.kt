@@ -21,6 +21,7 @@ fun AppNoticeBar(
     fillAlpha: Float = 0.08f,
     borderAlpha: Float = 0.35f,
     endPadding: Dp = 12.dp,
+    verticalPadding: Dp = 12.dp,
     content: @Composable RowScope.() -> Unit,
 ) {
     Row(
@@ -31,7 +32,7 @@ fun AppNoticeBar(
                     shape = AppShapes.Card,
                     background = tint.copy(alpha = fillAlpha),
                     border = tint.copy(alpha = borderAlpha),
-                ).padding(start = 14.dp, top = 12.dp, end = endPadding, bottom = 12.dp),
+                ).padding(start = 14.dp, top = verticalPadding, end = endPadding, bottom = verticalPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         content = content,

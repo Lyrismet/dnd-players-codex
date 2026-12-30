@@ -13,9 +13,10 @@ import com.lyrismet.incadent.core.preferences.AppearanceRepositoryImpl
 import com.lyrismet.incadent.core.preferences.CloudCopy
 import com.lyrismet.incadent.core.preferences.CloudCopyRepositoryImpl
 import com.lyrismet.incadent.core.preferences.KEY_CLOUD_COPY_OVER_LIMIT
-import com.lyrismet.incadent.core.preferences.LanguageRepository
 import com.lyrismet.incadent.core.preferences.MagicColor
-import com.lyrismet.incadent.core.swipehint.SwipeHintReplayController
+import com.lyrismet.incadent.core.tutorial.TutorialController
+import com.lyrismet.incadent.core.tutorial.TutorialStep
+import com.lyrismet.incadent.feature.campaign.data.SpokenHere
 import com.lyrismet.incadent.feature.campaign.domain.model.Campaign
 import com.lyrismet.incadent.feature.campaign.domain.model.CampaignTransfer
 import com.lyrismet.incadent.feature.campaign.domain.model.ExchangeCatalog
@@ -28,6 +29,7 @@ import com.lyrismet.incadent.feature.campaign.domain.model.RecordSelection
 import com.lyrismet.incadent.feature.campaign.domain.model.TransferCandidates
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignExchangeRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.domain.repository.ExampleCampaignRepository
 import com.lyrismet.incadent.feature.phrases.domain.repository.PhraseSnippetRepository
 import com.lyrismet.incadent.feature.session.presentation.detail.FakeSessionEntryRepository
 import com.lyrismet.incadent.testing.awaitUntil
@@ -48,14 +50,27 @@ class SettingsPresenterAccentTest {
     private val appearance = AppearanceRepositoryImpl(MapSettings())
     private val cloudCopy = CloudCopyRepositoryImpl(MapSettings(KEY_CLOUD_COPY_OVER_LIMIT to true))
 
+    private val tutorial = TutorialController(MapSettings())
+    private val example =
+        object : ExampleCampaignRepository {
+            var reopened = 0
+
+            override suspend fun installOnFirstLaunch(): Boolean = error("unused")
+
+            override suspend fun reopen() {
+                reopened++
+            }
+        }
+
     private fun presenter(): SettingsPresenter {
         val settings = MapSettings()
         return SettingsPresenter(
-            languageRepository = RussianOnly,
+            languageRepository = SpokenHere(AppLanguage.RUSSIAN),
             appPreferencesRepository = AppPreferencesRepositoryImpl(settings),
             appearanceRepository = appearance,
             cloudCopyRepository = cloudCopy,
-            swipeHintReplayController = SwipeHintReplayController(),
+            tutorialController = tutorial,
+            exampleCampaignRepository = example,
             phraseSnippetRepository = NoPhrases,
             sessionEntryRepository = FakeSessionEntryRepository(),
             campaignRepository = NoCampaigns,
@@ -66,6 +81,20 @@ class SettingsPresenterAccentTest {
             updatePolicy = UpdatePolicy(),
         )
     }
+
+    @Test
+    fun `starting the tutorial over opens the example and brings the hints back`() =
+        runTest {
+            tutorial.start(TutorialStep.LIVE_SESSION)
+            tutorial.skip()
+            presenter().withAndroidLocals().testOnOneThread {
+                awaitItem().eventSink(SettingsEvent.TutorialReplayRequested)
+                tutorial.replayRequested.first { it }
+                assertEquals(1, example.reopened)
+                assertEquals(TutorialStep.LIVE_SESSION.chain, tutorial.pending.value.first())
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
 
     @Test
     fun `picking a colour and applying it saves the accent`() =
@@ -141,13 +170,6 @@ class SettingsPresenterAccentTest {
                 cancelAndIgnoreRemainingEvents()
             }
         }
-}
-
-// the real repository asks the device for its language, a host test has no device
-private object RussianOnly : LanguageRepository {
-    override fun observeLanguage(): Flow<AppLanguage> = flowOf(AppLanguage.RUSSIAN)
-
-    override fun setLanguage(language: AppLanguage) = Unit
 }
 
 internal object NoPhrases : PhraseSnippetRepository {

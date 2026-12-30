@@ -3,7 +3,6 @@ package com.lyrismet.incadent.core.preferences
 import com.lyrismet.incadent.core.preferences.HoldHintState
 import com.lyrismet.incadent.core.preferences.MentionStyle
 import com.lyrismet.incadent.core.preferences.SessionNumbering
-import com.lyrismet.incadent.core.preferences.SwipeHintState
 import kotlinx.coroutines.flow.Flow
 
 /** what a user who never touched the switch gets */
@@ -22,13 +21,12 @@ interface AppPreferencesRepository {
 
     fun setHoldHintState(state: HoldHintState)
 
-    fun observeSessionListSwipeHintState(): Flow<SwipeHintState>
+    /** the id of the example campaign, null before the first launch decided on it and empty when none was put in */
+    fun observeExampleCampaignId(): Flow<String?>
 
-    fun setSessionListSwipeHintState(state: SwipeHintState)
+    fun exampleCampaignId(): String?
 
-    fun observeCodexSwipeHintState(): Flow<SwipeHintState>
-
-    fun setCodexSwipeHintState(state: SwipeHintState)
+    fun setExampleCampaignId(id: String)
 
     /** true when raising the player's own level takes along the party members who stood at the old one */
     fun observeFollowPartyLevel(): Flow<Boolean>

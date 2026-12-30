@@ -1,0 +1,65 @@
+{"format":"incadent","version":10,"name":"Beispiel · Schatten über der Furt","records":19,"sessions":3,"mode":"SELF"}
+{"t":"species","id":1,"name":"Goblin","creatureType":"HUMANOID","notes":"Greifen im Rudel und aus dem Hinterhalt an, nie offen.","facts":"Fliehen, sobald ihr Anführer fällt"}
+{"t":"place","id":1,"name":"Brodmoor","description":"Ein Städtchen an der Furt: eine Steinmauer, ein Markt und Wachen, die nach Sonnenuntergang keine Gäste mögen."}
+{"t":"place","id":2,"name":"Gasthaus Zur alten Furt","description":"Neuigkeiten kommen hier früher an als bei der Wache. Der Eintopf ist besser als die Betten.","parentId":1}
+{"t":"place","id":3,"name":"Alte Mühle","description":"Eine halbe Stunde flussaufwärts. Sie steht seit zwanzig Jahren still, doch nachts brennt drinnen Licht."}
+{"t":"place","id":4,"name":"Ruinen unter der Mühle","description":"Ein Steingang unter dem Mühlenboden. An jeder Wand dasselbe Zeichen: ein geschlossenes Auge.","parentId":3}
+{"t":"npc","id":1,"name":"Grimm","status":"NEUTRAL","description":"Wächter am Nordtor. Brummt viel, hält aber sein Wort.","race":"Mensch","placeIds":[1]}
+{"t":"npc","id":2,"name":"Schwester Ylva","status":"FRIEND","description":"Kräuterkundige, die die ganze Stadt behandelt und von Armen kein Geld nimmt.","race":"Mensch","placeIds":[1,4]}
+{"t":"npc","id":3,"name":"Marta","status":"FRIEND","description":"Führt das Gasthaus. Merkt sich jeden, der ihr auch nur ein Kupferstück schuldet.","race":"Mensch","placeIds":[2]}
+{"t":"npc","id":4,"name":"Der Schweigsame","status":"ENEMY","description":"Hält die Goblins in Angst und hat noch nie laut gesprochen. Trägt eine Maske mit geschlossenem Auge.","placeIds":[4]}
+{"t":"quest","id":1,"title":"Ylva finden","status":"ACTIVE","reward":"20 Gold","giverNpcId":1,"placeId":3,"description":"Die Kräuterkundige ging vor drei Tagen Kräuter sammeln und kam nicht zurück. Zuletzt wurde sie bei der alten Mühle gesehen."}
+{"t":"party","id":1,"name":"Aria","characterClass":"Waldläufer","race":"Waldelf","level":3,"isPlayerCharacter":true,"hpMax":28,"hpCurrent":26,"armorClass":15}
+{"t":"party","id":2,"name":"Torvald","characterClass":"Kämpfer","race":"Zwerg","level":3,"description":"Streitet mit jedem Wirt und verliert jedes Mal."}
+{"t":"party","id":3,"name":"Mira","characterClass":"Kleriker","race":"Mensch","level":3,"description":"Schreibt jedes Zeichen und Wappen auf, das wir finden."}
+{"t":"sheet","partyId":1,"abilities":{"STRENGTH":12,"DEXTERITY":17,"CONSTITUTION":14,"INTELLIGENCE":10,"WISDOM":15,"CHARISMA":11},"saves":["STRENGTH","DEXTERITY"],"skillMarks":{"ATHLETICS":1,"STEALTH":1,"SURVIVAL":1,"PERCEPTION":1,"NATURE":1},"spellAbility":"WISDOM","speed":35,"background":"Fremdländer","alignment":"Neutral gut","personality":"Hört zuerst auf den Wald und dann auf die Leute.","languages":"Gemeinsprache, Elfisch, Goblinisch","gold":14,"silver":6}
+{"t":"resource","partyId":1,"name":"","max":3,"current":2,"slotLevel":1}
+{"t":"spell","partyId":1,"name":"Zeichen des Jägers","level":1,"school":"Erkenntnismagie","castKind":"BONUS","range":"27 Meter","verbal":true,"concentration":true,"durationUnit":"HOUR","durationValue":1,"text":"Das Ziel erleidet 1W6 zusätzlichen Schaden, wenn du es mit einem Waffenangriff triffst. Solange der Zauber wirkt, hast du Vorteil beim Verfolgen seiner Spuren.","position":0}
+{"t":"spell","partyId":1,"name":"Wunden heilen","level":1,"school":"Hervorrufung","castKind":"ACTION","range":"Berührung","verbal":true,"somatic":true,"durationUnit":"INSTANT","text":"Eine Kreatur, die du berührst, erhält 1W8 + 2 Trefferpunkte zurück.","position":1}
+{"t":"feat","partyId":1,"name":"Feenblut","source":"RACE","description":"Vorteil bei Rettungswürfen gegen Bezauberung, und Magie kann dich nicht einschläfern."}
+{"t":"item","id":1,"name":"Langbogen","quantity":1,"ownerKind":"PARTY","ownerId":1,"worn":true}
+{"t":"item","id":2,"name":"Kurzschwert","quantity":2,"ownerKind":"PARTY","ownerId":1,"worn":true}
+{"t":"item","id":3,"name":"Beschlagene Lederrüstung","quantity":1,"ownerKind":"PARTY","ownerId":1,"worn":true}
+{"t":"item","id":4,"name":"Heiltrank","quantity":2,"ownerKind":"PARTY","ownerId":1,"worn":false}
+{"t":"item","id":5,"name":"Seil, 15 Meter","quantity":1,"ownerKind":"PARTY","ownerId":1,"worn":false}
+{"t":"item","id":6,"name":"Schlüssel mit fremdem Wappen","notes":"Der Anführer der Goblins trug ihn. Das Wappen zeigt ein geschlossenes Auge."}
+{"t":"session","id":1,"title":"Die Tore von Brodmoor","date":"2026-01-05T18:02","endedAt":"2026-01-05T21:30"}
+{"t":"session","id":2,"title":"Gasthaus Zur alten Furt","date":"2026-01-12T18:05","endedAt":"2026-01-12T21:30"}
+{"t":"session","id":3,"title":"Ruinen unter der Mühle","date":"2026-01-19T09:02"}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T18:02","body":"Das ist eine Beispielkampagne: So sieht ein Tagebuch nach drei Spielen aus. Es gibt Leute und Orte, eine Quest und einen gespeicherten Kampf. Deine eigene Kampagne legst du mit „Eigene erstellen“ in der Zeile „Beispielkampagne“ an."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T18:10","body":"Gegen Abend hörte der Regen endlich auf, und hinter dem Fluss tauchte eine Stadt auf. Das ist @[Brodmoor|l:1]."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T18:24","body":"Am Tor hielt uns die Wache an. Ihr Ältester, @[Grimm|n:1], musterte lange unsere Schwerter, ließ uns aber durch."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T18:41","body":"Die Stadt hat Sorgen: Ihre Kräuterkundige ist verschwunden. @[Schwester_Ylva|n:2] ging vor drei Tagen Kräuter sammeln und kam nicht zurück."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T19:05","body":"Wir helfen. Neue Quest: @[Ylva_finden|q:1]. Versprochen sind 20 Gold."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T20:15","body":"@[Torvald|p:2] hat um den Zimmerpreis gestritten und verloren. Wir schlafen im Stall."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T18:05","body":"Am Morgen haben wir uns umgehört. @[Gasthaus_Zur_alten_Furt|l:2]: Hier erzählen alle, dass nachts jemand in der Mühle Licht macht."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T18:30","body":"Die Wirtin, @[Marta|n:3], hat die Kräuterkundige zuletzt gesehen. Sie fragte nach dem Weg flussaufwärts."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T19:12","body":"Kurz vor der Mühle sprang ein Hinterhalt aus den Büschen: @[Goblin|s:1|3]. Wir sind gerade so davongekommen."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T19:45","body":"Ihr Anführer trug das bei sich: @[Schlüssel_mit_fremdem_Wappen|i:6]. @[Mira|p:3] hat das Wappen in ihr Buch gezeichnet."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T20:10","body":"@[Alte_Mühle|l:3]: leer, aber unter dem Boden sind Stimmen. Wir kommen mit Fackeln wieder."}
+{"t":"entry","sessionId":3,"createdAt":"2026-01-19T09:02","body":"Hinter dem Mühlrad ging es hinunter. @[Ruinen_unter_der_Mühle|l:4]: älter als die Stadt selbst, das sieht man am Mauerwerk."}
+{"t":"entry","sessionId":3,"createdAt":"2026-01-19T09:14","body":"An jeder Wand dasselbe Zeichen, ein geschlossenes Auge. @[Mira|p:3] sagt, das ist kein Gott, sondern jemandes Name."}
+{"t":"entry","sessionId":3,"createdAt":"2026-01-19T09:31","body":"@[Schlüssel_mit_fremdem_Wappen|i:6]: passt in das Gitter am Ende des Gangs. Dahinter atmet jemand."}
+{"t":"entry","sessionId":3,"createdAt":"2026-01-19T09:46","body":"Gefunden! @[Schwester_Ylva|n:2] lebt, bittet uns aber, leise zu sein. Hinter der Wand schläft, wer sie eingesperrt hat, und sein Name ist @[Der_Schweigsame|n:4]."}
+{"t":"combat","id":1,"sessionId":2,"outcome":"VICTORY","startedAt":"2026-01-12T19:14","finishedAt":"2026-01-12T19:40","rounds":3,"turn":0,"hpStart":28}
+{"t":"fighter","combatId":1,"id":1,"name":"Aria","side":"PARTY","partyId":1,"hpCurrent":26,"hpMax":28,"turnOrder":0}
+{"t":"fighter","combatId":1,"id":2,"name":"Torvald","side":"PARTY","partyId":2,"turnOrder":2}
+{"t":"fighter","combatId":1,"id":3,"name":"Mira","side":"PARTY","partyId":3,"turnOrder":4}
+{"t":"fighter","combatId":1,"id":4,"name":"Goblin 1","side":"ENEMY","speciesId":1,"state":"DOWN","dead":true,"turnOrder":1}
+{"t":"fighter","combatId":1,"id":5,"name":"Goblin 2","side":"ENEMY","speciesId":1,"state":"DOWN","dead":true,"turnOrder":3}
+{"t":"fighter","combatId":1,"id":6,"name":"Goblin 3","side":"ENEMY","speciesId":1,"state":"DOWN","dead":true,"turnOrder":5}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":1,"targetId":4,"amount":8,"damageType":"PIERCING","turn":0,"hit":1,"raw":8}
+{"t":"blow","combatId":1,"round":1,"kind":"DEAD","sourceId":1,"targetId":4,"amount":0,"turn":0,"hit":2,"raw":0}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":2,"targetId":5,"amount":4,"damageType":"SLASHING","turn":2,"hit":3,"raw":4}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":5,"targetId":2,"amount":5,"damageType":"SLASHING","turn":3,"hit":4,"raw":5}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":3,"targetId":6,"amount":5,"damageType":"RADIANT","turn":4,"hit":5,"raw":5}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":6,"targetId":1,"amount":7,"damageType":"PIERCING","turn":5,"hit":6,"raw":7}
+{"t":"blow","combatId":1,"round":2,"kind":"DAMAGE","sourceId":2,"targetId":5,"amount":6,"damageType":"SLASHING","turn":2,"hit":7,"raw":6}
+{"t":"blow","combatId":1,"round":2,"kind":"DEAD","sourceId":2,"targetId":5,"amount":0,"turn":2,"hit":8,"raw":0}
+{"t":"blow","combatId":1,"round":2,"kind":"HEAL","sourceId":3,"targetId":1,"amount":7,"turn":4,"hit":9,"raw":7}
+{"t":"blow","combatId":1,"round":2,"kind":"DAMAGE","sourceId":6,"targetId":1,"amount":2,"damageType":"SLASHING","turn":5,"hit":10,"raw":2}
+{"t":"blow","combatId":1,"round":3,"kind":"DAMAGE","sourceId":1,"targetId":6,"amount":4,"damageType":"PIERCING","turn":0,"hit":11,"raw":4}
+{"t":"blow","combatId":1,"round":3,"kind":"DEAD","sourceId":1,"targetId":6,"amount":0,"turn":0,"hit":12,"raw":0}
+{"t":"observation","combatId":1,"speciesId":1,"damage":8,"died":true}
+{"t":"observation","combatId":1,"speciesId":1,"damage":10,"died":true}
+{"t":"observation","combatId":1,"speciesId":1,"damage":9,"died":true}

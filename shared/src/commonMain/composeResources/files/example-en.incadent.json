@@ -1,0 +1,65 @@
+{"format":"incadent","version":10,"name":"Example · Shadows over the Ford","records":19,"sessions":3,"mode":"SELF"}
+{"t":"species","id":1,"name":"Goblin","creatureType":"HUMANOID","notes":"They attack in packs and from ambush, never in the open.","facts":"They run once their leader falls"}
+{"t":"place","id":1,"name":"Brodmoor","description":"A small town by the ford: a stone wall, one market and guards who do not like guests after sunset."}
+{"t":"place","id":2,"name":"The Old Ford Inn","description":"News gets here before it reaches the guards. The stew is better than the beds.","parentId":1}
+{"t":"place","id":3,"name":"The Old Mill","description":"Half an hour up the river. It has not worked for twenty years, yet a light burns inside at night."}
+{"t":"place","id":4,"name":"Ruins under the Mill","description":"A stone corridor under the mill floor. The same sign is on every wall: a closed eye.","parentId":3}
+{"t":"npc","id":1,"name":"Grimm","status":"NEUTRAL","description":"A guard at the north gate. Grumbles a lot but keeps his word.","race":"Human","placeIds":[1]}
+{"t":"npc","id":2,"name":"Sister Ylva","status":"FRIEND","description":"A herbalist who treats the whole town and takes no money from the poor.","race":"Human","placeIds":[1,4]}
+{"t":"npc","id":3,"name":"Marta","status":"FRIEND","description":"Runs the inn. Remembers everyone who owes her even a copper.","race":"Human","placeIds":[2]}
+{"t":"npc","id":4,"name":"The Silent One","status":"ENEMY","description":"Keeps the goblins in fear and has never spoken aloud. Wears a mask with a closed eye.","placeIds":[4]}
+{"t":"quest","id":1,"title":"Find Ylva","status":"ACTIVE","reward":"20 gold","giverNpcId":1,"placeId":3,"description":"The herbalist left to gather herbs three days ago and has not come back. She was last seen near the old mill."}
+{"t":"party","id":1,"name":"Aria","characterClass":"Ranger","race":"Wood elf","level":3,"isPlayerCharacter":true,"hpMax":28,"hpCurrent":26,"armorClass":15}
+{"t":"party","id":2,"name":"Torvald","characterClass":"Fighter","race":"Dwarf","level":3,"description":"Argues with every innkeeper and loses every time."}
+{"t":"party","id":3,"name":"Mira","characterClass":"Cleric","race":"Human","level":3,"description":"Writes down every sign and crest we come across."}
+{"t":"sheet","partyId":1,"abilities":{"STRENGTH":12,"DEXTERITY":17,"CONSTITUTION":14,"INTELLIGENCE":10,"WISDOM":15,"CHARISMA":11},"saves":["STRENGTH","DEXTERITY"],"skillMarks":{"ATHLETICS":1,"STEALTH":1,"SURVIVAL":1,"PERCEPTION":1,"NATURE":1},"spellAbility":"WISDOM","speed":35,"background":"Outlander","alignment":"Neutral good","personality":"Listens to the forest first and to people second.","languages":"Common, Elvish, Goblin","gold":14,"silver":6}
+{"t":"resource","partyId":1,"name":"","max":3,"current":2,"slotLevel":1}
+{"t":"spell","partyId":1,"name":"Hunter's Mark","level":1,"school":"Divination","castKind":"BONUS","range":"90 feet","verbal":true,"concentration":true,"durationUnit":"HOUR","durationValue":1,"text":"The target takes an extra 1d6 damage whenever you hit it with a weapon attack. While the spell lasts, you have advantage on checks to track it.","position":0}
+{"t":"spell","partyId":1,"name":"Cure Wounds","level":1,"school":"Evocation","castKind":"ACTION","range":"Touch","verbal":true,"somatic":true,"durationUnit":"INSTANT","text":"A creature you touch regains 1d8 + 2 hit points.","position":1}
+{"t":"feat","partyId":1,"name":"Fey Ancestry","source":"RACE","description":"Advantage on saving throws against being charmed, and magic can't put you to sleep."}
+{"t":"item","id":1,"name":"Longbow","quantity":1,"ownerKind":"PARTY","ownerId":1,"worn":true}
+{"t":"item","id":2,"name":"Shortsword","quantity":2,"ownerKind":"PARTY","ownerId":1,"worn":true}
+{"t":"item","id":3,"name":"Studded leather armor","quantity":1,"ownerKind":"PARTY","ownerId":1,"worn":true}
+{"t":"item","id":4,"name":"Potion of healing","quantity":2,"ownerKind":"PARTY","ownerId":1,"worn":false}
+{"t":"item","id":5,"name":"Rope, 50 feet","quantity":1,"ownerKind":"PARTY","ownerId":1,"worn":false}
+{"t":"item","id":6,"name":"Key with a strange crest","notes":"The goblin leader carried it. The crest shows a closed eye."}
+{"t":"session","id":1,"title":"The Gates of Brodmoor","date":"2026-01-05T18:02","endedAt":"2026-01-05T21:30"}
+{"t":"session","id":2,"title":"The Old Ford Inn","date":"2026-01-12T18:05","endedAt":"2026-01-12T21:30"}
+{"t":"session","id":3,"title":"Ruins under the Mill","date":"2026-01-19T09:02"}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T18:02","body":"This is an example campaign: a diary after three games looks like this. It has people and places, a quest and a saved fight. Make a campaign of your own with the \"Create your own\" button in the \"Example campaign\" row."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T18:10","body":"The rain finally stopped by evening, and a town came into view across the river. This is @[Brodmoor|l:1]."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T18:24","body":"The guards stopped us at the gate. Their senior, @[Grimm|n:1], stared at our swords for a long time but let us in."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T18:41","body":"It turns out the town is in trouble: its herbalist is missing. @[Sister_Ylva|n:2] left to gather herbs three days ago and never came back."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T19:05","body":"We agreed to help. New quest: @[Find_Ylva|q:1]. They promise 20 gold."}
+{"t":"entry","sessionId":1,"createdAt":"2026-01-05T20:15","body":"@[Torvald|p:2] argued about the price of a room and lost. We sleep in the stable."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T18:05","body":"In the morning we went to ask around. @[The_Old_Ford_Inn|l:2] is buzzing: someone burns a light at the mill every night."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T18:30","body":"The innkeeper, @[Marta|n:3], was the last to see the herbalist, who asked for the way up the river."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T19:12","body":"We had almost reached the mill when an ambush jumped out of the bushes: @[Goblin|s:1|3]. We barely fought them off."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T19:45","body":"Their leader carried this: @[Key_with_a_strange_crest|i:6]. @[Mira|p:3] copied the crest into her book."}
+{"t":"entry","sessionId":2,"createdAt":"2026-01-12T20:10","body":"@[The_Old_Mill|l:3] is empty, but there are voices under the floor. We will come back with torches."}
+{"t":"entry","sessionId":3,"createdAt":"2026-01-19T09:02","body":"We went down behind the mill wheel. @[Ruins_under_the_Mill|l:4]: older than the town itself, you can tell by the stonework."}
+{"t":"entry","sessionId":3,"createdAt":"2026-01-19T09:14","body":"The same sign is on every wall, a closed eye. @[Mira|p:3] says it is not a god but somebody's name."}
+{"t":"entry","sessionId":3,"createdAt":"2026-01-19T09:31","body":"@[Key_with_a_strange_crest|i:6] fits the grate at the end of the corridor. Someone is breathing behind it."}
+{"t":"entry","sessionId":3,"createdAt":"2026-01-19T09:46","body":"Found her! @[Sister_Ylva|n:2] is alive but begs us to keep quiet. The one who locked her up sleeps behind the wall, and his name is @[The_Silent_One|n:4]."}
+{"t":"combat","id":1,"sessionId":2,"outcome":"VICTORY","startedAt":"2026-01-12T19:14","finishedAt":"2026-01-12T19:40","rounds":3,"turn":0,"hpStart":28}
+{"t":"fighter","combatId":1,"id":1,"name":"Aria","side":"PARTY","partyId":1,"hpCurrent":26,"hpMax":28,"turnOrder":0}
+{"t":"fighter","combatId":1,"id":2,"name":"Torvald","side":"PARTY","partyId":2,"turnOrder":2}
+{"t":"fighter","combatId":1,"id":3,"name":"Mira","side":"PARTY","partyId":3,"turnOrder":4}
+{"t":"fighter","combatId":1,"id":4,"name":"Goblin 1","side":"ENEMY","speciesId":1,"state":"DOWN","dead":true,"turnOrder":1}
+{"t":"fighter","combatId":1,"id":5,"name":"Goblin 2","side":"ENEMY","speciesId":1,"state":"DOWN","dead":true,"turnOrder":3}
+{"t":"fighter","combatId":1,"id":6,"name":"Goblin 3","side":"ENEMY","speciesId":1,"state":"DOWN","dead":true,"turnOrder":5}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":1,"targetId":4,"amount":8,"damageType":"PIERCING","turn":0,"hit":1,"raw":8}
+{"t":"blow","combatId":1,"round":1,"kind":"DEAD","sourceId":1,"targetId":4,"amount":0,"turn":0,"hit":2,"raw":0}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":2,"targetId":5,"amount":4,"damageType":"SLASHING","turn":2,"hit":3,"raw":4}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":5,"targetId":2,"amount":5,"damageType":"SLASHING","turn":3,"hit":4,"raw":5}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":3,"targetId":6,"amount":5,"damageType":"RADIANT","turn":4,"hit":5,"raw":5}
+{"t":"blow","combatId":1,"round":1,"kind":"DAMAGE","sourceId":6,"targetId":1,"amount":7,"damageType":"PIERCING","turn":5,"hit":6,"raw":7}
+{"t":"blow","combatId":1,"round":2,"kind":"DAMAGE","sourceId":2,"targetId":5,"amount":6,"damageType":"SLASHING","turn":2,"hit":7,"raw":6}
+{"t":"blow","combatId":1,"round":2,"kind":"DEAD","sourceId":2,"targetId":5,"amount":0,"turn":2,"hit":8,"raw":0}
+{"t":"blow","combatId":1,"round":2,"kind":"HEAL","sourceId":3,"targetId":1,"amount":7,"turn":4,"hit":9,"raw":7}
+{"t":"blow","combatId":1,"round":2,"kind":"DAMAGE","sourceId":6,"targetId":1,"amount":2,"damageType":"SLASHING","turn":5,"hit":10,"raw":2}
+{"t":"blow","combatId":1,"round":3,"kind":"DAMAGE","sourceId":1,"targetId":6,"amount":4,"damageType":"PIERCING","turn":0,"hit":11,"raw":4}
+{"t":"blow","combatId":1,"round":3,"kind":"DEAD","sourceId":1,"targetId":6,"amount":0,"turn":0,"hit":12,"raw":0}
+{"t":"observation","combatId":1,"speciesId":1,"damage":8,"died":true}
+{"t":"observation","combatId":1,"speciesId":1,"damage":10,"died":true}
+{"t":"observation","combatId":1,"speciesId":1,"damage":9,"died":true}

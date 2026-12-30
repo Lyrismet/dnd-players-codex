@@ -95,7 +95,7 @@ sealed interface SettingsEvent : CircuitUiEvent {
 
     data object UpdateRequested : SettingsEvent
 
-    data object SwipeHintsShowRequested : SettingsEvent
+    data object TutorialReplayRequested : SettingsEvent
 
     data object PhrasesOpened : SettingsEvent
 

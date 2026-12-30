@@ -8,9 +8,10 @@ import com.lyrismet.incadent.core.preferences.AppPreferencesRepository
 import com.lyrismet.incadent.core.preferences.AppearanceRepository
 import com.lyrismet.incadent.core.preferences.CloudCopyRepository
 import com.lyrismet.incadent.core.preferences.LanguageRepository
-import com.lyrismet.incadent.core.swipehint.SwipeHintReplayController
+import com.lyrismet.incadent.core.tutorial.TutorialController
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignExchangeRepository
 import com.lyrismet.incadent.feature.campaign.domain.repository.CampaignRepository
+import com.lyrismet.incadent.feature.campaign.domain.repository.ExampleCampaignRepository
 import com.lyrismet.incadent.feature.phrases.domain.repository.PhraseSnippetRepository
 import com.lyrismet.incadent.feature.session.domain.repository.SessionEntryRepository
 import com.slack.circuit.runtime.CircuitContext
@@ -36,7 +37,8 @@ class SettingsPresenterFactory(
     private val appPreferencesRepository: AppPreferencesRepository,
     private val appearanceRepository: AppearanceRepository,
     private val cloudCopyRepository: CloudCopyRepository,
-    private val swipeHintReplayController: SwipeHintReplayController,
+    private val tutorialController: TutorialController,
+    private val exampleCampaignRepository: ExampleCampaignRepository,
     private val phraseSnippetRepository: PhraseSnippetRepository,
     private val sessionEntryRepository: SessionEntryRepository,
     private val campaignRepository: CampaignRepository,
@@ -58,7 +60,8 @@ class SettingsPresenterFactory(
                     appPreferencesRepository,
                     appearanceRepository,
                     cloudCopyRepository,
-                    swipeHintReplayController,
+                    tutorialController,
+                    exampleCampaignRepository,
                     phraseSnippetRepository,
                     sessionEntryRepository,
                     campaignRepository,
