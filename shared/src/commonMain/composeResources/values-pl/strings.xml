@@ -731,6 +731,9 @@
     <string name="tutorial_session_swipe">Przesuń kartę w lewo, aby ją usunąć. Na dole pojawi się Cofnij.</string>
     <string name="tutorial_mention">Dotknij wzmianki: otworzy się karta ze wszystkim, co wiadomo.</string>
     <string name="tutorial_mention_trigger">Wpisz @, aby wspomnieć NPC, miejsce lub zadanie. Jeśli karty jeszcze nie ma, możesz utworzyć ją od razu tutaj.</string>
+    <string name="tutorial_open_sessions">Wróć do listy: dotknij Sesje.</string>
+    <string name="tutorial_open_codex">Otwórz Kodeks: są tam drużyna, NPC, miejsca i zadania.</string>
+    <string name="tutorial_open_me">Otwórz Ja: jest tam karta twojej postaci.</string>
     <string name="tutorial_codex_swipe">Przesuń kartę w lewo, aby ją usunąć. Aby edytować, otwórz kartę i przytrzymaj pole.</string>
     <string name="tutorial_skill">Dotknij umiejętności, aby rzucić d20 z jej premią.</string>
 

@@ -58,7 +58,7 @@ private val BarTopPadding = 8.dp
 /**
  * persistent bottom navigation bar - gold top indicator on the active tab, muted icon+label otherwise. A
  * [BottomTabBarItem.raised] item is drawn as a round button raised [CenterOverlap] over the bar, the bar is cut out
- * around it
+ * around it. [tabModifier] goes on the tappable area of the tab at its index
  */
 @Composable
 fun BottomTabBar(
@@ -66,6 +66,7 @@ fun BottomTabBar(
     selectedIndex: Int,
     onTabSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    tabModifier: @Composable (Int) -> Modifier = { Modifier },
 ) {
     val raisedIndex = tabs.indexOfFirst { it.raised }
     val raised = tabs.getOrNull(raisedIndex)
@@ -73,7 +74,7 @@ fun BottomTabBar(
         Column(modifier = Modifier.fillMaxWidth()) {
             if (raised != null) Spacer(Modifier.height(CenterOverlap))
             Column(modifier = Modifier.fillMaxWidth().barBackground(raised != null)) {
-                TabsRow(tabs, selectedIndex, onTabSelect)
+                TabsRow(tabs, selectedIndex, onTabSelect, tabModifier)
             }
         }
         if (raised != null) {
@@ -126,6 +127,7 @@ private fun TabsRow(
     tabs: List<BottomTabBarItem>,
     selectedIndex: Int,
     onTabSelect: (Int) -> Unit,
+    tabModifier: @Composable (Int) -> Modifier,
 ) {
     // the labels share one baseline, so the item that holds the round button decides the height
     Row(
@@ -140,7 +142,7 @@ private fun TabsRow(
             val selected = index == selectedIndex
             val tint = if (selected) AppPalette.GoldBright else AppPalette.TextTertiary
             val isCenter = tab.raised
-            Box(modifier = Modifier.weight(1f).fillMaxHeight().clickable { onTabSelect(index) }) {
+            Box(modifier = tabModifier(index).weight(1f).fillMaxHeight().clickable { onTabSelect(index) }) {
                 if (!isCenter) SelectedIndicator(selected, Modifier.align(Alignment.TopCenter))
                 Column(
                     modifier = Modifier.fillMaxSize().padding(vertical = 6.dp),

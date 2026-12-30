@@ -1,11 +1,16 @@
 package com.lyrismet.incadent.core.tutorial
 
 import android.os.Looper
+import android.os.SystemClock
+import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppTheme
@@ -16,6 +21,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import java.time.Duration
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -26,12 +32,13 @@ private const val PATIENCE_MILLIS = 15_000L
 @RunWith(RobolectricTestRunner::class)
 class TutorialHostTest {
     private val controller = TutorialController(MapSettings())
+    private lateinit var activity: ComponentActivity
 
     private fun show(
         enabled: Boolean = true,
         content: @Composable () -> Unit,
     ) {
-        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         activity.setContent { AppTheme { TutorialHost(controller, enabled, content = content) } }
     }
 
@@ -60,11 +67,54 @@ class TutorialHostTest {
     }
 
     @Test
-    fun `a chain starts from its first hint even when only the second is in sight`() {
+    fun `a hint about the screen that is already open gives way to its next one`() {
         show { Target(TutorialStep.SESSION_SWIPE) }
-        waitForStep(TutorialStep.LIVE_SESSION)
-        // nothing brought the first one back, so it gives way
+        waitForStep(TutorialStep.OPEN_SESSIONS)
         waitForStep(TutorialStep.SESSION_SWIPE)
+    }
+
+    @Test
+    fun `the way goes on once the opened screen is there and from one part to the next`() {
+        val open = mutableStateOf(false)
+        show {
+            if (open.value) Target(TutorialStep.MENTION) else Target(TutorialStep.LIVE_SESSION)
+            Target(TutorialStep.OPEN_CODEX)
+        }
+        waitForStep(TutorialStep.LIVE_SESSION)
+        assertFalse(waitFor(millis = 1500) { controller.step.value != TutorialStep.LIVE_SESSION })
+        open.value = true
+        waitForStep(TutorialStep.MENTION)
+        controller.next()
+        controller.next()
+        waitForStep(TutorialStep.OPEN_CODEX)
+    }
+
+    @Test
+    fun `only the lit button takes a tap while the hint leads to a screen`() {
+        var opened = 0
+        var others = 0
+        show {
+            Column {
+                Box(Modifier.size(40.dp).tutorialTarget(TutorialStep.LIVE_SESSION).clickable { opened++ })
+                Box(Modifier.size(40.dp).clickable { others++ })
+            }
+        }
+        waitForStep(TutorialStep.LIVE_SESSION)
+        waitFor(millis = 200) { false }
+        tap(y = 60)
+        tap(y = 20)
+        assertEquals(1, opened)
+        assertEquals(0, others)
+    }
+
+    private fun tap(y: Int) {
+        val view = activity.window.decorView
+        val scale = activity.resources.displayMetrics.density
+        val now = SystemClock.uptimeMillis()
+        listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP).forEach {
+            view.dispatchTouchEvent(MotionEvent.obtain(now, now, it, 20 * scale, y * scale, 0))
+            waitFor(millis = 100) { false }
+        }
     }
 
     @Test

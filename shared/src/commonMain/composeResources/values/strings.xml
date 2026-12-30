@@ -731,6 +731,9 @@
     <string name="tutorial_session_swipe">Смахните карточку влево, чтобы удалить. Внизу появится «Отменить».</string>
     <string name="tutorial_mention">Нажмите на упоминание: откроется карточка записи со всем, что о ней известно.</string>
     <string name="tutorial_mention_trigger">Наберите @, чтобы упомянуть NPC, место или квест. Если записи ещё нет, появится возможность создать её прямо здесь.</string>
+    <string name="tutorial_open_sessions">Вернитесь к списку: нажмите «Сессии».</string>
+    <string name="tutorial_open_codex">Откройте «Кодекс»: там отряд, NPC, места и квесты.</string>
+    <string name="tutorial_open_me">Откройте «Я»: там лист вашего персонажа.</string>
     <string name="tutorial_codex_swipe">Смахните запись влево, чтобы удалить. Чтобы изменить, откройте запись и удерживайте поле.</string>
     <string name="tutorial_skill">Нажмите на навык, чтобы бросить d20 с его бонусом.</string>
 

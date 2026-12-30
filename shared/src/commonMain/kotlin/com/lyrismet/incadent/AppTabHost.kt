@@ -172,19 +172,26 @@ internal fun AppTabHost(
             tabs = appTabBarItems(combatRound),
             selectedIndex = tabs.selectedTabIndex.value,
             onTabSelect = { index -> onTabTapped(tabs, index) },
+            tabModifier = { index -> Modifier.tutorialTab(tabs, AppTab.entries[index]) },
         )
     }
 
-    if (isExitConfirmVisible) {
-        ConfirmationDialog(
-            title = stringResource(Res.string.app_exit_title),
-            text = stringResource(Res.string.app_exit_text),
-            onConfirm = onExit,
-            onDismiss = { isExitConfirmVisible = false },
-            confirmLabel = stringResource(Res.string.app_exit_confirm),
-            dismissLabel = stringResource(Res.string.action_cancel),
-        )
-    }
+    if (isExitConfirmVisible) ExitConfirmation(onExit, onDismiss = { isExitConfirmVisible = false })
+}
+
+@Composable
+private fun ExitConfirmation(
+    onExit: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ConfirmationDialog(
+        title = stringResource(Res.string.app_exit_title),
+        text = stringResource(Res.string.app_exit_text),
+        onConfirm = onExit,
+        onDismiss = onDismiss,
+        confirmLabel = stringResource(Res.string.app_exit_confirm),
+        dismissLabel = stringResource(Res.string.action_cancel),
+    )
 }
 
 // a field left focused in a hidden tab would bring the keyboard back over another tab when the app returns
@@ -192,22 +199,6 @@ internal fun AppTabHost(
 private fun ClearFocusOnTabChange(selectedTab: AppTab) {
     val focusManager = LocalFocusManager.current
     LaunchedEffect(selectedTab) { focusManager.clearFocus(force = true) }
-}
-
-// the hints start over from the sessions - jump there and pop its stack to root, like onTabTapped does
-@Composable
-private fun HandleTutorialReplay(
-    controller: TutorialController,
-    tabs: AppTabsState,
-) {
-    val replayRequested by controller.replayRequested.collectAsState()
-    LaunchedEffect(replayRequested) {
-        if (replayRequested) {
-            tabs.selectedTabIndex.value = AppTab.SESSIONS.ordinal
-            popToRoot(tabs.sessions)
-            controller.onReplayHandled()
-        }
-    }
 }
 
 private fun handleTabRootBack(
@@ -237,7 +228,7 @@ private fun onTabTapped(
     popToRoot(stack)
 }
 
-private fun popToRoot(stack: TabStack) {
+internal fun popToRoot(stack: TabStack) {
     repeat(stack.backStack.size - 1) { stack.navigator.pop() }
 }
 

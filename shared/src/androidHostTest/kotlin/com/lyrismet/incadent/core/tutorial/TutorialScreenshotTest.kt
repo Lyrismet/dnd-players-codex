@@ -1,13 +1,17 @@
 package com.lyrismet.incadent.core.tutorial
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.lyrismet.incadent.appTabBarItems
 import com.lyrismet.incadent.core.designsystem.AppTheme
+import com.lyrismet.incadent.core.designsystem.component.BottomTabBar
 import com.lyrismet.incadent.core.designsystem.component.LocalReduceMotion
 import com.lyrismet.incadent.feature.codex.domain.model.CharacterSheet
 import com.lyrismet.incadent.feature.codex.domain.model.NpcLifeState
@@ -83,11 +87,10 @@ class TutorialScreenshotTest {
         }
     }
 
-    private fun TutorialController.passAll() =
-        TutorialStep.entries.forEach {
-            start(it)
-            skip()
-        }
+    private fun TutorialController.passAll() {
+        start(TutorialStep.LIVE_SESSION)
+        skip()
+    }
 
     @Test
     fun `the live session is lit with its hint under it`() =
@@ -130,6 +133,29 @@ class TutorialScreenshotTest {
                 StripCard(abilityStrips(CharacterSheet(), level = 1).first(), onEvent = {}) { _, _ -> 0 }
             }
         }
+
+    @Test
+    fun `the tab the way goes on to is lit with its hint over it`() =
+        capture("open_codex", TutorialStep.OPEN_CODEX) { TabBar(TutorialStep.OPEN_CODEX, index = 1) }
+
+    @Test
+    fun `the raised tab is lit whole`() =
+        capture("open_me", TutorialStep.OPEN_ME) { TabBar(TutorialStep.OPEN_ME, index = 2, outset = 8.dp) }
+
+    @Composable
+    private fun TabBar(
+        step: TutorialStep,
+        index: Int,
+        outset: Dp = 0.dp,
+    ) = Column {
+        Box(Modifier.weight(1f)) { SessionListUi(Sessions) }
+        BottomTabBar(
+            tabs = appTabBarItems(combatRound = null),
+            selectedIndex = 0,
+            onTabSelect = {},
+            tabModifier = { Modifier.tutorialTarget(step.takeIf { _ -> it == index }, outset) },
+        )
+    }
 
     @Composable
     private fun LiveSession() {

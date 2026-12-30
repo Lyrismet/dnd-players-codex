@@ -713,6 +713,9 @@
     <string name="tutorial_session_swipe">Desliza la tarjeta a la izquierda para eliminarla. Abajo aparecerá Deshacer.</string>
     <string name="tutorial_mention">Toca una mención: se abrirá la ficha con todo lo que se sabe.</string>
     <string name="tutorial_mention_trigger">Escribe @ para mencionar un PNJ, un lugar o una misión. Si aún no hay ficha, podrás crearla aquí mismo.</string>
+    <string name="tutorial_open_sessions">Vuelve a la lista: toca Sesiones.</string>
+    <string name="tutorial_open_codex">Abre el Códice: ahí están el grupo, los PNJ, los lugares y las misiones.</string>
+    <string name="tutorial_open_me">Abre Yo: ahí está la hoja de tu personaje.</string>
     <string name="tutorial_codex_swipe">Desliza una ficha a la izquierda para eliminarla. Para editar, ábrela y mantén pulsado un campo.</string>
     <string name="tutorial_skill">Toca una habilidad para tirar un d20 con su bonificador.</string>
 

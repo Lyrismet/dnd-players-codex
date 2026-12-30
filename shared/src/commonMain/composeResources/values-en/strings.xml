@@ -713,6 +713,9 @@
     <string name="tutorial_session_swipe">Swipe the card left to delete it. Undo will appear at the bottom.</string>
     <string name="tutorial_mention">Tap a mention to open the entry with everything known about it.</string>
     <string name="tutorial_mention_trigger">Type @ to mention an NPC, a place or a quest. If there is no entry yet, you can create it right here.</string>
+    <string name="tutorial_open_sessions">Go back to the list: tap Sessions.</string>
+    <string name="tutorial_open_codex">Open the Codex: your party, NPCs, places and quests are there.</string>
+    <string name="tutorial_open_me">Open Me: your character sheet is there.</string>
     <string name="tutorial_codex_swipe">Swipe an entry left to delete it. To edit, open the entry and hold a field.</string>
     <string name="tutorial_skill">Tap a skill to roll a d20 with its bonus.</string>
 

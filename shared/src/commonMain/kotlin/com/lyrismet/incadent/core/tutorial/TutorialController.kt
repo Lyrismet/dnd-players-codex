@@ -36,15 +36,18 @@ class TutorialController(
     /** the next hint of the chain, after the last one the chain is passed */
     fun next() {
         val current = _step.value ?: return
-        val following = current.chain.steps.getOrNull(current.chain.steps.indexOf(current) + 1)
-        if (following == null) skip() else _step.value = following
+        val following = current.following
+        if (following == null) pass(listOf(current.chain)) else _step.value = following
     }
 
-    /** closes this chain for good, the chains of the other screens are still to come */
+    /** ends the whole way for good */
     fun skip() {
-        val chain = _step.value?.chain ?: return
-        settings.putBoolean(KEY_DONE_PREFIX + chain.tag, true)
-        _pending.value -= chain
+        if (_step.value != null) pass(_pending.value)
+    }
+
+    private fun pass(chains: List<TutorialChain>) {
+        chains.forEach { settings.putBoolean(KEY_DONE_PREFIX + it.tag, true) }
+        _pending.value -= chains
         _step.value = null
     }
 

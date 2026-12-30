@@ -713,6 +713,9 @@
     <string name="tutorial_session_swipe">Deslize o cartão para a esquerda para excluir. Desfazer aparecerá embaixo.</string>
     <string name="tutorial_mention">Toque em uma menção: abre a ficha com tudo o que se sabe.</string>
     <string name="tutorial_mention_trigger">Digite @ para mencionar um NPC, um local ou uma missão. Se ainda não houver ficha, dá para criar aqui mesmo.</string>
+    <string name="tutorial_open_sessions">Volte para a lista: toque em Sessões.</string>
+    <string name="tutorial_open_codex">Abra o Códice: lá estão o grupo, os NPCs, os locais e as missões.</string>
+    <string name="tutorial_open_me">Abra Eu: lá está a ficha do seu personagem.</string>
     <string name="tutorial_codex_swipe">Deslize uma ficha para a esquerda para excluir. Para editar, abra a ficha e segure um campo.</string>
     <string name="tutorial_skill">Toque em uma perícia para rolar um d20 com o bônus dela.</string>
 

@@ -15,22 +15,24 @@ class TutorialControllerTest {
     fun `next walks the chain in order and passes it after the last hint`() {
         controller.start(TutorialStep.LIVE_SESSION)
         controller.next()
-        assertEquals(TutorialStep.SESSION_SWIPE, controller.step.value)
+        assertEquals(TutorialStep.MENTION, controller.step.value)
+        controller.next()
         controller.next()
         assertNull(controller.step.value)
-        assertFalse(TutorialChain.SESSIONS in controller.pending.value)
+        assertFalse(TutorialChain.SESSION in controller.pending.value)
 
         controller.start(TutorialStep.LIVE_SESSION)
         assertNull(controller.step.value)
     }
 
     @Test
-    fun `skip closes only the chain on screen`() {
+    fun `skip ends the whole way`() {
         controller.start(TutorialStep.MENTION)
         controller.skip()
 
         assertNull(controller.step.value)
-        assertEquals(TutorialChain.entries - TutorialChain.SESSION, controller.pending.value)
+        assertEquals(emptyList(), controller.pending.value)
+        assertEquals(emptyList(), TutorialController(settings).pending.value)
     }
 
     @Test
@@ -67,7 +69,7 @@ class TutorialControllerTest {
     }
 
     @Test
-    fun `every step belongs to exactly one chain`() {
+    fun `the chains hold every step once and in the order of the way`() {
         assertEquals(TutorialStep.entries.toList(), TutorialChain.entries.flatMap { it.steps })
     }
 }
