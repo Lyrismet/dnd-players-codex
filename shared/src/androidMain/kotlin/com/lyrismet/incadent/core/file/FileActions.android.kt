@@ -41,20 +41,20 @@ actual fun rememberFilePicker(onPick: (FileOrigin) -> Unit): () -> Unit {
 @ReadOnlyComposable
 actual fun rememberFileSharing(): (String) -> Unit {
     val context = LocalContext.current
-    return { name ->
-        val uri =
-            FileProvider.getUriForFile(
-                context,
-                "${context.packageName}.fileprovider",
-                context.exportFile(name),
-            )
-        val send =
-            Intent(Intent.ACTION_SEND)
-                .setType(JSON_MIME)
-                .putExtra(Intent.EXTRA_STREAM, uri)
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    }
+    return { name -> context.shareExport(name, JSON_MIME) }
+}
+
+internal fun Context.shareExport(
+    name: String,
+    mime: String,
+) {
+    val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", exportFile(name))
+    val send =
+        Intent(Intent.ACTION_SEND)
+            .setType(mime)
+            .putExtra(Intent.EXTRA_STREAM, uri)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 
 @Composable

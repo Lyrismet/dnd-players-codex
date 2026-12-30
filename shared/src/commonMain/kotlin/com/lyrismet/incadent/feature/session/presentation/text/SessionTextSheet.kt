@@ -20,6 +20,7 @@ import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.AppShapes
 import com.lyrismet.incadent.core.designsystem.component.AppBottomSheet
 import com.lyrismet.incadent.core.designsystem.component.AppButton
+import com.lyrismet.incadent.core.designsystem.component.AppSegmentedTabs
 import com.lyrismet.incadent.core.designsystem.component.AppSheetColumn
 import com.lyrismet.incadent.core.designsystem.component.AppSheetHeader
 import com.lyrismet.incadent.core.designsystem.component.AppToggleCard
@@ -27,8 +28,10 @@ import com.lyrismet.incadent.core.designsystem.component.ButtonTone
 import com.lyrismet.incadent.core.designsystem.component.FormPrimaryButton
 import com.lyrismet.incadent.core.designsystem.component.OverlineStyle
 import com.lyrismet.incadent.core.designsystem.component.SectionOverline
+import com.lyrismet.incadent.core.designsystem.component.SegmentedTab
 import com.lyrismet.incadent.core.designsystem.component.appCard
 import com.lyrismet.incadent.core.file.rememberTextSharing
+import com.lyrismet.incadent.core.share.PictureShare
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.session_text_actors_hint
 import incadent.shared.generated.resources.session_text_actors_toggle
@@ -39,11 +42,13 @@ import incadent.shared.generated.resources.session_text_intro_toggle
 import incadent.shared.generated.resources.session_text_preview
 import incadent.shared.generated.resources.session_text_send
 import incadent.shared.generated.resources.session_text_title
+import incadent.shared.generated.resources.share_image_tab_image
+import incadent.shared.generated.resources.share_image_tab_text
 import org.jetbrains.compose.resources.stringResource
 
 private val PREVIEW_MAX_HEIGHT = 240.dp
 
-/** what the "send as text" sheet draws, [shareNow] is the text waiting to be handed to the system share sheet */
+/** what the sheet that sends a session draws, [shareNow] is the text waiting to be handed to the system share sheet */
 @Immutable
 data class SessionTextSheetState(
     val overline: String,
@@ -54,9 +59,19 @@ data class SessionTextSheetState(
     val canChangeIntro: Boolean,
     val preview: String,
     val shareNow: String? = null,
+    // set while the session is shown as a picture instead of a text
+    val picture: SessionPicture? = null,
+    val sendingPicture: Boolean = false,
 )
 
+/** the two ways a session goes out */
+enum class SessionShareMode { TEXT, PICTURE }
+
 sealed interface SessionTextEvent {
+    data class ModeChanged(
+        val mode: SessionShareMode,
+    ) : SessionTextEvent
+
     data object IntroToggled : SessionTextEvent
 
     data object ActorsToggled : SessionTextEvent
@@ -66,13 +81,13 @@ sealed interface SessionTextEvent {
 
     data object SendClicked : SessionTextEvent
 
-    /** the system share sheet has been shown for the text */
+    /** the system share sheet has been shown, or the picture could not be made */
     data object Shared : SessionTextEvent
 
     data object Dismissed : SessionTextEvent
 }
 
-/** the sheet before a session goes out as text, two switches and a look at what will be sent */
+/** the sheet before a session goes out, as a text with two switches or as a picture, with a look at what is sent */
 @Composable
 fun SessionTextSheet(
     state: SessionTextSheetState,
@@ -95,35 +110,62 @@ fun SessionTextSheet(
                 onClose = { onEvent(SessionTextEvent.Dismissed) },
             )
         }) {
-            IntroControls(state, onEvent)
-            AppToggleCard(
-                title = stringResource(Res.string.session_text_actors_toggle),
-                hint = stringResource(Res.string.session_text_actors_hint),
-                checked = state.withActors,
-                onToggle = { onEvent(SessionTextEvent.ActorsToggled) },
+            AppSegmentedTabs(
+                tabs =
+                    listOf(
+                        SegmentedTab(SessionShareMode.TEXT, stringResource(Res.string.share_image_tab_text)),
+                        SegmentedTab(SessionShareMode.PICTURE, stringResource(Res.string.share_image_tab_image)),
+                    ),
+                selected = if (state.picture == null) SessionShareMode.TEXT else SessionShareMode.PICTURE,
+                onSelect = { onEvent(SessionTextEvent.ModeChanged(it)) },
             )
-            SectionOverline(stringResource(Res.string.session_text_preview), style = OverlineStyle.Page)
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .appCard(AppShapes.Card, AppPalette.Background, AppPalette.BorderSubtle)
-                        .heightIn(max = PREVIEW_MAX_HEIGHT)
-                        .verticalScroll(rememberScrollState())
-                        .padding(12.dp),
-            ) {
-                Text(
-                    text = state.preview,
-                    color = AppPalette.TextPrimary,
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = AppFontSize.Medium),
-                )
+            if (state.picture == null) {
+                TextShare(state, onEvent)
+            } else {
+                PictureShare(
+                    sending = state.sendingPicture,
+                    onSend = { onEvent(SessionTextEvent.SendClicked) },
+                    onDone = { onEvent(SessionTextEvent.Shared) },
+                ) { layer, frame -> SessionPictureFrame(state.picture, layer, frame) }
             }
-            FormPrimaryButton(
-                text = stringResource(Res.string.session_text_send),
-                onClick = { onEvent(SessionTextEvent.SendClicked) },
-            )
         }
     }
+}
+
+// the parts sit straight in the sheet column, its spacing keeps them apart
+@Suppress("MultipleEmitters")
+@Composable
+private fun TextShare(
+    state: SessionTextSheetState,
+    onEvent: (SessionTextEvent) -> Unit,
+) {
+    IntroControls(state, onEvent)
+    AppToggleCard(
+        title = stringResource(Res.string.session_text_actors_toggle),
+        hint = stringResource(Res.string.session_text_actors_hint),
+        checked = state.withActors,
+        onToggle = { onEvent(SessionTextEvent.ActorsToggled) },
+    )
+    SectionOverline(stringResource(Res.string.session_text_preview), style = OverlineStyle.Page)
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .appCard(AppShapes.Card, AppPalette.Background, AppPalette.BorderSubtle)
+                .heightIn(max = PREVIEW_MAX_HEIGHT)
+                .verticalScroll(rememberScrollState())
+                .padding(12.dp),
+    ) {
+        Text(
+            text = state.preview,
+            color = AppPalette.TextPrimary,
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = AppFontSize.Medium),
+        )
+    }
+    FormPrimaryButton(
+        text = stringResource(Res.string.session_text_send),
+        onClick = { onEvent(SessionTextEvent.SendClicked) },
+    )
 }
 
 @Composable

@@ -28,3 +28,14 @@ fun PartyMember.classFact(levelTemplate: String): String =
         isPlayerCharacter -> classes.classesLine(levelTemplate)
         else -> classes.joinToString(" / ") { partyClassLine(it.characterClass, it.subclass) }
     }
+
+/**
+ * "Жрец 7 ур." or "Жрец 3 ур. / Воин 2 ур." without subclasses, an unknown level is left out.
+ * Only the own character has a level per class, others get the common one after their classes
+ */
+fun PartyMember.classWithLevel(levelTemplate: String): String =
+    if (classes.size >= 2 && isPlayerCharacter) {
+        classes.map { it.copy(subclass = "") }.classesLine(levelTemplate)
+    } else {
+        "${classOverline()} ${level?.let { levelTemplate.replace("{level}", it.toString()) }.orEmpty()}".trim()
+    }

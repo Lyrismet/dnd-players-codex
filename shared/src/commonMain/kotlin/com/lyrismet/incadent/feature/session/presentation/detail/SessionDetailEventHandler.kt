@@ -10,6 +10,7 @@ import com.lyrismet.incadent.feature.codex.presentation.summary.EntitySheetEvent
 import com.lyrismet.incadent.feature.codex.presentation.summary.EntitySheetInteractions
 import com.lyrismet.incadent.feature.codex.presentation.summary.onEvent
 import com.lyrismet.incadent.feature.combat.domain.repository.CombatRepository
+import com.lyrismet.incadent.feature.combat.presentation.summary.CombatPictureEvent
 import com.lyrismet.incadent.feature.mention.domain.dedupeKey
 import com.lyrismet.incadent.feature.phrases.domain.phraseFragment
 import com.lyrismet.incadent.feature.phrases.presentation.PhraseSheetController
@@ -49,6 +50,12 @@ internal class SessionDetailFields(
     val text: SessionTextController,
 )
 
+/** the fight whose picture is open, [sending] while it goes to the system share sheet */
+internal data class CombatToShare(
+    val id: Long,
+    val sending: Boolean = false,
+)
+
 /** everything an event handler reads besides the editable fields - one value instead of five parameters */
 internal data class EventContext(
     val currentNote: SessionNote?,
@@ -57,6 +64,7 @@ internal data class EventContext(
     val scope: CoroutineScope,
     val readOnly: Boolean,
     val combatToDelete: MutableState<Long?>,
+    val combatToShare: MutableState<CombatToShare?>,
     val textSource: SessionTextSource,
 )
 
@@ -151,6 +159,8 @@ internal class SessionDetailEventHandler(
                 context.combatToDelete.value = null
                 if (id != null) scope.launch { combatRepository.delete(id) }
             }
+            is SessionDetailEvent.CombatShareClicked -> context.combatToShare.value = CombatToShare(event.id)
+            is SessionDetailEvent.CombatPicture -> onCombatPicture(event.event, context.combatToShare)
             SessionDetailEvent.TextClicked -> fields.text.open(context.textSource)
             is SessionDetailEvent.Text -> fields.text.onEvent(event.event)
             SessionDetailEvent.EndSessionClicked -> onEndSession(currentNote, scope)
@@ -194,6 +204,18 @@ internal class SessionDetailEventHandler(
                 if (closed) fields.toast.value = null
             }
         }
+    }
+
+    private fun onCombatPicture(
+        event: CombatPictureEvent,
+        open: MutableState<CombatToShare?>,
+    ) {
+        open.value =
+            when (event) {
+                CombatPictureEvent.SendClicked -> open.value?.copy(sending = true)
+                CombatPictureEvent.Shared -> open.value?.copy(sending = false)
+                CombatPictureEvent.Dismissed -> null
+            }
     }
 
     /** a title left without a letter or a digit goes back to the name it had when the editing began */

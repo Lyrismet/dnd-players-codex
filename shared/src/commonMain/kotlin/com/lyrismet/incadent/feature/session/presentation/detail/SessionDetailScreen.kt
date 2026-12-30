@@ -10,6 +10,8 @@ import com.lyrismet.incadent.feature.codex.presentation.quickedit.QuickEditUiEve
 import com.lyrismet.incadent.feature.codex.presentation.summary.EntitySheetEvent
 import com.lyrismet.incadent.feature.codex.presentation.summary.EntitySummaryItem
 import com.lyrismet.incadent.feature.combat.presentation.summary.CombatCardItem
+import com.lyrismet.incadent.feature.combat.presentation.summary.CombatPictureEvent
+import com.lyrismet.incadent.feature.combat.presentation.summary.CombatPictureSheetState
 import com.lyrismet.incadent.feature.mention.domain.DeletedMention
 import com.lyrismet.incadent.feature.mention.presentation.MentionChipItem
 import com.lyrismet.incadent.feature.mention.presentation.MentionCreateSheetState
@@ -55,8 +57,10 @@ data class SessionDetailState(
     val mentionCreateSheet: MentionCreateSheetState? = null,
     // the codex form sheet, opened prefilled from the "?" tag sheet
     val entryForm: CodexEntryFormState? = null,
-    // the sheet that sends the session out as a text
+    // the sheet that sends the session out as a text or a picture
     val textSheet: SessionTextSheetState? = null,
+    // the sheet that sends a fight out as a picture
+    val combatPicture: CombatPictureSheetState? = null,
     val eventSink: (SessionDetailEvent) -> Unit = {},
 ) : CircuitUiState {
     val isEditingEntry: Boolean get() = editingEntryTimeLabel != null
@@ -216,6 +220,15 @@ sealed interface SessionDetailEvent : CircuitUiEvent {
 
     data class CombatDeleteClicked(
         val id: Long,
+    ) : SessionDetailEvent
+
+    /** the share button of a fight's card */
+    data class CombatShareClicked(
+        val id: Long,
+    ) : SessionDetailEvent
+
+    data class CombatPicture(
+        val event: CombatPictureEvent,
     ) : SessionDetailEvent
 
     data object CombatDeleteConfirmed : SessionDetailEvent

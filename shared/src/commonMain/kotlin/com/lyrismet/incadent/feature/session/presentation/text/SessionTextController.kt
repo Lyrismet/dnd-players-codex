@@ -15,6 +15,7 @@ data class SessionTextOpen(
     val withIntro: Boolean = true,
     val withActors: Boolean = false,
     val sending: Boolean = false,
+    val mode: SessionShareMode = SessionShareMode.TEXT,
 )
 
 /** what the text is made of that the controller cannot know, [parts] is only called once the text is needed */
@@ -28,12 +29,15 @@ class SessionTextSource(
     val intros: List<String> get() = if (character == null) plainIntros else namedIntros
 }
 
-/** owns the switches of the "send as text" sheet and builds what it previews and sends */
+/** owns the switches of the sheet that sends a session and builds the text it previews and sends */
 class SessionTextController(
     private val open: MutableState<SessionTextOpen?>,
     private val preferences: AppPreferencesRepository,
     private val random: Random = Random.Default,
 ) {
+    /** the picture is on show, so it has to be built for [state] */
+    val showsPicture: Boolean get() = open.value?.mode == SessionShareMode.PICTURE
+
     fun open(source: SessionTextSource) {
         open.value =
             SessionTextOpen(
@@ -45,12 +49,13 @@ class SessionTextController(
     fun onEvent(event: SessionTextEvent) {
         val current = open.value ?: return
         when (event) {
+            is SessionTextEvent.ModeChanged -> open.value = current.copy(mode = event.mode, sending = false)
             SessionTextEvent.IntroToggled -> open.value = current.copy(withIntro = !current.withIntro)
             SessionTextEvent.IntroChanged ->
                 open.value = current.copy(introIndex = nextIntroIndex(current.introCount, current.introIndex, random))
             SessionTextEvent.ActorsToggled -> open.value = current.copy(withActors = !current.withActors)
             SessionTextEvent.SendClicked -> {
-                if (current.withIntro) preferences.setLastSessionTextIntro(current.introIndex)
+                if (current.withIntro && !showsPicture) preferences.setLastSessionTextIntro(current.introIndex)
                 open.value = current.copy(sending = true)
             }
             SessionTextEvent.Shared -> open.value = current.copy(sending = false)
@@ -58,15 +63,13 @@ class SessionTextController(
         }
     }
 
-    fun state(source: SessionTextSource): SessionTextSheetState? {
+    fun state(
+        source: SessionTextSource,
+        picture: SessionPicture?,
+    ): SessionTextSheetState? {
         val current = open.value ?: return null
-        val parts = source.parts()
-        val intro =
-            source.intros
-                .getOrNull(current.introIndex)
-                ?.let { introText(it, source.character) }
-                .takeIf { current.withIntro }
-        val text = buildSessionText(parts.copy(intro = intro, actors = parts.actors.takeIf { current.withActors }))
+        // the text is not on show beside a picture
+        val text = if (picture == null) text(current, source) else ""
         return SessionTextSheetState(
             overline = source.overline,
             withIntro = current.withIntro,
@@ -74,7 +77,22 @@ class SessionTextController(
             hasCharacter = source.character != null,
             canChangeIntro = current.withIntro && current.introCount > 1,
             preview = text,
-            shareNow = text.takeIf { current.sending },
+            shareNow = text.takeIf { current.sending && !showsPicture },
+            picture = picture,
+            sendingPicture = current.sending && showsPicture,
         )
+    }
+
+    private fun text(
+        current: SessionTextOpen,
+        source: SessionTextSource,
+    ): String {
+        val parts = source.parts()
+        val intro =
+            source.intros
+                .getOrNull(current.introIndex)
+                ?.let { introText(it, source.character) }
+                .takeIf { current.withIntro }
+        return buildSessionText(parts.copy(intro = intro, actors = parts.actors.takeIf { current.withActors }))
     }
 }

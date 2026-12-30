@@ -116,7 +116,9 @@ private fun AppLanguage.monthNames(): List<String> =
     }
 
 /** "26 сентября 2026" or "September 26, 2026" - the date format used throughout the session diary */
-fun LocalDateTime.toDisplayDate(language: AppLanguage): String =
+fun LocalDateTime.toDisplayDate(language: AppLanguage): String = date.toDisplayDate(language)
+
+private fun LocalDate.toDisplayDate(language: AppLanguage): String =
     when (language) {
         AppLanguage.ENGLISH -> "${toShortDisplayDate(language)}, $year"
         AppLanguage.SPANISH, AppLanguage.PORTUGUESE -> "${toShortDisplayDate(language)} de $year"
@@ -142,12 +144,32 @@ fun LocalDate.toShortDayMonthUpper(language: AppLanguage): String {
 }
 
 /** "12 июня" or "June 12" - the date without the year, for a compact meta label */
-fun LocalDateTime.toShortDisplayDate(language: AppLanguage): String {
+fun LocalDateTime.toShortDisplayDate(language: AppLanguage): String = date.toShortDisplayDate(language)
+
+private fun LocalDate.toShortDisplayDate(language: AppLanguage): String {
     val name = language.monthNames()[month.ordinal]
     return when (language) {
         AppLanguage.ENGLISH -> "$name $day"
         AppLanguage.SPANISH, AppLanguage.PORTUGUESE -> "$day de $name"
         AppLanguage.GERMAN -> "$day. $name"
         AppLanguage.RUSSIAN, AppLanguage.POLISH -> "$day $name"
+    }
+}
+
+/** "28-29 ноября 2026" or "28 ноября - 2 декабря 2026", one date when both days are the same */
+fun displayDateRange(
+    first: LocalDate,
+    last: LocalDate,
+    language: AppLanguage,
+): String {
+    val end = last.toDisplayDate(language)
+    return when {
+        first == last -> end
+        first.year != last.year -> "${first.toDisplayDate(language)} – $end"
+        first.month != last.month -> "${first.toShortDisplayDate(language)} – $end"
+        // the month comes before the day only in English
+        language == AppLanguage.ENGLISH -> "${first.toShortDisplayDate(language)}–${last.day}, ${last.year}"
+        language == AppLanguage.GERMAN -> "${first.day}.–$end"
+        else -> "${first.day}–$end"
     }
 }
