@@ -1963,6 +1963,7 @@
     <string name="combat_features_facts">Known facts</string>
     <string name="combat_features_field">What is known</string>
     <string name="combat_features_add">Add</string>
+    <string name="combat_features_save">Save</string>
     <string name="combat_features_remove">Remove fact</string>
     <string name="combat_features_added">Added to NPC: %1$s</string>
     <string name="features_removed_title">Feature removed</string>

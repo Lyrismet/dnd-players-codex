@@ -1963,6 +1963,7 @@
     <string name="combat_features_facts">Datos conocidos</string>
     <string name="combat_features_field">Qué se sabe</string>
     <string name="combat_features_add">Añadir</string>
+    <string name="combat_features_save">Guardar</string>
     <string name="combat_features_remove">Quitar dato</string>
     <string name="combat_features_added">Añadido al PNJ: %1$s</string>
     <string name="features_removed_title">Rasgo eliminado</string>

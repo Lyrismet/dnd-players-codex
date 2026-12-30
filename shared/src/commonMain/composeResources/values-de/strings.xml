@@ -1963,6 +1963,7 @@
     <string name="combat_features_facts">Bekannte Fakten</string>
     <string name="combat_features_field">Was bekannt ist</string>
     <string name="combat_features_add">Hinzufügen</string>
+    <string name="combat_features_save">Speichern</string>
     <string name="combat_features_remove">Fakt entfernen</string>
     <string name="combat_features_added">Zum NSC hinzugefügt: %1$s</string>
     <string name="features_removed_title">Merkmal entfernt</string>

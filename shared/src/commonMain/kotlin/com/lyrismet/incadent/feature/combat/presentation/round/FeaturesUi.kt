@@ -180,12 +180,12 @@ internal fun FeaturesSheetUi(
     FeaturesBottomSheet(
         overline = overline,
         facts = sheet.facts,
-        text = sheet.text,
+        draft = sheet.draft,
         shields = sheet.shields,
         actions =
             FeaturesSheetActions(
-                onTextChanged = { send(CombatRoundEvent.FactTextChanged(it)) },
-                onAdd = { send(CombatRoundEvent.FactAdded) },
+                onDraftChanged = { send(CombatRoundEvent.FactDraftChanged(it)) },
+                onSave = { send(CombatRoundEvent.FactSaved) },
                 onRemove = { send(CombatRoundEvent.FactRemoved(it)) },
                 onShieldChange = { type, state -> send(CombatRoundEvent.VulnerabilityChanged(type, state)) },
                 onClose = { send(CombatRoundEvent.FeaturesClosed) },

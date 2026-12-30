@@ -2049,6 +2049,7 @@
     <string name="combat_features_facts">Znane fakty</string>
     <string name="combat_features_field">Co wiadomo</string>
     <string name="combat_features_add">Dodaj</string>
+    <string name="combat_features_save">Zapisz</string>
     <string name="combat_features_remove">Usuń fakt</string>
     <string name="combat_features_added">Dodano do NPC: %1$s</string>
     <string name="features_removed_title">Cecha usunięta</string>

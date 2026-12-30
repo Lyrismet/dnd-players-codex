@@ -2049,6 +2049,7 @@
     <string name="combat_features_facts">Сведения</string>
     <string name="combat_features_field">Что известно</string>
     <string name="combat_features_add">Добавить</string>
+    <string name="combat_features_save">Сохранить</string>
     <string name="combat_features_remove">Убрать сведение</string>
     <string name="combat_features_added">Добавлено в NPC: %1$s</string>
     <string name="features_removed_title">Особенность удалена</string>

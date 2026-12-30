@@ -30,6 +30,7 @@ import com.lyrismet.incadent.core.designsystem.component.FormFieldLabel
 import com.lyrismet.incadent.core.designsystem.component.HoldFrame
 import com.lyrismet.incadent.core.designsystem.component.HoldToEditField
 import com.lyrismet.incadent.core.format.EMPTY_VALUE_DASH
+import com.lyrismet.incadent.feature.codex.domain.grouping.FactDraft
 import com.lyrismet.incadent.feature.codex.domain.grouping.effectiveVulnerabilities
 import com.lyrismet.incadent.feature.codex.domain.grouping.isInheritedVulnerability
 import com.lyrismet.incadent.feature.codex.domain.grouping.nextOwnVulnerability
@@ -67,28 +68,28 @@ internal fun NpcVulnerabilitySection(
     withFacts: Boolean = true,
 ) {
     var before by remember { mutableStateOf<Map<DamageType, DamageState>?>(null) }
-    var text by remember { mutableStateOf("") }
+    var draft by remember { mutableStateOf(FactDraft()) }
     val opened = before
     if (opened != null && onChange != null) {
         val close: () -> Unit = {
             before = null
-            text = ""
+            draft = FactDraft()
             onEdit?.invoke(opened)
         }
         FeaturesBottomSheet(
             overline = vulnerabilities.name.uppercase(),
             facts = vulnerabilities.facts.takeIf { withFacts },
-            text = text,
+            draft = draft,
             shields =
                 remember(
                     vulnerabilities,
                 ) { effectiveVulnerabilities(vulnerabilities.fromSpecies, vulnerabilities.own) },
             actions =
                 FeaturesSheetActions(
-                    onTextChanged = { text = it },
-                    onAdd = {
-                        onFactsChange?.invoke(vulnerabilities.facts.withFact(text))
-                        text = ""
+                    onDraftChanged = { draft = it },
+                    onSave = {
+                        onFactsChange?.invoke(vulnerabilities.facts.withFact(draft.text, draft.editing))
+                        draft = FactDraft()
                     },
                     onRemove = { fact -> onFactsChange?.invoke(vulnerabilities.facts - fact) },
                     onShieldChange = onChange,

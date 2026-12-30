@@ -53,8 +53,7 @@ internal fun featuresSheet(
         name = member.name,
         onlyInFight = npc == null && !member.sharesShieldsWithSpecies(),
         facts = factsOf(member, npc, species),
-        text = draft.text,
-        canAdd = draft.text.isNotBlank(),
+        draft = draft.fact,
         shields = effective,
     )
 

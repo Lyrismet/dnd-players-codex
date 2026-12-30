@@ -2,11 +2,14 @@ package com.lyrismet.incadent.feature.combat.presentation.round
 
 import androidx.compose.runtime.MutableState
 import com.lyrismet.incadent.core.undo.UndoController
+import com.lyrismet.incadent.feature.codex.domain.grouping.FactDraft
+import com.lyrismet.incadent.feature.codex.domain.grouping.undoFactChange
 import com.lyrismet.incadent.feature.codex.domain.grouping.withFact
 import com.lyrismet.incadent.feature.codex.domain.repository.NpcRepository
 import com.lyrismet.incadent.feature.codex.presentation.summary.entityWriteLock
 import incadent.shared.generated.resources.Res
 import incadent.shared.generated.resources.combat_features_added
+import incadent.shared.generated.resources.combat_features_changed
 import incadent.shared.generated.resources.combat_features_undo
 import incadent.shared.generated.resources.features_removed_title
 import kotlinx.coroutines.sync.withLock
@@ -26,16 +29,11 @@ internal class FeaturesHandler(
         when (event) {
             is CombatRoundEvent.FeaturesOpened ->
                 selected.value?.let {
-                    draft.value =
-                        FeaturesDraft(
-                            it,
-                            text = event.fact.orEmpty(),
-                            editing = event.fact,
-                        )
+                    draft.value = FeaturesDraft(it, FactDraft(event.fact.orEmpty(), event.fact))
                 }
-            is CombatRoundEvent.FactTextChanged -> draft.value = current?.copy(text = event.text)
+            is CombatRoundEvent.FactDraftChanged -> draft.value = current?.copy(fact = event.draft)
             CombatRoundEvent.FeaturesClosed -> draft.value = null
-            CombatRoundEvent.FactAdded -> current?.let { add(it) }
+            CombatRoundEvent.FactSaved -> current?.let { save(it) }
             is CombatRoundEvent.FactRemoved -> current?.let { write(it.memberId, event.fact, null) }
             is CombatRoundEvent.ShieldTapped,
             CombatRoundEvent.ShieldsEditStarted,
@@ -44,41 +42,45 @@ internal class FeaturesHandler(
         }
     }
 
-    private fun add(d: FeaturesDraft) {
-        val text = d.text.trim()
-        if (text.isEmpty()) return
-        draft.value = d.copy(text = "", editing = null)
-        write(d.memberId, d.editing, text)
+    private fun save(d: FeaturesDraft) {
+        if (d.fact.text.isBlank()) return
+        draft.value = d.copy(fact = FactDraft())
+        write(d.memberId, d.fact.editing, d.fact.text)
     }
 
-    /** takes [removed] out of the facts and puts [added] in, a fact written to a record can be taken back */
+    /** takes [removed] out of the facts and puts [added] in its place, a fact written to a record can be taken back */
     private fun write(
         memberId: Long,
         removed: String?,
         added: String?,
     ) = editor.withMember(memberId) { _, member ->
         val before = own.facts(member)
-        val after = change(before, removed, added)
+        val after = if (added == null) before.filterNot { it == removed } else before.withFact(added, removed)
         if (after == before) return@withMember
         own.writeFacts(member, after)
         val npcId = member.npcId
-        if (removed != null && added == null) tellRemoved(member.id, removed, before, after)
-        if (added != null &&
-            npcId != null
-        ) {
+        if (removed != null) {
+            tellTaken(member.id, removed, before, after)
+        } else if (npcId != null) {
             tellAdded(npcId, npcRepository.getById(npcId)?.name ?: member.name, before, after)
         }
     }
 
-    private suspend fun tellRemoved(
+    private suspend fun tellTaken(
         memberId: Long,
         fact: String,
         before: List<String>,
         after: List<String>,
-    ) = undo.show(getString(Res.string.features_removed_title), fact) {
-        editor.withMember(memberId) { _, member ->
-            val now = own.facts(member)
-            own.writeFacts(member, if (now == after) before else now.withFact(fact))
+    ) {
+        val putBack: suspend () -> Unit = {
+            editor.withMember(memberId) { _, member ->
+                own.writeFacts(member, own.facts(member).undoFactChange(before, after))
+            }
+        }
+        if (after.size == before.size) {
+            undo.showMade(getString(Res.string.combat_features_changed), fact, null, putBack)
+        } else {
+            undo.show(getString(Res.string.features_removed_title), fact, onUndo = putBack)
         }
     }
 
@@ -102,14 +104,5 @@ internal class FeaturesHandler(
                 )
             }
         }
-    }
-
-    private fun change(
-        facts: List<String>,
-        removed: String?,
-        added: String?,
-    ): List<String> {
-        val without = if (removed == null) facts else facts.filterNot { it == removed }
-        return if (added == null) without else without.withFact(added)
     }
 }
