@@ -1,9 +1,14 @@
 package com.lyrismet.incadent.feature.campaign.presentation.exchange
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppPalette
 import com.lyrismet.incadent.core.designsystem.component.AppNoticeBar
 import com.lyrismet.incadent.core.designsystem.component.AppSegmentedTabs
@@ -31,15 +36,18 @@ internal fun ColumnScope.CharacterImportStep(state: ImportState) {
     val name = state.campaignTitle
     val character = state.character
     val toCurrent = state.destination == ImportDestination.CURRENT
-    ImportFileCard(
-        title = stringResource(Res.string.character_export_contents, name),
-        description =
-            stringResource(Res.string.exchange_import_file_line, state.fileName, fileSizeText(state.fileBytes)),
-    )
-    if (toCurrent) {
-        character?.let { CurrentCampaignChoices(name, it, sink) }
-    } else {
-        Note(stringResource(Res.string.character_import_new_campaign, name))
+    // the cards stand closer to each other than to the button
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ImportFileCard(
+            title = stringResource(Res.string.character_export_contents, name),
+            description =
+                stringResource(Res.string.exchange_import_file_line, state.fileName, fileSizeText(state.fileBytes)),
+        )
+        if (toCurrent) {
+            character?.let { CurrentCampaignChoices(name, it, sink) }
+        } else {
+            CharacterNotice(stringResource(Res.string.character_import_new_campaign, name))
+        }
     }
     FormPrimaryButton(
         text =
@@ -51,6 +59,7 @@ internal fun ColumnScope.CharacterImportStep(state: ImportState) {
                 },
             ),
         onClick = { sink(ImportEvent.PreviewNext) },
+        modifier = Modifier.padding(top = 4.dp),
         enabled = !toCurrent || character != null,
     )
 }
@@ -62,20 +71,15 @@ private fun ColumnScope.CurrentCampaignChoices(
     sink: (ImportEvent) -> Unit,
 ) {
     if (character.match != CharacterMatch.NEW) {
-        AppNoticeBar(tint = AppPalette.Gold) {
-            Text(
-                text =
-                    stringResource(
-                        if (character.match == CharacterMatch.SAME) {
-                            Res.string.character_import_same
-                        } else {
-                            Res.string.character_import_namesake
-                        },
-                    ),
-                color = AppPalette.TextDescription,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
+        CharacterNotice(
+            stringResource(
+                if (character.match == CharacterMatch.SAME) {
+                    Res.string.character_import_same
+                } else {
+                    Res.string.character_import_namesake
+                },
+            ),
+        )
     }
     if (character.match == CharacterMatch.NAMESAKE) {
         AppSegmentedTabs(
@@ -96,5 +100,12 @@ private fun ColumnScope.CurrentCampaignChoices(
             checked = character.takeAsMine,
             onToggle = { sink(ImportEvent.CharacterMineToggled(!character.takeAsMine)) },
         )
+    }
+}
+
+@Composable
+private fun CharacterNotice(text: String) {
+    AppNoticeBar(tint = AppPalette.Gold) {
+        Text(text = text, color = AppPalette.TextDescription, style = MaterialTheme.typography.bodySmall)
     }
 }
