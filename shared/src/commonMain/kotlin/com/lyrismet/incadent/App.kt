@@ -15,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import com.lyrismet.incadent.core.analytics.AnalyticsEvent
 import com.lyrismet.incadent.core.analytics.LocalAnalyticsTracker
 import com.lyrismet.incadent.core.designsystem.AppTheme
 import com.lyrismet.incadent.core.designsystem.component.LocalReduceMotion
@@ -84,12 +83,6 @@ fun App(
         graph.campaignRepository.observeCurrent().map { current -> current?.let { it.id to it.isLiveExample } }
     }.collectAsState(initial = null)
     val currentCampaignId = currentCampaign?.first
-    // the library waits for it, a first launch opens on the example instead
-    var exampleDecided by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        if (graph.exampleCampaignRepository.installOnFirstLaunch()) graph.analytics.track(AnalyticsEvent.ExampleOpened)
-        exampleDecided = true
-    }
 
     // circuit and tab state sit above AppEnvironment - its key() recomposes everything below on a language change.
     // A campaign switch rebuilds the tabs, so no screen of the old campaign stays on a back stack.
@@ -123,7 +116,7 @@ fun App(
                                             rememberCombatRound(graph.combatRepository),
                                         )
                                     }
-                                campaigns != null && exampleDecided -> CircuitContent(CampaignLibraryScreen)
+                                campaigns != null -> CircuitContent(CampaignLibraryScreen)
                             }
                             ExchangeOverlay(overlay, graph.importSource)
                             if (splashPhase != SplashPhase.GONE) {

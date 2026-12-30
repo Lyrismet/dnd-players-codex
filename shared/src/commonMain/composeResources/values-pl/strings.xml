@@ -722,6 +722,7 @@
     <string name="settings_section_codex">KODEKS</string>
     <string name="settings_tutorial_title">Samouczek</string>
     <string name="settings_tutorial_replay">Powtórz</string>
+    <string name="settings_tutorial_open">Otwórz przykład</string>
 
     <string name="tutorial_counter_format">WSKAZÓWKA · %1$d Z %2$d</string>
     <string name="tutorial_next">Jasne</string>
@@ -868,6 +869,13 @@
     <string name="campaign_resume">↻ Wznów</string>
     <string name="campaign_library_title">Kampanie</string>
     <string name="campaign_library_empty_live">Brak aktywnych kampanii. Zacznij nową, gdy drużyna znów się zbierze.</string>
+    <string name="first_entry_language_title">Wybierz język</string>
+    <string name="first_entry_continue">Dalej</string>
+    <string name="first_entry_title">Poznaj Incadent</string>
+    <string name="first_entry_lead">Przykładowa kampania ma już sesje, bohaterów i miejsca. Wskazówki pokażą najważniejsze funkcje.</string>
+    <string name="first_entry_open">Otwórz przykład</string>
+    <string name="first_entry_skip">Pomiń</string>
+    <string name="first_entry_note">Przykład otworzysz później: Ustawienia → Samouczek</string>
     <string name="campaign_onboarding_title">Dziennik twojej gry</string>
     <string name="campaign_onboarding_lead">Grasz w RPG? Zapisz, co wydarzyło się dziś wieczorem, a Incadent sam połączy bohaterów, miejsca i zadania.</string>
     <string name="campaign_onboarding_notes_title">Pisz przy stole</string>

@@ -1,9 +1,27 @@
-# v9.4 шаг 11. Чистая установка открывает пример кампании, подсказки идут по одной на экран, "Создать свою" открывает создание
+# v9.4 шаг 11. Чистая установка спрашивает язык, предлагает пример, подсказки в нём идут по одной на экран, "Создать свою" открывает создание
 # только для чистой установки, поэтому лежит отдельно и общим прогоном .maestro не запускается; кампания не создаётся
 appId: com.lyrismet.incadent
 name: v9.4 шаг 11. Первый вход
 ---
 - launchApp
+- extendedWaitUntil:
+    visible: "Выберите язык|Choose your language|Elige tu idioma|Escolha o idioma|Sprache wählen|Wybierz język"
+    timeout: 15000
+- tapOn: "Deutsch"
+- extendedWaitUntil:
+    visible: "Sprache wählen"
+    timeout: 5000
+- tapOn: "English"
+- extendedWaitUntil:
+    visible: "Choose your language"
+    timeout: 5000
+- tapOn: "Continue"
+- assertVisible: "Get to know Incadent"
+- assertVisible: "Skip"
+- back
+- assertVisible: "Choose your language"
+- tapOn: "Continue"
+- tapOn: "Open the example"
 - extendedWaitUntil:
     visible: "ПОДСКАЗКА · 1 ИЗ 2|HINT · 1 OF 2"
     timeout: 15000

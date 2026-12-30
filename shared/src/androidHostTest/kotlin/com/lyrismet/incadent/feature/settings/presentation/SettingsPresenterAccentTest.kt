@@ -53,18 +53,21 @@ class SettingsPresenterAccentTest {
     private val tutorial = TutorialController(MapSettings())
     private val example =
         object : ExampleCampaignRepository {
-            var reopened = 0
+            var opened = 0
 
-            override suspend fun installOnFirstLaunch(): Boolean = error("unused")
+            override fun isOffered(): Boolean = error("unused")
 
-            override suspend fun reopen() {
-                reopened++
+            override fun decline() = error("unused")
+
+            override suspend fun open() {
+                opened++
             }
         }
 
-    private fun presenter(): SettingsPresenter {
-        val settings = MapSettings()
-        return SettingsPresenter(
+    private val settings = MapSettings()
+
+    private fun presenter(): SettingsPresenter =
+        SettingsPresenter(
             languageRepository = SpokenHere(AppLanguage.RUSSIAN),
             appPreferencesRepository = AppPreferencesRepositoryImpl(settings),
             appearanceRepository = appearance,
@@ -80,7 +83,6 @@ class SettingsPresenterAccentTest {
             latestVersionSource = NoLatestVersion,
             updatePolicy = UpdatePolicy(),
         )
-    }
 
     @Test
     fun `starting the tutorial over opens the example and brings the hints back`() =
@@ -90,8 +92,21 @@ class SettingsPresenterAccentTest {
             presenter().withAndroidLocals().testOnOneThread {
                 awaitItem().eventSink(SettingsEvent.TutorialReplayRequested)
                 tutorial.replayRequested.first { it }
-                assertEquals(1, example.reopened)
+                assertEquals(1, example.opened)
                 assertEquals(TutorialStep.LIVE_SESSION.chain, tutorial.pending.value.first())
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `the tutorial button starts over only an example that was opened`() =
+        runTest {
+            val preferences = AppPreferencesRepositoryImpl(settings)
+            preferences.setExampleCampaignId("")
+            presenter().withAndroidLocals().testOnOneThread {
+                awaitUntil { it.exampleNeverOpened }
+                preferences.setExampleCampaignId("example")
+                awaitUntil { !it.exampleNeverOpened }
                 cancelAndIgnoreRemainingEvents()
             }
         }

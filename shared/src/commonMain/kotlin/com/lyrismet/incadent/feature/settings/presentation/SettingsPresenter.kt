@@ -84,6 +84,8 @@ class SettingsPresenter(
         val followPartyLevel by appPreferencesRepository.observeFollowPartyLevel().collectAsState(
             initial = DEFAULT_FOLLOW_PARTY_LEVEL,
         )
+        val exampleId by remember { appPreferencesRepository.observeExampleCampaignId() }
+            .collectAsState(initial = appPreferencesRepository.exampleCampaignId())
         val cloudCopy by remember { cloudCopyRepository.observe() }.collectAsState(initial = CloudCopy())
         val updateStatus by produceState<UpdateStatus>(UpdateStatus.Unknown) {
             value = updatePolicy.statusOf(VersionNumber.parse(versionName), latestVersionSource.latest())
@@ -127,6 +129,7 @@ class SettingsPresenter(
             canUndoImport = canUndoImport,
             undoImportPrompt = undoPrompt,
             cloudCopy = cloudCopy,
+            exampleNeverOpened = exampleId.isNullOrEmpty(),
         ) { event ->
             analytics.action("Settings", event)
             when (event) {
@@ -165,7 +168,7 @@ class SettingsPresenter(
                     scope.launch {
                         // opening another campaign takes this screen away, the hints still have to be started over
                         withContext(NonCancellable) {
-                            exampleCampaignRepository.reopen()
+                            exampleCampaignRepository.open()
                             tutorialController.replay()
                         }
                     }

@@ -58,6 +58,10 @@ class SettingsScreenshotTest {
         }
     }
 
+    @Test
+    fun `settings of a player who skipped the example`() =
+        captureRoboImage("settings/settings_example_skipped.png") { Settings(exampleNeverOpened = true) }
+
     // the longest texts of the row, one golden per language
     @Test
     fun `cloud copy still over the limit in every new language`() {
@@ -74,6 +78,7 @@ class SettingsScreenshotTest {
         accent: AccentColor = AccentColor.GOLD,
         language: AppLanguage = AppLanguage.RUSSIAN,
         cloudCopy: CloudCopy = CloudCopy(),
+        exampleNeverOpened: Boolean = false,
     ) {
         AppTheme(accent) {
             SettingsUi(
@@ -92,6 +97,7 @@ class SettingsScreenshotTest {
                     frequentPhraseCount = 5,
                     phraseSheet = null,
                     cloudCopy = cloudCopy,
+                    exampleNeverOpened = exampleNeverOpened,
                 ),
             )
         }

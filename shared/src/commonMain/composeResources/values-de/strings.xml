@@ -704,6 +704,7 @@
     <string name="settings_section_codex">KODEX</string>
     <string name="settings_tutorial_title">Einführung</string>
     <string name="settings_tutorial_replay">Wiederholen</string>
+    <string name="settings_tutorial_open">Beispiel öffnen</string>
 
     <string name="tutorial_counter_format">TIPP · %1$d VON %2$d</string>
     <string name="tutorial_next">Verstanden</string>
@@ -842,6 +843,13 @@
     <string name="campaign_resume">↻ Fortsetzen</string>
     <string name="campaign_library_title">Kampagnen</string>
     <string name="campaign_library_empty_live">Keine aktiven Kampagnen. Starte eine neue, wenn die Gruppe wieder zusammenkommt.</string>
+    <string name="first_entry_language_title">Sprache wählen</string>
+    <string name="first_entry_continue">Weiter</string>
+    <string name="first_entry_title">Lerne Incadent kennen</string>
+    <string name="first_entry_lead">Die Beispielkampagne enthält schon Sitzungen, Helden und Orte. Tipps zeigen dir die wichtigsten Funktionen.</string>
+    <string name="first_entry_open">Beispiel öffnen</string>
+    <string name="first_entry_skip">Überspringen</string>
+    <string name="first_entry_note">Das Beispiel findest du später hier: Einstellungen → Einführung</string>
     <string name="campaign_onboarding_title">Das Tagebuch deines Spiels</string>
     <string name="campaign_onboarding_lead">Du spielst Pen &amp; Paper? Schreib auf, was heute Abend passiert ist, und Incadent verknüpft Helden, Orte und Quests für dich.</string>
     <string name="campaign_onboarding_notes_title">Schreib am Spieltisch</string>

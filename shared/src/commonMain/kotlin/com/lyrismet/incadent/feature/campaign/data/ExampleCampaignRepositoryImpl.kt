@@ -1,6 +1,5 @@
 package com.lyrismet.incadent.feature.campaign.data
 
-import com.lyrismet.incadent.core.errors.AppErrors
 import com.lyrismet.incadent.core.file.FileOrigin
 import com.lyrismet.incadent.core.file.FileSource
 import com.lyrismet.incadent.core.file.LineReaderSource
@@ -18,21 +17,16 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import incadent.shared.generated.resources.Res
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.io.Buffer
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
-private const val LOG_COMPONENT = "ExampleCampaign"
-
-// a device that already had campaigns got no example, an empty id keeps it from getting one later
+// an empty id tells a declined example from one not offered yet
 private const val NO_EXAMPLE = ""
 
 @Inject
@@ -46,22 +40,11 @@ class ExampleCampaignRepositoryImpl(
 ) : ExampleCampaignRepository {
     private val mutex = Mutex()
 
-    // a rotation in the middle of it must neither lose the example nor put in two
-    override suspend fun installOnFirstLaunch(): Boolean =
-        withContext(NonCancellable) {
-            mutex.withLock {
-                when {
-                    preferences.exampleCampaignId() != null -> false
-                    campaigns.observeAll().first().isNotEmpty() -> {
-                        preferences.setExampleCampaignId(NO_EXAMPLE)
-                        false
-                    }
-                    else -> tryInstall()
-                }
-            }
-        }
+    override fun isOffered(): Boolean = preferences.exampleCampaignId() == null
 
-    override suspend fun reopen() {
+    override fun decline() = preferences.setExampleCampaignId(NO_EXAMPLE)
+
+    override suspend fun open() {
         mutex.withLock {
             val example = campaigns.observeAll().first().firstOrNull { it.isExample }
             if (example == null) {
@@ -72,19 +55,6 @@ class ExampleCampaignRepositoryImpl(
             }
         }
     }
-
-    // without the example the app starts the way it did before, on the library
-    @Suppress("TooGenericExceptionCaught") // whatever went wrong must not keep the app from opening
-    private suspend fun tryInstall(): Boolean =
-        try {
-            install()
-            true
-        } catch (failure: CancellationException) {
-            throw failure
-        } catch (failure: Exception) {
-            AppErrors.report(LOG_COMPONENT, "could not put the example in", failure)
-            false
-        }
 
     @OptIn(ExperimentalTime::class)
     private suspend fun install() {

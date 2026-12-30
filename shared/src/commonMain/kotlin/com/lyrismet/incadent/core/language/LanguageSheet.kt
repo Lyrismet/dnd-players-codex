@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -82,8 +83,7 @@ internal fun LanguageSheet(
 ) {
     var query by remember { mutableStateOf("") }
     val rows =
-        AppLanguage.entries
-            .map { LanguageOption(it, it.label(), it.subLabel()) }
+        languageOptions()
             .filter { query.isBlank() || "${it.name} ${it.sub}".contains(query.trim(), ignoreCase = true) }
     AppBottomSheet(onDismissRequest = onDismiss) {
         AppSheetColumn(spacing = 14.dp) {
@@ -108,7 +108,7 @@ internal fun LanguageSheet(
                     color = AppPalette.TextTertiary,
                 )
             } else {
-                LanguageList(rows, selected, onSelect)
+                LanguageList(selected, onSelect, rows = rows)
             }
             Text(
                 stringResource(Res.string.settings_language_footnote),
@@ -123,23 +123,30 @@ internal fun LanguageSheet(
 private val FootnoteLineHeight = 18.6.sp
 private val ListShape = AppShapes.Card
 
-private class LanguageOption(
+internal class LanguageOption(
     val language: AppLanguage,
     val name: String,
     val sub: String,
 )
 
 @Composable
-private fun LanguageList(
-    rows: List<LanguageOption>,
+private fun languageOptions(): List<LanguageOption> =
+    AppLanguage.entries.map { LanguageOption(it, it.label(), it.subLabel()) }
+
+/** the languages in a card with the picked one marked, the body of the sheet and of the first launch */
+@Composable
+internal fun LanguageList(
     selected: AppLanguage,
     onSelect: (AppLanguage) -> Unit,
+    modifier: Modifier = Modifier,
+    rows: List<LanguageOption> = languageOptions(),
+    background: Color = AppPalette.Background,
 ) {
     Column(
         modifier =
-            Modifier
+            modifier
                 .fillMaxWidth()
-                .appCard(shape = ListShape, background = AppPalette.Background)
+                .appCard(shape = ListShape, background = background)
                 .padding(horizontal = 14.dp, vertical = 2.dp),
     ) {
         rows.forEachIndexed { index, row ->

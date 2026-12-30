@@ -58,7 +58,7 @@ sealed interface AnalyticsEvent {
         override val name = "campaign_exported"
     }
 
-    /** the first launch put the example campaign in and opened it */
+    /** a new player opened the example campaign from the first launch */
     data object ExampleOpened : AnalyticsEvent {
         override val name = "example_opened"
     }

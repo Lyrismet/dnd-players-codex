@@ -704,6 +704,7 @@
     <string name="settings_section_codex">CODEX</string>
     <string name="settings_tutorial_title">Tutorial</string>
     <string name="settings_tutorial_replay">Start over</string>
+    <string name="settings_tutorial_open">Open the example</string>
 
     <string name="tutorial_counter_format">HINT · %1$d OF %2$d</string>
     <string name="tutorial_next">Got it</string>
@@ -842,6 +843,13 @@
     <string name="campaign_resume">↻ Resume</string>
     <string name="campaign_library_title">Campaigns</string>
     <string name="campaign_library_empty_live">No active campaigns. Start a new one when the group gathers again.</string>
+    <string name="first_entry_language_title">Choose your language</string>
+    <string name="first_entry_continue">Continue</string>
+    <string name="first_entry_title">Get to know Incadent</string>
+    <string name="first_entry_lead">The example campaign already has sessions, heroes and places. Hints will show you the main features.</string>
+    <string name="first_entry_open">Open the example</string>
+    <string name="first_entry_skip">Skip</string>
+    <string name="first_entry_note">You can open the example later: Settings → Tutorial</string>
     <string name="campaign_onboarding_title">The journal of your game</string>
     <string name="campaign_onboarding_lead">Playing a tabletop RPG? Write down what happened tonight and Incadent links heroes, places and quests for you.</string>
     <string name="campaign_onboarding_notes_title">Write at the table</string>

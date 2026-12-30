@@ -28,7 +28,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
-/** the example campaign from the files of the app: what a first launch puts in and how it is left and come back to */
+/** the example campaign from the files of the app: what opening it puts in and how it is left and come back to */
 @RunWith(RobolectricTestRunner::class)
 class ExampleCampaignTest {
     private val db = TestDatabase()
@@ -45,7 +45,7 @@ class ExampleCampaignTest {
     private suspend fun example() = campaigns.observeAll().first().single { it.isExample }
 
     @Test
-    fun `a first launch opens the example in every language with all its records`() =
+    fun `the example opens in every language with all its records`() =
         runTest {
             AppLanguage.entries.forEach { language ->
                 val db = TestDatabase()
@@ -55,7 +55,7 @@ class ExampleCampaignTest {
                 campaigns.deleteWithData(TestDatabase.FIRST_CAMPAIGN)
                 val examples =
                     ExampleCampaignRepositoryImpl(campaigns, exchange, preferences, SpokenHere(language))
-                assertTrue(examples.installOnFirstLaunch(), language.tag)
+                examples.open()
 
                 val example = checkNotNull(campaigns.observeCurrent().first())
                 assertTrue(example.isLiveExample, language.tag)
@@ -111,29 +111,33 @@ class ExampleCampaignTest {
     fun `an exported example is a file the app takes back`() =
         runTest {
             withoutCampaigns()
-            examples().installOnFirstLaunch()
+            examples().open()
             val file = MemoryFile()
             exchange.export(example().id, RecordSelection(sessions = setOf()), file)
             assertEquals(example().name, exchange.readContents(origin(file)).campaignName)
         }
 
     @Test
-    fun `a device with campaigns gets no example even after they are deleted`() =
+    fun `the example is offered until it is opened and not again once it is deleted`() =
         runTest {
-            assertFalse(examples().installOnFirstLaunch())
             withoutCampaigns()
-            assertFalse(examples().installOnFirstLaunch())
+            assertTrue(examples().isOffered())
             assertEquals(emptyList(), campaigns.observeAll().first())
+            examples().open()
+            assertFalse(examples().isOffered())
+            campaigns.deleteWithData(example().id)
+            assertFalse(examples().isOffered())
         }
 
     @Test
-    fun `a deleted example does not come back by itself`() =
+    fun `a declined example is not offered again and still opens on request`() =
         runTest {
             withoutCampaigns()
-            examples().installOnFirstLaunch()
-            campaigns.deleteWithData(example().id)
-            assertFalse(examples().installOnFirstLaunch())
+            examples().decline()
+            assertFalse(examples().isOffered())
             assertEquals(emptyList(), campaigns.observeAll().first())
+            examples().open()
+            assertTrue(checkNotNull(campaigns.observeCurrent().first()).isLiveExample)
         }
 
     @Test
@@ -141,7 +145,7 @@ class ExampleCampaignTest {
         runTest {
             val today = LocalDate.now()
             withoutCampaigns()
-            examples().installOnFirstLaunch()
+            examples().open()
             val last = checkNotNull(example().lastSessionDate)
             assertTrue(last.date.toString() >= today.minusDays(1).toString())
             assertTrue(last.date.toString() <= LocalDate.now().toString())
@@ -151,7 +155,7 @@ class ExampleCampaignTest {
     fun `a campaign of one's own sends the example to the archive`() =
         runTest {
             withoutCampaigns()
-            examples().installOnFirstLaunch()
+            examples().open()
             campaigns.create("Mine")
 
             assertEquals(CampaignStatus.ARCHIVED, example().status)
@@ -164,10 +168,10 @@ class ExampleCampaignTest {
     fun `reopening takes the example out of the archive with what was written in it`() =
         runTest {
             withoutCampaigns()
-            examples().installOnFirstLaunch()
+            examples().open()
             val before = example()
             campaigns.create("Mine")
-            examples().reopen()
+            examples().open()
 
             assertEquals(before.id, example().id)
             assertTrue(checkNotNull(campaigns.observeCurrent().first()).isLiveExample)
@@ -177,11 +181,11 @@ class ExampleCampaignTest {
     fun `reopening a deleted example puts it in anew`() =
         runTest {
             withoutCampaigns()
-            examples().installOnFirstLaunch()
+            examples().open()
             val before = example().id
             campaigns.create("Mine")
             campaigns.deleteWithData(before)
-            examples().reopen()
+            examples().open()
 
             assertNotEquals(before, example().id)
             assertTrue(checkNotNull(campaigns.observeCurrent().first()).isLiveExample)

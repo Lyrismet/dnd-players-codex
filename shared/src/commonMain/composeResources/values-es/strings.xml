@@ -704,6 +704,7 @@
     <string name="settings_section_codex">CÓDICE</string>
     <string name="settings_tutorial_title">Tutorial</string>
     <string name="settings_tutorial_replay">Repetir</string>
+    <string name="settings_tutorial_open">Abrir el ejemplo</string>
 
     <string name="tutorial_counter_format">PISTA · %1$d DE %2$d</string>
     <string name="tutorial_next">Entendido</string>
@@ -842,6 +843,13 @@
     <string name="campaign_resume">↻ Reanudar</string>
     <string name="campaign_library_title">Campañas</string>
     <string name="campaign_library_empty_live">No hay campañas activas. Empieza una nueva cuando el grupo vuelva a reunirse.</string>
+    <string name="first_entry_language_title">Elige tu idioma</string>
+    <string name="first_entry_continue">Continuar</string>
+    <string name="first_entry_title">Conoce Incadent</string>
+    <string name="first_entry_lead">La campaña de ejemplo ya tiene sesiones, héroes y lugares. Las pistas te mostrarán lo principal.</string>
+    <string name="first_entry_open">Abrir el ejemplo</string>
+    <string name="first_entry_skip">Saltar</string>
+    <string name="first_entry_note">Puedes abrir el ejemplo más tarde: Ajustes → Tutorial</string>
     <string name="campaign_onboarding_title">El diario de tu partida</string>
     <string name="campaign_onboarding_lead">¿Juegas a rol de mesa? Anota lo que pasó esta noche e Incadent enlaza héroes, lugares y misiones por ti.</string>
     <string name="campaign_onboarding_notes_title">Escribe en la mesa</string>

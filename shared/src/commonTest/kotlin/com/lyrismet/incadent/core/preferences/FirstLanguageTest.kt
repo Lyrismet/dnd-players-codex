@@ -11,13 +11,14 @@ class FirstLanguageTest {
     }
 
     @Test
-    fun `an unknown device language falls back to russian`() {
-        assertEquals(AppLanguage.RUSSIAN, firstLanguage("fr", upgrading = false))
+    fun `an unknown device language falls back to english`() {
+        assertEquals(AppLanguage.ENGLISH, firstLanguage("fr", upgrading = false))
     }
 
     @Test
     fun `an update keeps what the older version showed`() {
         assertEquals(AppLanguage.RUSSIAN, firstLanguage("de", upgrading = true))
+        assertEquals(AppLanguage.RUSSIAN, firstLanguage("fr", upgrading = true))
         assertEquals(AppLanguage.ENGLISH, firstLanguage("en", upgrading = true))
     }
 }

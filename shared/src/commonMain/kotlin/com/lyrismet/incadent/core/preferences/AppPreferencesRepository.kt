@@ -21,7 +21,7 @@ interface AppPreferencesRepository {
 
     fun setHoldHintState(state: HoldHintState)
 
-    /** the id of the example campaign, null before the first launch decided on it and empty when none was put in */
+    /** the id of the example campaign, null while it was neither opened nor declined and empty when declined */
     fun observeExampleCampaignId(): Flow<String?>
 
     fun exampleCampaignId(): String?

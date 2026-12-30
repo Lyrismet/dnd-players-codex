@@ -88,6 +88,7 @@ import incadent.shared.generated.resources.settings_section_general
 import incadent.shared.generated.resources.settings_storage_title
 import incadent.shared.generated.resources.settings_storage_value
 import incadent.shared.generated.resources.settings_title
+import incadent.shared.generated.resources.settings_tutorial_open
 import incadent.shared.generated.resources.settings_tutorial_replay
 import incadent.shared.generated.resources.settings_tutorial_title
 import org.jetbrains.compose.resources.stringResource
@@ -152,6 +153,7 @@ fun SettingsUi(
                                 state.frequentPhraseCount,
                             ),
                         onPhrasesClick = { sink(SettingsEvent.PhrasesOpened) },
+                        exampleNeverOpened = state.exampleNeverOpened,
                         onTutorialReplayClick = { sink(SettingsEvent.TutorialReplayRequested) },
                     )
                     CodexSection(state.followPartyLevel, sink)
@@ -236,6 +238,7 @@ private fun DiarySection(
     numbering: SessionNumbering,
     mentionStyle: MentionStyle,
     phrasesSummary: String,
+    exampleNeverOpened: Boolean,
     onNumberingSelect: (SessionNumbering) -> Unit,
     onMentionStyleSelect: (MentionStyle) -> Unit,
     onPhrasesClick: () -> Unit,
@@ -278,7 +281,14 @@ private fun DiarySection(
         }
         AppListRow(title = stringResource(Res.string.settings_tutorial_title)) {
             AppButton(
-                text = stringResource(Res.string.settings_tutorial_replay),
+                text =
+                    stringResource(
+                        if (exampleNeverOpened) {
+                            Res.string.settings_tutorial_open
+                        } else {
+                            Res.string.settings_tutorial_replay
+                        },
+                    ),
                 onClick = onTutorialReplayClick,
             )
         }

@@ -722,6 +722,7 @@
     <string name="settings_section_codex">КОДЕКС</string>
     <string name="settings_tutorial_title">Обучение</string>
     <string name="settings_tutorial_replay">Пройти заново</string>
+    <string name="settings_tutorial_open">Открыть пример</string>
 
     <string name="tutorial_counter_format">ПОДСКАЗКА · %1$d ИЗ %2$d</string>
     <string name="tutorial_next">Понятно</string>
@@ -868,6 +869,13 @@
     <string name="campaign_resume">↻ Возобновить</string>
     <string name="campaign_library_title">Кампании</string>
     <string name="campaign_library_empty_live">Активных кампаний нет. Начните новую, когда группа снова соберётся.</string>
+    <string name="first_entry_language_title">Выберите язык</string>
+    <string name="first_entry_continue">Продолжить</string>
+    <string name="first_entry_title">Знакомство с Incadent</string>
+    <string name="first_entry_lead">В примере кампании уже есть сессии, герои и места. Подсказки покажут основные возможности.</string>
+    <string name="first_entry_open">Открыть пример</string>
+    <string name="first_entry_skip">Пропустить</string>
+    <string name="first_entry_note">Пример можно открыть позже: Настройки → Обучение</string>
     <string name="campaign_onboarding_title">Журнал вашей игры</string>
     <string name="campaign_onboarding_lead">Играете в настольную ролевую? Пишите, что случилось за вечер, а Incadent сам свяжет героев, места и квесты.</string>
     <string name="campaign_onboarding_notes_title">Пишите прямо за столом</string>

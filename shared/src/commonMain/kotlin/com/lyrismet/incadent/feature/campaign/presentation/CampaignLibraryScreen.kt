@@ -16,7 +16,9 @@ data object CampaignLibraryScreen : Screen
 
 data class CampaignLibraryScreenState(
     val library: CampaignLibraryState = CampaignLibraryState(),
-    // the very first launch has no campaigns at all and gets the short intro instead of an empty list
+    // the step before everything else on a new device, null once the example was opened or skipped
+    val firstEntry: FirstEntryStep? = null,
+    // no campaigns at all get the short intro instead of an empty list
     val isOnboarding: Boolean = false,
     val sheet: CampaignSheetState = CampaignSheetState.Hidden,
     val toast: String? = null,
@@ -25,7 +27,17 @@ data class CampaignLibraryScreenState(
     val eventSink: (CampaignLibraryEvent) -> Unit = {},
 ) : CircuitUiState
 
+enum class FirstEntryStep { LANGUAGE, EXAMPLE }
+
 sealed interface CampaignLibraryEvent : CircuitUiEvent {
+    data class FirstEntryStepRequested(
+        val step: FirstEntryStep,
+    ) : CampaignLibraryEvent
+
+    data object ExampleRequested : CampaignLibraryEvent
+
+    data object ExampleSkipped : CampaignLibraryEvent
+
     data class CampaignSheet(
         val event: CampaignSheetEvent,
     ) : CampaignLibraryEvent

@@ -42,13 +42,13 @@ class LanguageRepositoryImpl(
     }
 }
 
-/** the device language on a fresh install, what an older version showed when [upgrading] without a stored choice */
+/** the device language or English at first, what an older version showed when [upgrading] without a stored choice */
 internal fun firstLanguage(
     deviceTag: String,
     upgrading: Boolean,
 ): AppLanguage {
-    val device = AppLanguage.entries.find { it.tag == deviceTag } ?: return AppLanguage.RUSSIAN
-    // versions before the new languages knew only Russian and English
-    val shownBefore = device == AppLanguage.RUSSIAN || device == AppLanguage.ENGLISH
-    return if (upgrading && !shownBefore) AppLanguage.RUSSIAN else device
+    val device = AppLanguage.entries.find { it.tag == deviceTag }
+    // versions before the new languages knew only Russian and English and fell back to Russian
+    if (upgrading) return if (device == AppLanguage.ENGLISH) AppLanguage.ENGLISH else AppLanguage.RUSSIAN
+    return device ?: AppLanguage.ENGLISH
 }
