@@ -71,7 +71,7 @@
     <string name="session_detail_save_button">Save</string>
     <string name="session_detail_editing_label_format">EDITING · %1$s</string>
     <string name="session_detail_empty_feed">A blank page</string>
-    <string name="session_detail_empty_feed_hint">Write down what\'s happening. Type @ to link a note to an NPC, place or quest.</string>
+    <string name="session_detail_empty_feed_hint">Write down what's happening. Type @ to link a note to an NPC, place or quest.</string>
     <string name="session_detail_composer_hint">@ — mention</string>
     <string name="session_detail_undo_deleted_entry_title">Note deleted</string>
     <string name="session_entry_edited_label">edited</string>
@@ -173,7 +173,7 @@
     <string name="codex_entry_placeholder_quest_description">What needs to be done</string>
     <string name="codex_entry_placeholder_quest_reward">200 gp, an item, a favor…</string>
     <string name="codex_entry_placeholder_location_name">E.g. Watchtower</string>
-    <string name="codex_entry_placeholder_location_description">What\'s here</string>
+    <string name="codex_entry_placeholder_location_description">What's here</string>
     <string name="codex_entry_save_label_invalid">Enter a name</string>
     <string name="codex_entry_save_label_create">Add to codex</string>
     <string name="codex_entry_save_label_edit">Save changes</string>
@@ -202,7 +202,7 @@
     <string name="entity_sheet_location_parent_label">Located in</string>
     <string name="entity_sheet_group_location_inside">Inside</string>
     <string name="entity_sheet_group_npc_quests_given">Quests given</string>
-    <string name="entity_sheet_group_location_npcs">Who\'s here</string>
+    <string name="entity_sheet_group_location_npcs">Who's here</string>
     <string name="entity_sheet_group_location_quests">Quests</string>
     <string name="entity_sheet_group_npc_quests_given_empty">No quests yet — hold to add</string>
     <string name="entity_sheet_group_location_npcs_empty">Nobody yet — hold to add</string>
@@ -312,7 +312,7 @@
     <string name="combat_prep_sheet_enemies">Enemies</string>
     <string name="combat_prep_sheet_allies">Allies</string>
     <string name="combat_prep_search_enemy">Search the codex or type a name</string>
-    <string name="combat_prep_search_ally">Search NPCs or type a summon\'s name</string>
+    <string name="combat_prep_search_ally">Search NPCs or type a summon's name</string>
     <string name="combat_prep_done">Done</string>
     <string name="combat_prep_done_count">Done · %1$d</string>
     <string name="combat_list_reset_title">Reset the preparation?</string>
@@ -359,7 +359,7 @@
     <string name="combat_prep_intro_title">First — who is fighting</string>
     <string name="combat_prep_intro_text">To start a combat you need at least one party member and one enemy from the codex. You track hit points, damage and states as the fight goes, and the results are saved to the session.</string>
     <string name="combat_prep_intro_party">Party member</string>
-    <string name="combat_prep_intro_party_todo">Yours and your friends\' characters</string>
+    <string name="combat_prep_intro_party_todo">Yours and your friends' characters</string>
     <string name="combat_prep_intro_foe">Enemy</string>
     <string name="combat_prep_intro_foe_todo">An enemy NPC or a species from the bestiary</string>
     <string name="combat_prep_intro_foe_done">In the codex: %1$d</string>
@@ -571,7 +571,7 @@
     <string name="hp_exact_now">%1$s: now %2$d</string>
     <string name="hp_exact_now_unknown">%1$s: now %2$d · maximum unknown</string>
     <string name="hp_help_title">How much health is left</string>
-    <string name="hp_help_body">An enemy\'s exact hit points are usually unknown: the master describes them only in words. So the app estimates them.\n\nWrite down the damage taken as numbers and move the thumb to where you think its health is ("Bloodied" is about half). The more damage is recorded, the better the estimate. Healing is taken off the damage.\n\n≈ N — an estimate from the thumb and the damage taken, without the thumb from earlier fights with the same creature.\n≥ N — there is damage, but no thumb or it sits at "Whole", so it had at least that many.\n= N — the number you typed in yourself, after that it moves with damage and healing.\n\nIf an enemy came into the fight wounded, it can only be typed in.</string>
+    <string name="hp_help_body">An enemy's exact hit points are usually unknown: the master describes them only in words. So the app estimates them.\n\nWrite down the damage taken as numbers and move the thumb to where you think its health is ("Bloodied" is about half). The more damage is recorded, the better the estimate. Healing is taken off the damage.\n\n≈ N — an estimate from the thumb and the damage taken, without the thumb from earlier fights with the same creature.\n≥ N — there is damage, but no thumb or it sits at "Whole", so it had at least that many.\n= N — the number you typed in yourself, after that it moves with damage and healing.\n\nIf an enemy came into the fight wounded, it can only be typed in.</string>
     <string name="hp_exact_suggest">Was %1$d, healing +%2$d was told, %3$d expected. Typed %4$d.</string>
     <string name="hp_exact_as_heal">Healing not told: %1$d</string>
     <string name="hp_exact_as_is">Just %1$d</string>
@@ -661,7 +661,7 @@
     <string name="codex_entry_label_life">Condition</string>
     <string name="codex_entry_label_owner">Whose character</string>
     <string name="codex_entry_owner_me">Mine</string>
-    <string name="codex_entry_owner_other">Player\'s</string>
+    <string name="codex_entry_owner_other">Player's</string>
     <string name="codex_entry_label_name_party">Character name</string>
     <string name="codex_entry_placeholder_party_name">e.g. Kaira</string>
     <string name="codex_entry_label_player">Player</string>
@@ -874,7 +874,7 @@
     <string name="place_block_pending">will be inside this place</string>
     <string name="place_select_to_top">To the top level</string>
     <string name="place_block_carried">moves with “%1$s”</string>
-    <string name="place_cycle_toast">A place can\'t be put inside itself</string>
+    <string name="place_cycle_toast">A place can't be put inside itself</string>
     <string name="codex_entry_label_inside">Inside</string>
     <string name="entity_sheet_group_location_inside_empty">No places inside — hold to add</string>
     <string name="entity_sheet_move_into">Move to…</string>
@@ -1129,7 +1129,7 @@
     <string name="combat_results_outcome">OUTCOME</string>
     <string name="combat_results_suggested">suggested: %1$s</string>
     <string name="combat_results_codex">TO THE CODEX · TICKED ONLY</string>
-    <string name="combat_results_note">Your character\'s hit points will update in the codex. Side changes are already applied to the NPCs.</string>
+    <string name="combat_results_note">Your character's hit points will update in the codex. Side changes are already applied to the NPCs.</string>
     <string name="combat_results_save">Save to the session</string>
     <string name="combat_results_back">Back to the fight</string>
     <string name="combat_results_delete">Delete the fight</string>
@@ -1144,7 +1144,7 @@
     <string name="combat_results_saved_plain">fight added to the session</string>
     <string name="combat_results_item_fell">%1$s fell after %2$d</string>
     <string name="combat_results_item_alive">%1$s survived %2$d</string>
-    <string name="combat_results_item_hits_sub">remember the species\' hit points</string>
+    <string name="combat_results_item_hits_sub">remember the species' hit points</string>
     <string name="combat_results_item_dead">%1$s died</string>
     <string name="combat_results_item_fallen">%1$s fell</string>
     <string name="combat_results_item_resistance">%1$s · %2$s</string>

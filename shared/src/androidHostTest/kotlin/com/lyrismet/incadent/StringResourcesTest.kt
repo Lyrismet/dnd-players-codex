@@ -85,4 +85,10 @@ class StringResourcesTest {
             }
         assertEquals(emptyList(), broken)
     }
+
+    // compose resources print the backslash of an android style escaped apostrophe
+    @Test
+    fun `no string escapes an apostrophe`() {
+        assertEquals(emptyList(), STRING_FOLDERS.filter { "\\'" in textOf(it) })
+    }
 }

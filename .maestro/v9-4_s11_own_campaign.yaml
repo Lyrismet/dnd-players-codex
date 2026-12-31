@@ -6,6 +6,8 @@ name: v9.4 шаг 11. Своя кампания без подсказок
 - launchApp
 # the previous flow's screen is still on display for a moment after the restart
 - waitForAnimationToEnd
+- tapOn: "Сессии|Sessions"
+- waitForAnimationToEnd
 - runFlow:
     when:
       notVisible: "Пример кампании|Example campaign"

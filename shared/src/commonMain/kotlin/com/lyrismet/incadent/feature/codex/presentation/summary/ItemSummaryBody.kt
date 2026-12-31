@@ -76,7 +76,7 @@ private fun ItemFactLine(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FormFieldLabel(text = label)
+        FormFieldLabel(text = label, modifier = Modifier.weight(1f))
         value()
     }
 }

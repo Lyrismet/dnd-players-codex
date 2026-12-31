@@ -5,7 +5,8 @@ name: Назад закрывает лист
 - launchApp
 - tapOn: "Настройки|Settings"
 - tapOn: "Язык интерфейса|Interface language"
-- assertVisible: "English"
+# the search field is only in the sheet, a language name also stands in the row under it
+- assertVisible: "Найти язык|Find a language"
 - back
-- assertNotVisible: "English"
+- assertNotVisible: "Найти язык|Find a language"
 - assertVisible: "Язык интерфейса|Interface language"
