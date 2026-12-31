@@ -6,14 +6,17 @@ import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.lyrismet.incadent.core.designsystem.AppTheme
+import com.lyrismet.incadent.core.designsystem.component.tapOrQuickHold
 import com.russhwolf.settings.MapSettings
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -29,6 +32,7 @@ private const val FRAME_MILLIS = 16L
 private const val PATIENCE_MILLIS = 15_000L
 
 // when a hint comes up by itself and when it gives way, on a real composition
+// every test on a real activity goes here, a second such class leaves the shared compose dispatcher stuck between classes
 @RunWith(RobolectricTestRunner::class)
 class TutorialHostTest {
     private val controller = TutorialController(MapSettings())
@@ -107,14 +111,41 @@ class TutorialHostTest {
         assertEquals(0, others)
     }
 
-    private fun tap(y: Int) {
+    private fun tap(
+        y: Int,
+        holdMillis: Long = 100,
+    ) {
         val view = activity.window.decorView
         val scale = activity.resources.displayMetrics.density
         val now = SystemClock.uptimeMillis()
         listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP).forEach {
             view.dispatchTouchEvent(MotionEvent.obtain(now, now, it, 20 * scale, y * scale, 0))
-            waitFor(millis = 100) { false }
+            waitFor(millis = holdMillis) { false }
         }
+    }
+
+    // a note in the feed - the hold selects it and recomposes it, a tap that reaches the parent drops the selection
+    @Test
+    fun `the release of a hold keeps what the hold selected`() {
+        val selected = mutableStateOf(false)
+        var outsideTaps = 0
+        show(enabled = false) {
+            Box(Modifier.size(40.dp).pointerInput(Unit) { detectTapGestures { outsideTaps++ } }) {
+                val wasSelected = selected.value
+                Box(
+                    Modifier.size(40.dp).tapOrQuickHold(
+                        onTap = { selected.value = !wasSelected },
+                        onHold = { if (!wasSelected) selected.value = true },
+                    ),
+                )
+            }
+        }
+        waitFor(millis = 200) { false }
+        tap(y = 20, holdMillis = 800)
+        assertTrue(selected.value)
+        tap(y = 20)
+        assertFalse(selected.value)
+        assertEquals(0, outsideTaps)
     }
 
     @Test

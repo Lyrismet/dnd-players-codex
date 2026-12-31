@@ -2,11 +2,14 @@ package com.lyrismet.incadent.feature.codex.presentation.summary
 
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -73,11 +76,12 @@ private fun ItemFactLine(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FormFieldLabel(text = label)
-        value()
+        // the label keeps its own width, so a long owner name wraps instead of squeezing it out
+        FormFieldLabel(text = label, modifier = Modifier.width(IntrinsicSize.Max))
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { value() }
     }
 }
 
